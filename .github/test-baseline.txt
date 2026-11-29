@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3861 tests in 274 files. New tests are accepted; removing one needs this file updated
+# 3914 tests in 275 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -2929,7 +2929,7 @@
   getDisciplineOptions — sport mode decides which sanctions exist Camogie does not expose Sin Bin merely because Football has one
   getDisciplineOptions — sport mode decides which sanctions exist Football (gaelic) returns Yellow, Sin Bin and Red
   getDisciplineOptions — sport mode decides which sanctions exist Hurling returns the configured set — Yellow and Red only (no confirmed Sin Bin ruleset yet)
-  getDisciplineOptions — sport mode decides which sanctions exist Ladies Football returns the same set as Football
+  getDisciplineOptions — sport mode decides which sanctions exist Ladies Football returns Yellow and Red — a first Yellow is the sin bin (LGFA Rule 327, LF-2)
 @ src/pro-tagger/pro-tagger-event-map-outcome-color.test.ts
   resolveEventMapOutcomeFill — Kickouts Away kickout lost / won by Home (OPP view) → red
   resolveEventMapOutcomeFill — Kickouts Away kickout won/retained (OPP view) → purple
@@ -2959,7 +2959,7 @@
   Discipline tiles are sport-aware Camogie does not expose Sin Bin merely because Football has one
   Discipline tiles are sport-aware Football (gaelic) exposes Yellow, Sin Bin and Red
   Discipline tiles are sport-aware Hurling does not expose Sin Bin (no confirmed ruleset yet)
-  Discipline tiles are sport-aware Ladies Football exposes the same set as Football
+  Discipline tiles are sport-aware Ladies Football exposes Yellow and Red — no separate Sin Bin card (LGFA Rule 327, LF-2)
   Discipline tiles are sport-aware PRO_TAGGER_FAMILIES itself is never mutated by filtering
   SHOT exposes only non-scoring shot outcomes SHOT tiles are exactly Short, Block/Save and Post — no 45, no Mark
   SHOT exposes only non-scoring shot outcomes sport filtering doesn't add anything back — SHOT has no per-sport tile variation
@@ -3494,6 +3494,60 @@
   deriveCoachingBrief — Ballylanders v Galbally FT Summary says whose kickouts Galbally won
   deriveCoachingBrief — Ballylanders v Galbally HT Notes has no MATCH PATTERN section and keeps the factual margin
   deriveCoachingBrief — longest scoring run names both teams on a tie and labels minutes the way the Full Report does
+@ src/stats/discipline/c3LadiesDiscipline.test.ts
+  LF-2 — Review Edit and delete re-derive discipline from the edited events Ladies Football Review Edit of a Yellow offers Yellow and Red only (no Sin Bin)
+  LF-2 — Review Edit and delete re-derive discipline from the edited events deleting the Red after a second Yellow leaves the dismissal counted once
+  LF-2 — Review Edit and delete re-derive discipline from the edited events deleting the second Yellow returns the count and status to one sin bin
+  LF-2 — Review Edit and delete re-derive discipline from the edited events editing the first Yellow into a Red: a direct Red, then a Yellow that is the player's first sin bin
+  LF-2 — Review Edit and delete re-derive discipline from the edited events editing the second Yellow into a Red keeps one sin bin and one dismissal
+  LF-2 — Rule 327 card interpretation a Red recorded after the second Yellow is the same dismissal — counted once
+  LF-2 — Rule 327 card interpretation a Yellow after a direct Red adds no second dismissal
+  LF-2 — Rule 327 card interpretation a card without a player is read on its own (never linked to another card)
+  LF-2 — Rule 327 card interpretation a direct Red is reported as a dismissal, with no sin bin
+  LF-2 — Rule 327 card interpretation a first Yellow is one sin bin, not a dismissal
+  LF-2 — Rule 327 card interpretation a per-half count reads the whole match: a second-half second Yellow is a second-half dismissal
+  LF-2 — Rule 327 card interpretation a player number links cards when no playerId was recorded
+  LF-2 — Rule 327 card interpretation a second Yellow is a dismissal — before or after the first sin bin expired
+  LF-2 — Rule 327 card interpretation cards are per player and per team — two players' first Yellows are two sin bins
+  LF-2 — Rule 327 card interpretation sin-bin length follows the half length: 10 / 5 / 3 minutes
+  LF-2 — Yellow and Sin Bin for one incident count once LGFA model: a SIN_BIN in the other half, or for another player, is its own sin bin
+  LF-2 — Yellow and Sin Bin for one incident count once LGFA model: a SIN_BIN straight after the same player's first Yellow in the same half is that same sin bin
+  LF-2 — Yellow and Sin Bin for one incident count once LGFA model: another player's card in between does not break the link; a later Red is a dismissal
+  LF-2 — Yellow and Sin Bin for one incident count once legacy model counts exactly as the cards were recorded (the earlier reading is preserved)
+  LF-2 — Yellow and Sin Bin for one incident count once legacy model: a recorded Yellow + Sin Bin is one sin bin; the Yellow stays a yellow only
+  LF-2 — Yellow and Sin Bin for one incident count once no event is rewritten or removed by the interpretation
+  LF-2 — the Red card for a second-Yellow dismissal can still be recorded a Discipline → Red tap may pick a player dismissed by a second Yellow, once
+  LF-2 — the Red card for a second-Yellow dismissal can still be recorded a direct Red, and every other sport, are unchanged
+  LF-2 — the Red card for a second-Yellow dismissal can still be recorded every other tap keeps the dismissed player unselectable
+  LF-2 — the model is stable after edits and deletes a stored LGFA match stays LGFA if a SIN_BIN arrives later (imported data)
+  LF-2 — the model is stable after edits and deletes deleting a legacy match's only SIN_BIN keeps the stored legacy reading
+  LF-2 — the model is stable after edits and deletes only Ladies Football has a model
+  LF-2 — the model is stable after edits and deletes undo / delete of a second Yellow returns the player to the running sin bin
+  LF-2T — first-half end priority 1. the recorded half end is used exactly
+  LF-2T — first-half end priority 2/3. without a recorded end the estimate is the half length, raised by a later first-half event — flagged estimated
+  LF-2T — first-half end priority a historical match with no recorded half end: Yellow at 27:00 carries 7 minutes on the estimate
+  LF-2T — first-half end priority an invalid recorded value is not trusted
+  LF-2T — sin-bin timing across half-time (playing time) Yellow at 27:00 of a 30-minute half: 3 min served, 7 min carried into the second half
+  LF-2T — sin-bin timing across half-time (playing time) a paused clock does not run the sin bin down — only playing-clock seconds count
+  LF-2T — sin-bin timing across half-time (playing time) a second Yellow after the carried sin bin expired → RED
+  LF-2T — sin-bin timing across half-time (playing time) a second Yellow in the second half while the carried sin bin runs → RED
+  LF-2T — sin-bin timing across half-time (playing time) a sin bin fully served in stoppage time does not carry over
+  LF-2T — sin-bin timing across half-time (playing time) first-half stoppage time is served: half ended at 32:00 → 5 min served, 5 min carried
+  LF-2T — sin-bin timing across half-time (playing time) legacy SIN_BIN cards gain the same playing-time timing
+  LF-2T — sin-bin timing across half-time (playing time) shorter durations: 15-minute half (3-minute sin bin) — Yellow at 14:00, half ended 15:00
+  LF-2T — sin-bin timing across half-time (playing time) shorter durations: 25-minute half (5-minute sin bin) — Yellow at 24:00, half ended 25:00
+  LF-2T — sin-bin timing across half-time (playing time) within one half a sin bin expires after its length
+  other sports are unchanged hurling and camogie counts are the raw recorded cards
+  other sports are unchanged men's football counts are the raw recorded cards
+  other sports are unchanged men's football status map is unchanged (OBS-3: a first-half sin bin still shows in the second half)
+  persistence and historical compatibility a match saved before C3 (no new fields) still validates and is read by derivation and estimate
+  persistence and historical compatibility an older app version ignores the unknown fields (an extra key never fails validation)
+  persistence and historical compatibility the new optional fields survive a JSON round trip and still validate
+  the PDFs read Ladies Football cards with the same interpretation a live PDF uses the session's model
+  the PDFs read Ladies Football cards with the same interpretation a saved Ladies Football match passes its model; the counts match the live reading
+  the PDFs read Ladies Football cards with the same interpretation a stored legacy model is passed through unchanged
+  the PDFs read Ladies Football cards with the same interpretation men's football, hurling and camogie PDFs carry no Ladies reading and count cards as recorded
+  the Red-tap exception is presentation only the status map itself still holds RED for the dismissed player
 @ src/stats/ledger/scoreLedger.test.ts
   buildScoreLedger — spec fixture acceptance direct-attribution labels stay textually distinct from origin-possession wording
   buildScoreLedger — spec fixture acceptance every score appears in exactly one row

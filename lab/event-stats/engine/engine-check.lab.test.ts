@@ -19,7 +19,7 @@ import { describe, expect, it } from "vitest";
 
 import { adaptProTaggerAction } from "../../../src/pro-tagger/pro-tagger-adapter";
 import { getCaptureTagLabel, getFamiliesForSport, getFamilyLabel, getFamilyTiles, getTileLabel, resolveTileRestartOwner } from "../../../src/pro-tagger/pro-tagger-families";
-import { buildDisciplineStatusMap } from "../../../src/pro-tagger/pro-tagger-discipline";
+import { buildDisciplineStatusMap, resolveDisciplineModel } from "../../../src/pro-tagger/pro-tagger-discipline";
 import { authoritativeLedger } from "../scripts/reference-kickout-phase.mjs";
 import { applyReviewKindEdit, editableKindsFor } from "../../../src/pro-tagger/pro-tagger-review-edit";
 import { toEventStatsReportEvents } from "../../../src/pro-tagger/pro-tagger-review-adapter";
@@ -165,6 +165,8 @@ function compare(fx: Fixture, ledgerName: string, events: readonly LoggedMatchEv
     checks.push({ key, match: fx.matchId, ledger: ledgerName, scope, team, stat, expected, actual, status, classification: c?.category, finding: c?.finding, effect: c ? "direct" : undefined });
   };
 
+  const appSport = APP_SPORT[fx.sport];
+  const fullReport = engineFor(events, fx, "FULL");
   for (const [scope, lk] of SCOPES) {
     const report = engineFor(events, fx, scope);
     const S = L[lk];
@@ -219,8 +221,14 @@ function compare(fx: Fixture, ledgerName: string, events: readonly LoggedMatchEv
       add(lk, team, "restarts lost clean", T.restartMethods.lostClean, b.koCleanLost);
       add(lk, team, "restarts lost from a break", T.restartMethods.lostBreak, b.koBreakLost);
       add(lk, team, "restarts lost from a foul", T.restartMethods.lostFoul, b.koFoulCon);
-      // Discipline (Intelligence Summary team comparison).
-      const d = computeDisciplineCounts(report.events as unknown as PdfExportEvent[], team);
+      // Discipline (Intelligence Summary team comparison). As the PDF: the whole match's events
+      // (a second Yellow is recognised as one), the Ladies Football reading for that sport, and the
+      // half selected by period for a half scope.
+      const d = computeDisciplineCounts(
+        fullReport.events as unknown as PdfExportEvent[], team,
+        appSport === "ladies_football" ? { model: resolveDisciplineModel(appSport, undefined, events) } : undefined,
+        scope === "FULL" ? undefined : scope,
+      );
       add(lk, team, "yellow cards", T.cards.yellow, d.yellowCards);
       add(lk, team, "sin bins", T.cards.sinBin, d.sinBins);
       add(lk, team, "red cards", T.cards.red, d.redCards);
@@ -258,7 +266,7 @@ function compare(fx: Fixture, ledgerName: string, events: readonly LoggedMatchEv
   const F = L.FULL;
   // Live screen counts strip (computeProTaggerCounts), on the stored events.
   for (const team of ["FOR", "OPP"] as const) {
-    const c = computeProTaggerCounts(events, team);
+    const c = computeProTaggerCounts(events, team, { sport: appSport, model: resolveDisciplineModel(appSport, undefined, events) });
     const T = F[team];
     add("FULL", team, "live strip: goals", T.goals, c.goals);
     add("FULL", team, "live strip: 1-point scores", T.pointScores, c.points);
@@ -377,20 +385,38 @@ function disciplineProbeChecks(): Check[] {
     if ("notOffered" in got) throw new Error(got.notOffered);
     return got;
   };
-  const probes: { name: string; events: LoggedMatchEvent[]; at: ["1H" | "2H", number]; expected: string | null; note: string }[] = [
-    { name: "30-min halves: first yellow at 10:00 — sin bin active at 19:59", events: [card("p1", "Yellow", 1, 600, 6)], at: ["1H", 1199], expected: "SIN_BIN", note: "10 minutes in games of one hour" },
-    { name: "30-min halves: first yellow at 10:00 — sin bin over at 20:00", events: [card("p1", "Yellow", 1, 600, 6)], at: ["1H", 1200], expected: null, note: "10 minutes in games of one hour" },
-    { name: "25-min halves: first yellow at 10:00 — sin bin active at 14:59", events: [card("p2", "Yellow", 1, 600, 6)], at: ["1H", 899], expected: "SIN_BIN", note: "5 minutes where less than 30 minutes a half" },
-    { name: "25-min halves: first yellow at 10:00 — sin bin over at 15:00", events: [card("p2", "Yellow", 1, 600, 6)], at: ["1H", 900], expected: null, note: "5 minutes where less than 30 minutes a half" },
-    { name: "15-min halves: first yellow at 05:00 — sin bin active at 07:59", events: [card("p3", "Yellow", 1, 300, 6)], at: ["1H", 479], expected: "SIN_BIN", note: "3 minutes where 15 minutes or less per half" },
-    { name: "15-min halves: first yellow at 05:00 — sin bin over at 08:00", events: [card("p3", "Yellow", 1, 300, 6)], at: ["1H", 480], expected: null, note: "3 minutes where 15 minutes or less per half" },
-    { name: "first yellow at 27:00 of a 30-min first half (ended 30:00) — 7 minutes left: active at 2H 06:59", events: [card("p4", "Yellow", 1, 1620, 6)], at: ["2H", 419], expected: "SIN_BIN", note: "playing time carries across half-time" },
-    { name: "first yellow at 27:00 of a 30-min first half (ended 30:00) — over at 2H 07:00", events: [card("p4", "Yellow", 1, 1620, 6)], at: ["2H", 420], expected: null, note: "playing time carries across half-time" },
-    { name: "historical Sin Bin at 27:00 of a 30-min first half (ended 30:00) — over at 2H 07:00", events: [card("p5", "Sin Bin", 1, 1620, 6)], at: ["2H", 420], expected: null, note: "existing half-time behaviour: playing time carries across half-time" },
-    { name: "second yellow — dismissed", events: [card("p6a", "Yellow", 1, 300, 6), card("p6b", "Yellow", 2, 300, 6)], at: ["2H", 900], expected: "RED", note: "second yellow followed by a red card" },
+  // A Sin Bin card is no longer offered for Ladies Football (LF-2); a match recorded with it
+  // before then holds SIN_BIN events, built here exactly as that capture built them.
+  const legacySinBin = (id: string, half: 1 | 2, clock: number, number: number): LoggedMatchEvent => ({
+    ...adaptProTaggerAction({ familyId: "DISCIPLINE", tileLabel: "Sin Bin", teamSide: "FOR", restartOwner: "FOR", nx: 0.5, ny: 0.5, half, matchClockSeconds: clock,
+      playerId: `home-${number}`, playerNumber: number, squadId: SQUAD_IDS.home }),
+    id,
+  });
+  // half: the configured half length (minutes); end: the first half's recorded end (playing-clock
+  // seconds; null = a match saved before it was recorded, so the app estimates it). Passed as the
+  // live screen passes them.
+  type Probe = { name: string; events: LoggedMatchEvent[]; at: ["1H" | "2H", number]; half: number; end: number | null; expected: string | null; note: string };
+  const probes: Probe[] = [
+    { name: "30-min halves: first yellow at 10:00 — sin bin active at 19:59", events: [card("p1", "Yellow", 1, 600, 6)], at: ["1H", 1199], half: 30, end: null, expected: "SIN_BIN", note: "10 minutes in games of one hour" },
+    { name: "30-min halves: first yellow at 10:00 — sin bin over at 20:00", events: [card("p1", "Yellow", 1, 600, 6)], at: ["1H", 1200], half: 30, end: null, expected: null, note: "10 minutes in games of one hour" },
+    { name: "25-min halves: first yellow at 10:00 — sin bin active at 14:59", events: [card("p2", "Yellow", 1, 600, 6)], at: ["1H", 899], half: 25, end: null, expected: "SIN_BIN", note: "5 minutes where less than 30 minutes a half" },
+    { name: "25-min halves: first yellow at 10:00 — sin bin over at 15:00", events: [card("p2", "Yellow", 1, 600, 6)], at: ["1H", 900], half: 25, end: null, expected: null, note: "5 minutes where less than 30 minutes a half" },
+    { name: "15-min halves: first yellow at 05:00 — sin bin active at 07:59", events: [card("p3", "Yellow", 1, 300, 6)], at: ["1H", 479], half: 15, end: null, expected: "SIN_BIN", note: "3 minutes where 15 minutes or less per half" },
+    { name: "15-min halves: first yellow at 05:00 — sin bin over at 08:00", events: [card("p3", "Yellow", 1, 300, 6)], at: ["1H", 480], half: 15, end: null, expected: null, note: "3 minutes where 15 minutes or less per half" },
+    { name: "first yellow at 27:00 of a 30-min first half (ended 30:00) — 7 minutes left: active at 2H 06:59", events: [card("p4", "Yellow", 1, 1620, 6)], at: ["2H", 419], half: 30, end: 1800, expected: "SIN_BIN", note: "playing time carries across half-time" },
+    { name: "first yellow at 27:00 of a 30-min first half (ended 30:00) — over at 2H 07:00", events: [card("p4", "Yellow", 1, 1620, 6)], at: ["2H", 420], half: 30, end: 1800, expected: null, note: "playing time carries across half-time" },
+    { name: "historical Sin Bin at 27:00 of a 30-min first half (ended 30:00) — over at 2H 07:00", events: [legacySinBin("p5", 1, 1620, 6)], at: ["2H", 420], half: 30, end: 1800, expected: null, note: "existing half-time behaviour: playing time carries across half-time" },
+    { name: "second yellow — dismissed", events: [card("p6a", "Yellow", 1, 300, 6), card("p6b", "Yellow", 2, 300, 6)], at: ["2H", 900], half: 30, end: 1800, expected: "RED", note: "second yellow followed by a red card" },
+    { name: "first yellow at 27:00, first half ended 32:00 (stoppage) — active at 2H 04:59", events: [card("p7", "Yellow", 1, 1620, 6)], at: ["2H", 299], half: 30, end: 1920, expected: "SIN_BIN", note: "stoppage time is playing time" },
+    { name: "first yellow at 27:00, first half ended 32:00 (stoppage) — over at 2H 05:00", events: [card("p7", "Yellow", 1, 1620, 6)], at: ["2H", 300], half: 30, end: 1920, expected: null, note: "stoppage time is playing time" },
+    { name: "first yellow at 27:00, no recorded half end (historical) — active at 2H 06:59 on the 30:00 estimate", events: [card("p8", "Yellow", 1, 1620, 6)], at: ["2H", 419], half: 30, end: null, expected: "SIN_BIN", note: "playing time carries across half-time" },
+    { name: "first yellow at 27:00, no recorded half end (historical) — over at 2H 07:00 on the 30:00 estimate", events: [card("p8", "Yellow", 1, 1620, 6)], at: ["2H", 420], half: 30, end: null, expected: null, note: "playing time carries across half-time" },
+    { name: "second yellow while the carried sin bin runs (2H 03:00) — dismissed", events: [card("p9a", "Yellow", 1, 1620, 6), card("p9b", "Yellow", 2, 180, 6)], at: ["2H", 200], half: 30, end: 1800, expected: "RED", note: "a second yellow is a dismissal" },
+    { name: "second yellow after the carried sin bin expired (2H 12:00) — dismissed", events: [card("p10a", "Yellow", 1, 1620, 6), card("p10b", "Yellow", 2, 720, 6)], at: ["2H", 800], half: 30, end: 1800, expected: "RED", note: "a second yellow is a dismissal" },
+    { name: "direct red — dismissed", events: [card("p11", "Red", 1, 900, 6)], at: ["2H", 100], half: 30, end: 1800, expected: "RED", note: "a red card is a dismissal" },
   ];
   return probes.map((p) => {
-    const status = buildDisciplineStatusMap(p.events, p.at[0], p.at[1]).get("home-6") ?? null;
+    const status = buildDisciplineStatusMap(p.events, p.at[0], p.at[1], { halfDurationMinutes: p.half, firstHalfEndSeconds: p.end }).get("home-6") ?? null;
     const key = `discipline|ladies_football|${p.name}`;
     const ok = status === p.expected;
     const c = ok ? undefined : classify(key, p.expected, status);

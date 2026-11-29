@@ -1,14 +1,14 @@
 # PáircVision Guardian V1 — protected Event Stats statistical expectations (SHA-256).
 # A change to any listed file needs this manifest updated in the same PR, which the guard
 # lists under REVIEW REQUIRED. Regenerate with `test-guard.mjs update` (owner-reviewed only).
-9c7bb7af3836962c818b95c1965691607a0340b90c58d61636d3bd0d24bfdbdb  lab/event-stats/browser/coverage-minimum.json
+79d1e28821358bd638cb30b580d57dd7a026329c55deef9d2f29842fb7b075e0  lab/event-stats/browser/coverage-minimum.json
 b097c3c2b148f092e9475954ce53e3742d9b20764710d7b6cef285c6cec6b89e  lab/event-stats/browser/expected-pdf-pages.json
-abfcd99cd4b2fa6bd738dbeca38e674bdac2c4f9696165105e1470769f05360b  lab/event-stats/browser/known-findings.json
+e1022182b0327a1ae6a33ccd63c0ee4c26f63346d6f2630c3e0c0817c91dd7f0  lab/event-stats/browser/known-findings.json
 ee4dbed3faa290f2877b5e6fef40b1d01b6916372076cdc28ef8b2cf2f599b5e  lab/event-stats/browser/offline-plan.json
 36b7ab1ce1d7f6f14695edddf619332a0454a17866ae7c32cd50a058002e7cca  lab/event-stats/docs/KICKOUT-ORIGIN-DEFINITION.md
-1a6b800af33a2058ff8e7861b0f21d95e04546862835b18ca90a32703ccef5f5  lab/event-stats/engine/classifications.json
-f34e061e02b56c41ad76412555a14cb013978361a73c06eaa56269fa3e7f4634  lab/event-stats/engine/coverage-minimum.json
-f6114acdf91b7734ea671f414818ef6e3fb1d910e57026747798c06efbd70da5  lab/event-stats/engine/engine-check.lab.test.ts
+029b166d682c288bd6d5ca1f93da0fe62656483dca8be044a08eb02686bc59f6  lab/event-stats/engine/classifications.json
+8378289a939a270850e32acc26f8f708a3995474fad2d58046b64649c7ebe094  lab/event-stats/engine/coverage-minimum.json
+acc3887e25a384761c2f88725617e196f495e408d7a1780b7519ff25fb417952  lab/event-stats/engine/engine-check.lab.test.ts
 1ae1e2db878484932faeb4af1b59aae5ec5e773153933a0dc0f31fd96fbedb01  lab/event-stats/engine/vitest.lab.config.ts
 39a0a7b446749b05fc8daf5987d652693924824e7760847e211bf67928ce429e  lab/event-stats/expected-authoritative/VALIDATION.json
 f2f21035866eae96cba0ae0278e87e5571471d0f946f2bc35f42cb63d6c7f897  lab/event-stats/expected-authoritative/ledger-A.json
@@ -54,14 +54,15 @@ cd4d35d53042f9601873183a9d92760cafa1f47a78582a39f216ab152355cb8a  lab/event-stat
 86525eb230c7a821fb78a3a0d24680cd52f9fce763620bce79528d51b0a0decd  lab/event-stats/scripts/run-camogie-sideline-probe.mjs
 f096baf1397a44162bfc0a08568343d124de8e9fdb6c66b400c87626b529e765  lab/event-stats/scripts/run-cross-sport.mjs
 851378f153711947bcd09129d3c74d92bf85b2011ddb6f6feece70269999899f  lab/event-stats/scripts/run-edit-probe.mjs
+f13a038ac092693b62f4e5cc36cc66f67b0331e105e513e5d09f404ebb364159  lab/event-stats/scripts/run-ladies-sinbin-timing-probe.mjs
 202061eebcbae066545a49b16e02ea3e2d38155902ad50157da2b537276f5984  lab/event-stats/scripts/run-legacy-import.mjs
 8a0599a84b735f2c2bdd5c74ffa9d245a54da744a8c34da06184799f4373a457  lab/event-stats/scripts/run-match.mjs
-1c54592a1d250938a3e3523d3786dfbc57d8a702b2eeb0fade813c393b95ca86  lab/event-stats/scripts/ui-driver.mjs
+6190dcf2ed0e56fb110d5ce7cb495f7f8d167db504c2fe87a2784985cae6dbdc  lab/event-stats/scripts/ui-driver.mjs
 ba660208c66adaf76b836f6f40bddb0ad94b9aac4c97bb4a7ed19abb9620d493  lab/event-stats/scripts/verify-events.mjs
 871af812654d59f2b1b079799b667bf01b7e88a28a4e8b2338b9835b123e74bd  lab/event-stats/tools/check-lab-types.mjs
-d9ae52c8eb0ceacbdd67bbb4b93b7d53eb5b443bee03730574fc62dcd1ec0ef9  lab/event-stats/tools/planted-defects.mjs
+95316bf99c90bc59f98eebe8d061e9865bc7862baa91f5f3fdb3d6242d9805e9  lab/event-stats/tools/planted-defects.mjs
 2ade72b443a619d0335fa3dfa3e7123621812e3d58a4cf52a9019538b093e672  lab/event-stats/tools/reproduce.mjs
-872a3a4e9c1e0d069d29c9416ddb3d4b52b6fca9edd0c02510cbf17adea167ee  lab/event-stats/tools/run-browser-lab.mjs
+8a957d7f4e14c4e9b4b7f78b019b348033b3c5ac5f1a05b07a0f22f799a6443d  lab/event-stats/tools/run-browser-lab.mjs
 8e171800c31fa5acb486da91625714845320275ed2a6d68ef8053d194e0d03b4  lab/event-stats/tools/verify-lab-run.mjs
 187f56446f31082347cef4093fb56a76e82ca5ed0a2b1e8c604ec30e197a42df  lab/event-stats/tsconfig.json
 8edef0893cdb7e1d6aab6a9ab4e9a2525fac449cec8cdaf3b285bf918d883f1d  src/StatsModeSurface.saved-match-persistence.test.ts
@@ -75,8 +76,8 @@ ae0327d940c2bbf11a4ba92684517799c3db99e5b828f9e05e26f23fe89aa607  src/pro-tagger
 6c110103f8215deea14afcd3c2a5f3206ac5d1dcbf2ae30cd54cceb65f07936c  src/pro-tagger/dashboard/turnoverMapView.test.ts
 222d89017db4120533f9dd7af9a462307db66502ac8cb20308c195c80bb7fbe0  src/pro-tagger/eventStatsP0Integration.test.ts
 8908b7623300896f0634c84615e8eab0debd071b250335316ae1e66d30ffe33d  src/pro-tagger/pro-tagger-adapter.test.ts
-8c005c104aa7a126730b4a70022234e53cf7ebb15915ff2f0d9b7bc801ca5375  src/pro-tagger/pro-tagger-discipline.test.ts
-2c8dc356122320476db17316b97e893d773f5bd9d676f73c1484f59f457cdee3  src/pro-tagger/pro-tagger-families.test.ts
+c8cfabb4a81b7e869e1489a10ebbf99a2a366ebc21d20976b31b365874a18ee3  src/pro-tagger/pro-tagger-discipline.test.ts
+ec0a757a34b4b93f7026515c578985c01c1c08ebafa527e13713a00650819cd3  src/pro-tagger/pro-tagger-families.test.ts
 c148e5ad1fa5263bd42436ebe68d32d9af90eeb8d7d538b5873f36a6a760f082  src/pro-tagger/pro-tagger-review-edit.test.ts
 1521a2ce8ecce61634be9069717eb3abefd902536d36ace431b5d23571bd3a24  src/pro-tagger/pro-tagger-review-zones-parity.test.ts
 ed43cd2a7a10be8a181b9e91154edf0d4f97f1b5d70678e1d4ed7fabf216d7f8  src/pro-tagger/pro-tagger-score.test.ts
@@ -89,6 +90,7 @@ cfe834db10dc2cdad71f1355ec9f9483a9da79974c218fd87cbbfaa52d20b041  src/stats/chai
 7352ddff5f0f480ad437d49f5ecb08033d6eb282f56dbd11aabb75fb9dc779b4  src/stats/chains/kickout-phase.test.ts
 10ec82dbe3e7ceefbf3a91f3fb519be363c5ee606e6e753c7f4ced77fc23420b  src/stats/chains/review-prompts.test.ts
 6da8be3d42b23b4b51aaac996cfd3a9e274651a270b8eb1e963bb5f9247d96fc  src/stats/coachingBrief.test.ts
+c8e769d782975592f2548c67cc5b980d52839b88d049a46bbe9631b655362a35  src/stats/discipline/c3LadiesDiscipline.test.ts
 eab43a1758bfbe70c90696153961f1473fdbd348f288f5ed5d648c3a0ec3cd9d  src/stats/ledger/scoreLedger.test.ts
 2e01d34c68c8ed19b652943ae8d2ee87a176910c2fb84751cfb2f349c551366a  src/stats/matchIntelligenceSummary.test.ts
 1f7d87d3c49e5e817027d2998066f620f47fbf9e6b170ae52fe00cab086dffc4  src/stats/player-display.test.ts
@@ -142,7 +144,7 @@ e4d1508933ba0ee7a4aba72fa5051130c2a424a187c942f11b0f3c253b831930  src/stats/repo
 ef5956e50df0fa74605dfa2f08b2782de00448340a7960a012adae78fce2665b  src/stats/reporting/snapshotDashboardModel.test.ts
 267f8cf9fecd4dc77cdef77fbf7ea20a9eca9aca2a56607c29589a9c0e0e661d  src/stats/reporting/snapshotShotProfile.test.ts
 bc2a397a3cc5da36c0555868ef8c58d77bd20a121153e57906ed72903bf0728d  src/stats/reporting/splitPercentages.test.ts
-19d6da71552337a907abe967ad036053ee0fdc6f30e805bfb38e9d6916ec0b9d  src/stats/reporting/sportPresentationRepairs.test.ts
+ade62921c4b14d28838584f96f8489fd2046ad20aaf2a9873b5ea9c9a64613d4  src/stats/reporting/sportPresentationRepairs.test.ts
 17562afaa7d8dd7d96df6bfb1c01e8a672e970529bfd0b066cfd5cefacc08f10  src/stats/reporting/surfaceParity.test.ts
 420dd5eb7e8f1ffbced8c973a31dace364b547ff5725dd55cac43e9c5cb3e922  src/stats/reporting/turnoverMetrics.test.ts
 0ad83a007a720e322bcb4e05b3b7b6212f16f43ffe564560de4fff3399d8e5dc  src/stats/reporting/watchLabelPopulation.test.ts

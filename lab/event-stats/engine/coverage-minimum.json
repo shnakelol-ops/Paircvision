@@ -1,6 +1,6 @@
 {
  "_about": "Minimum engine-path coverage that every laboratory run must reach (CI fails below it). New checks are welcome; lowering these numbers or removing a ledger is a reviewed change to a protected file.",
- "minimumChecks": 6478,
+ "minimumChecks": 6490,
  "requiredLedgers": [
   "ledger-A",
   "ledger-B-live",

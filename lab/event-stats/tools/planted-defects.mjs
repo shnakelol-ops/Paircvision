@@ -46,7 +46,7 @@ const PLANTS = [
   { id: "P1", sport: "camogie", what: "camogie 2PT family offers a football source (Play) — only the sideline puck can score two",
     file: "src/pro-tagger/pro-tagger-families.ts", find: `      { label: "Play", hideForSports: ["camogie"] },`, replace: `      { label: "Play" },`, browser: [] },
   { id: "P2", sport: "camogie", what: "camogie offers a Sin Bin discipline option",
-    file: "src/pro-tagger/pro-tagger-discipline.ts", find: `  if (sport === "gaelic" || sport === "ladies_football") {\n    return ["YELLOW_CARD", "SIN_BIN", "RED_CARD"];`, replace: `  if (sport === "gaelic" || sport === "ladies_football" || sport === "camogie") {\n    return ["YELLOW_CARD", "SIN_BIN", "RED_CARD"];`, browser: [] },
+    file: "src/pro-tagger/pro-tagger-discipline.ts", find: `  if (sport === "gaelic") {\n    return ["YELLOW_CARD", "SIN_BIN", "RED_CARD"];`, replace: `  if (sport === "gaelic" || sport === "camogie") {\n    return ["YELLOW_CARD", "SIN_BIN", "RED_CARD"];`, browser: [] },
   { id: "P3", sport: "ladies_football", what: "Ladies Football live screen says P/O (puck-out) instead of K/O",
     file: "src/pro-tagger/pro-tagger-families.ts", find: `  return isHurlingOrCamogie(sport) ? "P/O" : "K/O";`, replace: `  return isHurlingOrCamogie(sport) || sport === "ladies_football" ? "P/O" : "K/O";`, browser: [], engineBlind: true },
   { id: "P4", sport: "ladies_football", what: "Ladies Football kickout owner taken from the tapped side (restart misclassification)",
@@ -61,8 +61,10 @@ const PLANTS = [
     file: "src/pro-tagger/pro-tagger-families.ts", find: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport));`, replace: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport)).map((f) => (sport === "camogie" && f.id === "RESTART" ? { ...f, ownerImplicitFromTappedSide: true } : f));`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" } },
   { id: "P9", sport: "camogie", what: "camogie saved-match reports leave out turnovers won (unrelated statistical defect, reports only)",
     file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "camogie" ? m.events.filter((e) => e.kind !== "TURNOVER_WON") : m.events),`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" }, engineBlind: true },
-  { id: "P10", sport: "ladies_football", what: "Ladies Football saved-match reports leave out red cards (a statistic LF-2 already explains)",
-    file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "ladies_football" ? m.events.filter((e) => e.kind !== "RED_CARD") : m.events),`, browser: ["E"], noCrossSport: true, notAbsorbed: { finding: "LF-2", match: "E" }, registeredStat: true, engineBlind: true },
+  // P10: LF-2 explained the red-card rows until C3 repaired it; they now pass, so the plant must make
+  // them fail as UNCLASSIFIED (mustSurface) — and nothing may be absorbed by a register entry.
+  { id: "P10", sport: "ladies_football", what: "Ladies Football saved-match reports leave out red cards (the rows LF-2 explained before C3)",
+    file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "ladies_football" ? m.events.filter((e) => e.kind !== "RED_CARD") : m.events),`, browser: ["E"], noCrossSport: true, notAbsorbed: { finding: "LF-2", match: "E" }, mustSurface: "Red cards", engineBlind: true },
   { id: "P11", sport: "camogie", what: "camogie saved-match reports leave out 45s won (the values behind CF-1's '45' rows)",
     file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "camogie" ? m.events.filter((e) => e.kind !== "FORTY_FIVE_WON") : m.events),`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-1", match: "F" }, mustSurface: "value under the label shown", engineBlind: true },
   { id: "P12", sport: "hurling", what: "hurling saved-match reports credit every event without a player to that team's #1 (Player Breakdown rows BL-L1 already explains)",
@@ -88,6 +90,17 @@ const PLANTS = [
     file: "src/pro-tagger/pro-tagger-review-edit.ts", find: `  sport === "camogie" && !hasTag(e, "SIDELINE");`, replace: `  sport === "camogie";`, browser: ["F"], noCrossSport: true, engineBlind: true },
   { id: "R9", sport: "camogie", what: "CF-2 broken: the Quick Review has no Sideline 2PT row",
     file: "src/pro-tagger/ProTaggerLiveScreen.tsx", find: `                      ...(session.sport === "camogie" ? [["Sideline 2PT", forCts.twoPointers, oppCts.twoPointers] as [string, number, number]] : []),`, replace: `                      ...([] as [string, number, number][]),`, browser: ["F"], noCrossSport: true, engineBlind: true },
+  // Re-introductions of LF-2 / LF-2T (repaired in C3): Ladies Football discipline, LGFA Rule 327.
+  { id: "R10", sport: "ladies_football", what: "LF-2 re-introduced: Ladies Football offers a separate Sin Bin card again",
+    file: "src/pro-tagger/pro-tagger-discipline.ts", find: `  if (sport === "gaelic") {\n    return ["YELLOW_CARD", "SIN_BIN", "RED_CARD"];`, replace: `  if (sport === "gaelic" || sport === "ladies_football") {\n    return ["YELLOW_CARD", "SIN_BIN", "RED_CARD"];`, browser: ["E"] },
+  { id: "R11", sport: "ladies_football", what: "LF-2 re-introduced: Ladies Football counts read the recorded cards only (a first Yellow is no sin bin)",
+    file: "src/stats/discipline/disciplineInterpretation.ts", find: `  if (opts.sport !== "ladies_football") {`, replace: `  if (true) {`, browser: ["E"], noCrossSport: true },
+  { id: "R12", sport: "ladies_football", what: "LF-2 broken: a Red after a second Yellow is counted as a second dismissal",
+    file: "src/stats/discipline/disciplineInterpretation.ts", find: `      if (!(key && dismissed.has(key))) incident = { kind: "DISMISSAL", ...at };`, replace: `      incident = { kind: "DISMISSAL", ...at };`, browser: ["E"], noCrossSport: true },
+  { id: "R13", sport: "ladies_football", what: "LF-2T re-introduced: a first-half sin bin stays active for the whole second half",
+    file: "src/pro-tagger/pro-tagger-discipline.ts", find: `      const remaining = duration - Math.max(0, halfEnd - from.clock);`, replace: `      const remaining = Number.POSITIVE_INFINITY;`, browser: ["E"], noCrossSport: true },
+  { id: "R14", sport: "ladies_football", what: "LF-2T broken: the recorded first-half end is ignored (stoppage time not served)",
+    file: "src/stats/discipline/disciplineInterpretation.ts", find: `  if (recorded != null && Number.isFinite(recorded) && recorded >= 0) return { seconds: recorded, estimated: false };`, replace: `  void recorded;`, browser: ["E"], noCrossSport: true },
 ].filter((p) => !ONLY || ONLY.includes(p.id));
 
 const sh = (cmd, argv, opts = {}) => spawnSync(cmd, argv, { cwd: CLONE, encoding: "utf8", maxBuffer: 1 << 28, ...opts });

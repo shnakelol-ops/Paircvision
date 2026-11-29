@@ -272,6 +272,19 @@ if (MATCHES.includes("F") && existsSync(join(LAB, "runs/F/state/final.json"))) {
   }
 }
 
+// Ladies Football sin-bin timing (LF-2 / LF-2T): the live player picker's SIN BIN / RED status at
+// the moments LGFA Rule 327 fixes — across half-time (recorded end, stoppage, an older save with no
+// recorded end), through reload, pause and a closed tab, 25-minute halves, second Yellows and undo —
+// and that viewing a saved match writes nothing. Hand-worked expectations; real UI, driven clock.
+if (MATCHES.includes("E")) {
+  rmSync(join(LAB, "runs/E-sinbin"), { recursive: true, force: true });
+  if (run("Constructed: Ladies Football sin-bin timing probe (live player status)", ["scripts/run-ladies-sinbin-timing-probe.mjs", "runs/E-sinbin", BASE])) {
+    const probe = json("runs/E-sinbin/state/ladies-sinbin-timing-probe.json");
+    for (const c of probe.checks) add("Constructed", `ladies sin-bin timing: ${c.check}`, c.pass, c.pass ? null : `expected ${JSON.stringify(c.expected)} | actual ${JSON.stringify(c.actual)}`.slice(0, 500));
+    add("Constructed", `coverage — ladies sin-bin timing checks judged: ${probe.checks.length} ≥ ${COVERAGE.ladiesSinBinTimingChecksMin}`, probe.checks.length >= COVERAGE.ladiesSinBinTimingChecksMin, probe.checks.length >= COVERAGE.ladiesSinBinTimingChecksMin ? null : "incomplete run");
+  }
+}
+
 // Cross-sport switching (scripts/run-cross-sport.mjs): the four sports created back to back in one
 // browser profile, each compared with a fresh-profile baseline and with rules/sport-rules.json.
 const CROSS_SPORT = !args.includes("--no-cross-sport");

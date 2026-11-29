@@ -166,3 +166,28 @@ export async function tagEvent(page, sportKey, ev, squads, { unsupportedPlayer =
   await page.clock.runFor(800);
   await page.getByText("✓ Event saved").waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
 }
+
+/**
+ * The live player picker's discipline status for one shirt number, read through the UI and left
+ * without recording anything: taps the family tile, reads that player's button (its "SIN BIN" /
+ * "RED" status label and whether it is disabled), then presses Cancel.
+ */
+export async function readPickerStatus(page, sportKey, { family, row, tile }, number, { sport = null } = {}) {
+  const marked = await markTile(page, sportKey, family, row, tile, sport);
+  await page.locator(marked.selector).click();
+  const read = await page.evaluate((n) => {
+    const hits = Array.from(document.querySelectorAll("button")).filter((b) => b.innerText.split("\n")[0].trim() === String(n));
+    if (hits.length !== 1) return { error: `expected one picker button for #${n}, found ${hits.length}` };
+    const lines = hits[0].innerText.split("\n").map((l) => l.trim());
+    return { status: lines.includes("RED") ? "RED" : lines.includes("SIN BIN") ? "SIN BIN" : null, disabled: hits[0].disabled };
+  }, number);
+  await page.getByRole("button", { name: "Cancel", exact: true }).first().click();
+  if (read.error) throw new Error(read.error);
+  return read;
+}
+
+/** Taps one family tile (marked afresh, so a re-rendered screen is handled) — opens the player picker. */
+export async function tapTile(page, sportKey, { family, row, tile }, { sport = null } = {}) {
+  const marked = await markTile(page, sportKey, family, row, tile, sport);
+  await page.locator(marked.selector).click();
+}

@@ -34,7 +34,7 @@ Output (gitignored): `out/browser-report.{json,md}`, `results/`, `runs/<match>/{
 | Offline reliability | match A again, **entirely offline** (key `A-offline`): the runner starts its own `vite preview` of the production build (port 5299), installs the app online (service worker active, page controlled after a reload, precache populated), then **stops the server** (checked: it no longer answers) and takes the browser offline. Event Stats is opened offline; all 134 events are captured; the app is closed and reopened offline mid first half and reloaded offline mid second half (`browser/offline-plan.json`; stored events must be byte-identical before and after, the clock must resume); HT, FT, Save & Finish; reopened from Saved Matches; HT Snapshot, FT Snapshot and Full Review exported offline (live and reopened). Everything is then judged exactly like match A: stored events vs the fixture, every UI and PDF figure vs the independent ledger, the full PDF set. No network response may come from the app's origin while offline. Negative control: the same app, loaded online with service workers blocked, must fail to open offline | any rule not met, any missing result or PDF |
 | Persistence | `persistence/probe-p0.mjs` (T1–T10: kill after event/undo/HT/FT, rapid taps, background, reload), `probe-sp.mjs` (21st match, unreadable stores, malformed record, storage full), `probe-final.mjs` (save/finish with a failing archive copy, storage full → backup → delete → recovery, leave guard) | any scenario not meeting its pass rule in `tools/run-browser-lab.mjs` |
 | Cross-sport switching | `scripts/run-cross-sport.mjs`: each of the four sports created first in a fresh profile (baseline), then all four created back to back in ONE profile (order football → camogie → Ladies → hurling → camogie → football → Ladies → hurling). Each switched match must show exactly its fresh-profile families, tiles and restart term (K/O or P/O), keep every earlier match, be stored as the chosen sport, and meet the sport's rules (restart term, live-screen wording, capture probes) | any carry-over, any rule not met (≥ `crossSportChecksMin` checks) |
-| Constructed tests | legacy-format import of match A through Options → Import (`run-legacy-import.mjs`, `compare-legacy.mjs`); hurling Review Edit on a copy of match C (`run-edit-probe.mjs`); camogie sideline scoring (`run-camogie-sideline-probe.mjs`, CF-2): live capture of sideline events in a new camogie match (stored at once as one event, undo, storage failure and recovery, reload, close + resume) and, on a copy of match F, Review Edit of a sideline point to a sideline two-pointer (+1 point), deletion of a sideline wide, and a JSON backup exported and imported into a fresh profile with every event identical — expectations worked out by hand from Part 2 Rules 11.3 and 15.4 (≥ `camogieSidelineChecksMin` checks) | any check not passing |
+| Constructed tests | legacy-format import of match A through Options → Import (`run-legacy-import.mjs`, `compare-legacy.mjs`); hurling Review Edit on a copy of match C (`run-edit-probe.mjs`); camogie sideline scoring (`run-camogie-sideline-probe.mjs`, CF-2): live capture of sideline events in a new camogie match (stored at once as one event, undo, storage failure and recovery, reload, close + resume) and, on a copy of match F, Review Edit of a sideline point to a sideline two-pointer (+1 point), deletion of a sideline wide, and a JSON backup exported and imported into a fresh profile with every event identical — expectations worked out by hand from Part 2 Rules 11.3 and 15.4 (≥ `camogieSidelineChecksMin` checks); Ladies Football sin-bin timing (`run-ladies-sinbin-timing-probe.mjs`, LF-2 / LF-2T): the live player picker's SIN BIN / RED status, read through the UI with the browser clock driven by Playwright, at the moments LGFA Rule 327 fixes — a Yellow at 27:00 of a 30-minute half carrying 7:00 into the second half (through a reload, a 10-minute pause and a closed tab), first-half stoppage time (half ended 32:00 → 5:00 left), 25-minute halves (5-minute sin bin, within a half and across half-time), an older save with no recorded half end (estimated from the half length, never stored as recorded), second Yellows before and after the sin bin ends, undo, and a saved match viewed in Review with storage unchanged (≥ `ladiesSinBinTimingChecksMin` checks) | any check not passing |
 
 Constructed tests are kept apart from capture: apart from the live part of the camogie sideline
 probe, they are the only places a match is loaded into storage rather than entered through the UI.
@@ -68,8 +68,9 @@ count; the companion checks are kept and pass with the corrected "45" label. Cam
 its historical "65" code for the 45: the stored-event check (verify-events.mjs) and the engine check
 `stored-code|F|…` fail if a camogie 45 event is ever stored as "45".
 
-**Exact rows and values.** The open Phase B findings (LF-1, LF-2, CF-1, CF-2, XS-1) and BL-L1
-(match D's two lost-restart players) explain results one row at a time: each selector states the exact surface, page, scope,
+**Exact rows and values.** The Phase B findings (LF-1, LF-2, CF-1, CF-2, XS-1 — all repaired in
+Phase C, their entries removed) and BL-L1 (match D's two lost-restart players, still registered)
+explain results one row at a time: each selector states the exact surface, page, scope,
 statistic, team, status, expected value, actual value and note of a UI/PDF row, or the exact item and
 detail of a capture-option, Review-probe or not-entered result. A further difference in the same
 statistic (another value, another team, another page) matches no selector and stays UNCLASSIFIED.
@@ -135,7 +136,8 @@ while CF-2's five sideline events are still missing: each must also appear as ne
 failures in match F in both laboratories (P9, a report-only defect, in the browser laboratory;
 never absorbed into CF-2), and P5 — which changes
 statistics CF-2 already explains — must turn at least one CF-2 row into an UNCLASSIFIED one. P10
-changes red-card figures LF-2 already explains: at least one LF-2 row must become UNCLASSIFIED.
+changes the red-card figures LF-2 explained until C3 repaired it: those rows now pass, so the plant must
+turn them into UNCLASSIFIED failures (the "Red cards" rows).
 P11 changes the camogie 45 figures behind CF-1's rows: the "value under the label shown" checks
 must report it as UNCLASSIFIED. For every one of these plants, no open finding (CF-2, LF-2, CF-1)
 may explain any engine check or browser row that it did not explain before the plant. P12 does the
@@ -145,8 +147,11 @@ R1–R5 re-introduce the defects repaired in C1 (CF-1 wording, CF-1's stored "65
 LF-1 tile and the LF-1 Review Edit); their register entries are gone, so each must come back as new
 UNCLASSIFIED failures in its own sport only. R6–R9 do the same for CF-2 (repaired in C2): no camogie
 2PT family, sideline scores not counted as placed balls, Review Edit refusing a sideline
-two-pointer, and no Quick Review "Sideline 2PT" row. Failures in constructed tests (the camogie sideline
-probe, the hurling Review Edit probe, the legacy import) and aborted runs count towards detection
+two-pointer, and no Quick Review "Sideline 2PT" row. R10–R14 do the same for LF-2 / LF-2T (repaired
+in C3): a separate Ladies Football Sin Bin card offered again, counts that read the recorded cards only,
+a Red after a second Yellow counted as a second dismissal, a first-half sin bin active for the whole
+second half, and the recorded first-half end ignored. Failures in constructed tests (the camogie sideline
+probe, the Ladies Football sin-bin timing probe, the hurling Review Edit probe, the legacy import) and aborted runs count towards detection
 in the sport they exercise. Every plant is reverted and the clone's results must return
 to the baseline. Every laboratory run inside the tool reads only a report it has just written: the
 engine and browser reports are deleted before each run and must be re-created, and be newer than
@@ -159,6 +164,9 @@ comparators or the rules table.
 
 - Match D's two lost-restart players (D-005, D-029) cannot be entered live; the run tags them with
   no player and the register records the expected differences (engine path covers them).
+- The live setup screen offers 25, 30, 35 and 40-minute halves, so the 3-minute sin bin (halves of
+  15 minutes or less, Rule 327) cannot be reached through the live UI; the engine probes and unit
+  tests cover it.
 - Golden Match F's 5 sideline events are entered and verified like every other event since CF-2
   was repaired (C2). The direct / downstream mechanism (`blockedCapture`, reduced reference) stays
   for any future event the app cannot record; no register entry uses it now.

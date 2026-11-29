@@ -66,7 +66,7 @@ export const PROTECTED = [
   // Browser laboratory: the comparators that turn ledgers into expected UI/PDF text, the runner and
   // probes that compute pass/fail, the run's pass rules, the known-findings register, the coverage
   // minimums and the expected PDF page counts.
-  /^lab\/event-stats\/scripts\/(verify-events|compare|compare-legacy|run-match|ui-driver|run-legacy-import|run-edit-probe|run-cross-sport|run-camogie-sideline-probe)\.mjs$/,
+  /^lab\/event-stats\/scripts\/(verify-events|compare|compare-legacy|run-match|ui-driver|run-legacy-import|run-edit-probe|run-cross-sport|run-camogie-sideline-probe|run-ladies-sinbin-timing-probe)\.mjs$/,
   /^lab\/event-stats\/persistence\/(probe-p0|probe-sp|probe-final|ui-driver)\.mjs$/,
   /^lab\/event-stats\/tools\/run-browser-lab\.mjs$/,
   /^lab\/event-stats\/browser\//,
