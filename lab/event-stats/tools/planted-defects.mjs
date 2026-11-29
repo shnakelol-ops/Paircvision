@@ -56,7 +56,7 @@ const PLANTS = [
   { id: "P6", sport: "camogie", what: "camogie PDFs say Kickout instead of Puckout",
     file: "src/stats/reviewPdfExport.ts", find: `function koLabel(sport: PitchSport): string {\n  return isPuck(sport) ? "Puckout" : "Kickout";`, replace: `function koLabel(sport: PitchSport): string {\n  return isPuck(sport) && sport !== "camogie" ? "Puckout" : "Kickout";`, browser: ["C", "F"], engineBlind: true, noCrossSport: true },
   { id: "P7", sport: "camogie", what: "camogie Turnover family no longer offers the Tackle tile (unrelated capture defect, not in the rules probes)",
-    file: "src/pro-tagger/pro-tagger-families.ts", find: `  if (family.id !== "DISCIPLINE") return family.tiles;`, replace: `  if (sport === "camogie" && family.id === "TURNOVER") return family.tiles.filter((t) => t.label !== "Tackle");\n  if (family.id !== "DISCIPLINE") return family.tiles;`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" } },
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `  if (family.id !== "DISCIPLINE") return offered;`, replace: `  if (sport === "camogie" && family.id === "TURNOVER") return offered.filter((t) => t.label !== "Tackle");\n  if (family.id !== "DISCIPLINE") return offered;`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" } },
   { id: "P8", sport: "camogie", what: "camogie puck-out owner taken from the tapped side (unrelated statistical defect)",
     file: "src/pro-tagger/pro-tagger-families.ts", find: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport));`, replace: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport)).map((f) => (sport === "camogie" && f.id === "RESTART" ? { ...f, ownerImplicitFromTappedSide: true } : f));`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" } },
   { id: "P9", sport: "camogie", what: "camogie saved-match reports leave out turnovers won (unrelated statistical defect, reports only)",
@@ -67,6 +67,18 @@ const PLANTS = [
     file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "camogie" ? m.events.filter((e) => e.kind !== "FORTY_FIVE_WON") : m.events),`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-1", match: "F" }, mustSurface: "value under the label shown", engineBlind: true },
   { id: "P12", sport: "hurling", what: "hurling saved-match reports credit every event without a player to that team's #1 (Player Breakdown rows BL-L1 already explains)",
     file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "hurling" ? m.events.map((e) => { if (e.playerId) return e; const sq = e.teamSide === "FOR" ? m.homeSquad : m.awaySquad; const p1 = sq.players.find((x) => x.number === 1); return p1 ? { ...e, playerId: p1.id, playerName: p1.name, playerNumber: 1, squadId: sq.id } : e; }) : m.events),`, browser: ["D"], noCrossSport: true, notAbsorbed: { finding: "BL-L1", match: "D" }, registeredStat: true, engineBlind: true },
+  // Re-introductions of the defects repaired in C1 (CF-1, XS-1, LF-1). Their register entries are
+  // gone, so each must come back as new UNCLASSIFIED failures in its own sport only.
+  { id: "R1", sport: "camogie", what: "CF-1 re-introduced: camogie shows the end-line free as \"65\" again",
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `  altLabel: "65",\n  altForSports: ["hurling"],\n};`, replace: `  altLabel: "65",\n  altForSports: ["hurling", "camogie"],\n};`, browser: ["F"] },
+  { id: "R2", sport: "camogie", what: "CF-1 stored code broken: camogie 45 events stored as \"45\" instead of the historical \"65\"",
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `  return sport === "camogie" && displayLabel === "45" ? "65" : displayLabel;`, replace: `  return displayLabel;`, browser: ["F"], noCrossSport: true },
+  { id: "R3", sport: "camogie", what: "XS-1 re-introduced: camogie Goal offers a Mark source again",
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `      { label: "Mark", hideForSports: ["camogie"] },\n      FORTY_FIVE_TILE,\n    ],\n    hasMinus: true,\n  },\n  {\n    id: "POINT",`, replace: `      { label: "Mark" },\n      FORTY_FIVE_TILE,\n    ],\n    hasMinus: true,\n  },\n  {\n    id: "POINT",`, browser: [] },
+  { id: "R4", sport: "ladies_football", what: "LF-1 re-introduced: Ladies Football 2PT family offers a Penalty tile again",
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `      { label: "Penalty", hideForSports: ["ladies_football"] },`, replace: `      { label: "Penalty" },`, browser: [] },
+  { id: "R5", sport: "ladies_football", what: "LF-1 re-introduced: Ladies Football Review Edit offers a penalty two-pointer again",
+    file: "src/pro-tagger/pro-tagger-review-edit.ts", find: `  sport === "ladies_football" && hasTag(e, "PENALTY");`, replace: `  false && sport === "ladies_football" && hasTag(e, "PENALTY");`, browser: ["E"], noCrossSport: true },
 ].filter((p) => !ONLY || ONLY.includes(p.id));
 
 const sh = (cmd, argv, opts = {}) => spawnSync(cmd, argv, { cwd: CLONE, encoding: "utf8", maxBuffer: 1 << 28, ...opts });

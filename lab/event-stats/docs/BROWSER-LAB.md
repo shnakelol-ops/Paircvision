@@ -140,7 +140,10 @@ P11 changes the camogie 45 figures behind CF-1's rows: the "value under the labe
 must report it as UNCLASSIFIED. For every one of these plants, no open finding (CF-2, LF-2, CF-1)
 may explain any engine check or browser row that it did not explain before the plant. P12 does the
 same for BL-L1, the non-blocking match D entry: it changes match D's #1 Player Breakdown rows,
-which BL-L1 explains only at their exact known values, so they must become UNCLASSIFIED. Every plant is reverted and the clone's results must return
+which BL-L1 explains only at their exact known values, so they must become UNCLASSIFIED.
+R1–R5 re-introduce the defects repaired in C1 (CF-1 wording, CF-1's stored "65" code, XS-1, the
+LF-1 tile and the LF-1 Review Edit); their register entries are gone, so each must come back as new
+UNCLASSIFIED failures in its own sport only. Every plant is reverted and the clone's results must return
 to the baseline. Every laboratory run inside the tool reads only a report it has just written: the
 engine and browser reports are deleted before each run and must be re-created, and be newer than
 the run's start, or the plant fails (no earlier report is ever reused). The browser laboratory

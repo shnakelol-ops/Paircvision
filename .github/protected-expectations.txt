@@ -58,7 +58,7 @@ f096baf1397a44162bfc0a08568343d124de8e9fdb6c66b400c87626b529e765  lab/event-stat
 fe9fac8031a6260c507e39186085277507266d109169cbabb460b09d5c03fe41  lab/event-stats/scripts/ui-driver.mjs
 ba660208c66adaf76b836f6f40bddb0ad94b9aac4c97bb4a7ed19abb9620d493  lab/event-stats/scripts/verify-events.mjs
 871af812654d59f2b1b079799b667bf01b7e88a28a4e8b2338b9835b123e74bd  lab/event-stats/tools/check-lab-types.mjs
-a643bab0f0da0267ee3b892eef496983a317cad611fb0521d17381c9af24dd82  lab/event-stats/tools/planted-defects.mjs
+d79a3198b53e055460c3e8706b9769bb5f7841f586306842ef76a78a0aad5884  lab/event-stats/tools/planted-defects.mjs
 2ade72b443a619d0335fa3dfa3e7123621812e3d58a4cf52a9019538b093e672  lab/event-stats/tools/reproduce.mjs
 778cc85f326fa4e91ed33802b97ff50481f6fbf4f9f9ec65795154a6b3bc5483  lab/event-stats/tools/run-browser-lab.mjs
 8e171800c31fa5acb486da91625714845320275ed2a6d68ef8053d194e0d03b4  lab/event-stats/tools/verify-lab-run.mjs
