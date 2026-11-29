@@ -60,7 +60,7 @@ f13a038ac092693b62f4e5cc36cc66f67b0331e105e513e5d09f404ebb364159  lab/event-stat
 6190dcf2ed0e56fb110d5ce7cb495f7f8d167db504c2fe87a2784985cae6dbdc  lab/event-stats/scripts/ui-driver.mjs
 ba660208c66adaf76b836f6f40bddb0ad94b9aac4c97bb4a7ed19abb9620d493  lab/event-stats/scripts/verify-events.mjs
 871af812654d59f2b1b079799b667bf01b7e88a28a4e8b2338b9835b123e74bd  lab/event-stats/tools/check-lab-types.mjs
-95316bf99c90bc59f98eebe8d061e9865bc7862baa91f5f3fdb3d6242d9805e9  lab/event-stats/tools/planted-defects.mjs
+563974b2a76fa97953945f5effaf23976a31c15149132a6e06baf8fe9efa2931  lab/event-stats/tools/planted-defects.mjs
 2ade72b443a619d0335fa3dfa3e7123621812e3d58a4cf52a9019538b093e672  lab/event-stats/tools/reproduce.mjs
 8a957d7f4e14c4e9b4b7f78b019b348033b3c5ac5f1a05b07a0f22f799a6443d  lab/event-stats/tools/run-browser-lab.mjs
 8e171800c31fa5acb486da91625714845320275ed2a6d68ef8053d194e0d03b4  lab/event-stats/tools/verify-lab-run.mjs

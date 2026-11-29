@@ -158,6 +158,7 @@ function sportOf(x) {
   if (m) return SPORT_OF_MATCH[m[1]];
   if (/camogie/i.test(text)) return "camogie";
   if (/hurling/i.test(text)) return "hurling";
+  if (/ladies/i.test(text)) return "ladies_football";
   if (/legacy/i.test(text)) return "football";
   return x.area;
 }
