@@ -1730,6 +1730,8 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
                       ["Goals",          forCts.goals,        oppCts.goals],
                       ["Points",         forCts.points,       oppCts.points],
                       ...(!isHurlingOrCamogie ? [["2PT", forCts.twoPointers, oppCts.twoPointers] as [string, number, number]] : []),
+                      // Camogie: the direct sideline two-pointer (Part 2 Rule 15.4), shown at zero too (CF-2).
+                      ...(session.sport === "camogie" ? [["Sideline 2PT", forCts.twoPointers, oppCts.twoPointers] as [string, number, number]] : []),
                       ["Shots",          forCts.shots,        oppCts.shots],
                       ["Wides",          forCts.wides,        oppCts.wides],
                       ["Turnover Won",   forCts.turnoverWon,  oppCts.turnoverWon],

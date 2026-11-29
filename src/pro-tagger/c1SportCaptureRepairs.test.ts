@@ -88,8 +88,10 @@ describe("CF-1 — camogie end-line free is shown as 45", () => {
 
 describe("XS-1 — camogie capture offers no Mark source", () => {
   it("camogie Goal, Point and Wide offer no Mark tile", () => {
-    for (const id of ["GOAL", "POINT", "WIDE"] as const) {
-      expect(tileLabels(id, "camogie")).toEqual(["Play", "Free", "Penalty", "45"]);
+    // Point and Wide also offer the Sideline source (CF-2).
+    expect(tileLabels("GOAL", "camogie")).toEqual(["Play", "Free", "Penalty", "45"]);
+    for (const id of ["POINT", "WIDE"] as const) {
+      expect(tileLabels(id, "camogie")).toEqual(["Play", "Free", "Penalty", "45", "Sideline"]);
     }
   });
 

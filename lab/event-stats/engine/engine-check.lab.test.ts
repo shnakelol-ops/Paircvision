@@ -69,7 +69,7 @@ function classify(key: string, expected: unknown, actual: unknown): { category: 
   USED_CLASSIFICATIONS.add(key);
   return c;
 }
-const SPORT_RULES = readJson("rules/sport-rules.json").sports as Record<string, { captureProbes?: { family: string; familyLabel: string; present: string[]; absent: string[]; rule: string }[] }>;
+const SPORT_RULES = readJson("rules/sport-rules.json").sports as Record<string, { captureProbes?: { family: string; familyLabel: string; present: string[]; absent: string[]; rule: string }[]; wording?: { forbidden: { id: string; pattern: string; flags?: string; why: string; where?: string }[] } }>;
 /** Laboratory sport → the app's sport. */
 const APP_SPORT: Record<Fixture["sport"], ProTaggerSport> = { football: "gaelic", hurling: "hurling", ladies_football: "ladies_football", camogie: "camogie" };
 
@@ -308,8 +308,16 @@ function compare(fx: Fixture, ledgerName: string, events: readonly LoggedMatchEv
   add("FULL", "-", "intelligence prompts produced", true, prompts.length > 0);
   add("FULL", "-", "every prompt names a team (CLAUDE.md attribution rule)", [], prompts.filter((p) => !p.text.includes(home) && !p.text.includes(away)).map((p) => p.text));
   add("FULL", "-", "every prompt states a number", [], prompts.filter((p) => !/\d/.test(p.text)).map((p) => p.text));
-  if (fx.sport === "hurling" || fx.sport === "camogie") {
+  if (fx.sport === "hurling") {
     add("FULL", "-", `${fx.sport} prompts: no kickout / 2-pointer wording`, [], prompts.filter((p) => /kick-?out|2-?point|two-?point/i.test(p.text)).map((p) => p.text));
+  }
+  if (fx.sport === "camogie") {
+    // Camogie has a two-point score — the direct sideline puck (Part 2 Rule 15.4; CF-2) — so its
+    // prompts are held to the rules table's camogie wording (rules/sport-rules.json, the same list
+    // the browser laboratory applies to every camogie page): no kick-out / "kick" wording, no
+    // football two-point arc analysis, no "65", no sin bin.
+    const forbidden = (SPORT_RULES.camogie.wording?.forbidden ?? []).filter((w) => w.where !== "capture").map((w) => new RegExp(w.pattern, w.flags));
+    add("FULL", "-", "camogie prompts: no kickout wording and no wording the camogie rules forbid", [], prompts.filter((p) => /kick-?out/i.test(p.text) || forbidden.some((re) => re.test(p.text))).map((p) => p.text));
   }
   // Coverage of the "net restart disadvantage" sentence (the only one using the singular restart
   // term): wherever the REFERENCE shows the home team's restart conversion trailing its restart-loss

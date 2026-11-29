@@ -43,8 +43,8 @@ const SPORT_OF_MATCH = { A: "football", B: "football", C: "hurling", D: "hurling
 /** Each plant: one exact replacement in the app (must occur once), the sport it must affect, and
  *  the browser scope (matches) it is checked over in addition to the engine laboratory. */
 const PLANTS = [
-  { id: "P1", sport: "camogie", what: "camogie offers the football 2PT family",
-    file: "src/pro-tagger/pro-tagger-families.ts", find: `    hideForSports: ["hurling", "camogie"],\n    hasMinus: true,\n  },\n  {\n    // Non-scoring`, replace: `    hideForSports: ["hurling"],\n    hasMinus: true,\n  },\n  {\n    // Non-scoring`, browser: [] },
+  { id: "P1", sport: "camogie", what: "camogie 2PT family offers a football source (Play) — only the sideline puck can score two",
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `      { label: "Play", hideForSports: ["camogie"] },`, replace: `      { label: "Play" },`, browser: [] },
   { id: "P2", sport: "camogie", what: "camogie offers a Sin Bin discipline option",
     file: "src/pro-tagger/pro-tagger-discipline.ts", find: `  if (sport === "gaelic" || sport === "ladies_football") {\n    return ["YELLOW_CARD", "SIN_BIN", "RED_CARD"];`, replace: `  if (sport === "gaelic" || sport === "ladies_football" || sport === "camogie") {\n    return ["YELLOW_CARD", "SIN_BIN", "RED_CARD"];`, browser: [] },
   { id: "P3", sport: "ladies_football", what: "Ladies Football live screen says P/O (puck-out) instead of K/O",
@@ -52,7 +52,7 @@ const PLANTS = [
   { id: "P4", sport: "ladies_football", what: "Ladies Football kickout owner taken from the tapped side (restart misclassification)",
     file: "src/pro-tagger/pro-tagger-families.ts", find: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport));`, replace: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport)).map((f) => (sport === "ladies_football" && f.id === "RESTART" ? { ...f, ownerImplicitFromTappedSide: true } : f));`, browser: [] },
   { id: "P5", sport: "camogie", what: "camogie Goal tiles record a 1-point score (goal value)",
-    file: "src/pro-tagger/pro-tagger-families.ts", find: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport));`, replace: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport)).map((f) => (sport === "camogie" && f.id === "GOAL" ? { ...f, id: "POINT" as typeof f.id } : f));`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" }, registeredStat: true },
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport));`, replace: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport)).map((f) => (sport === "camogie" && f.id === "GOAL" ? { ...f, id: "POINT" as typeof f.id } : f));`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" } },
   { id: "P6", sport: "camogie", what: "camogie PDFs say Kickout instead of Puckout",
     file: "src/stats/reviewPdfExport.ts", find: `function koLabel(sport: PitchSport): string {\n  return isPuck(sport) ? "Puckout" : "Kickout";`, replace: `function koLabel(sport: PitchSport): string {\n  return isPuck(sport) && sport !== "camogie" ? "Puckout" : "Kickout";`, browser: ["C", "F"], engineBlind: true, noCrossSport: true },
   { id: "P7", sport: "camogie", what: "camogie Turnover family no longer offers the Tackle tile (unrelated capture defect, not in the rules probes)",
@@ -76,9 +76,18 @@ const PLANTS = [
   { id: "R3", sport: "camogie", what: "XS-1 re-introduced: camogie Goal offers a Mark source again",
     file: "src/pro-tagger/pro-tagger-families.ts", find: `      { label: "Mark", hideForSports: ["camogie"] },\n      FORTY_FIVE_TILE,\n    ],\n    hasMinus: true,\n  },\n  {\n    id: "POINT",`, replace: `      { label: "Mark" },\n      FORTY_FIVE_TILE,\n    ],\n    hasMinus: true,\n  },\n  {\n    id: "POINT",`, browser: [] },
   { id: "R4", sport: "ladies_football", what: "LF-1 re-introduced: Ladies Football 2PT family offers a Penalty tile again",
-    file: "src/pro-tagger/pro-tagger-families.ts", find: `      { label: "Penalty", hideForSports: ["ladies_football"] },`, replace: `      { label: "Penalty" },`, browser: [] },
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `      { label: "Penalty", hideForSports: ["ladies_football", "camogie"] },`, replace: `      { label: "Penalty", hideForSports: ["camogie"] },`, browser: [] },
   { id: "R5", sport: "ladies_football", what: "LF-1 re-introduced: Ladies Football Review Edit offers a penalty two-pointer again",
     file: "src/pro-tagger/pro-tagger-review-edit.ts", find: `  sport === "ladies_football" && hasTag(e, "PENALTY");`, replace: `  false && sport === "ladies_football" && hasTag(e, "PENALTY");`, browser: ["E"], noCrossSport: true },
+  // Re-introductions of CF-2 (repaired in C2): camogie sideline scoring.
+  { id: "R6", sport: "camogie", what: "CF-2 re-introduced: camogie offers no 2PT family (the sideline two-pointer cannot be recorded)",
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `    hideForSports: ["hurling"],\n    hasMinus: true,\n  },\n  {\n    // Non-scoring`, replace: `    hideForSports: ["hurling", "camogie"],\n    hasMinus: true,\n  },\n  {\n    // Non-scoring`, browser: ["F"] },
+  { id: "R7", sport: "camogie", what: "CF-2 broken: a sideline score is not counted as a placed ball",
+    file: "src/stats/ledger/scoreLedger.ts", find: `  return src === "FREE" || src === "45" || src === "PENALTY" || src === "MARK" || src === "SIDELINE";`, replace: `  return src === "FREE" || src === "45" || src === "PENALTY" || src === "MARK";`, browser: ["F"], noCrossSport: true },
+  { id: "R8", sport: "camogie", what: "CF-2 broken: Review Edit refuses to make a sideline score a sideline two-pointer",
+    file: "src/pro-tagger/pro-tagger-review-edit.ts", find: `  sport === "camogie" && !hasTag(e, "SIDELINE");`, replace: `  sport === "camogie";`, browser: ["F"], noCrossSport: true, engineBlind: true },
+  { id: "R9", sport: "camogie", what: "CF-2 broken: the Quick Review has no Sideline 2PT row",
+    file: "src/pro-tagger/ProTaggerLiveScreen.tsx", find: `                      ...(session.sport === "camogie" ? [["Sideline 2PT", forCts.twoPointers, oppCts.twoPointers] as [string, number, number]] : []),`, replace: `                      ...([] as [string, number, number][]),`, browser: ["F"], noCrossSport: true, engineBlind: true },
 ].filter((p) => !ONLY || ONLY.includes(p.id));
 
 const sh = (cmd, argv, opts = {}) => spawnSync(cmd, argv, { cwd: CLONE, encoding: "utf8", maxBuffer: 1 << 28, ...opts });
@@ -127,6 +136,18 @@ function unserve() { if (server) { server.kill("SIGTERM"); server = null; } }
 /** Browser signals: results the registers do not explain (coverage/scope rows aside), by sport;
  *  and (lastBrowserByFinding) the failing results each watched register entry explains. */
 let lastBrowserByFinding = {};
+/** The sport a browser result belongs to: its match, its cross-sport sport, or — for constructed
+ *  tests and aborted runs — the sport the test exercises (a failure there is never ignored). */
+function sportOf(x) {
+  if (x.area === "Cross-sport") return x.item.split(" ")[0];
+  const text = `${x.area}: ${x.item}`;
+  const m = text.match(/Match ([A-F])\b/);
+  if (m) return SPORT_OF_MATCH[m[1]];
+  if (/camogie/i.test(text)) return "camogie";
+  if (/hurling/i.test(text)) return "hurling";
+  if (/legacy/i.test(text)) return "football";
+  return x.area;
+}
 function browser(matches, crossSport) {
   const path = join(LAB, "out/browser-report.json"), started = Date.now();
   rmSync(path, { force: true });
@@ -135,10 +156,8 @@ function browser(matches, crossSport) {
   runCount++;
   lastBrowserByFinding = Object.fromEntries(FINDING_IDS.map((id) => [id, r.results.filter((x) => x.status === "FAIL" && hasFinding(x.classification, id)).map((x) => `${x.area}: ${x.item}`)]));
   const per = {};
-  for (const x of r.results.filter((x) => x.classification === "UNCLASSIFIED" && !/^coverage — /.test(x.item) && x.area !== "Constructed")) {
-    // A match run that aborts ("Run: Match F: …") belongs to that match's sport.
-    const runOf = x.area === "Run" ? x.item.match(/^Match ([A-F]):/)?.[1] : null;
-    const sport = x.area === "Cross-sport" ? x.item.split(" ")[0] : SPORT_OF_MATCH[runOf ?? x.area.replace(/^Match /, "")] ?? x.area;
+  for (const x of r.results.filter((x) => x.classification === "UNCLASSIFIED" && !/^coverage — /.test(x.item))) {
+    const sport = sportOf(x);
     (per[sport] ??= []).push(`${x.area}: ${x.item}`);
   }
   return per;

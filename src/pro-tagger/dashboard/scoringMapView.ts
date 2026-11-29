@@ -246,7 +246,10 @@ export function buildScoringMapView(source: MatchMapSource, side: MapTeamSide, s
       goals: block.goals,
       onePointScores: block.points - 2 * twoPointScores,
       twoPointScores,
-      twoPointApplicable: getFamiliesForSport(source.sport).some((f) => f.id === "TWO_POINT"),
+      // The 40 m arc two-pointer (football codes). Camogie's sideline two-pointer
+      // (CF-2) is shown on the Scoring Map only when one was scored
+      // (twoPointScores > 0); the approved map design is unchanged.
+      twoPointApplicable: (source.sport === "gaelic" || source.sport === "ladies_football") && getFamiliesForSport(source.sport).some((f) => f.id === "TWO_POINT"),
       pointsValue: block.points,
       totalValue: block.scoreTotal,
     },

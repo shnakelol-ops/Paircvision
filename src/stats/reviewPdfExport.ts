@@ -1081,6 +1081,9 @@ function drawSummaryStatsTable(
           { label: "Goals",          value: String(st.goals) },
           { label: "Points",         value: String(st.points) },
           ...(showTwoPointers ? [{ label: "2-Pointers", value: String(st.twoPointers) }] : []),
+          // Camogie's only two-point score is the direct sideline puck (Part 2
+          // Rule 15.4) — always shown, at zero too (finding CF-2).
+          ...(sport === "camogie" ? [{ label: "Sideline 2-pointers", value: String(st.twoPointers) }] : []),
           { label: "Total Score",    value: String(st.scoreTotal) },
           { label: "Shots",          value: String(st.shots) },
           { label: "Wides",          value: String(st.wides) },
@@ -5226,7 +5229,7 @@ export function makeOppositionFactsPage(
     cy = oppDrawMetricRow(ctx, L_COL_X, cy, L_COL_W, "1st Half", fmtScore(oppScore1H), "#f8fafc", false, OPP_TYPE_READABLE);
     cy = oppDrawMetricRow(ctx, L_COL_X, cy, L_COL_W, "2nd Half", fmtScore(oppScore2H), "#f8fafc", true, OPP_TYPE_READABLE);
     cy = oppDrawMetricRow(ctx, L_COL_X, cy, L_COL_W, "Goals", String(oppScore.goals), "#f8fafc", false, OPP_TYPE_READABLE);
-    cy = oppDrawMetricRow(ctx, L_COL_X, cy, L_COL_W, isPuck(sport) ? "Points (incl. frees)" : "Points (incl. frees & 2-pointers)", String(oppScore.points), "#f8fafc", true, OPP_TYPE_READABLE);
+    cy = oppDrawMetricRow(ctx, L_COL_X, cy, L_COL_W, sport === "camogie" ? "Points (incl. frees & sideline 2-pointers)" : isPuck(sport) ? "Points (incl. frees)" : "Points (incl. frees & 2-pointers)", String(oppScore.points), "#f8fafc", true, OPP_TYPE_READABLE);
     cy = oppDrawMetricRow(ctx, L_COL_X, cy, L_COL_W, "Score Conversion", oppShotsAll > 0 ? `${oppScoreConversion}%` : "—", "#f8fafc", false, OPP_TYPE_READABLE);
     oppDrawMetricRow(ctx, L_COL_X, cy, L_COL_W, "Score zone (avg position)", scoreZoneLabel, "#94a3b8", true, OPP_TYPE_READABLE);
   }
@@ -6394,13 +6397,17 @@ export function makeShotEfficiencyPage(
     freeConvPct:  number;
   };
 
-  const SRC_KEYS: readonly SrcKey[] = ["PLAY", "FREE", "MARK", "45", "PENALTY", "UNKNOWN"];
+  // The sideline puck is a scoring source in camogie only (finding CF-2).
+  const SRC_KEYS: readonly SrcKey[] = sport === "camogie"
+    ? ["PLAY", "FREE", "MARK", "45", "PENALTY", "SIDELINE", "UNKNOWN"]
+    : ["PLAY", "FREE", "MARK", "45", "PENALTY", "UNKNOWN"];
   const SRC_LABELS: Record<SrcKey, string> = {
     PLAY:    "Open Play",
     FREE:    "Free",
     MARK:    "Mark",
     "45":    fortyFiveLabel(sport),
     PENALTY: "Penalty",
+    SIDELINE: "Sideline",
     UNKNOWN: "Unclassified",
   };
 
@@ -11967,7 +11974,15 @@ export function makeOurShotProfilePage(
     facts.push(`${truncTeam(homeTeam, 12)}: ${parts.join(" · ")}`);
     colors.push("#818cf8");
   }
-  if (scoreHot && facts.length < 3) {
+  // Camogie: direct sideline two-pointers (Part 2 Rule 15.4), when any (finding CF-2).
+  const forSideline2 = sport === "camogie" ? forScoreEvts.filter((e) => e.kind === "TWO_POINTER").length : 0;
+  if (forSideline2 > 0) {
+    facts.push(`${truncTeam(homeTeam, 12)}: ${forSideline2} sideline 2-pointer${forSideline2 !== 1 ? "s" : ""}`);
+    colors.push("#fbbf24");
+  }
+  // The strip splits its width equally: with the camogie sideline fact the best-zone fact gives way,
+  // so the placed-ball fact is never truncated. Other sports never have a third fact here.
+  if (scoreHot && facts.length < (forSideline2 > 0 ? 2 : 3)) {
     facts.push(`${truncTeam(homeTeam, 12)} best zone: ${scoreHot.label} (${scoreHot.count})`);
     colors.push("#34d399");
   }
@@ -12087,7 +12102,14 @@ export function makeOppShotProfilePage(
     facts.push(`${truncTeam(awayTeam, 12)}: ${parts.join(" · ")}`);
     colors.push("#f472b6");
   }
-  if (oppScoreHot && facts.length < 3) {
+  // Camogie: direct sideline two-pointers (Part 2 Rule 15.4), when any (finding CF-2).
+  const oppSideline2 = sport === "camogie" ? oppScoreEvts.filter((e) => e.kind === "TWO_POINTER").length : 0;
+  if (oppSideline2 > 0) {
+    facts.push(`${truncTeam(awayTeam, 12)}: ${oppSideline2} sideline 2-pointer${oppSideline2 !== 1 ? "s" : ""}`);
+    colors.push("#fbbf24");
+  }
+  // As on Our Shot Profile: with the camogie sideline fact the best-zone fact gives way.
+  if (oppScoreHot && facts.length < (oppSideline2 > 0 ? 2 : 3)) {
     facts.push(`${truncTeam(awayTeam, 12)} best scoring zone: ${oppScoreHot.label} (${oppScoreHot.count})`);
     colors.push("#ef4444");
   }

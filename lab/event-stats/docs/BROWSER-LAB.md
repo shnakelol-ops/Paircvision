@@ -34,10 +34,10 @@ Output (gitignored): `out/browser-report.{json,md}`, `results/`, `runs/<match>/{
 | Offline reliability | match A again, **entirely offline** (key `A-offline`): the runner starts its own `vite preview` of the production build (port 5299), installs the app online (service worker active, page controlled after a reload, precache populated), then **stops the server** (checked: it no longer answers) and takes the browser offline. Event Stats is opened offline; all 134 events are captured; the app is closed and reopened offline mid first half and reloaded offline mid second half (`browser/offline-plan.json`; stored events must be byte-identical before and after, the clock must resume); HT, FT, Save & Finish; reopened from Saved Matches; HT Snapshot, FT Snapshot and Full Review exported offline (live and reopened). Everything is then judged exactly like match A: stored events vs the fixture, every UI and PDF figure vs the independent ledger, the full PDF set. No network response may come from the app's origin while offline. Negative control: the same app, loaded online with service workers blocked, must fail to open offline | any rule not met, any missing result or PDF |
 | Persistence | `persistence/probe-p0.mjs` (T1–T10: kill after event/undo/HT/FT, rapid taps, background, reload), `probe-sp.mjs` (21st match, unreadable stores, malformed record, storage full), `probe-final.mjs` (save/finish with a failing archive copy, storage full → backup → delete → recovery, leave guard) | any scenario not meeting its pass rule in `tools/run-browser-lab.mjs` |
 | Cross-sport switching | `scripts/run-cross-sport.mjs`: each of the four sports created first in a fresh profile (baseline), then all four created back to back in ONE profile (order football → camogie → Ladies → hurling → camogie → football → Ladies → hurling). Each switched match must show exactly its fresh-profile families, tiles and restart term (K/O or P/O), keep every earlier match, be stored as the chosen sport, and meet the sport's rules (restart term, live-screen wording, capture probes) | any carry-over, any rule not met (≥ `crossSportChecksMin` checks) |
-| Constructed tests | legacy-format import of match A through Options → Import (`run-legacy-import.mjs`, `compare-legacy.mjs`); hurling Review Edit on a copy of match C (`run-edit-probe.mjs`) | any check not passing |
+| Constructed tests | legacy-format import of match A through Options → Import (`run-legacy-import.mjs`, `compare-legacy.mjs`); hurling Review Edit on a copy of match C (`run-edit-probe.mjs`); camogie sideline scoring (`run-camogie-sideline-probe.mjs`, CF-2): live capture of sideline events in a new camogie match (stored at once as one event, undo, storage failure and recovery, reload, close + resume) and, on a copy of match F, Review Edit of a sideline point to a sideline two-pointer (+1 point), deletion of a sideline wide, and a JSON backup exported and imported into a fresh profile with every event identical — expectations worked out by hand from Part 2 Rules 11.3 and 15.4 (≥ `camogieSidelineChecksMin` checks) | any check not passing |
 
-Constructed tests are kept apart from capture: they are the only places a match is loaded into
-storage rather than entered through the UI.
+Constructed tests are kept apart from capture: apart from the live part of the camogie sideline
+probe, they are the only places a match is loaded into storage rather than entered through the UI.
 
 ## Results, classification and the register
 
@@ -122,7 +122,7 @@ Workflow `.github/workflows/browser-lab.yml`, job **Event Stats laboratory (brow
 
 `node lab/event-stats/tools/planted-defects.mjs <disposable clone>` plants, one at a time in a
 clone (it refuses the working repository), twelve sport-specific application defects — camogie 2PT
-family offered (P1), camogie Sin Bin offered (P2), Ladies Football "P/O" wording (P3), Ladies
+family offering a football source (P1), camogie Sin Bin offered (P2), Ladies Football "P/O" wording (P3), Ladies
 Football kickout owner taken from the tapped side (P4), camogie goals recorded as 1-point scores
 (P5), camogie PDFs saying "Kickout" (P6), camogie Turnover without its Tackle tile (P7), camogie
 puck-out owner taken from the tapped side (P8), camogie saved-match reports without turnovers
@@ -143,7 +143,11 @@ same for BL-L1, the non-blocking match D entry: it changes match D's #1 Player B
 which BL-L1 explains only at their exact known values, so they must become UNCLASSIFIED.
 R1–R5 re-introduce the defects repaired in C1 (CF-1 wording, CF-1's stored "65" code, XS-1, the
 LF-1 tile and the LF-1 Review Edit); their register entries are gone, so each must come back as new
-UNCLASSIFIED failures in its own sport only. Every plant is reverted and the clone's results must return
+UNCLASSIFIED failures in its own sport only. R6–R9 do the same for CF-2 (repaired in C2): no camogie
+2PT family, sideline scores not counted as placed balls, Review Edit refusing a sideline
+two-pointer, and no Quick Review "Sideline 2PT" row. Failures in constructed tests (the camogie sideline
+probe, the hurling Review Edit probe, the legacy import) and aborted runs count towards detection
+in the sport they exercise. Every plant is reverted and the clone's results must return
 to the baseline. Every laboratory run inside the tool reads only a report it has just written: the
 engine and browser reports are deleted before each run and must be re-created, and be newer than
 the run's start, or the plant fails (no earlier report is ever reused). The browser laboratory
@@ -155,10 +159,16 @@ comparators or the rules table.
 
 - Match D's two lost-restart players (D-005, D-029) cannot be entered live; the run tags them with
   no player and the register records the expected differences (engine path covers them).
-- Golden Match F's 5 sideline events cannot be entered until CF-2 is repaired; until then their
-  figures are verified only as "not entered" (and the downstream rows against the reduced reference).
+- Golden Match F's 5 sideline events are entered and verified like every other event since CF-2
+  was repaired (C2). The direct / downstream mechanism (`blockedCapture`, reduced reference) stays
+  for any future event the app cannot record; no register entry uses it now.
 - The camogie end-line free is stored under the app's internal code `65` (shared with hurling);
-  `verify-events.mjs` decodes it as the 45-metre free. Coach-facing wording is checked separately.
+  `verify-events.mjs` decodes it as the 45-metre free and fails if a camogie 45 is stored as `45`.
+  Coach-facing wording is checked separately.
+- Camogie intelligence prompts are held to the camogie wording rules in `rules/sport-rules.json`
+  (no kick-out wording, no football arc two-point analysis, no "65", no sin bin) — camogie has a
+  two-point score, the direct sideline puck, so a prompt may count it. Hurling prompts may contain
+  no two-point wording at all.
 - The browser lab checks one browser engine (Chromium) and one viewport (430 × 932); no WebKit or
   real-device run.
 - PDF pages are JPEG images; figures are read from the text the app draws, not from the pixels.

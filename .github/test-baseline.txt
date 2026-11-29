@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3846 tests in 273 files. New tests are accepted; removing one needs this file updated
+# 3858 tests in 274 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -3612,6 +3612,19 @@
   Quick Review separates own kickouts kept from opposition kickouts won each team's kickouts won, how they split, and what they produced
   The point from a 45 (8:15) on pitch maps Full Review Free Kick Analysis plots every placed-ball attempt the page counts
   The point from a 45 (8:15) on pitch maps HT Snapshot Our Shot Profile draws every Ballylanders attempt, including the 45
+@ src/stats/reporting/c2CamogieSidelineScoring.test.ts
+  CF-2 Review Edit a sideline score or wide can become a sideline two-pointer; a score from play cannot
+  CF-2 Review Edit a sideline two-pointer corrected to a point keeps its sideline source
+  CF-2 Review Edit hurling still offers no two-pointer
+  CF-2 capture — camogie offers sideline scoring; other sports are unchanged camogie 2PT offers the Sideline source only; Point and Wide add Sideline; Goal does not
+  CF-2 capture — camogie offers sideline scoring; other sports are unchanged each sideline attempt is stored once, with the SIDELINE source, as a placed ball
+  CF-2 capture — camogie offers sideline scoring; other sports are unchanged football keeps its 40 m arc 2PT tiles, hurling has no 2PT family, and no other sport offers a Sideline source
+  CF-2 reports — the approved camogie design Match Summary: a Sideline 2-pointers row per team, no football 2-Pointers row
+  CF-2 reports — the approved camogie design Opposition Facts names sideline 2-pointers in camogie only
+  CF-2 reports — the approved camogie design Shot Efficiency: a Sideline source row, no 2-Point Profile
+  CF-2 reports — the approved camogie design no other sport's report gains a sideline row
+  CF-2 reports — the approved camogie design shot profiles call out sideline 2-pointers when there are any
+  CF-2 scoring — a sideline two-pointer is one attempt, one score, two points team totals, conversion and placed balls
 @ src/stats/reporting/chainIntelligenceTurnoverLabel.test.ts
   Chain Intelligence — turnovers won that led to a shot but no score is labelled "Won → Shot, no score", never the misleading "Won → Shot"
   Chain Intelligence — turnovers won that led to a shot but no score the value is turnovers won → shot without a score (unchanged definition)
@@ -3867,9 +3880,9 @@
   F-11 — average seconds to score uses the intended team's restarts only computes each team's average from its own won restarts
   F-11 — average seconds to score uses the intended team's restarts only excludes restarts without a recorded clock, and any that would span half-time
   F-11 — average seconds to score uses the intended team's restarts only prints the home team's figure on Restart Analysis and Restart Chain
-  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Match Summary has no 2-Pointers row and every other row and figure is unchanged
-  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Opposition page says "Points (incl. frees)"
-  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Shot Efficiency has no 2-Point Profile, and every other figure is unchanged
+  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Match Summary has no 2-Pointers row, has the Sideline 2-pointers row and every other row and figure is unchanged
+  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Opposition page says "Points (incl. frees & sideline 2-pointers)"
+  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Shot Efficiency has no 2-Point Profile, adds the Sideline source row, and every other figure is unchanged
   Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: restart labels say "Puckout"
   Hurling and camogie reports use puckout wording and hide football's 2-Point Profile gaelic: Match Summary keeps the 2-Pointers row; Opposition says "incl. frees & 2-pointers"
   Hurling and camogie reports use puckout wording and hide football's 2-Point Profile gaelic: Shot Efficiency keeps the 2-Point Profile, labelled "Two-point scores"

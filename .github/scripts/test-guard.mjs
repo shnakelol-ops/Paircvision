@@ -49,7 +49,7 @@ export const PROTECTED = [
   /^src\/stats\/.*fixture[^/]*\.ts$/,
   /^src\/stats\/.*\/fixtures\//,
   /^src\/core\/stats\/.*\.test\.ts$/,
-  /^src\/pro-tagger\/(eventStatsP0Integration|pro-tagger-score|quickReviewShotsReconciliation|turnoverOurPlayer|pro-tagger-review-zones-parity|ProTaggerLiveScreen\.turnoverKickoutCounts|pro-tagger-adapter|pro-tagger-review-edit|pro-tagger-discipline|pro-tagger-families)\.test\.tsx?$/,
+  /^src\/pro-tagger\/(eventStatsP0Integration|pro-tagger-score|quickReviewShotsReconciliation|turnoverOurPlayer|pro-tagger-review-zones-parity|ProTaggerLiveScreen\.turnoverKickoutCounts|pro-tagger-adapter|pro-tagger-review-edit|pro-tagger-discipline|pro-tagger-families|c1SportCaptureRepairs)\.test\.tsx?$/,
   /^src\/pro-tagger\/dashboard\/(matchMapTestFixtures\.ts|scoringMapView\.test\.ts|turnoverMapView\.test\.ts|htFtDashboardView\.test\.ts)$/,
   /^src\/StatsModeSurface\.saved-match-persistence\.test\.ts$/,
   // Event Stats laboratory: independent reference calculators, generator, synthetic matches,
@@ -66,7 +66,7 @@ export const PROTECTED = [
   // Browser laboratory: the comparators that turn ledgers into expected UI/PDF text, the runner and
   // probes that compute pass/fail, the run's pass rules, the known-findings register, the coverage
   // minimums and the expected PDF page counts.
-  /^lab\/event-stats\/scripts\/(verify-events|compare|compare-legacy|run-match|ui-driver|run-legacy-import|run-edit-probe|run-cross-sport)\.mjs$/,
+  /^lab\/event-stats\/scripts\/(verify-events|compare|compare-legacy|run-match|ui-driver|run-legacy-import|run-edit-probe|run-cross-sport|run-camogie-sideline-probe)\.mjs$/,
   /^lab\/event-stats\/persistence\/(probe-p0|probe-sp|probe-final|ui-driver)\.mjs$/,
   /^lab\/event-stats\/tools\/run-browser-lab\.mjs$/,
   /^lab\/event-stats\/browser\//,

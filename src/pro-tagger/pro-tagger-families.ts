@@ -94,6 +94,12 @@ const FORTY_FIVE_TILE: ProTaggerTile = {
   altForSports: ["hurling"],
 };
 
+// Camogie's sideline puck as a scoring source (Camogie Official Guide 2025
+// Part 2 Rule 11.3: a sideline puck is a placed ball; Rule 15.4: played
+// directly over the crossbar and untouched in flight it is worth two points,
+// otherwise a score from it is a point). Camogie only (finding CF-2).
+const SIDELINE_SCORE_TILE: ProTaggerTile = { label: "Sideline", hideForSports: ["gaelic", "ladies_football", "hurling"] };
+
 export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
   {
     id: "GOAL",
@@ -122,6 +128,7 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
       // Camogie has no mark (Camogie Official Guide 2025; finding XS-1).
       { label: "Mark", hideForSports: ["camogie"] },
       FORTY_FIVE_TILE,
+      SIDELINE_SCORE_TILE,
     ],
     hasMinus: true,
   },
@@ -130,16 +137,20 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
     label: "2PT",
     colour: "#15803d",
     textColour: "#ffffff",
+    // Football: the 40 m arc two-pointer from play, a free, a mark or a 45.
+    // Camogie: only the direct sideline puck is worth two (Rule 15.4), so its
+    // 2PT family offers the Sideline source alone — no arc profile.
     tiles: [
-      { label: "Play" },
-      { label: "Free" },
+      { label: "Play", hideForSports: ["camogie"] },
+      { label: "Free", hideForSports: ["camogie"] },
       // A Ladies Football penalty is never a two-point score (LGFA Official
       // Guide 2026 Rule 426; finding LF-1).
-      { label: "Penalty", hideForSports: ["ladies_football"] },
-      { label: "Mark" },
-      { label: "45" },
+      { label: "Penalty", hideForSports: ["ladies_football", "camogie"] },
+      { label: "Mark", hideForSports: ["camogie"] },
+      { label: "45", hideForSports: ["camogie"] },
+      SIDELINE_SCORE_TILE,
     ],
-    hideForSports: ["hurling", "camogie"],
+    hideForSports: ["hurling"],
     hasMinus: true,
   },
   {
@@ -173,6 +184,7 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
       // Camogie has no mark (Camogie Official Guide 2025; finding XS-1).
       { label: "Mark", hideForSports: ["camogie"] },
       FORTY_FIVE_TILE,
+      SIDELINE_SCORE_TILE,
     ],
     hasMinus: true,
   },

@@ -30,7 +30,7 @@ const FAMILIES: readonly (readonly MatchEventKind[])[] = [
 ];
 
 // Detail tags Event Stats capture stores (tile labels, upper-cased).
-const SOURCE_TAGS = ["PLAY", "FREE", "PENALTY", "MARK", "45", "65"];
+const SOURCE_TAGS = ["PLAY", "FREE", "PENALTY", "MARK", "45", "65", "SIDELINE"];
 const SHOT_TAGS = ["SHORT", "BLOCK/SAVE", "POST"];
 const KICKOUT_TAGS = ["CLEAN", "BREAK", "FOUL"];
 const TURNOVER_TAGS = ["TACKLE", "INTERCEPTION", "HP ERROR", "KP ERROR", "OVERCARRIED"];
@@ -44,7 +44,7 @@ const VALID_TAGS: Partial<Record<MatchEventKind, readonly string[]>> = {
   GOAL:                 SOURCE_TAGS,
   POINT:                SOURCE_TAGS,
   WIDE:                 SOURCE_TAGS,
-  TWO_POINTER:          ["PLAY", "FREE", "PENALTY", "MARK"],
+  TWO_POINTER:          ["PLAY", "FREE", "PENALTY", "MARK", "SIDELINE"],
   FORTY_FIVE_TWO_POINT: ["45"],
   SHOT:                 SHOT_TAGS,
   KICKOUT_WON:          KICKOUT_TAGS,
@@ -64,7 +64,9 @@ function isFootball(sport: ProTaggerSport): boolean {
 
 /** Can normal Event Stats capture produce this kind in this sport? */
 export function isCapturableKind(kind: MatchEventKind, sport: ProTaggerSport): boolean {
-  if (kind === "TWO_POINTER" || kind === "FORTY_FIVE_TWO_POINT") return isFootball(sport);
+  // Camogie: the sideline two-pointer (Rule 15.4) is its only two-point score.
+  if (kind === "TWO_POINTER") return isFootball(sport) || sport === "camogie";
+  if (kind === "FORTY_FIVE_TWO_POINT") return isFootball(sport);
   if (kind === "SIN_BIN") return getDisciplineOptions(sport).includes("SIN_BIN");
   return FAMILIES.some((f) => f.includes(kind));
 }
@@ -75,6 +77,10 @@ const hasTag = (e: Pick<LoggedMatchEvent, "tags">, tag: string) => (e.tags ?? []
 /** A Ladies Football penalty is never a two-point score (LGFA Official Guide 2026 Rule 426). */
 const penaltyCannotBeTwoPointer = (e: Pick<LoggedMatchEvent, "tags">, sport: ProTaggerSport) =>
   sport === "ladies_football" && hasTag(e, "PENALTY");
+
+/** In camogie only a sideline puck can be worth two (Camogie Official Guide Part 2 Rule 15.4). */
+const camogieNeedsSideline = (e: Pick<LoggedMatchEvent, "tags">, sport: ProTaggerSport) =>
+  sport === "camogie" && !hasTag(e, "SIDELINE");
 
 /**
  * The kinds offered in the edit form's Type list: the event's own kind plus
@@ -91,7 +97,7 @@ export function editableKindsFor(event: Pick<LoggedMatchEvent, "kind" | "tags">,
     if (family === ATTEMPTS) {
       if (k === "SHOT") return false;                                           // outcome of the shot unknown
       if (k === "FORTY_FIVE_TWO_POINT") return hasTag(event, "45");             // needs a recorded 45 source
-      if (k === "TWO_POINTER") return !hasTag(event, "45") && !penaltyCannotBeTwoPointer(event, sport); // a 45 source makes it a 45 two-pointer
+      if (k === "TWO_POINTER") return !hasTag(event, "45") && !penaltyCannotBeTwoPointer(event, sport) && !camogieNeedsSideline(event, sport); // a 45 source makes it a 45 two-pointer
     }
     return true;
   });
@@ -143,6 +149,9 @@ export function applyReviewKindEdit(
   if (family === ATTEMPTS) {
     if (kind === "SHOT") {
       return refuse(`A ${nameOf(event.kind)} can't be changed to a shot — how the shot ended isn't known. Delete it and tag the event again.`);
+    }
+    if (kind === "TWO_POINTER" && camogieNeedsSideline(event, sport)) {
+      return refuse("In camogie only a score direct from a sideline puck can be a two-pointer.");
     }
     if (kind === "TWO_POINTER" && penaltyCannotBeTwoPointer(event, sport)) {
       return refuse("A penalty can't be a two-pointer in Ladies Football — it is a goal or a point.");

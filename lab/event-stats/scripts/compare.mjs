@@ -116,7 +116,8 @@ function captureIntegrity() {
   // events actually stored, so one missing event is not misreported as a clock/player/position error.
   const tagResultsFile = `${run}/state/tag-results.json`;
   const notEntered = new Set(existsSync(tagResultsFile) ? JSON.parse(readFileSync(tagResultsFile, "utf8")).filter((t) => t.notOffered).map((t) => t.id) : []);
-  if (notEntered.size) check("Capture", "store@FT", "FULL", "taps not entered (not offered by the app)", null, 0, notEntered.size, [...notEntered].join(", "));
+  // Always checked (expected 0 in every match), not only when an event could not be entered.
+  if (existsSync(tagResultsFile)) check("Capture", "store@FT", "FULL", "taps not entered (not offered by the app)", null, 0, notEntered.size, [...notEntered].join(", "));
   let clockBad = 0, playerBad = 0, posBad = 0, halfBad = 0;
   const bad = [];
   taps.filter((ev) => !notEntered.has(ev.id)).forEach((ev, i) => {

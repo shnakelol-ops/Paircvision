@@ -132,14 +132,14 @@ export function isPlacedScore(e: ChainableEvent): boolean {
   if (e.kind === "FREE_SCORED" || e.kind === "FORTY_FIVE_TWO_POINT") return true;
   if (!SCORE_KINDS.has(e.kind)) return false;
   const src = eventSource(e);
-  return src === "FREE" || src === "45" || src === "PENALTY" || src === "MARK";
+  return src === "FREE" || src === "45" || src === "PENALTY" || src === "MARK" || src === "SIDELINE";
 }
 
 export function isPlacedMiss(e: ChainableEvent): boolean {
   if (isFreeMiss(e)) return true;
   if (e.kind !== "WIDE") return false;
   const src = eventSource(e);
-  return src === "45" || src === "PENALTY" || src === "MARK";
+  return src === "45" || src === "PENALTY" || src === "MARK" || src === "SIDELINE";
 }
 
 // ─── Row labels ───────────────────────────────────────────────────────────────

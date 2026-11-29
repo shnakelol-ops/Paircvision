@@ -1,5 +1,5 @@
 {
-  "about": "Minimum coverage a browser-lab run must reach to pass. requiredMatches must all run, and the offline reliability run (match A entirely offline, key 'A-offline', browser/offline-plan.json) must run too, and so must the cross-sport switching test (scripts/run-cross-sport.mjs, at least crossSportChecksMin checks) (a partial run is INCOMPLETE, never PASS). compareChecksMin: UI/PDF comparison checks per match (raised with each added check — last for the camogie \"45 value under the label shown\" checks (F 1092 → 1112, Guardian C0); never lowered to make a run pass). pdfsPerMatch / legacyPdfs: every report export a run must produce. Other counts (taps, lifecycle steps, Review operations, persistence scenarios) come from the fixtures and the pass rules in tools/run-browser-lab.mjs. Protected by the test-integrity guard.",
+  "about": "Minimum coverage a browser-lab run must reach to pass. requiredMatches must all run, and the offline reliability run (match A entirely offline, key 'A-offline', browser/offline-plan.json) must run too, and so must the cross-sport switching test (scripts/run-cross-sport.mjs, at least crossSportChecksMin checks) (a partial run is INCOMPLETE, never PASS). compareChecksMin: UI/PDF comparison checks per match (raised with each added check — last for the camogie \"45 value under the label shown\" checks (F 1092 → 1112, Guardian C0); never lowered to make a run pass). pdfsPerMatch / legacyPdfs: every report export a run must produce. camogieSidelineChecksMin: checks the camogie sideline scoring probe (scripts/run-camogie-sideline-probe.mjs, CF-2) must judge. Other counts (taps, lifecycle steps, Review operations, persistence scenarios) come from the fixtures and the pass rules in tools/run-browser-lab.mjs. Protected by the test-integrity guard.",
   "requiredMatches": [
     "A",
     "B",
@@ -32,5 +32,6 @@
     "L-FullReview-legacy"
   ],
   "persistenceScenarios": 18,
-  "crossSportChecksMin": 202
+  "crossSportChecksMin": 202,
+  "camogieSidelineChecksMin": 18
 }

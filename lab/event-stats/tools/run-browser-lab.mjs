@@ -260,6 +260,18 @@ if (MATCHES.includes("C") && existsSync(join(LAB, "runs/C/state/final.json"))) {
   }
 }
 
+// Camogie sideline scoring (CF-2): live capture (undo, storage failure, reload, close + resume) and a
+// copy of the saved match F (Review Edit, delete, JSON backup export and import), each step checked
+// against hand-worked expectations from Camogie Part 2 Rules 11.3 and 15.4.
+if (MATCHES.includes("F") && existsSync(join(LAB, "runs/F/state/final.json"))) {
+  rmSync(join(LAB, "runs/F-sideline"), { recursive: true, force: true });
+  if (run("Constructed: camogie sideline scoring probe (live capture + copy of match F)", ["scripts/run-camogie-sideline-probe.mjs", "runs/F/state/final.json", "runs/F-sideline", BASE])) {
+    const probe = json("runs/F-sideline/state/camogie-sideline-probe.json");
+    for (const c of probe.checks) add("Constructed", `camogie sideline: ${c.check}`, c.pass, c.pass ? null : `expected ${JSON.stringify(c.expected)} | actual ${JSON.stringify(c.actual)}`.slice(0, 500));
+    add("Constructed", `coverage — camogie sideline checks judged: ${probe.checks.length} ≥ ${COVERAGE.camogieSidelineChecksMin}`, probe.checks.length >= COVERAGE.camogieSidelineChecksMin, probe.checks.length >= COVERAGE.camogieSidelineChecksMin ? null : "incomplete run");
+  }
+}
+
 // Cross-sport switching (scripts/run-cross-sport.mjs): the four sports created back to back in one
 // browser profile, each compared with a fresh-profile baseline and with rules/sport-rules.json.
 const CROSS_SPORT = !args.includes("--no-cross-sport");
@@ -278,7 +290,7 @@ if (PERSISTENCE) {
   const judged = results.filter((r) => r.area === "Persistence" && / · /.test(r.item)).length;
   add("Persistence", `coverage — persistence scenarios judged: ${judged} ≥ ${COVERAGE.persistenceScenarios}`, judged >= COVERAGE.persistenceScenarios, judged >= COVERAGE.persistenceScenarios ? null : "incomplete run");
 }
-for (const [label, re] of [["legacy import", /^legacy import: /], ["hurling Review Edit", /^hurling Review Edit/]]) {
+for (const [label, re] of [["legacy import", /^legacy import: /], ["hurling Review Edit", /^hurling Review Edit/], ["camogie sideline probe", /^camogie sideline: /]]) {
   if (!results.some((r) => r.area === "Constructed" && re.test(r.item))) add("Constructed", `coverage — ${label} did not run`, false, "incomplete run");
 }
 for (const name of COVERAGE.legacyPdfs) if (!existsSync(join(LAB, `runs/A-legacy/pdf/${name}.pdf`))) add("PDF files", `coverage — A-legacy/${name}.pdf exported`, false, "missing");
