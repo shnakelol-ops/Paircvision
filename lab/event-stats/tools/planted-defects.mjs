@@ -65,6 +65,8 @@ const PLANTS = [
     file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "ladies_football" ? m.events.filter((e) => e.kind !== "RED_CARD") : m.events),`, browser: ["E"], noCrossSport: true, notAbsorbed: { finding: "LF-2", match: "E" }, registeredStat: true, engineBlind: true },
   { id: "P11", sport: "camogie", what: "camogie saved-match reports leave out 45s won (the values behind CF-1's '45' rows)",
     file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "camogie" ? m.events.filter((e) => e.kind !== "FORTY_FIVE_WON") : m.events),`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-1", match: "F" }, mustSurface: "value under the label shown", engineBlind: true },
+  { id: "P12", sport: "hurling", what: "hurling saved-match reports credit every event without a player to that team's #1 (Player Breakdown rows BL-L1 already explains)",
+    file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "hurling" ? m.events.map((e) => { if (e.playerId) return e; const sq = e.teamSide === "FOR" ? m.homeSquad : m.awaySquad; const p1 = sq.players.find((x) => x.number === 1); return p1 ? { ...e, playerId: p1.id, playerName: p1.name, playerNumber: 1, squadId: sq.id } : e; }) : m.events),`, browser: ["D"], noCrossSport: true, notAbsorbed: { finding: "BL-L1", match: "D" }, registeredStat: true, engineBlind: true },
 ].filter((p) => !ONLY || ONLY.includes(p.id));
 
 const sh = (cmd, argv, opts = {}) => spawnSync(cmd, argv, { cwd: CLONE, encoding: "utf8", maxBuffer: 1 << 28, ...opts });
@@ -72,8 +74,9 @@ const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 
 const hasFinding = (classification, id) => new RegExp(`(^|\\+)${id}(\\+|$)`).test(classification ?? "");
 /** Open findings watched for absorption: for every plant with notAbsorbed, NO watched finding may
- *  explain a check or row it did not explain before the plant (engine and browser). */
-const FINDING_IDS = ["CF-2", "LF-2", "CF-1"];
+ *  explain a check or row it did not explain before the plant (engine and browser). BL-L1 is the
+ *  non-blocking match D entry: a defect it absorbed would neither block nor show as unclassified. */
+const FINDING_IDS = ["CF-2", "LF-2", "CF-1", "BL-L1"];
 
 /** Fresh results only: the report is deleted before the run and must be re-created by it (and be
  *  newer than the run's start); otherwise the plant fails instead of reading an earlier report. */
@@ -133,7 +136,7 @@ const report = { clone: CLONE, generatedAt: new Date().toISOString(), freshRepor
 const baseline = engine();
 let baseBrowser = null, baseBrowserByFinding = {};
 const needBrowser = BROWSER && PLANTS.some((p) => p.browser.length || !p.noCrossSport);
-if (needBrowser) { await serve(); baseBrowser = browser(["C", "E", "F"].filter((m) => PLANTS.some((p) => p.browser.includes(m))), true); baseBrowserByFinding = lastBrowserByFinding; unserve(); }
+if (needBrowser) { await serve(); baseBrowser = browser(["C", "D", "E", "F"].filter((m) => PLANTS.some((p) => p.browser.includes(m))), true); baseBrowserByFinding = lastBrowserByFinding; unserve(); }
 report.baseline = { engine: Object.fromEntries(Object.entries(baseline).map(([m, v]) => [m, { failed: v.failed, unclassified: v.unclassified }])), browserUnexplained: baseBrowser };
 
 for (const p of PLANTS) {

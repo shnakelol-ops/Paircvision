@@ -3,7 +3,7 @@
 # lists under REVIEW REQUIRED. Regenerate with `test-guard.mjs update` (owner-reviewed only).
 591715cf37687616f40e4b5862f7d0031aca59a90f4bec9b9ce6a860c0cbecea  lab/event-stats/browser/coverage-minimum.json
 b097c3c2b148f092e9475954ce53e3742d9b20764710d7b6cef285c6cec6b89e  lab/event-stats/browser/expected-pdf-pages.json
-6e02236dcfe3251ec3d4964b15bf2ede5d8ba9edfa64c269fe7fa18b3b4b79b3  lab/event-stats/browser/known-findings.json
+609b4c6d358ccecb172ef34d3e66800de0a008878ba5a7aa0d33c5f2bf3560c2  lab/event-stats/browser/known-findings.json
 ee4dbed3faa290f2877b5e6fef40b1d01b6916372076cdc28ef8b2cf2f599b5e  lab/event-stats/browser/offline-plan.json
 36b7ab1ce1d7f6f14695edddf619332a0454a17866ae7c32cd50a058002e7cca  lab/event-stats/docs/KICKOUT-ORIGIN-DEFINITION.md
 377bdffbdebe032537e0503a2f65c1b66bfb9a8e4d710b5a6a9ad4fa81c69674  lab/event-stats/engine/classifications.json
@@ -58,7 +58,7 @@ f096baf1397a44162bfc0a08568343d124de8e9fdb6c66b400c87626b529e765  lab/event-stat
 fe9fac8031a6260c507e39186085277507266d109169cbabb460b09d5c03fe41  lab/event-stats/scripts/ui-driver.mjs
 59e21b0604907c07664e03376dc4492a52effaa75004a1097c028955e2d6af2b  lab/event-stats/scripts/verify-events.mjs
 871af812654d59f2b1b079799b667bf01b7e88a28a4e8b2338b9835b123e74bd  lab/event-stats/tools/check-lab-types.mjs
-6d7a2126e7e173942fd01c075129e2dd3300537980a8fac500a343307f4cbb67  lab/event-stats/tools/planted-defects.mjs
+a643bab0f0da0267ee3b892eef496983a317cad611fb0521d17381c9af24dd82  lab/event-stats/tools/planted-defects.mjs
 2ade72b443a619d0335fa3dfa3e7123621812e3d58a4cf52a9019538b093e672  lab/event-stats/tools/reproduce.mjs
 778cc85f326fa4e91ed33802b97ff50481f6fbf4f9f9ec65795154a6b3bc5483  lab/event-stats/tools/run-browser-lab.mjs
 8e171800c31fa5acb486da91625714845320275ed2a6d68ef8053d194e0d03b4  lab/event-stats/tools/verify-lab-run.mjs

@@ -25,16 +25,74 @@
             "D"
           ],
           "surface": "^Capture$",
-          "stat": "^player number recorded as tapped",
-          "actual": "^2$"
+          "page": "^store@FT$",
+          "scope": "^FULL$",
+          "stat": "^player number recorded as tapped \\(incl\\. Unknown\\)$",
+          "team": "^$",
+          "status": "^FAIL$",
+          "expected": "^0$",
+          "actual": "^2$",
+          "note": "^count of mismatches$"
         },
         {
           "source": "compare",
           "matches": [
             "D"
           ],
+          "surface": "^Full Review PDF \\(live\\)$",
           "page": "^Player Breakdown$",
-          "team": "^(FOR|OPP) #1$"
+          "scope": "^FULL$",
+          "stat": "^Score\\|Shots\\|Wides\\|TO W\\|TO L\\|Net\\|KO W\\|KO L\\|Frees W\\|Frees C\\|Actions$",
+          "team": "^FOR #1$",
+          "status": "^FAIL$",
+          "expected": "^0-00 \\(0\\) \\| 0 \\| 0 \\| 0 \\| 0 \\| \\+0 \\| 0 \\| 1 \\| 0 \\| 0 \\| 1$",
+          "actual": "^— \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| —$",
+          "note": "^$"
+        },
+        {
+          "source": "compare",
+          "matches": [
+            "D"
+          ],
+          "surface": "^Full Review PDF \\(live\\)$",
+          "page": "^Player Breakdown$",
+          "scope": "^FULL$",
+          "stat": "^Score\\|Shots\\|Wides\\|TO W\\|TO L\\|Net\\|KO W\\|KO L\\|Frees W\\|Frees C\\|Actions$",
+          "team": "^OPP #1$",
+          "status": "^FAIL$",
+          "expected": "^0-00 \\(0\\) \\| 0 \\| 0 \\| 0 \\| 0 \\| \\+0 \\| 0 \\| 1 \\| 0 \\| 0 \\| 1$",
+          "actual": "^— \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| —$",
+          "note": "^$"
+        },
+        {
+          "source": "compare",
+          "matches": [
+            "D"
+          ],
+          "surface": "^Full Review PDF \\(reopened after review edits\\)$",
+          "page": "^Player Breakdown$",
+          "scope": "^FULL$",
+          "stat": "^Score\\|Shots\\|Wides\\|TO W\\|TO L\\|Net\\|KO W\\|KO L\\|Frees W\\|Frees C\\|Actions$",
+          "team": "^FOR #1$",
+          "status": "^FAIL$",
+          "expected": "^0-00 \\(0\\) \\| 0 \\| 0 \\| 0 \\| 0 \\| \\+0 \\| 0 \\| 1 \\| 0 \\| 0 \\| 1$",
+          "actual": "^— \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| —$",
+          "note": "^$"
+        },
+        {
+          "source": "compare",
+          "matches": [
+            "D"
+          ],
+          "surface": "^Full Review PDF \\(reopened after review edits\\)$",
+          "page": "^Player Breakdown$",
+          "scope": "^FULL$",
+          "stat": "^Score\\|Shots\\|Wides\\|TO W\\|TO L\\|Net\\|KO W\\|KO L\\|Frees W\\|Frees C\\|Actions$",
+          "team": "^OPP #1$",
+          "status": "^FAIL$",
+          "expected": "^0-00 \\(0\\) \\| 0 \\| 0 \\| 0 \\| 0 \\| \\+0 \\| 0 \\| 1 \\| 0 \\| 0 \\| 1$",
+          "actual": "^— \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| —$",
+          "note": "^$"
         }
       ]
     },

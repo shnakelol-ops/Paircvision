@@ -66,8 +66,8 @@ label shown" — that reads the same figure under whichever label the app shows 
 compares it with the independent expectation. The label defect therefore never hides a wrong 45
 count, and the companion checks keep passing once the label is corrected.
 
-**Exact rows and values (Golden Matches E and F).** The open Phase B findings (LF-1, LF-2, CF-1,
-CF-2, XS-1) explain results one row at a time: each selector states the exact surface, page, scope,
+**Exact rows and values.** The open Phase B findings (LF-1, LF-2, CF-1, CF-2, XS-1) and BL-L1
+(match D's two lost-restart players) explain results one row at a time: each selector states the exact surface, page, scope,
 statistic, team, status, expected value, actual value and note of a UI/PDF row, or the exact item and
 detail of a capture-option, Review-probe or not-entered result. A further difference in the same
 statistic (another value, another team, another page) matches no selector and stays UNCLASSIFIED.
@@ -119,15 +119,16 @@ Workflow `.github/workflows/browser-lab.yml`, job **Event Stats laboratory (brow
 ## Planted-defect detection (four-sport isolation)
 
 `node lab/event-stats/tools/planted-defects.mjs <disposable clone>` plants, one at a time in a
-clone (it refuses the working repository), eleven sport-specific application defects — camogie 2PT
+clone (it refuses the working repository), twelve sport-specific application defects — camogie 2PT
 family offered (P1), camogie Sin Bin offered (P2), Ladies Football "P/O" wording (P3), Ladies
 Football kickout owner taken from the tapped side (P4), camogie goals recorded as 1-point scores
 (P5), camogie PDFs saying "Kickout" (P6), camogie Turnover without its Tackle tile (P7), camogie
 puck-out owner taken from the tapped side (P8), camogie saved-match reports without turnovers
 won (P9), Ladies Football saved-match reports without red cards (P10) and camogie saved-match
-reports without 45s won (P11) — and requires each to be detected, as new
+reports without 45s won (P11) and hurling saved-match reports that credit every event without a
+player to that team's #1 (P12) — and requires each to be detected, as new
 unexplained failures, **in its own sport only** (engine laboratory over all six matches; browser
-laboratory over the cross-sport test and, for P5–P11, match F or E (P6 also C)). P5, P7, P8 and P9 are made
+laboratory over the cross-sport test and, for P5–P12, match F, E or D (P6 also C)). P5, P7, P8 and P9 are made
 while CF-2's five sideline events are still missing: each must also appear as new UNCLASSIFIED
 failures in match F in both laboratories (P9, a report-only defect, in the browser laboratory;
 never absorbed into CF-2), and P5 — which changes
@@ -135,7 +136,9 @@ statistics CF-2 already explains — must turn at least one CF-2 row into an UNC
 changes red-card figures LF-2 already explains: at least one LF-2 row must become UNCLASSIFIED.
 P11 changes the camogie 45 figures behind CF-1's rows: the "value under the label shown" checks
 must report it as UNCLASSIFIED. For every one of these plants, no open finding (CF-2, LF-2, CF-1)
-may explain any engine check or browser row that it did not explain before the plant. Every plant is reverted and the clone's results must return
+may explain any engine check or browser row that it did not explain before the plant. P12 does the
+same for BL-L1, the non-blocking match D entry: it changes match D's #1 Player Breakdown rows,
+which BL-L1 explains only at their exact known values, so they must become UNCLASSIFIED. Every plant is reverted and the clone's results must return
 to the baseline. Every laboratory run inside the tool reads only a report it has just written: the
 engine and browser reports are deleted before each run and must be re-created, and be newer than
 the run's start, or the plant fails (no earlier report is ever reused). The browser laboratory
