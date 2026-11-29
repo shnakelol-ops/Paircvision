@@ -37,6 +37,7 @@ import {
 import { normalizeEventsForReporting } from "./eventTagClassification";
 import { buildMatchReport } from "./matchReport";
 import { buildTeamSummaryBlock } from "./teamStatsViews";
+import { formatScoringBreakdown, formatScoringBreakdownOrDash } from "./scoringBreakdownFormat";
 
 class CaptureCanvasContext {
   fillStyle = ""; strokeStyle = ""; font = ""; lineWidth = 1;
@@ -214,4 +215,26 @@ describe("CF-2 reports — the approved camogie design", () => {
     }
   });
 
+});
+
+describe("CF-2 wording — camogie names its two-point score \"Sideline 2-pointer\" (owner decision, C2)", () => {
+  it("camogie: singular and plural", () => {
+    expect(formatScoringBreakdown({ goals: 3, points: 5, twoPointers: 1 }, "camogie")).toBe("3 Goals, 5 Points & 1 Sideline 2-pointer (16 pts)");
+    expect(formatScoringBreakdown({ goals: 0, points: 8, twoPointers: 2 }, "camogie")).toBe("8 Points & 2 Sideline 2-pointers (12 pts)");
+    expect(formatScoringBreakdownOrDash({ goals: 0, points: 0, twoPointers: 1 }, "camogie")).toBe("1 Sideline 2-pointer (2 pts)");
+  });
+
+  it("every other sport keeps \"Two-Point score\", and no sport is the same as omitting it", () => {
+    const b = { goals: 1, points: 6, twoPointers: 1 };
+    for (const sport of [undefined, "gaelic", "ladies_football", "hurling"] as (PitchSport | undefined)[]) {
+      expect(formatScoringBreakdown(b, sport)).toBe("1 Goal, 6 Points & 1 Two-Point score (11 pts)");
+    }
+    expect(formatScoringBreakdown({ goals: 0, points: 8, twoPointers: 2 }, "gaelic")).toBe("8 Points & 2 Two-Point scores (12 pts)");
+  });
+
+  it("a breakdown with no two-pointers reads the same in every sport", () => {
+    for (const sport of ["gaelic", "ladies_football", "hurling", "camogie"] as PitchSport[]) {
+      expect(formatScoringBreakdown({ goals: 2, points: 3, twoPointers: 0 }, sport)).toBe("2 Goals, 3 Points (9 pts)");
+    }
+  });
 });

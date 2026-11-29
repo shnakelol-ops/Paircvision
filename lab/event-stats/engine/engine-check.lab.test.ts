@@ -318,6 +318,9 @@ function compare(fx: Fixture, ledgerName: string, events: readonly LoggedMatchEv
     // football two-point arc analysis, no "65", no sin bin.
     const forbidden = (SPORT_RULES.camogie.wording?.forbidden ?? []).filter((w) => w.where !== "capture").map((w) => new RegExp(w.pattern, w.flags));
     add("FULL", "-", "camogie prompts: no kickout wording and no wording the camogie rules forbid", [], prompts.filter((p) => /kick-?out/i.test(p.text) || forbidden.some((re) => re.test(p.text))).map((p) => p.text));
+    // Owner decision (C2): camogie names its two-point score "Sideline 2-pointer(s)" — never the generic
+    // "Two-Point score", and every "2-pointer" mention is a sideline one.
+    add("FULL", "-", "camogie prompts: two-point scores are named \"Sideline 2-pointer\"", [], prompts.filter((p) => /two-?point/i.test(p.text) || /(?<!sideline )2-pointers?/i.test(p.text)).map((p) => p.text));
   }
   // Coverage of the "net restart disadvantage" sentence (the only one using the singular restart
   // term): wherever the REFERENCE shows the home team's restart conversion trailing its restart-loss

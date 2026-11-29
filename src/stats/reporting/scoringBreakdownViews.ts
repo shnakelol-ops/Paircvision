@@ -6,6 +6,7 @@
  */
 
 import type { MatchEventKind } from "../../core/stats/stats-event-model";
+import type { PitchSport } from "../../core/pitch/pitch-config";
 import type { ChainableEvent, ChainAnalysis } from "../chains/chain-types";
 import type { LedgerRowId } from "../ledger/scoreLedger";
 import { isPlacedScore } from "../ledger/scoreLedger";
@@ -223,50 +224,58 @@ export function viewGeneralPlayBreakdownFor<T extends ChainableEvent>(
 
 export function fmtRestartOriginScoredFor<T extends ChainableEvent>(
   analysis: ChainAnalysis<T>,
+  sport?: PitchSport,
 ): string {
-  return formatScoringBreakdown(viewRestartOriginScoredFor(analysis));
+  return formatScoringBreakdown(viewRestartOriginScoredFor(analysis), sport);
 }
 
 export function fmtRestartOriginScoredOpp<T extends ChainableEvent>(
   analysis: ChainAnalysis<T>,
+  sport?: PitchSport,
 ): string {
-  return formatScoringBreakdown(viewRestartOriginScoredOpp(analysis));
+  return formatScoringBreakdown(viewRestartOriginScoredOpp(analysis), sport);
 }
 
 export function fmtRestartOriginConcededFor<T extends ChainableEvent>(
   analysis: ChainAnalysis<T>,
+  sport?: PitchSport,
 ): string {
-  return formatScoringBreakdown(viewRestartOriginConcededFor(analysis));
+  return formatScoringBreakdown(viewRestartOriginConcededFor(analysis), sport);
 }
 
 export function fmtOwnKickoutLossOriginConcededFor<T extends ChainableEvent>(
   analysis: ChainAnalysis<T>,
+  sport?: PitchSport,
 ): string {
-  return formatScoringBreakdown(viewOwnKickoutLossOriginConcededFor(analysis));
+  return formatScoringBreakdown(viewOwnKickoutLossOriginConcededFor(analysis), sport);
 }
 
 export function fmtTurnoverOriginScoredFor<T extends ChainableEvent>(
   analysis: ChainAnalysis<T>,
+  sport?: PitchSport,
 ): string {
-  return formatScoringBreakdown(viewTurnoverOriginScoredFor(analysis));
+  return formatScoringBreakdown(viewTurnoverOriginScoredFor(analysis), sport);
 }
 
 export function fmtTurnoverOriginScoredOpp<T extends ChainableEvent>(
   analysis: ChainAnalysis<T>,
+  sport?: PitchSport,
 ): string {
-  return formatScoringBreakdown(viewTurnoverOriginScoredOpp(analysis));
+  return formatScoringBreakdown(viewTurnoverOriginScoredOpp(analysis), sport);
 }
 
 export function fmtTurnoverOriginConcededFor<T extends ChainableEvent>(
   analysis: ChainAnalysis<T>,
+  sport?: PitchSport,
 ): string {
-  return formatScoringBreakdown(viewTurnoverOriginConcededFor(analysis));
+  return formatScoringBreakdown(viewTurnoverOriginConcededFor(analysis), sport);
 }
 
 export function fmtLedgerRowForTeam<T extends ChainableEvent>(
   report: MatchReport<T>,
   rowId: LedgerRowId,
   team: "FOR" | "OPP",
+  sport?: PitchSport,
 ): string {
-  return formatScoringBreakdownOrDash(viewLedgerRowBreakdown(report, rowId, team));
+  return formatScoringBreakdownOrDash(viewLedgerRowBreakdown(report, rowId, team), sport);
 }

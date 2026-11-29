@@ -160,7 +160,7 @@ export function deriveReviewPrompts<TEvent extends ChainableEvent>(
     } else {
       push(
         "KICKOUT",
-        `${home} held ${koWinPct}% Restart Share (${koWon} of ${koTotal}) — ${koConvPct}% of won ${koTermS} produced restart-origin point value (${fmtRestartOriginScoredFor(analysis)}).`,
+        `${home} held ${koWinPct}% Restart Share (${koWon} of ${koTotal}) — ${koConvPct}% of won ${koTermS} produced restart-origin point value (${fmtRestartOriginScoredFor(analysis, sport)}).`,
         `kickout:restartShare=${koWinPct}`,
       );
       restartConvStated = true;
@@ -178,7 +178,7 @@ export function deriveReviewPrompts<TEvent extends ChainableEvent>(
     // Positive conversion rate — worth flagging as a repeatable pattern
     push(
       "KICKOUT",
-      `${koConvPct}% of ${home}'s won ${koTermS} produced restart-origin point value (${fmtRestartOriginScoredFor(analysis)} from ${koWon} wins).`,
+      `${koConvPct}% of ${home}'s won ${koTermS} produced restart-origin point value (${fmtRestartOriginScoredFor(analysis, sport)} from ${koWon} wins).`,
       `kickout:convPct=${koConvPct}`,
     );
   }
@@ -215,10 +215,10 @@ export function deriveReviewPrompts<TEvent extends ChainableEvent>(
   // breakdown only when it covers the same scores as the percentage beside
   // it; otherwise print the counts alone.
   const tvScoredDetail = breakdownScoreCount(viewTurnoverOriginScoredFor(analysis)) === tv.wonToScore
-    ? `${fmtTurnoverOriginScoredFor(analysis)} from ${tvWon} wins`
+    ? `${fmtTurnoverOriginScoredFor(analysis, sport)} from ${tvWon} wins`
     : `${tv.wonToScore} of ${tvWon} wins`;
   const tvConcededDetail = breakdownScoreCount(viewTurnoverOriginConcededFor(analysis)) === tv.lostAllowedScore
-    ? `${fmtTurnoverOriginConcededFor(analysis)} from ${tvLost} losses`
+    ? `${fmtTurnoverOriginConcededFor(analysis, sport)} from ${tvLost} losses`
     : `${tv.lostAllowedScore} of ${tvLost} losses`;
 
   // Turnover conversion observation (always when sample is sufficient)

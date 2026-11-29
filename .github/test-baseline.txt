@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3858 tests in 274 files. New tests are accepted; removing one needs this file updated
+# 3861 tests in 274 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -3625,6 +3625,9 @@
   CF-2 reports — the approved camogie design no other sport's report gains a sideline row
   CF-2 reports — the approved camogie design shot profiles call out sideline 2-pointers when there are any
   CF-2 scoring — a sideline two-pointer is one attempt, one score, two points team totals, conversion and placed balls
+  CF-2 wording — camogie names its two-point score "Sideline 2-pointer" (owner decision, C2) a breakdown with no two-pointers reads the same in every sport
+  CF-2 wording — camogie names its two-point score "Sideline 2-pointer" (owner decision, C2) camogie: singular and plural
+  CF-2 wording — camogie names its two-point score "Sideline 2-pointer" (owner decision, C2) every other sport keeps "Two-Point score", and no sport is the same as omitting it
 @ src/stats/reporting/chainIntelligenceTurnoverLabel.test.ts
   Chain Intelligence — turnovers won that led to a shot but no score is labelled "Won → Shot, no score", never the misleading "Won → Shot"
   Chain Intelligence — turnovers won that led to a shot but no score the value is turnovers won → shot without a score (unchanged definition)

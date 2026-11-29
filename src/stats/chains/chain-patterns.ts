@@ -1,3 +1,4 @@
+import type { PitchSport } from "../../core/pitch/pitch-config";
 import type { ChainableEvent, ChainAnalysis } from "./chain-types";
 import type { RestartTeamMetrics } from "../reporting/restartTeamMetrics";
 import { formatOwnKickoutsLost } from "../reporting/restartTeamMetrics";
@@ -116,6 +117,8 @@ export function rankChainPatterns<TEvent extends ChainableEvent>(
   homeTeam?: string,
   awayTeam?: string,
   restartTeams?: RestartTeamMetrics,
+  /** Camogie names its two-point score "Sideline 2-pointer" (Part 2 Rule 15.4). */
+  sport?: PitchSport,
 ): ChainPressurePattern[] {
   const ko = analysis.kickouts;
   const to = analysis.turnovers;
@@ -153,7 +156,7 @@ export function rankChainPatterns<TEvent extends ChainableEvent>(
       kind:          "DANGER_CHAIN",
       badge:         "KICKOUT RISK",
       headline:      "Kickout Loss → Score",
-      observation:   `${ownLostLabel} — ${fmtOwnKickoutLossOriginConcededFor(analysis)} for ${opp}`,
+      observation:   `${ownLostLabel} — ${fmtOwnKickoutLossOriginConcededFor(analysis, sport)} for ${opp}`,
       primaryMetric: ownLostAllowedScore,
       metricLabel:   "opposition scores",
       occurrences:   ownLost,
@@ -178,7 +181,7 @@ export function rankChainPatterns<TEvent extends ChainableEvent>(
       kind:          "CHAIN_WEAPON",
       badge:         "KICKOUT STRENGTH",
       headline:      "Kickout Platform",
-      observation:   `${team} won ${shareWon} of ${shareTotal} restarts — ${fmtRestartOriginScoredFor(analysis)}`,
+      observation:   `${team} won ${shareWon} of ${shareTotal} restarts — ${fmtRestartOriginScoredFor(analysis, sport)}`,
       primaryMetric: ko.wonToScore,
       metricLabel:   "scores from kickouts",
       occurrences:   shareWon,
@@ -206,7 +209,7 @@ export function rankChainPatterns<TEvent extends ChainableEvent>(
       kind:          "DANGER_CHAIN",
       badge:         "TURNOVER RISK",
       headline:      "Turnover Loss → Score",
-      observation:   `${team} lost possession ${to.lost} times — ${fmtTurnoverOriginConcededFor(analysis)} for ${opp}`,
+      observation:   `${team} lost possession ${to.lost} times — ${fmtTurnoverOriginConcededFor(analysis, sport)} for ${opp}`,
       primaryMetric: to.lostAllowedScore,
       metricLabel:   "opposition scores",
       occurrences:   to.lost,
@@ -234,7 +237,7 @@ export function rankChainPatterns<TEvent extends ChainableEvent>(
       kind:          "CHAIN_WEAPON",
       badge:         "TURNOVERS WON",
       headline:      "Turnovers Won",
-      observation:   `${team} won ${to.won} turnovers — ${fmtTurnoverOriginScoredFor(analysis)}`,
+      observation:   `${team} won ${to.won} turnovers — ${fmtTurnoverOriginScoredFor(analysis, sport)}`,
       primaryMetric: to.wonToScore,
       metricLabel:   "scores from turnovers",
       occurrences:   to.won,
@@ -263,7 +266,7 @@ export function rankChainPatterns<TEvent extends ChainableEvent>(
         kind:          "PRESSURE_PATTERN",
         badge:         "KICKOUT CONTEST",
         headline:      "Kickout Contest",
-        observation:   `${ko.total} kickouts contested — ${team}: ${fmtRestartOriginScoredFor(analysis)}, ${fmtRestartOriginConcededFor(analysis)} conceded`,
+        observation:   `${ko.total} kickouts contested — ${team}: ${fmtRestartOriginScoredFor(analysis, sport)}, ${fmtRestartOriginConcededFor(analysis, sport)} conceded`,
         primaryMetric: ko.total,
         metricLabel:   "kickouts in match",
         occurrences:   ko.total,
@@ -281,7 +284,7 @@ export function rankChainPatterns<TEvent extends ChainableEvent>(
         kind:          "PRESSURE_PATTERN",
         badge:         "TURNOVER WINS",
         headline:      "Turnovers Won, Low Conversion",
-        observation:   `${team} won ${to.won} turnovers — took ${to.wonToShot} shots, ${fmtTurnoverOriginScoredFor(analysis)}`,
+        observation:   `${team} won ${to.won} turnovers — took ${to.wonToShot} shots, ${fmtTurnoverOriginScoredFor(analysis, sport)}`,
         primaryMetric: to.won,
         metricLabel:   "turnovers won",
         occurrences:   to.won,

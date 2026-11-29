@@ -622,7 +622,8 @@ function fmtBreakdown(b) {
   const parts = [];
   if (b.goals) parts.push(`${b.goals} Goal${b.goals > 1 ? "s" : ""}`);
   if (b.points) parts.push(`${b.points} Point${b.points > 1 ? "s" : ""}`);
-  if (b.twoPointers) parts.push(`${b.twoPointers} Two-Point score${b.twoPointers > 1 ? "s" : ""}`);
+  // Camogie's only two-point score is the direct sideline puck (Rule 15.4): named "Sideline 2-pointer" (owner decision, C2).
+  if (b.twoPointers) parts.push(camogie ? `${b.twoPointers} Sideline 2-pointer${b.twoPointers > 1 ? "s" : ""}` : `${b.twoPointers} Two-Point score${b.twoPointers > 1 ? "s" : ""}`);
   const head = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} & ${parts[parts.length - 1]}` : parts[0];
   return `${head} (${b.value} pts)`;
 }
