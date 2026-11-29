@@ -82,10 +82,13 @@ export type ProTaggerFamily = {
   pickerAlwaysFor?: boolean;
 };
 
+// The end-line free: "65" in hurling, "45" in football and camogie (Camogie
+// Official Guide Rule 11.14 "45 Metre Free"). Display only — camogie keeps its
+// stored "65" code (see getCaptureTagLabel).
 const FORTY_FIVE_TILE: ProTaggerTile = {
   label: "45",
   altLabel: "65",
-  altForSports: ["hurling", "camogie"],
+  altForSports: ["hurling"],
 };
 
 export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
@@ -191,7 +194,7 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
     id: "FORTY_FIVE",
     label: "45",
     altLabel: "65",
-    altLabelForSports: ["hurling", "camogie"],
+    altLabelForSports: ["hurling"],
     colour: "#0891b2",
     textColour: "#ffffff",
     tiles: [
@@ -299,6 +302,17 @@ export function getFamilyTiles(family: ProTaggerFamily, sport: ProTaggerSport): 
     const cardKind = DISCIPLINE_TILE_CARD_KIND[tile.label];
     return cardKind == null || allowed.includes(cardKind);
   });
+}
+
+/**
+ * The tag a tapped tile stores, from the label the coach saw. Identical to the
+ * label except camogie's end-line free: shown as "45" but stored as "65", the
+ * code every camogie match has always used for it. Historical records,
+ * imports, backups and statistics (eventSource reads "65" as the 45 source)
+ * are therefore unchanged.
+ */
+export function getCaptureTagLabel(displayLabel: string, sport: ProTaggerSport): string {
+  return sport === "camogie" && displayLabel === "45" ? "65" : displayLabel;
 }
 
 export function getTileLabel(tile: ProTaggerTile, sport: ProTaggerSport): string {

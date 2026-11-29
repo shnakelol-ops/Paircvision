@@ -60,11 +60,13 @@ stored-event selectors list the event ids, and the capture count rows are explai
 exact expected and actual values. The engine laboratory applies the same rule (one exact
 classification key per not-enterable event). The summary shows both counts.
 
-**Camogie 45 values while CF-1 is open.** CF-1 rows fail because the app labels the 45 "65", so
-under the "45" label no value is found. Each such row has a companion check — "… value under the
+**Camogie 45 values (CF-1, repaired in C1).** Before the repair, CF-1 rows failed because the app
+labelled the 45 "65", so under the "45" label no value was found. Each such row has a companion check — "… value under the
 label shown" — that reads the same figure under whichever label the app shows ("45" or "65") and
-compares it with the independent expectation. The label defect therefore never hides a wrong 45
-count, and the companion checks keep passing once the label is corrected.
+compares it with the independent expectation. The label defect could therefore never hide a wrong 45
+count; the companion checks are kept and pass with the corrected "45" label. Camogie keeps storing
+its historical "65" code for the 45: the stored-event check (verify-events.mjs) and the engine check
+`stored-code|F|…` fail if a camogie 45 event is ever stored as "45".
 
 **Exact rows and values.** The open Phase B findings (LF-1, LF-2, CF-1, CF-2, XS-1) and BL-L1
 (match D's two lost-restart players) explain results one row at a time: each selector states the exact surface, page, scope,

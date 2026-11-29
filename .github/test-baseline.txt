@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3829 tests in 272 files. New tests are accepted; removing one needs this file updated
+# 3836 tests in 273 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -2414,6 +2414,14 @@
   QuickReviewPage3 — Half Time vs Full Time Full Time: stacks First Half then Second Half, each with both teams' Early/Mid/Late tables
   QuickReviewPage3 — Half Time vs Full Time Half Time: first half only — one table per team, no half headings, no second-half values
   QuickReviewPage3 — Half Time vs Full Time Half Time: rendering is identical to the pre-fix call without a secondHalfModel prop
+@ src/pro-tagger/c1SportCaptureRepairs.test.ts
+  CF-1 — camogie end-line free is shown as 45 camogie keeps storing the historical 65 code for a score or wide from a 45
+  CF-1 — camogie end-line free is shown as 45 camogie: the Goal, Point and Wide source tile and the restart family read "45"
+  CF-1 — camogie end-line free is shown as 45 every other tag, and every other sport, stores exactly the label shown
+  CF-1 — camogie end-line free is shown as 45 gaelic: the Goal, Point and Wide source tile and the restart family read "45"
+  CF-1 — camogie end-line free is shown as 45 historical camogie events stored as 65 still count as the 45 source
+  CF-1 — camogie end-line free is shown as 45 hurling: the Goal, Point and Wide source tile and the restart family read "65"
+  CF-1 — camogie end-line free is shown as 45 ladies_football: the Goal, Point and Wide source tile and the restart family read "45"
 @ src/pro-tagger/crest/CrestSheet.test.tsx
   CrestSheet — rejected files a GIF is rejected before decoding and nothing is stored
   CrestSheet — rejected files a corrupt file is rejected before decoding and nothing is stored
@@ -2950,7 +2958,7 @@
   resolveTileRestartOwner Kickout (hasOwnerToggle, no ownerImplicitFromTappedSide) always uses the toggled owner, regardless of which row was tapped
   resolveTileRestartOwner SIDELINE (ownerImplicitFromTappedSide) always uses the tapped side, ignoring the toggled value entirely
   resolveTileRestartOwner a family without hasOwnerToggle at all never gets a restartOwner
-  unrelated 45/65 mode labels remain unchanged the FORTY_FIVE family still displays 45 for football and 65 for hurling/camogie
+  unrelated 45/65 mode labels remain unchanged the FORTY_FIVE family displays 45 for football and camogie, 65 for hurling
 @ src/pro-tagger/pro-tagger-lineup-geometry.test.ts
   pro-tagger-lineup-geometry every formation position is a valid 0-100 percentage on both axes
   pro-tagger-lineup-geometry goalkeeper (#1) sits nearest one end of the pitch, not in the middle
@@ -3842,8 +3850,8 @@
   buildQuickReviewSegmentBreakdown — turnover territory orientation turnovers lost are classified the same way as turnovers won (own rotation primitive, no separate logic)
 @ src/stats/reporting/r1StatisticalAccuracy.test.ts
   F-10 — 45 / 65 row counts Event Stats' 45 / 65 records counts awards per team (kept or lost), never the score from the 45
+  F-10 — 45 / 65 row counts Event Stats' 45 / 65 records labels the row and the efficiency source "45" in camogie
   F-10 — 45 / 65 row counts Event Stats' 45 / 65 records labels the row and the efficiency source "45" in gaelic
-  F-10 — 45 / 65 row counts Event Stats' 45 / 65 records labels the row and the efficiency source "65" in camogie
   F-10 — 45 / 65 row counts Event Stats' 45 / 65 records labels the row and the efficiency source "65" in hurling
   F-10 — 45 / 65 row counts Event Stats' 45 / 65 records still counts historical Match Stats shots tagged FORTY_FIVE
   F-11 — average seconds to score uses the intended team's restarts only computes each team's average from its own won restarts

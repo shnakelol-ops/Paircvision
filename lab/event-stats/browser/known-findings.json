@@ -364,585 +364,6 @@
       ]
     },
     {
-      "id": "CF-1",
-      "kind": "app-finding",
-      "status": "open — approved for repair in Phase C (not yet repaired)",
-      "title": "Camogie: the 45-metre free is labelled '65' (and its rows are missing under the '45' name)",
-      "where": "Capture tiles show '65' instead of '45'; Quick Review '65 Won/Lost'; Full Review Match Summary shot-detail row and Shot & Scoring Efficiency source row say '65'; FT snapshot source row '65'. Display only: the stored code '65' is decoded as the 45-metre free by verify-events.mjs.",
-      "rule": "Camogie Official Guide 2025 Part 2 Rule 11.14 ('45 Metre Free'); Rule 13.",
-      "evidence": "Golden Match F events F-073, F-074, F-134, F-146 and the terminology checks built from rules/sport-rules.json wording.forbidden. Also seen by the cross-sport switching test (scripts/run-cross-sport.mjs) in every fresh and switched profile.",
-      "select": [
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Quick Review p2 \\(Counts\\)$",
-          "page": "^HT$",
-          "scope": "^1H$",
-          "stat": "^45 Won$",
-          "team": "^FOR$",
-          "status": "^MISSING$",
-          "expected": "^1$",
-          "actual": "^\\(not found\\)$",
-          "note": "^\\[row shown as '45 Won'\\]$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Quick Review p2 \\(Counts\\)$",
-          "page": "^HT$",
-          "scope": "^1H$",
-          "stat": "^45 Lost$",
-          "team": "^FOR$",
-          "status": "^MISSING$",
-          "expected": "^0$",
-          "actual": "^\\(not found\\)$",
-          "note": "^\\[row shown as '45 Lost'\\]$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Quick Review p2 \\(Counts\\)$",
-          "page": "^HT$",
-          "scope": "^1H$",
-          "stat": "^45 Won$",
-          "team": "^OPP$",
-          "status": "^MISSING$",
-          "expected": "^0$",
-          "actual": "^\\(not found\\)$",
-          "note": "^\\[row shown as '45 Won'\\]$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Quick Review p2 \\(Counts\\)$",
-          "page": "^HT$",
-          "scope": "^1H$",
-          "stat": "^45 Lost$",
-          "team": "^OPP$",
-          "status": "^MISSING$",
-          "expected": "^1$",
-          "actual": "^\\(not found\\)$",
-          "note": "^\\[row shown as '45 Lost'\\]$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Quick Review p2 \\(Counts\\)$",
-          "page": "^FT$",
-          "scope": "^FULL$",
-          "stat": "^45 Won$",
-          "team": "^FOR$",
-          "status": "^MISSING$",
-          "expected": "^1$",
-          "actual": "^\\(not found\\)$",
-          "note": "^\\[row shown as '45 Won'\\]$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Quick Review p2 \\(Counts\\)$",
-          "page": "^FT$",
-          "scope": "^FULL$",
-          "stat": "^45 Lost$",
-          "team": "^FOR$",
-          "status": "^MISSING$",
-          "expected": "^2$",
-          "actual": "^\\(not found\\)$",
-          "note": "^\\[row shown as '45 Lost'\\]$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Quick Review p2 \\(Counts\\)$",
-          "page": "^FT$",
-          "scope": "^FULL$",
-          "stat": "^45 Won$",
-          "team": "^OPP$",
-          "status": "^MISSING$",
-          "expected": "^2$",
-          "actual": "^\\(not found\\)$",
-          "note": "^\\[row shown as '45 Won'\\]$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Quick Review p2 \\(Counts\\)$",
-          "page": "^FT$",
-          "scope": "^FULL$",
-          "stat": "^45 Lost$",
-          "team": "^OPP$",
-          "status": "^MISSING$",
-          "expected": "^1$",
-          "actual": "^\\(not found\\)$",
-          "note": "^\\[row shown as '45 Lost'\\]$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Snapshot FT PDF$",
-          "page": "^p8 Shot & Scoring Efficiency$",
-          "scope": "^FULL$",
-          "stat": "^source 45: ATT\\|SC\\|MISS\\|CONV$",
-          "team": "^FOR$",
-          "status": "^MISSING$",
-          "expected": "^1 \\| — \\| 1 \\| 0%$",
-          "actual": "^\\(not found\\)$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Snapshot FT PDF$",
-          "page": "^p8 Shot & Scoring Efficiency$",
-          "scope": "^FULL$",
-          "stat": "^source 45: ATT\\|SC\\|MISS\\|CONV$",
-          "team": "^OPP$",
-          "status": "^MISSING$",
-          "expected": "^2 \\| 1 \\| 1 \\| 50%$",
-          "actual": "^\\(not found\\)$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(live\\)$",
-          "page": "^p1 Match Summary$",
-          "scope": "^FULL$",
-          "stat": "^terminology: shot-detail row says '45' in camogie$",
-          "team": "^FOR$",
-          "status": "^FAIL$",
-          "expected": "^45$",
-          "actual": "^65$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(live\\)$",
-          "page": "^p1 Match Summary$",
-          "scope": "^FULL$",
-          "stat": "^45 \\(row\\)$",
-          "team": "^FOR$",
-          "status": "^MISSING$",
-          "expected": "^1$",
-          "actual": "^\\(not found\\)$",
-          "note": "^shots that went out for a 45/65 — recorded by the 45/65 family$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(live\\)$",
-          "page": "^p1 Match Summary$",
-          "scope": "^FULL$",
-          "stat": "^terminology: shot-detail row says '45' in camogie$",
-          "team": "^OPP$",
-          "status": "^FAIL$",
-          "expected": "^45$",
-          "actual": "^65$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(live\\)$",
-          "page": "^p1 Match Summary$",
-          "scope": "^FULL$",
-          "stat": "^45 \\(row\\)$",
-          "team": "^OPP$",
-          "status": "^MISSING$",
-          "expected": "^2$",
-          "actual": "^\\(not found\\)$",
-          "note": "^shots that went out for a 45/65 — recorded by the 45/65 family$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(live\\)$",
-          "page": "^Shot & Scoring Efficiency$",
-          "scope": "^FULL$",
-          "stat": "^source 45: ATT\\|SC\\|MISS\\|CONV$",
-          "team": "^FOR$",
-          "status": "^MISSING$",
-          "expected": "^1 \\| — \\| 1 \\| 0%$",
-          "actual": "^\\(not found\\)$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(live\\)$",
-          "page": "^Shot & Scoring Efficiency$",
-          "scope": "^FULL$",
-          "stat": "^source 45: ATT\\|SC\\|MISS\\|CONV$",
-          "team": "^OPP$",
-          "status": "^MISSING$",
-          "expected": "^2 \\| 1 \\| 1 \\| 50%$",
-          "actual": "^\\(not found\\)$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Snapshot FT PDF \\[reopened after review edits\\]$",
-          "page": "^p8 Shot & Scoring Efficiency$",
-          "scope": "^FULL$",
-          "stat": "^source 45: ATT\\|SC\\|MISS\\|CONV$",
-          "team": "^FOR$",
-          "status": "^MISSING$",
-          "expected": "^1 \\| — \\| 1 \\| 0%$",
-          "actual": "^\\(not found\\)$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Snapshot FT PDF \\[reopened after review edits\\]$",
-          "page": "^p8 Shot & Scoring Efficiency$",
-          "scope": "^FULL$",
-          "stat": "^source 45: ATT\\|SC\\|MISS\\|CONV$",
-          "team": "^OPP$",
-          "status": "^MISSING$",
-          "expected": "^2 \\| 1 \\| 1 \\| 50%$",
-          "actual": "^\\(not found\\)$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(reopened after review edits\\)$",
-          "page": "^p1 Match Summary$",
-          "scope": "^FULL$",
-          "stat": "^terminology: shot-detail row says '45' in camogie$",
-          "team": "^FOR$",
-          "status": "^FAIL$",
-          "expected": "^45$",
-          "actual": "^65$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(reopened after review edits\\)$",
-          "page": "^p1 Match Summary$",
-          "scope": "^FULL$",
-          "stat": "^45 \\(row\\)$",
-          "team": "^FOR$",
-          "status": "^MISSING$",
-          "expected": "^1$",
-          "actual": "^\\(not found\\)$",
-          "note": "^shots that went out for a 45/65 — recorded by the 45/65 family$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(reopened after review edits\\)$",
-          "page": "^p1 Match Summary$",
-          "scope": "^FULL$",
-          "stat": "^terminology: shot-detail row says '45' in camogie$",
-          "team": "^OPP$",
-          "status": "^FAIL$",
-          "expected": "^45$",
-          "actual": "^65$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(reopened after review edits\\)$",
-          "page": "^p1 Match Summary$",
-          "scope": "^FULL$",
-          "stat": "^45 \\(row\\)$",
-          "team": "^OPP$",
-          "status": "^MISSING$",
-          "expected": "^2$",
-          "actual": "^\\(not found\\)$",
-          "note": "^shots that went out for a 45/65 — recorded by the 45/65 family$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(reopened after review edits\\)$",
-          "page": "^Shot & Scoring Efficiency$",
-          "scope": "^FULL$",
-          "stat": "^source 45: ATT\\|SC\\|MISS\\|CONV$",
-          "team": "^FOR$",
-          "status": "^MISSING$",
-          "expected": "^1 \\| — \\| 1 \\| 0%$",
-          "actual": "^\\(not found\\)$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Full Review PDF \\(reopened after review edits\\)$",
-          "page": "^Shot & Scoring Efficiency$",
-          "scope": "^FULL$",
-          "stat": "^source 45: ATT\\|SC\\|MISS\\|CONV$",
-          "team": "^OPP$",
-          "status": "^MISSING$",
-          "expected": "^2 \\| 1 \\| 1 \\| 50%$",
-          "actual": "^\\(not found\\)$",
-          "note": "^$"
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Screens$",
-          "page": "^Quick Review HT$",
-          "scope": "^—$",
-          "stat": "^terminology \\(camogie\\): Camogie's end-line free is a 45 \\(Rule 11\\.14\\)$",
-          "team": "^$",
-          "status": "^FAIL$",
-          "expected": "^0$",
-          "actual": "^4$",
-          "note": "^\\[\\{\"where\":\"Quick Review HT counts\",\"text\":\"65 Won\"\\},\\{\"where\":\"Quick Review HT counts\",\"text\":\"65 Lost\"\\},\\{\"where\":\"Quick Review HT page 2\",\"text\":\"65 Won\"\\},\\{\"where\":\"Quick Review HT page 2\",\"text\":\"65 Lost\"\\}\\]$",
-          "occurrences": [
-            {
-              "text": "^65( Won| Lost)?$"
-            }
-          ]
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^Screens$",
-          "page": "^Quick Review FT$",
-          "scope": "^—$",
-          "stat": "^terminology \\(camogie\\): Camogie's end-line free is a 45 \\(Rule 11\\.14\\)$",
-          "team": "^$",
-          "status": "^FAIL$",
-          "expected": "^0$",
-          "actual": "^4$",
-          "note": "^\\[\\{\"where\":\"Quick Review FT counts\",\"text\":\"65 Won\"\\},\\{\"where\":\"Quick Review FT counts\",\"text\":\"65 Lost\"\\},\\{\"where\":\"Quick Review FT page 2\",\"text\":\"65 Won\"\\},\\{\"where\":\"Quick Review FT page 2\",\"text\":\"65 Lost\"\\}\\]$",
-          "occurrences": [
-            {
-              "text": "^65( Won| Lost)?$"
-            }
-          ]
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^PDF FT Snapshot$",
-          "page": "^all pages$",
-          "scope": "^—$",
-          "stat": "^terminology \\(camogie\\): Camogie's end-line free is a 45 \\(Rule 11\\.14\\)$",
-          "team": "^$",
-          "status": "^FAIL$",
-          "expected": "^0$",
-          "actual": "^2$",
-          "note": "^\\[\\{\"where\":\"p8 Shot & Scoring Efficiency\",\"text\":\"65\"\\},\\{\"where\":\"p8 Shot & Scoring Efficiency\",\"text\":\"65\"\\}\\]$",
-          "occurrences": [
-            {
-              "text": "^65( Won| Lost)?$"
-            }
-          ]
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^PDF Full Review$",
-          "page": "^all pages$",
-          "scope": "^—$",
-          "stat": "^terminology \\(camogie\\): Camogie's end-line free is a 45 \\(Rule 11\\.14\\)$",
-          "team": "^$",
-          "status": "^FAIL$",
-          "expected": "^0$",
-          "actual": "^4$",
-          "note": "^\\[\\{\"where\":\"p1 Match Summary\",\"text\":\"65\"\\},\\{\"where\":\"p1 Match Summary\",\"text\":\"65\"\\},\\{\"where\":\"p12 Shot & Scoring Efficiency\",\"text\":\"65\"\\},\\{\"where\":\"p12 Shot & Scoring Efficiency\",\"text\":\"65\"\\}\\]$",
-          "occurrences": [
-            {
-              "text": "^65( Won| Lost)?$"
-            }
-          ]
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^PDF FT Snapshot \\(reopened after review edits\\)$",
-          "page": "^all pages$",
-          "scope": "^—$",
-          "stat": "^terminology \\(camogie\\): Camogie's end-line free is a 45 \\(Rule 11\\.14\\)$",
-          "team": "^$",
-          "status": "^FAIL$",
-          "expected": "^0$",
-          "actual": "^2$",
-          "note": "^\\[\\{\"where\":\"p8 Shot & Scoring Efficiency\",\"text\":\"65\"\\},\\{\"where\":\"p8 Shot & Scoring Efficiency\",\"text\":\"65\"\\}\\]$",
-          "occurrences": [
-            {
-              "text": "^65( Won| Lost)?$"
-            }
-          ]
-        },
-        {
-          "source": "compare",
-          "matches": [
-            "F"
-          ],
-          "surface": "^PDF Full Review \\(reopened after review edits\\)$",
-          "page": "^all pages$",
-          "scope": "^—$",
-          "stat": "^terminology \\(camogie\\): Camogie's end-line free is a 45 \\(Rule 11\\.14\\)$",
-          "team": "^$",
-          "status": "^FAIL$",
-          "expected": "^0$",
-          "actual": "^4$",
-          "note": "^\\[\\{\"where\":\"p1 Match Summary\",\"text\":\"65\"\\},\\{\"where\":\"p1 Match Summary\",\"text\":\"65\"\\},\\{\"where\":\"p12 Shot & Scoring Efficiency\",\"text\":\"65\"\\},\\{\"where\":\"p12 Shot & Scoring Efficiency\",\"text\":\"65\"\\}\\]$",
-          "occurrences": [
-            {
-              "text": "^65( Won| Lost)?$"
-            }
-          ]
-        },
-        {
-          "source": "item",
-          "matches": [
-            "F"
-          ],
-          "item": "^capture option POINT: tile \"45\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "F"
-          ],
-          "item": "^capture option WIDE: tile \"45\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(fresh profile\\): live-screen wording: Camogie's end-line free is a 45 \\(Rule 11\\.14\\)$",
-          "detail": "^\\[\"65\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(fresh profile\\): capture option POINT: tile \"45\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(fresh profile\\): capture option WIDE: tile \"45\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 2, after football\\): live-screen wording: Camogie's end-line free is a 45 \\(Rule 11\\.14\\)$",
-          "detail": "^\\[\"65\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 2, after football\\): capture option POINT: tile \"45\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 2, after football\\): capture option WIDE: tile \"45\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 5, after hurling\\): live-screen wording: Camogie's end-line free is a 45 \\(Rule 11\\.14\\)$",
-          "detail": "^\\[\"65\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 5, after hurling\\): capture option POINT: tile \"45\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 5, after hurling\\): capture option WIDE: tile \"45\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
-        }
-      ]
-    },
-    {
       "id": "CF-2",
       "kind": "app-finding",
       "status": "open — approved for repair in Phase C (not yet repaired)",
@@ -1231,7 +652,7 @@
             "F"
           ],
           "item": "^capture option POINT: tile \"Sideline\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1239,7 +660,7 @@
             "F"
           ],
           "item": "^capture option WIDE: tile \"Sideline\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1263,7 +684,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(fresh profile\\): capture option POINT: tile \"Sideline\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1271,7 +692,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(fresh profile\\): capture option WIDE: tile \"Sideline\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1295,7 +716,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 2, after football\\): capture option POINT: tile \"Sideline\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1303,7 +724,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 2, after football\\): capture option WIDE: tile \"Sideline\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1327,7 +748,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 5, after hurling\\): capture option POINT: tile \"Sideline\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1335,7 +756,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 5, after hurling\\): capture option WIDE: tile \"Sideline\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         }
       ]
     },
@@ -1354,7 +775,7 @@
             "F"
           ],
           "item": "^capture option POINT: tile \"Mark\" not offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1362,7 +783,7 @@
             "F"
           ],
           "item": "^capture option WIDE: tile \"Mark\" not offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1370,7 +791,7 @@
             "F"
           ],
           "item": "^capture option GOAL: tile \"Mark\" not offered \\(Rule 15\\.1; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1378,7 +799,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(fresh profile\\): capture option POINT: tile \"Mark\" not offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1386,7 +807,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(fresh profile\\): capture option WIDE: tile \"Mark\" not offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1394,7 +815,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(fresh profile\\): capture option GOAL: tile \"Mark\" not offered \\(Rule 15\\.1; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1402,7 +823,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 2, after football\\): capture option POINT: tile \"Mark\" not offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1410,7 +831,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 2, after football\\): capture option WIDE: tile \"Mark\" not offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1418,7 +839,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 2, after football\\): capture option GOAL: tile \"Mark\" not offered \\(Rule 15\\.1; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1426,7 +847,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 5, after hurling\\): capture option POINT: tile \"Mark\" not offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1434,7 +855,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 5, after hurling\\): capture option WIDE: tile \"Mark\" not offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -1442,7 +863,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 5, after hurling\\): capture option GOAL: tile \"Mark\" not offered \\(Rule 15\\.1; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"65\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
         }
       ]
     }

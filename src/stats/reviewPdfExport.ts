@@ -292,9 +292,9 @@ function fmtScoreCount(n: number): string {
   return `${n} score${n === 1 ? "" : "s"}`;
 }
 
-/** "45" (football) or "65" (hurling, camogie): the placed restart from the end line. */
+/** "65" (hurling) or "45" (football, camogie — Camogie Official Guide Rule 11.14): the placed restart from the end line. */
 function fortyFiveLabel(sport: PitchSport): string {
-  return isPuck(sport) ? "65" : "45";
+  return sport === "hurling" ? "65" : "45";
 }
 
 /** "Kickout" or "Puckout" (title case) */

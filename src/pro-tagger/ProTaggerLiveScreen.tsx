@@ -3,7 +3,7 @@ import type { CSSProperties, TouchEvent as ReactTouchEvent } from "react";
 import { NotesQuickPanel } from "../features/notes";
 import type { ProTaggerSession, ProTaggerSquadPlayer } from "./pro-tagger-session";
 import type { ProTaggerFamilyId } from "./pro-tagger-families";
-import { PRO_TAGGER_FAMILIES, getFamilyLabel, getRestartTerm, resolvePickerTeamSide } from "./pro-tagger-families";
+import { PRO_TAGGER_FAMILIES, getCaptureTagLabel, getFamilyLabel, getRestartTerm, resolvePickerTeamSide } from "./pro-tagger-families";
 import type { LoggedMatchEvent, SavedMatch } from "../core/stats/saved-match";
 import type { MatchEventKind } from "../core/stats/stats-event-model";
 import { adaptProTaggerAction } from "./pro-tagger-adapter";
@@ -665,7 +665,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
 
       const event = adaptProTaggerAction({
         familyId:          p.familyId,
-        tileLabel:         p.tileLabel,
+        tileLabel:         getCaptureTagLabel(p.tileLabel, session.sport),
         teamSide:          p.teamSide,
         restartOwner:      p.restartOwner,
         nx,
@@ -692,7 +692,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
         setPhase("IDLE");
       }, 750);
     },
-    [pending, session.attackDirection],
+    [pending, session.attackDirection, session.sport],
   );
 
   const cancelFlow = useCallback(() => {
@@ -1217,7 +1217,8 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
   const needsClockResume = isActivePlaying && !clockRunning;
   const isLiveTagging = isActivePlaying && clockRunning;
   const isHurlingOrCamogie = session.sport === "hurling" || session.sport === "camogie";
-  const restartTerm45 = isHurlingOrCamogie ? "65" : "45";
+  // "65" in hurling only; camogie's end-line free is a 45 (Rule 11.14).
+  const restartTerm45 = session.sport === "hurling" ? "65" : "45";
 
   // CTS counts — only computed when CTS sheet is open.
   const forCts = ctsOpen ? computeProTaggerCounts(loggedEvents, "FOR") : null;

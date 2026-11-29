@@ -31,11 +31,12 @@ function decode(e, squads) {
   const player = e.playerNumber != null ? { number: e.playerNumber, team: playerTeam } : null;
   const base = { half: e.half, clock: e.matchClockSeconds, player };
   const tagSrc = (e.tags ?? []).map((t) => SOURCE[t]).find(Boolean) ?? null;
-  // Stored tags are internal codes, not wording. The app stores the end-line free of hurling and
-  // camogie under one code ("65"); for camogie that code IS the 45-metre free (Rule 11.14), so it is
-  // decoded to "45" here. The coach-facing wording is verified separately (capture tiles, UI and PDF
-  // terminology checks), where "65" in camogie remains a failure. Any other stored source is compared as is.
-  const src = fx.sport === "camogie" && tagSrc === "65" ? "45" : tagSrc;
+  // Stored tags are internal codes, not wording. Camogie stores its end-line free under the
+  // historical code "65" (owner decision: the code is kept, only the wording is "45" — Rule 11.14),
+  // so "65" is decoded to "45" here, and a camogie event stored with "45" is a mismatch (the stored
+  // code must not change). The coach-facing wording is verified separately (capture tiles, UI and PDF
+  // terminology checks). Any other stored source is compared as is.
+  const src = fx.sport === "camogie" ? (tagSrc === "65" ? "45" : tagSrc === "45" ? "45 stored as '45' (expected the historical '65' code)" : tagSrc) : tagSrc;
   if (["GOAL", "POINT", "TWO_POINTER", "FORTY_FIVE_TWO_POINT"].includes(k)) return { ...base, type: "score", team: e.teamSide, value: k === "GOAL" ? 3 : k === "POINT" ? 1 : 2, goal: k === "GOAL", source: k === "FORTY_FIVE_TWO_POINT" ? "45" : src };
   if (k === "WIDE") return { ...base, type: "wide", team: e.teamSide, source: src };
   if (k === "SHOT") return { ...base, type: "shot", team: e.teamSide };

@@ -247,20 +247,6 @@
    "evidence": "Rule 15.4: the only two-point score in camogie is from a sideline puck.",
    "status": "open — approved for repair in Phase C"
   },
-  "options|camogie|POINT|tile \"45\" offered": {
-   "category": "confirmed-application-defect",
-   "finding": "CF-1",
-   "expected": true,
-   "actual": [
-    "Play",
-    "Free",
-    "Penalty",
-    "Mark",
-    "65"
-   ],
-   "evidence": "The camogie end-line free is shown as \"65\"; Camogie Official Guide Part 2 Rule 11.14 '45 Metre Free'. Display only — the stored tag \"65\" is kept.",
-   "status": "open — approved for repair in Phase C"
-  },
   "options|camogie|POINT|tile \"Sideline\" offered": {
    "category": "confirmed-application-defect",
    "finding": "CF-2",
@@ -270,7 +256,7 @@
     "Free",
     "Penalty",
     "Mark",
-    "65"
+    "45"
    ],
    "evidence": "Rules 11.3 and 15.4: a sideline puck is a placed-ball scoring source (1-point score if touched in flight; a wide is a missed attempt).",
    "status": "open — approved for repair in Phase C"
@@ -284,23 +270,9 @@
     "Free",
     "Penalty",
     "Mark",
-    "65"
+    "45"
    ],
    "evidence": "Camogie capture offers a Mark scoring source; the Camogie Official Guide 2025 has no mark.",
-   "status": "open — approved for repair in Phase C"
-  },
-  "options|camogie|WIDE|tile \"45\" offered": {
-   "category": "confirmed-application-defect",
-   "finding": "CF-1",
-   "expected": true,
-   "actual": [
-    "Play",
-    "Free",
-    "Penalty",
-    "Mark",
-    "65"
-   ],
-   "evidence": "The camogie end-line free is shown as \"65\"; Camogie Official Guide Part 2 Rule 11.14 '45 Metre Free'. Display only — the stored tag \"65\" is kept.",
    "status": "open — approved for repair in Phase C"
   },
   "options|camogie|WIDE|tile \"Sideline\" offered": {
@@ -312,7 +284,7 @@
     "Free",
     "Penalty",
     "Mark",
-    "65"
+    "45"
    ],
    "evidence": "Rules 11.3 and 15.4: a sideline puck is a placed-ball scoring source (1-point score if touched in flight; a wide is a missed attempt).",
    "status": "open — approved for repair in Phase C"
@@ -326,7 +298,7 @@
     "Free",
     "Penalty",
     "Mark",
-    "65"
+    "45"
    ],
    "evidence": "Camogie capture offers a Mark scoring source; the Camogie Official Guide 2025 has no mark.",
    "status": "open — approved for repair in Phase C"
@@ -340,7 +312,7 @@
     "Free",
     "Penalty",
     "Mark",
-    "65"
+    "45"
    ],
    "evidence": "Camogie capture offers a Mark scoring source; the Camogie Official Guide 2025 has no mark.",
    "status": "open — approved for repair in Phase C"

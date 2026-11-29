@@ -18,7 +18,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { adaptProTaggerAction } from "../../../src/pro-tagger/pro-tagger-adapter";
-import { getFamiliesForSport, getFamilyLabel, getFamilyTiles, getTileLabel, resolveTileRestartOwner } from "../../../src/pro-tagger/pro-tagger-families";
+import { getCaptureTagLabel, getFamiliesForSport, getFamilyLabel, getFamilyTiles, getTileLabel, resolveTileRestartOwner } from "../../../src/pro-tagger/pro-tagger-families";
 import { buildDisciplineStatusMap } from "../../../src/pro-tagger/pro-tagger-discipline";
 import { authoritativeLedger } from "../scripts/reference-kickout-phase.mjs";
 import { applyReviewKindEdit, editableKindsFor } from "../../../src/pro-tagger/pro-tagger-review-edit";
@@ -84,7 +84,8 @@ function capture(fx: Fixture, sport: ProTaggerSport, ev: FixtureEv): LoggedMatch
   const squadPlayer = p ? fx.squads[p.team].find((s) => s.number === p.number) : null;
   return adaptProTaggerAction({
     familyId: family.id,
-    tileLabel: getTileLabel(tile, sport),
+    // As the live screen: the stored tag comes from the label shown (camogie's "45" keeps its stored "65" code).
+    tileLabel: getCaptureTagLabel(getTileLabel(tile, sport), sport),
     teamSide: ev.row,
     restartOwner: resolveTileRestartOwner(family, ev.row, ev.owner ?? ev.row),
     nx: ev.nx,
@@ -425,6 +426,13 @@ function runAll() {
       all.push(...checks);
     }
     all.push(...captureOptionChecks(fx));
+    // Camogie keeps the historical stored code for its end-line free (owner decision, CF-1): every
+    // event tapped from the 45 source tile is stored with the tag "65", never "45".
+    if (fx.sport === "camogie") {
+      const from45 = fx.steps.filter((s) => s.op === "tag" && s.ev && s.ev.tile === "45" && played.byFixtureId.has(s.ev.id)).map((s) => s.ev!.id);
+      const wrong = from45.filter((id) => JSON.stringify(played.byFixtureId.get(id)!.tags) !== JSON.stringify(["65"]));
+      all.push({ key: `stored-code|${m.id}|camogie 45 source stored as 65`, match: m.id, ledger: "-", scope: "-", team: "-", stat: `camogie: events from the 45 tile keep the stored "65" code (${from45.length} events)`, expected: [], actual: wrong, status: from45.length && !wrong.length ? "PASS" : "FAIL" });
+    }
   }
   all.push(...disciplineProbeChecks());
   // Every difference VALIDATION.json records must have an entry in the classification register.

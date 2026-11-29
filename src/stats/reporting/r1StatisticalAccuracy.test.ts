@@ -163,7 +163,8 @@ describe("F-10 — 45 / 65 row counts Event Stats' 45 / 65 records", () => {
     expect(buildTeamSummaryBlock(report, "FOR").shot45).toBe(1);
   });
 
-  for (const [sport, label] of [["gaelic", "45"], ["hurling", "65"], ["camogie", "65"]] as Array<[PitchSport, string]>) {
+  // Camogie's end-line free is a 45 (Camogie Official Guide Rule 11.14; finding CF-1).
+  for (const [sport, label] of [["gaelic", "45"], ["hurling", "65"], ["camogie", "45"]] as Array<[PitchSport, string]>) {
     it(`labels the row and the efficiency source "${label}" in ${sport}`, () => {
       const { events, report } = input(stored);
       const summary = texts(makeSummaryPage(events, report, HOME, AWAY, undefined, 1, sport));

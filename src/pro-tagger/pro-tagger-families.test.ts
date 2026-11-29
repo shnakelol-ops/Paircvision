@@ -63,11 +63,13 @@ describe("getFamilyTiles is a no-op for every other family", () => {
 });
 
 describe("unrelated 45/65 mode labels remain unchanged", () => {
-  it("the FORTY_FIVE family still displays 45 for football and 65 for hurling/camogie", () => {
+  it("the FORTY_FIVE family displays 45 for football and camogie, 65 for hurling", () => {
     const family = PRO_TAGGER_FAMILIES.find((f) => f.id === "FORTY_FIVE")!;
     expect(getFamilyLabel(family, "gaelic")).toBe("45");
+    expect(getFamilyLabel(family, "ladies_football")).toBe("45");
     expect(getFamilyLabel(family, "hurling")).toBe("65");
-    expect(getFamilyLabel(family, "camogie")).toBe("65");
+    // Camogie Official Guide Rule 11.14 "45 Metre Free" (finding CF-1).
+    expect(getFamilyLabel(family, "camogie")).toBe("45");
     expect(getFamilyTiles(family, "gaelic")).toBe(family.tiles);
     expect(getFamilyTiles(family, "hurling")).toBe(family.tiles);
   });

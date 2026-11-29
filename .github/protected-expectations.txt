@@ -3,12 +3,12 @@
 # lists under REVIEW REQUIRED. Regenerate with `test-guard.mjs update` (owner-reviewed only).
 591715cf37687616f40e4b5862f7d0031aca59a90f4bec9b9ce6a860c0cbecea  lab/event-stats/browser/coverage-minimum.json
 b097c3c2b148f092e9475954ce53e3742d9b20764710d7b6cef285c6cec6b89e  lab/event-stats/browser/expected-pdf-pages.json
-609b4c6d358ccecb172ef34d3e66800de0a008878ba5a7aa0d33c5f2bf3560c2  lab/event-stats/browser/known-findings.json
+bd030cae38678c6eee2f09bc1ca81c00a4442a2a2493f37969357537b21ee214  lab/event-stats/browser/known-findings.json
 ee4dbed3faa290f2877b5e6fef40b1d01b6916372076cdc28ef8b2cf2f599b5e  lab/event-stats/browser/offline-plan.json
 36b7ab1ce1d7f6f14695edddf619332a0454a17866ae7c32cd50a058002e7cca  lab/event-stats/docs/KICKOUT-ORIGIN-DEFINITION.md
-377bdffbdebe032537e0503a2f65c1b66bfb9a8e4d710b5a6a9ad4fa81c69674  lab/event-stats/engine/classifications.json
+03b97c4b7548571afb33e9be8a1fad139e2658093d97f51150ef4189e6047c19  lab/event-stats/engine/classifications.json
 f34e061e02b56c41ad76412555a14cb013978361a73c06eaa56269fa3e7f4634  lab/event-stats/engine/coverage-minimum.json
-a071e0d917d186d78e2270f70fd7fa7e4295a808345936c6eec9eaae7d277076  lab/event-stats/engine/engine-check.lab.test.ts
+9678199fb0c6bd8838bb76615ab05525729c12cc7163f44009b20ac266f4c388  lab/event-stats/engine/engine-check.lab.test.ts
 1ae1e2db878484932faeb4af1b59aae5ec5e773153933a0dc0f31fd96fbedb01  lab/event-stats/engine/vitest.lab.config.ts
 39a0a7b446749b05fc8daf5987d652693924824e7760847e211bf67928ce429e  lab/event-stats/expected-authoritative/VALIDATION.json
 f2f21035866eae96cba0ae0278e87e5571471d0f946f2bc35f42cb63d6c7f897  lab/event-stats/expected-authoritative/ledger-A.json
@@ -56,7 +56,7 @@ f096baf1397a44162bfc0a08568343d124de8e9fdb6c66b400c87626b529e765  lab/event-stat
 202061eebcbae066545a49b16e02ea3e2d38155902ad50157da2b537276f5984  lab/event-stats/scripts/run-legacy-import.mjs
 8a0599a84b735f2c2bdd5c74ffa9d245a54da744a8c34da06184799f4373a457  lab/event-stats/scripts/run-match.mjs
 fe9fac8031a6260c507e39186085277507266d109169cbabb460b09d5c03fe41  lab/event-stats/scripts/ui-driver.mjs
-59e21b0604907c07664e03376dc4492a52effaa75004a1097c028955e2d6af2b  lab/event-stats/scripts/verify-events.mjs
+ba660208c66adaf76b836f6f40bddb0ad94b9aac4c97bb4a7ed19abb9620d493  lab/event-stats/scripts/verify-events.mjs
 871af812654d59f2b1b079799b667bf01b7e88a28a4e8b2338b9835b123e74bd  lab/event-stats/tools/check-lab-types.mjs
 a643bab0f0da0267ee3b892eef496983a317cad611fb0521d17381c9af24dd82  lab/event-stats/tools/planted-defects.mjs
 2ade72b443a619d0335fa3dfa3e7123621812e3d58a4cf52a9019538b093e672  lab/event-stats/tools/reproduce.mjs
@@ -74,7 +74,7 @@ ae0327d940c2bbf11a4ba92684517799c3db99e5b828f9e05e26f23fe89aa607  src/pro-tagger
 222d89017db4120533f9dd7af9a462307db66502ac8cb20308c195c80bb7fbe0  src/pro-tagger/eventStatsP0Integration.test.ts
 8908b7623300896f0634c84615e8eab0debd071b250335316ae1e66d30ffe33d  src/pro-tagger/pro-tagger-adapter.test.ts
 8c005c104aa7a126730b4a70022234e53cf7ebb15915ff2f0d9b7bc801ca5375  src/pro-tagger/pro-tagger-discipline.test.ts
-615cb83dbc8e92a657c16f12cfc3845d9b2c5b591219747f97aa612c7aacf31f  src/pro-tagger/pro-tagger-families.test.ts
+2c8dc356122320476db17316b97e893d773f5bd9d676f73c1484f59f457cdee3  src/pro-tagger/pro-tagger-families.test.ts
 c148e5ad1fa5263bd42436ebe68d32d9af90eeb8d7d538b5873f36a6a760f082  src/pro-tagger/pro-tagger-review-edit.test.ts
 1521a2ce8ecce61634be9069717eb3abefd902536d36ace431b5d23571bd3a24  src/pro-tagger/pro-tagger-review-zones-parity.test.ts
 ed43cd2a7a10be8a181b9e91154edf0d4f97f1b5d70678e1d4ed7fabf216d7f8  src/pro-tagger/pro-tagger-score.test.ts
@@ -129,7 +129,7 @@ c181eb9b579f05ae2ff82544f7e974cba220649b9f34efa3582fb03eabf2607b  src/stats/repo
 6f785d94808f662e28a1291c506e57b145afc2906bff5ebda6005cf728bd59d9  src/stats/reporting/quickReviewSegmentBreakdown.fullTime.test.ts
 e7667e82f8ddef8031622594addaa29efe333d89dfcdd2a85ac59082bccdd482  src/stats/reporting/quickReviewSegmentBreakdown.provenance.test.ts
 0743ce5bfe7a57f7ee651d56aa39e75d1b1e5027bab233f2ecafbbc3669586c8  src/stats/reporting/quickReviewSegmentBreakdown.test.ts
-d288c5b8d75d1d17c563a21026e5de27725047fbae6df89fcc845e247cce8312  src/stats/reporting/r1StatisticalAccuracy.test.ts
+a018739bd36a65d6169b8d3d88387ecaa19476f14451b32bb4ad2fe6ca48ed7d  src/stats/reporting/r1StatisticalAccuracy.test.ts
 871f017ba08a2cf29ed520fc7c89a84712b87db27da29ea6956fc053116cee55  src/stats/reporting/rathkeale-oola-chain-fixture.ts
 9112d1f6607f46e36eb88a650c18900e4e966efcfc858fbc5801068748631ba0  src/stats/reporting/rendererAudit.test.ts
 81c9943a8e77c42b9451f5e44f469371e2e1b5a6b8795f13ac7a3a5a449cdec3  src/stats/reporting/reportLanguageGuard.test.ts
