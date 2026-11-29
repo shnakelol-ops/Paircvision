@@ -7,7 +7,8 @@ import { PRO_TAGGER_FAMILIES, getCaptureTagLabel, getFamilyLabel, getRestartTerm
 import type { LoggedMatchEvent, SavedMatch } from "../core/stats/saved-match";
 import type { MatchEventKind } from "../core/stats/stats-event-model";
 import { adaptProTaggerAction } from "./pro-tagger-adapter";
-import { buildDisciplineStatusMap, showSinBinRow } from "./pro-tagger-discipline";
+import { buildDisciplineStatusMap, redCardRecordablePlayers, resolveDisciplineModel, showSinBinRow, summariseDiscipline, type DisciplineModel } from "./pro-tagger-discipline";
+import type { ProTaggerSport } from "./pro-tagger-session";
 import {
   deleteProTaggerMatchResult,
   saveFailureText,
@@ -52,6 +53,8 @@ export interface RestoreState {
   matchState: MatchState;
   half: 1 | 2;
   clockSeconds: number;
+  /** When the first half ended (playing clock at Half Time), if known. */
+  firstHalfEndSeconds?: number;
 }
 
 interface Props {
@@ -237,9 +240,16 @@ function countRestartWon(
   );
 }
 
-export function computeProTaggerCounts(events: readonly LoggedMatchEvent[], side: "FOR" | "OPP"): ProTaggerCounts {
+export function computeProTaggerCounts(
+  events: readonly LoggedMatchEvent[],
+  side: "FOR" | "OPP",
+  discipline: { sport?: ProTaggerSport; model?: DisciplineModel } = {},
+): ProTaggerCounts {
   const s = events.filter((e) => e.teamSide === side);
   const otherSide: "FOR" | "OPP" = side === "FOR" ? "OPP" : "FOR";
+  // Cards: the shared interpretation (stats/discipline) — Ladies Football reads Rule 327
+  // incidents; every other sport counts the recorded cards exactly as before.
+  const cards = summariseDiscipline(events, side, discipline);
   return {
     goals:        s.filter((e) => e.kind === "GOAL").length,
     points:       s.filter((e) => e.kind === "POINT").length,
@@ -262,9 +272,9 @@ export function computeProTaggerCounts(events: readonly LoggedMatchEvent[], side
     freeConceded: s.filter((e) => e.kind === "FREE_CONCEDED").length,
     fortyFiveWon: countRestartWon(s, events, otherSide, "FORTY_FIVE_WON", "FORTY_FIVE_CONCEDED"),
     sidelineWon:  countRestartWon(s, events, otherSide, "SIDELINE_WON", "SIDELINE_CONCEDED"),
-    yellowCards:  s.filter((e) => e.kind === "YELLOW_CARD").length,
-    sinBins:      s.filter((e) => e.kind === "SIN_BIN").length,
-    redCards:     s.filter((e) => e.kind === "RED_CARD").length,
+    yellowCards:  cards.yellowCards,
+    sinBins:      cards.sinBins,
+    redCards:     cards.redCards,
   };
 }
 
@@ -476,6 +486,11 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
   const loggedRef              = useRef<readonly LoggedMatchEvent[]>(restoreState?.events ?? []);
   const feedbackTimerRef       = useRef<ReturnType<typeof setTimeout> | null>(null);
   const matchStateRef          = useRef<MatchState>(restoreState?.matchState ?? "PRE_MATCH");
+  // Ladies Football (LGFA Rule 327): when the first half ended, recorded at Half Time, so a sin
+  // bin's unserved playing time carries into the second half; and the match's discipline model,
+  // fixed for the session (resolved from the recorded cards if the match never stored one).
+  const firstHalfEndRef        = useRef<number | null>(restoreState?.firstHalfEndSeconds ?? null);
+  const disciplineModelRef     = useRef<DisciplineModel | undefined>(resolveDisciplineModel(session.sport, session.disciplineModel, restoreState?.events ?? []));
   const clockRunningRef        = useRef(false);
   const wrongWayActiveRef      = useRef(false);
   const wrongWayTimerRef       = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -550,6 +565,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
   }
 
   const handleHalfTime = useCallback(() => {
+    firstHalfEndRef.current = clockSecondsRef.current;
     freezeMatch("HALF_TIME");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -798,8 +814,10 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
         currentHalf:                 halfRef.current,
         matchTimeSeconds:            clockSecondsRef.current,
         firstHalfAttackingDirection: session.attackDirection,
+        ...(firstHalfEndRef.current != null ? { firstHalfEndSeconds: firstHalfEndRef.current } : {}),
       },
       targets: session.targets,
+      ...(disciplineModelRef.current ? { disciplineModel: disciplineModelRef.current } : {}),
     });
     setReviewOpen(true);
   }, [session, homeSquadState, awaySquadState]);
@@ -838,6 +856,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
         currentHalf:                 halfRef.current,
         matchTimeSeconds:            clockSecondsRef.current,
         firstHalfAttackingDirection: session.attackDirection === "left" ? "LEFT" : "RIGHT",
+        ...(firstHalfEndRef.current != null ? { firstHalfEndSeconds: firstHalfEndRef.current } : {}),
       },
       targets: session.targets,
     };
@@ -863,8 +882,10 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
         currentHalf:                 halfRef.current,
         matchTimeSeconds:            clockSecondsRef.current,
         firstHalfAttackingDirection: session.attackDirection,
+        ...(firstHalfEndRef.current != null ? { firstHalfEndSeconds: firstHalfEndRef.current } : {}),
       },
       targets: session.targets,
+      ...(disciplineModelRef.current ? { disciplineModel: disciplineModelRef.current } : {}),
     };
 
     return { record, fullRecord };
@@ -1221,8 +1242,9 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
   const restartTerm45 = session.sport === "hurling" ? "65" : "45";
 
   // CTS counts — only computed when CTS sheet is open.
-  const forCts = ctsOpen ? computeProTaggerCounts(loggedEvents, "FOR") : null;
-  const oppCts = ctsOpen ? computeProTaggerCounts(loggedEvents, "OPP") : null;
+  const cardReading = { sport: session.sport, model: disciplineModelRef.current };
+  const forCts = ctsOpen ? computeProTaggerCounts(loggedEvents, "FOR", cardReading) : null;
+  const oppCts = ctsOpen ? computeProTaggerCounts(loggedEvents, "OPP", cardReading) : null;
   // Quick Review Page 1 model — built fresh every time the sheet is open (no
   // caching), from the CURRENT loggedEvents, so an edit made in Event Map and
   // then re-opening Quick Review reflects the latest state. Page 2 (Counts
@@ -1267,7 +1289,20 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
   // Passed into the single shared ProTaggerPlayerPicker below so RED/SIN BIN
   // apply automatically to every event family that reuses that picker —
   // no per-family Red checks needed elsewhere.
-  const disciplineStatus = buildDisciplineStatusMap(loggedEvents, half === 1 ? "1H" : "2H", clockSeconds);
+  const disciplineStatus = buildDisciplineStatusMap(
+    loggedEvents, half === 1 ? "1H" : "2H", clockSeconds,
+    session.sport === "ladies_football"
+      ? { halfDurationMinutes: session.halfDurationMinutes, firstHalfEndSeconds: firstHalfEndRef.current, model: disciplineModelRef.current }
+      : undefined,
+  );
+
+  // Ladies Football: on a Discipline → Red tap, a player dismissed by a second Yellow whose Red has not
+  // been recorded is left selectable, so the Red the referee shows can be recorded (the same
+  // dismissal, counted once). Every other tap shows the full status map.
+  const recordableRed = redCardRecordablePlayers(loggedEvents, disciplineStatus, pending ? { sport: session.sport, familyId: pending.familyId, tileLabel: pending.tileLabel } : null);
+  const pickerDisciplineStatus = recordableRed.size
+    ? new Map([...disciplineStatus].filter(([player]) => !recordableRed.has(player)))
+    : disciplineStatus;
 
   // Whose squad the player picker opens: the tapped row's team, except
   // Turnover, where both rows tag OUR player (see resolvePickerTeamSide).
@@ -1512,7 +1547,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
                     pickerTeamSide === "FOR" ? homeSecondaryColour : awaySecondaryColour
                   }
                   kit={pickerTeamSide === "FOR" ? homeKit : awayKit}
-                  disciplineStatus={disciplineStatus}
+                  disciplineStatus={pickerDisciplineStatus}
                   onSelect={handlePlayerSelect}
                 />
               </div>

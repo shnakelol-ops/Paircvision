@@ -87,6 +87,7 @@ import type { AttackingDirection, ZoneLabelPerspective } from "./zones/zone-orie
 import type { ZoneCount } from "./zones/zone-types";
 import { eventSource, isFreeScore, isFreeMiss } from "./eventSource";
 import type { ScoreSource } from "./eventSource";
+import { summariseDiscipline, type DisciplineModel } from "./discipline/disciplineInterpretation";
 import {
   buildPlayerNumberAliasMap,
   resolvePlayerDisplayName,
@@ -201,6 +202,14 @@ export type ReviewPdfExportInput = {
    * logged. When absent, first-half vs second-half comparisons are suppressed.
    */
   halfDurationMinutes?: number;
+  /**
+   * Present only for a Ladies Football match (which otherwise reports with the football layout,
+   * sport "gaelic"): its cards are read under LGFA Official Guide 2026 Rule 327 — a first Yellow
+   * is a sin bin, a second Yellow a dismissal — with the match's discipline model
+   * (stats/discipline/disciplineInterpretation.ts). Absent: the recorded cards are counted as
+   * recorded, as for every other sport.
+   */
+  ladiesDiscipline?: { model?: DisciplineModel };
   /**
    * Club crests for the page-1 score header, already decoded by the caller
    * (selected by Saved Team id). Optional and presentation-only: when absent,
@@ -339,7 +348,8 @@ export function freeAnalysisTitle(sport: PitchSport): string {
 
 /**
  * Whether the sport has a sin-bin sanction — football (men's and ladies') yes; hurling and camogie no.
- * Mirrors getDisciplineOptions in src/pro-tagger/pro-tagger-discipline.ts (kept in step by a test).
+ * Mirrors sportHasSinBin in src/pro-tagger/pro-tagger-discipline.ts (kept in step by a test). Ladies
+ * Football reports as "gaelic" and has the sanction (its first Yellow is the sin bin).
  */
 export function sportHasSinBin(sport: PitchSport): boolean {
   return !isPuck(sport);
@@ -504,20 +514,21 @@ export type DisciplineCounts = {
 
 /**
  * Per-team Yellow/Sin Bin/Red counts for the Intelligence Summary's Team
- * Comparison card. Factual only — no interpretation, no combined "discipline
- * score". Exported and pure so the counts are directly unit-testable without
+ * Comparison card. No combined "discipline score". Ladies Football (when
+ * `ladiesDiscipline` is passed) reads sin bins and dismissals under LGFA Rule 327;
+ * `events` must then be the whole match's events, and `period` limits the count to
+ * one half. Exported and pure so the counts are directly unit-testable without
  * rendering the canvas page they're drawn on.
  */
 export function computeDisciplineCounts(
   events: readonly PdfExportEvent[],
   teamSide: "FOR" | "OPP",
+  ladiesDiscipline?: { model?: DisciplineModel },
+  period?: "1H" | "2H",
 ): DisciplineCounts {
-  const teamEvents = events.filter((e) => e.teamSide === teamSide);
-  return {
-    yellowCards: countKinds(teamEvents, "YELLOW_CARD"),
-    sinBins:     countKinds(teamEvents, "SIN_BIN"),
-    redCards:    countKinds(teamEvents, "RED_CARD"),
-  };
+  // One shared interpretation with the live screen. Without ladiesDiscipline it counts the
+  // recorded cards exactly as before; with it, Ladies Football's Rule 327 reading.
+  return summariseDiscipline(events, teamSide, ladiesDiscipline ? { sport: "ladies_football", model: ladiesDiscipline.model, period } : { period });
 }
 
 // ─── Team name display helper ────────────────────────────────────────────────
@@ -4334,6 +4345,7 @@ export function makeTacticalIntelligencePage(
   pageNum: number,
   totalPages: number,
   sport: PitchSport = "gaelic",
+  ladiesDiscipline?: { model?: DisciplineModel },
 ): HTMLCanvasElement {
   const analysis = report.chain;
   const canvas = document.createElement("canvas");
@@ -4405,8 +4417,8 @@ export function makeTacticalIntelligencePage(
   // live (pro-tagger-discipline.ts) but previously absent from every PDF
   // page; report.events is the same scoped event list every other metric on
   // this page is derived from.
-  const forDiscipline = computeDisciplineCounts(report.events, "FOR");
-  const oppDiscipline = computeDisciplineCounts(report.events, "OPP");
+  const forDiscipline = computeDisciplineCounts(report.events, "FOR", ladiesDiscipline);
+  const oppDiscipline = computeDisciplineCounts(report.events, "OPP", ladiesDiscipline);
 
   // ── Local helpers ──────────────────────────────────────────────────────────
 
@@ -8181,6 +8193,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
     targets,
     homeAttackingDirection = "RIGHT",
     halfDurationMinutes,
+    ladiesDiscipline,
   } = input;
 
   const hasTargets = hasEnabledTargets(targets);
@@ -8530,7 +8543,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.22+N — Intelligence Summary
   try {
-    const c = makeTacticalIntelligencePage(report, homeTeamName, awayTeamName, p_ch3div + 4, TOTAL_PAGES, sport);
+    const c = makeTacticalIntelligencePage(report, homeTeamName, awayTeamName, p_ch3div + 4, TOTAL_PAGES, sport, ladiesDiscipline);
     stampLayerBadge(c, "CHAIN", "inline");
     addCanvasPage(c, true, "Intelligence Summary");
   } catch (err) {

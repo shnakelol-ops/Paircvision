@@ -32,8 +32,9 @@ describe("getDisciplineOptions — sport mode decides which sanctions exist", ()
     expect(getDisciplineOptions("gaelic")).toEqual(["YELLOW_CARD", "SIN_BIN", "RED_CARD"]);
   });
 
-  it("Ladies Football returns the same set as Football", () => {
-    expect(getDisciplineOptions("ladies_football")).toEqual(["YELLOW_CARD", "SIN_BIN", "RED_CARD"]);
+  it("Ladies Football returns Yellow and Red — a first Yellow is the sin bin (LGFA Rule 327, LF-2)", () => {
+    expect(getDisciplineOptions("ladies_football")).toEqual(["YELLOW_CARD", "RED_CARD"]);
+    expect(getDisciplineOptions("gaelic")).toEqual(["YELLOW_CARD", "SIN_BIN", "RED_CARD"]);
   });
 
   it("Hurling returns the configured set — Yellow and Red only (no confirmed Sin Bin ruleset yet)", () => {

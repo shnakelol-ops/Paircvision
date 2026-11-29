@@ -1,3 +1,4 @@
+import { resolveDisciplineModel } from "./pro-tagger-discipline";
 import type { ReviewPdfExportInput, SnapshotPdfExportInput, PdfSquadPlayer } from "../stats/reviewPdfExport";
 import type { ProTaggerSavedMatch } from "./pro-tagger-storage";
 import type { ProTaggerSession, ProTaggerSquad } from "./pro-tagger-session";
@@ -52,6 +53,8 @@ export function proTaggerMatchToPdfInput(m: ProTaggerSavedMatch): ReviewPdfExpor
     targets:          m.targets,
     homeAttackingDirection: rawDir === "left" ? "LEFT" : "RIGHT",
     halfDurationMinutes: m.halfDurationMinutes,
+    // Ladies Football reports with the football layout; its cards are read under Rule 327.
+    ...(m.sport === "ladies_football" ? { ladiesDiscipline: { model: resolveDisciplineModel(m.sport, m.disciplineModel, m.events) } } : {}),
   };
 }
 
@@ -82,6 +85,7 @@ export function buildLivePdfInput(
     targets:          session.targets,
     homeAttackingDirection: session.attackDirection === "left" ? "LEFT" : "RIGHT",
     halfDurationMinutes: session.halfDurationMinutes,
+    ...(session.sport === "ladies_football" ? { ladiesDiscipline: { model: resolveDisciplineModel(session.sport, session.disciplineModel, events) } } : {}),
   };
 }
 

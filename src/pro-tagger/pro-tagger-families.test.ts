@@ -31,9 +31,10 @@ describe("Discipline tiles are sport-aware", () => {
     expect(labels).toEqual(["Yellow", "Sin Bin", "Red"]);
   });
 
-  it("Ladies Football exposes the same set as Football", () => {
+  it("Ladies Football exposes Yellow and Red — no separate Sin Bin card (LGFA Rule 327, LF-2)", () => {
     const labels = getFamilyTiles(disciplineFamily(), "ladies_football").map((t) => t.label);
-    expect(labels).toEqual(["Yellow", "Sin Bin", "Red"]);
+    expect(labels).toEqual(["Yellow", "Red"]);
+    expect(getFamilyTiles(disciplineFamily(), "gaelic").map((t) => t.label)).toEqual(["Yellow", "Sin Bin", "Red"]);
   });
 
   it("Hurling does not expose Sin Bin (no confirmed ruleset yet)", () => {

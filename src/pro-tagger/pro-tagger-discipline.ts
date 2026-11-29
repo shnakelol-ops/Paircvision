@@ -10,6 +10,13 @@
 import type { LoggedMatchEvent } from "../core/stats/saved-match";
 import type { MatchEventPeriod } from "../core/stats/stats-event-model";
 import type { ProTaggerSport } from "./pro-tagger-session";
+import {
+  deriveDisciplineModel,
+  ladiesDisciplineIncidents,
+  ladiesSinBinSeconds,
+  resolveFirstHalfEnd,
+  type DisciplineModel,
+} from "../stats/discipline/disciplineInterpretation";
 
 /**
  * The Discipline sanction kinds this file cares about. Values match the
@@ -36,10 +43,18 @@ export const SIN_BIN_DURATION_SECONDS = 600;
  * on when that's established, no other change needed.
  */
 export function getDisciplineOptions(sport: ProTaggerSport): readonly ProTaggerDisciplineCardKind[] {
-  if (sport === "gaelic" || sport === "ladies_football") {
+  if (sport === "gaelic") {
     return ["YELLOW_CARD", "SIN_BIN", "RED_CARD"];
   }
+  // Ladies Football (LGFA Official Guide 2026 Rule 327): a first Yellow Card IS the sin bin and a
+  // second Yellow is a dismissal, so there is no separate Sin Bin card to record (finding LF-2).
   return ["YELLOW_CARD", "RED_CARD"];
+}
+
+/** Sports whose rules have a temporary dismissal (sin bin) — recorded as a card (Gaelic Football)
+ *  or derived from the first Yellow Card (Ladies Football). */
+export function sportHasSinBin(sport: ProTaggerSport): boolean {
+  return sport === "gaelic" || sport === "ladies_football";
 }
 
 /**
@@ -48,8 +63,35 @@ export function getDisciplineOptions(sport: ProTaggerSport): readonly ProTaggerD
  * discipline data is never hidden.
  */
 export function showSinBinRow(sport: ProTaggerSport, forCount: number, oppCount: number): boolean {
-  return getDisciplineOptions(sport).includes("SIN_BIN") || forCount > 0 || oppCount > 0;
+  return sportHasSinBin(sport) || forCount > 0 || oppCount > 0;
 }
+
+// The shared interpretation lives in the stats layer (src/stats/discipline), used by the PDFs as well.
+export {
+  deriveDisciplineModel,
+  ladiesDisciplineIncidents,
+  ladiesSinBinSeconds,
+  resolveDisciplineModel,
+  resolveFirstHalfEnd,
+  summariseDiscipline,
+  type DisciplineIncident,
+  type DisciplineModel,
+  type DisciplineSummary,
+} from "../stats/discipline/disciplineInterpretation";
+
+/**
+ * Ladies Football live-status context (LGFA Rule 327), passed only for Ladies Football — every
+ * other sport keeps buildDisciplineStatusMap's existing behaviour.
+ *
+ * `firstHalfEndSeconds` is the first half's recorded end (the playing clock when Half Time was
+ * pressed). For a match saved before this was recorded, resolveFirstHalfEnd estimates it. The
+ * estimate only places a sin bin that spans half-time; the status is never shown with a time.
+ */
+export type LadiesStatusContext = {
+  halfDurationMinutes: number;
+  firstHalfEndSeconds?: number | null;
+  model?: DisciplineModel;
+};
 
 export type DisciplinePlayerStatus = "RED" | "SIN_BIN";
 
@@ -84,12 +126,17 @@ export type DisciplinePlayerStatus = "RED" | "SIN_BIN";
  * no reliable way to know exactly when that period ended. Cleared only by
  * a Red Card for that player or by Undo removing the event — never by time
  * alone once the period boundary has been crossed.
+ *
+ * Ladies Football (pass `ladies`): the LGFA Rule 327 reading instead — see
+ * buildLadiesDisciplineStatusMap. Every other sport keeps the behaviour above.
  */
 export function buildDisciplineStatusMap(
   events: readonly LoggedMatchEvent[],
   currentPeriod: MatchEventPeriod,
   currentClockSeconds: number,
+  ladies?: LadiesStatusContext,
 ): Map<string, DisciplinePlayerStatus> {
+  if (ladies) return buildLadiesDisciplineStatusMap(events, currentPeriod, currentClockSeconds, ladies);
   const status = new Map<string, DisciplinePlayerStatus>();
 
   for (const event of events) {
@@ -113,4 +160,69 @@ export function buildDisciplineStatusMap(
   }
 
   return status;
+}
+
+/**
+ * Ladies Football live status (LGFA Rule 327): RED once a player is dismissed (second Yellow, or a
+ * Red); SIN_BIN while a sin bin's playing time is still running. A sin bin lasts
+ * ladiesSinBinSeconds(halfDurationMinutes) of playing time; what was not served before the first
+ * half ended is served from the start of the second half (the clock restarts at 0 then).
+ */
+function buildLadiesDisciplineStatusMap(
+  events: readonly LoggedMatchEvent[],
+  currentPeriod: MatchEventPeriod,
+  currentClockSeconds: number,
+  ctx: LadiesStatusContext,
+): Map<string, DisciplinePlayerStatus> {
+  const model = ctx.model ?? deriveDisciplineModel(events);
+  const duration = ladiesSinBinSeconds(ctx.halfDurationMinutes);
+  const halfEnd = resolveFirstHalfEnd(events, ctx.halfDurationMinutes, ctx.firstHalfEndSeconds).seconds;
+  const status = new Map<string, DisciplinePlayerStatus>();
+  const sinBinFrom = new Map<string, { period: MatchEventPeriod; clock: number }>();
+  for (const i of ladiesDisciplineIncidents(events, model)) {
+    if (!i.player) continue;
+    if (i.kind === "DISMISSAL") { status.set(i.player, "RED"); sinBinFrom.delete(i.player); continue; }
+    if (status.get(i.player) === "RED") continue;
+    sinBinFrom.set(i.player, { period: i.period, clock: i.clock });
+  }
+  // A Red that follows a second Yellow is the same dismissal (no new incident) — the player is
+  // already RED. Any Red Card dismisses its player.
+  for (const e of events) {
+    if (e.kind === "RED_CARD" && e.playerId) { status.set(e.playerId, "RED"); sinBinFrom.delete(e.playerId); }
+  }
+  for (const [player, from] of sinBinFrom) {
+    let active = false;
+    if (from.period === currentPeriod) {
+      const elapsed = currentClockSeconds - from.clock;
+      active = elapsed >= 0 && elapsed < duration;
+    } else if (from.period === "1H" && currentPeriod === "2H") {
+      const remaining = duration - Math.max(0, halfEnd - from.clock);
+      active = remaining > 0 && currentClockSeconds < remaining;
+    }
+    if (active) status.set(player, "SIN_BIN");
+  }
+  return status;
+}
+
+/**
+ * Ladies Football: the players a Discipline → Red tap may still record although they are RED — those
+ * dismissed by a second Yellow whose Red card has not been recorded yet. The referee shows the Red
+ * for a second Yellow; recording it is the same dismissal (counted once, LGFA Rule 327). Every other
+ * tap, sport and player keeps RED unselectable. The live screen leaves these players out of the
+ * status map it gives the picker for that one tap (so no RED label shows on it).
+ */
+export function redCardRecordablePlayers(
+  events: readonly LoggedMatchEvent[],
+  status: ReadonlyMap<string, DisciplinePlayerStatus>,
+  tap: { sport: ProTaggerSport; familyId: string; tileLabel: string } | null,
+): ReadonlySet<string> {
+  const out = new Set<string>();
+  if (!tap || tap.sport !== "ladies_football" || tap.familyId !== "DISCIPLINE" || tap.tileLabel !== "Red") return out;
+  for (const [player, s] of status) {
+    if (s !== "RED") continue;
+    const own = events.filter((e) => e.playerId === player);
+    const yellows = own.filter((e) => e.kind === "YELLOW_CARD").length;
+    if (yellows >= 2 && !own.some((e) => e.kind === "RED_CARD")) out.add(player);
+  }
+  return out;
 }
