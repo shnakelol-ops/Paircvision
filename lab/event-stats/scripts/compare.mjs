@@ -160,6 +160,10 @@ function quickReview(label, S) {
     C("Free Conceded", t, b.freesConceded);
     C(`${END_FREE} Won`, t, b.fortyFivesWon);
     C(`${END_FREE} Lost`, t, S[t === "FOR" ? "OPP" : "FOR"].fortyFivesWon);
+    // Camogie: the value is also checked under whichever end-line-free label the app shows ("45", or
+    // "65" while finding CF-1 is open), so the CF-1 label defect never hides a wrong 45 count.
+    if (camogie) for (const [lab, exp] of [["Won", b.fortyFivesWon], ["Lost", S[t === "FOR" ? "OPP" : "FOR"].fortyFivesWon]])
+      check("Quick Review p2 (Counts)", label, scope, `45 ${lab} — value under the label shown`, t, exp, (rows[`45 ${lab}`] ?? rows[`65 ${lab}`])?.[t === "FOR" ? 0 : 1], rows[`45 ${lab}`] ? "shown as '45'" : rows[`65 ${lab}`] ? "shown as '65'" : null);
     // Camogie (approved report design for the Rule 15.4 sideline two-pointer): always shown.
     if (camogie) C("Sideline 2PT", t, b.twoPointBySource.fromSideline, "sideline two-point scores (Rule 15.4) — shown at zero too");
     C("Sideline Won", t, b.sidelinesWon);
@@ -359,6 +363,11 @@ function efficiencyPage(p, surf, pg, S) {
       const exp = e.attempts === 0 ? "— | — | — | —" : `${e.attempts} | ${e.scores === 0 ? "—" : e.scores} | ${e.misses} | ${Math.round((e.scores / e.attempts) * 100)}%`;
       // A source row with no attempts may be omitted entirely — equivalent to "—".
       check(surf, pg, "FULL", `source ${lab}: ATT|SC|MISS|CONV`, team, exp, r === undefined && e.attempts === 0 ? exp : r?.join(" | "));
+      // Camogie: the 45 row's values under whichever label the app shows (see the Quick Review note).
+      if (camogie && key === END_FREE) {
+        const shown = rightOf(p, "45", { side }) ?? rightOf(p, "65", { side });
+        check(surf, pg, "FULL", "source 45: ATT|SC|MISS|CONV — values under the label shown", team, exp, shown === undefined && e.attempts === 0 ? exp : shown?.join(" | "));
+      }
     }
     if (!hurling) {
       check(surf, pg, "FULL", "2PT scores (play/free/mark)", team, b.twoPointBySource.fromPlayFreeMark, val(p, "Two-point scores", { side }) ?? val(p, "TWO_POINTER Scores", { side }), "label: 'Two-point scores' (formerly the raw enum)");
@@ -393,6 +402,7 @@ function fullReview(pages, label) {
     R("Short", b.shotShort); R("Post", b.shotPost);
     if (hurling) check(surf, "p1 Match Summary", "FULL", `terminology: shot-detail row says '${END_FREE}' in ${fx.sport}`, team, END_FREE, val(p1, "65", { side }) !== undefined ? "65" : val(p1, "45", { side }) !== undefined ? "45" : undefined);
     check(surf, "p1 Match Summary", "FULL", hurling ? `${END_FREE} (row)` : "45", team, b.fortyFivesWon, valNear(p1, END_FREE, { side }), "shots that went out for a 45/65 — recorded by the 45/65 family");
+    if (camogie) check(surf, "p1 Match Summary", "FULL", "45 (row) — value under the label shown", team, b.fortyFivesWon, valNear(p1, "45", { side }) ?? valNear(p1, "65", { side }), "camogie: the value is checked whichever label is shown (CF-1 checks the label)");
     if (camogie) R("Sideline 2-pointers", b.twoPointBySource.fromSideline, "camogie sideline two-point scores (Rule 15.4) — shown at zero too");
     R("Block / Save", b.shotBlockSave);
     R("Restart Share Won", b.restartsWon); R("Restart Share Conceded", b.restartsLost); R("Restart Share", pctS(b.restartShare));

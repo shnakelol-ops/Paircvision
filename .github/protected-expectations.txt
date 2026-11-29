@@ -1,14 +1,14 @@
 # PáircVision Guardian V1 — protected Event Stats statistical expectations (SHA-256).
 # A change to any listed file needs this manifest updated in the same PR, which the guard
 # lists under REVIEW REQUIRED. Regenerate with `test-guard.mjs update` (owner-reviewed only).
-0bd474b82319ba82ba9496afd27bd192ba2a3143dab8a27d188a866b87f3f878  lab/event-stats/browser/coverage-minimum.json
+591715cf37687616f40e4b5862f7d0031aca59a90f4bec9b9ce6a860c0cbecea  lab/event-stats/browser/coverage-minimum.json
 b097c3c2b148f092e9475954ce53e3742d9b20764710d7b6cef285c6cec6b89e  lab/event-stats/browser/expected-pdf-pages.json
-248addc60c18a7887dec0c22360e98d9fca386b3ecf7c4501a4e0d2d5fab3db4  lab/event-stats/browser/known-findings.json
+6e02236dcfe3251ec3d4964b15bf2ede5d8ba9edfa64c269fe7fa18b3b4b79b3  lab/event-stats/browser/known-findings.json
 ee4dbed3faa290f2877b5e6fef40b1d01b6916372076cdc28ef8b2cf2f599b5e  lab/event-stats/browser/offline-plan.json
 36b7ab1ce1d7f6f14695edddf619332a0454a17866ae7c32cd50a058002e7cca  lab/event-stats/docs/KICKOUT-ORIGIN-DEFINITION.md
-a1a26ddf8d69db843f71e718e973c6e0b50fe97634ed5a025d2eb031750909c6  lab/event-stats/engine/classifications.json
+377bdffbdebe032537e0503a2f65c1b66bfb9a8e4d710b5a6a9ad4fa81c69674  lab/event-stats/engine/classifications.json
 f34e061e02b56c41ad76412555a14cb013978361a73c06eaa56269fa3e7f4634  lab/event-stats/engine/coverage-minimum.json
-50cdb36fb63501cab4f34b6e1cc393361bf6354ceba25714c3ea120580df17ca  lab/event-stats/engine/engine-check.lab.test.ts
+a071e0d917d186d78e2270f70fd7fa7e4295a808345936c6eec9eaae7d277076  lab/event-stats/engine/engine-check.lab.test.ts
 1ae1e2db878484932faeb4af1b59aae5ec5e773153933a0dc0f31fd96fbedb01  lab/event-stats/engine/vitest.lab.config.ts
 39a0a7b446749b05fc8daf5987d652693924824e7760847e211bf67928ce429e  lab/event-stats/expected-authoritative/VALIDATION.json
 f2f21035866eae96cba0ae0278e87e5571471d0f946f2bc35f42cb63d6c7f897  lab/event-stats/expected-authoritative/ledger-A.json
@@ -44,7 +44,7 @@ b997dd9d863a0c541b9e45ba88814d057fdcc170d5bf2c3f8ecb24e58558167a  lab/event-stat
 3a3cf49261e19627c0550805e3287895cb8f2a5b6c11a88ee5e4d0a6027e5ab4  lab/event-stats/persistence/ui-driver.mjs
 c61c66715f18801f9fecd607f9b3e0a7f3c9f21d8442c569318d0db2d1c8b555  lab/event-stats/rules/sport-rules.json
 0c529d3e4f86ff6b46b1da612a81c161eb23480a43bc64bd8bd4f502a8622fa5  lab/event-stats/scripts/compare-legacy.mjs
-43a822e4859cfc113089416c063cd591f471efa3faf6aa2a9fd83541dc181f4d  lab/event-stats/scripts/compare.mjs
+aaa610094295e712de3bc80304b7f0c43d4e38af886a107c0f8735bfd63f0550  lab/event-stats/scripts/compare.mjs
 99df7489eae7d775e9608a5730fd665664f1dc1861a5e62d4c31d63676978788  lab/event-stats/scripts/gen-fixture-d.mjs
 b16dda87f6527a7e45e1f8550e1e0e4954c16947cf3a5502af5cc48f01da2479  lab/event-stats/scripts/gen-fixture-ef.mjs
 159d501edfc1f09e5f36de120270d9fb2bab531920906fc0dd4f14751ee7bb6b  lab/event-stats/scripts/gen-fixtures.mjs
@@ -58,9 +58,9 @@ f096baf1397a44162bfc0a08568343d124de8e9fdb6c66b400c87626b529e765  lab/event-stat
 fe9fac8031a6260c507e39186085277507266d109169cbabb460b09d5c03fe41  lab/event-stats/scripts/ui-driver.mjs
 59e21b0604907c07664e03376dc4492a52effaa75004a1097c028955e2d6af2b  lab/event-stats/scripts/verify-events.mjs
 871af812654d59f2b1b079799b667bf01b7e88a28a4e8b2338b9835b123e74bd  lab/event-stats/tools/check-lab-types.mjs
-bf822147adecd7758312abcfd2d4f8823b37d28b5878be3c6ff34afc87c50f84  lab/event-stats/tools/planted-defects.mjs
+6d7a2126e7e173942fd01c075129e2dd3300537980a8fac500a343307f4cbb67  lab/event-stats/tools/planted-defects.mjs
 2ade72b443a619d0335fa3dfa3e7123621812e3d58a4cf52a9019538b093e672  lab/event-stats/tools/reproduce.mjs
-04d799fb61327ee69f7596ceb53b669f129d57f693f6916b4c17e76c4b1c0b4a  lab/event-stats/tools/run-browser-lab.mjs
+778cc85f326fa4e91ed33802b97ff50481f6fbf4f9f9ec65795154a6b3bc5483  lab/event-stats/tools/run-browser-lab.mjs
 8e171800c31fa5acb486da91625714845320275ed2a6d68ef8053d194e0d03b4  lab/event-stats/tools/verify-lab-run.mjs
 187f56446f31082347cef4093fb56a76e82ca5ed0a2b1e8c604ec30e197a42df  lab/event-stats/tsconfig.json
 8edef0893cdb7e1d6aab6a9ab4e9a2525fac449cec8cdaf3b285bf918d883f1d  src/StatsModeSurface.saved-match-persistence.test.ts

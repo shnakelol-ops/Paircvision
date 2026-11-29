@@ -89,6 +89,9 @@ function runMatchSuite(key, fixtureId, { env = {}, extraLifecycle = [], offline 
   rmSync(join(LAB, runDir), { recursive: true, force: true });
   rmSync(join(LAB, compareFile), { force: true });
   rmSync(join(LAB, verifyFile), { force: true });
+  // The reduced-reference comparison's outputs too, so no earlier run's result can be read.
+  rmSync(join(LAB, `results/reduced-${key}`), { recursive: true, force: true });
+  rmSync(join(LAB, `results/compare-${fixtureId}${suffix}-reduced.json`), { force: true });
   const what = offline ? "entirely OFFLINE (service worker): install, capture, close/reopen, reload, HT/FT, PDFs, save, reopen" : "real-UI capture, PDFs, save, Review, reopen";
   const captured = run(`Match ${m}: ${what}`, ["scripts/run-match.mjs", `fixtures/match-${fixtureId}.json`, runDir, BASE], env);
   if (captured && run(`Match ${m}: stored events vs fixture`, ["scripts/verify-events.mjs", fixtureId, runDir, verifyFile])) {
@@ -105,16 +108,21 @@ function runMatchSuite(key, fixtureId, { env = {}, extraLifecycle = [], offline 
     // Events the app could not record (Golden Matches E / F): re-run the comparison against the same
     // independent reference computed without them. A row that passes there is DOWNSTREAM of the
     // missing events; one that still fails is a direct difference needing its own register entry.
-    const notOffered = (existsSync(join(LAB, `${runDir}/state/tag-results.json`)) ? json(`${runDir}/state/tag-results.json`) : []).filter((t) => t.notOffered).map((t) => t.id);
+    // Only the events a register entry names (blockedCapture: { match: [ids] }) are left out of the
+    // reduced reference. Any other event the app could not record stays IN it, so every difference
+    // that event causes still fails there and stays UNCLASSIFIED.
+    const owner = FINDINGS.find((F) => Array.isArray(F.blockedCapture?.[fixtureId]));
+    const registered = new Set(owner?.blockedCapture[fixtureId] ?? []);
+    const notOffered = (existsSync(join(LAB, `${runDir}/state/tag-results.json`)) ? json(`${runDir}/state/tag-results.json`) : []).filter((t) => t.notOffered && registered.has(t.id)).map((t) => t.id);
     if (notOffered.length) {
       const fx0 = json(`fixtures/match-${fixtureId}.json`);
       const dir = `results/reduced-${key}`;
       mkdirSync(join(LAB, dir), { recursive: true });
       writeFileSync(join(LAB, dir, `ledger-${fixtureId}.json`), JSON.stringify(authoritativeLedger({ ...fx0, excludeIds: notOffered }).ledger));
       if ((fx0.reviewOps ?? []).length) writeFileSync(join(LAB, dir, `ledger-${fixtureId}-live.json`), JSON.stringify(authoritativeLedger({ ...fx0, reviewOps: [], excludeIds: notOffered }).ledger));
-      if (run(`Match ${m}: comparison without the ${notOffered.length} events the app could not record`, ["scripts/compare.mjs", fixtureId], { EXPECTED_DIR: dir, RUN_DIR: runDir, RESULTS_SUFFIX: `${suffix}-reduced` })) {
+      if (run(`Match ${m}: comparison without the ${notOffered.length} registered events the app could not record (${owner.id})`, ["scripts/compare.mjs", fixtureId], { EXPECTED_DIR: dir, RUN_DIR: runDir, RESULTS_SUFFIX: `${suffix}-reduced` })) {
         const passing = new Set(json(`results/compare-${fixtureId}${suffix}-reduced.json`).checks.filter((x) => x.status === "PASS").map(rowKey));
-        downstream[m] = new Set(compareRows[m].map(rowKey).filter((k) => passing.has(k)));
+        downstream[m] = { owner, rows: new Set(compareRows[m].map(rowKey).filter((k) => passing.has(k))) };
       }
     }
   }
@@ -309,14 +317,28 @@ const re = (s) => (s == null ? null : new RegExp(s));
 const used = new Map(FINDINGS.map((f) => [f.id, 0]));
 const rowMatches = (s, m, row) => s.source === "compare" && s.matches.includes(m)
   && (!s.surface || re(s.surface).test(row.surface)) && (!s.page || re(s.page).test(row.page))
+  && (!s.scope || re(s.scope).test(row.scope))
   && (!s.stat || re(s.stat).test(row.stat)) && (!s.team || re(s.team).test(row.team ?? ""))
-  && (!s.actual || re(s.actual).test(row.actual));
+  && (!s.actual || re(s.actual).test(row.actual))
+  // Exact-value selectors: a row is explained only at the expected / actual / note / status the
+  // register states (e.g. CF-2's capture counts), so any further difference stays UNCLASSIFIED.
+  && (!s.expected || re(s.expected).test(row.expected)) && (!s.note || re(s.note).test(row.note ?? ""))
+  && (!s.status || re(s.status).test(row.status));
 /** A row whose note lists occurrences (overlap pairs, wording hits) is explained only when EVERY
  *  occurrence is matched by some register entry; it may need several entries (one per defect). */
 function occurrencesOf(row) {
   try { const n = JSON.parse(row.note); return Array.isArray(n) && n.length && typeof n[0] === "object" ? n : null; } catch { return null; }
 }
 const usedPatterns = new Set(); // "findingId|selectIndex|occurrenceIndex" matched at least once
+const usedSelectors = new Set(); // "findingId|selectIndex" that explained at least one result
+/** The first register entry with a selector satisfying `pred`; records the selector as used. */
+function findSelector(pred) {
+  for (const F of FINDINGS) {
+    const si = F.select.findIndex(pred);
+    if (si >= 0) { usedSelectors.add(`${F.id}|${si}`); return F; }
+  }
+  return null;
+}
 const occMatches = (o, occ) => {
   if (o.pair) return (occ.a === o.pair[0] && occ.b === o.pair[1]) || (occ.a === o.pair[1] && occ.b === o.pair[0]);
   return (!o.where || re(o.where).test(occ.where ?? occ.title ?? "")) && (!o.text || re(o.text).test(occ.text ?? ""));
@@ -328,14 +350,15 @@ function classifyCompare(m, row) {
     for (const x of occ) {
       let hit = null;
       for (const F of FINDINGS) F.select.forEach((s, si) => { if (hit || !s.occurrences || !rowMatches(s, m, row)) return;
-        const oi = s.occurrences.findIndex((o) => occMatches(o, x)); if (oi >= 0) hit = [F, `${F.id}|${si}|${oi}`]; });
+        const oi = s.occurrences.findIndex((o) => occMatches(o, x)); if (oi >= 0) hit = [F, `${F.id}|${si}|${oi}`, `${F.id}|${si}`]; });
       if (!hit) return null;
       ids.add(hit[0].id);
       usedPatterns.add(hit[1]);
+      usedSelectors.add(hit[2]);
     }
     return [...ids].map((id) => FINDINGS.find((F) => F.id === id));
   }
-  const f = FINDINGS.find((F) => F.select.some((s) => !s.occurrences && rowMatches(s, m, row)));
+  const f = findSelector((s) => !s.occurrences && rowMatches(s, m, row));
   return f ? [f] : null;
 }
 const classify = (r) => {
@@ -346,24 +369,22 @@ const classify = (r) => {
   let f = null;
   // Downstream of events the app could not record: attributed to the register entry that owns the
   // capture failure (blockedCapture), so it stays blocking until that defect is repaired.
-  if (!fs && row && downstream[m]?.has(r.item)) {
-    const owner = FINDINGS.find((F) => F.blockedCapture?.includes(m));
-    if (owner) { fs = [owner]; r.effect = "downstream"; }
-  }
+  if (!fs && row && downstream[m]?.rows.has(r.item)) { fs = [downstream[m].owner]; r.effect = "downstream"; }
   // Generic item selectors (capture options, not-entered events, Review targets).
   if (!fs) {
-    const F = FINDINGS.find((x) => x.select.some((s) => s.source === "item" && s.matches.includes(m) && new RegExp(s.item).test(r.item)));
+    // Exact item AND exact detail (the values the result reports), when the selector states one.
+    const F = findSelector((s) => s.source === "item" && s.matches.includes(m) && new RegExp(s.item).test(r.item) && (!s.detail || re(s.detail).test(r.detail ?? "")));
     if (F) fs = [F];
   }
   if (!f && /^stored events/.test(r.item)) {
     const mm = verifyMismatches[m] ?? [];
     const stage = r.item.replace(/^stored events — /, "").replace(/: .*$/, "");
     const mine = mm.filter((x) => x.stage === stage);
-    f = FINDINGS.find((F) => F.select.some((s) => s.source === "verify" && s.matches.includes(m) && mine.length > 0 && mine.every((x) => s.notEntered ? x.kind === "notEntered" : s.ids?.includes(x.id) && x.field === s.field))) ?? null;
+    f = findSelector((s) => s.source === "verify" && s.matches.includes(m) && mine.length > 0 && mine.every((x) => s.notEntered ? x.kind === "notEntered" && s.ids?.includes(x.id) : s.ids?.includes(x.id) && x.field === s.field));
   }
   if (!f && /^capture — .*player not offered/.test(r.item)) {
     const id = r.item.match(/^capture — (\S+):/)[1];
-    f = FINDINGS.find((F) => F.select.some((s) => s.source === "verify" && s.matches.includes(m) && s.ids.includes(id))) ?? null;
+    f = findSelector((s) => s.source === "verify" && s.matches.includes(m) && s.ids.includes(id));
   }
   if (!fs && f) fs = [f];
   if (!fs) { r.classification = "UNCLASSIFIED"; return; }
@@ -379,6 +400,11 @@ const stale = FINDINGS.filter((f) => used.get(f.id) === 0 && f.select.some((s) =
 const stalePatterns = FINDINGS.flatMap((f) => f.select.flatMap((s, si) => (s.occurrences && s.matches.some((m) => ranMatches.has(m)))
   ? s.occurrences.map((o, oi) => [f, `${f.id}|${si}|${oi}`, o]).filter(([, k]) => !usedPatterns.has(k)) : []));
 for (const [f, , o] of stalePatterns) if (!stale.includes(f)) stale.push({ ...f, title: `${f.title} — occurrence ${JSON.stringify(o)} no longer seen` });
+// Partial fixes, row by row: every selector of a register entry whose scope ran must still explain a result.
+for (const f of FINDINGS) f.select.forEach((s, si) => {
+  if (s.matches.some((m) => ranMatches.has(m)) && !usedSelectors.has(`${f.id}|${si}`) && !stale.some((x) => x.id === f.id))
+    stale.push({ ...f, title: `${f.title} — selector ${si} (${s.source}: ${JSON.stringify(s.item ?? s.stat ?? s.ids ?? "")}) no longer matches` });
+});
 
 // ── Verdict and report ──────────────────────────────────────────────────────
 const failing = results.filter((r) => r.status === "FAIL");

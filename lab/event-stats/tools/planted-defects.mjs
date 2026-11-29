@@ -13,11 +13,18 @@
 // build the clone, serve it on port 5399 and run the browser laboratory over the matches listed
 // (and the cross-sport switching test), with persistence and offline runs left out.
 //
+// Plants made while the Phase B findings are still open must not be absorbed by them (notAbsorbed):
+// P10 (LF-2) and P11 (CF-1) the same way for Ladies Football and camogie report figures.
+// Camogie plants made while CF-2's five sideline events are still missing (P5, P7, P8, P9) must ALSO
+// surface as UNCLASSIFIED failures in match F in the engine (P9 is report-only, so browser only) and the browser laboratories — they
+// must never be absorbed into CF-2. P5 changes statistics that CF-2 already explains (the score
+// lines): at least one row that CF-2 explained before the plant must become UNCLASSIFIED.
+//
 // Writes <clone>/lab/event-stats/out/planted-defects.json and prints a summary. Exit 0 only when
 // every planted defect was detected in exactly its own sport.
 
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -45,21 +52,49 @@ const PLANTS = [
   { id: "P4", sport: "ladies_football", what: "Ladies Football kickout owner taken from the tapped side (restart misclassification)",
     file: "src/pro-tagger/pro-tagger-families.ts", find: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport));`, replace: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport)).map((f) => (sport === "ladies_football" && f.id === "RESTART" ? { ...f, ownerImplicitFromTappedSide: true } : f));`, browser: [] },
   { id: "P5", sport: "camogie", what: "camogie Goal tiles record a 1-point score (goal value)",
-    file: "src/pro-tagger/pro-tagger-families.ts", find: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport));`, replace: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport)).map((f) => (sport === "camogie" && f.id === "GOAL" ? { ...f, id: "POINT" as typeof f.id } : f));`, browser: [] },
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport));`, replace: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport)).map((f) => (sport === "camogie" && f.id === "GOAL" ? { ...f, id: "POINT" as typeof f.id } : f));`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" }, registeredStat: true },
   { id: "P6", sport: "camogie", what: "camogie PDFs say Kickout instead of Puckout",
     file: "src/stats/reviewPdfExport.ts", find: `function koLabel(sport: PitchSport): string {\n  return isPuck(sport) ? "Puckout" : "Kickout";`, replace: `function koLabel(sport: PitchSport): string {\n  return isPuck(sport) && sport !== "camogie" ? "Puckout" : "Kickout";`, browser: ["C", "F"], engineBlind: true, noCrossSport: true },
+  { id: "P7", sport: "camogie", what: "camogie Turnover family no longer offers the Tackle tile (unrelated capture defect, not in the rules probes)",
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `  if (family.id !== "DISCIPLINE") return family.tiles;`, replace: `  if (sport === "camogie" && family.id === "TURNOVER") return family.tiles.filter((t) => t.label !== "Tackle");\n  if (family.id !== "DISCIPLINE") return family.tiles;`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" } },
+  { id: "P8", sport: "camogie", what: "camogie puck-out owner taken from the tapped side (unrelated statistical defect)",
+    file: "src/pro-tagger/pro-tagger-families.ts", find: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport));`, replace: `  return PRO_TAGGER_FAMILIES.filter((f) => !f.hideForSports?.includes(sport)).map((f) => (sport === "camogie" && f.id === "RESTART" ? { ...f, ownerImplicitFromTappedSide: true } : f));`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" } },
+  { id: "P9", sport: "camogie", what: "camogie saved-match reports leave out turnovers won (unrelated statistical defect, reports only)",
+    file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "camogie" ? m.events.filter((e) => e.kind !== "TURNOVER_WON") : m.events),`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-2", match: "F" }, engineBlind: true },
+  { id: "P10", sport: "ladies_football", what: "Ladies Football saved-match reports leave out red cards (a statistic LF-2 already explains)",
+    file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "ladies_football" ? m.events.filter((e) => e.kind !== "RED_CARD") : m.events),`, browser: ["E"], noCrossSport: true, notAbsorbed: { finding: "LF-2", match: "E" }, registeredStat: true, engineBlind: true },
+  { id: "P11", sport: "camogie", what: "camogie saved-match reports leave out 45s won (the values behind CF-1's '45' rows)",
+    file: "src/pro-tagger/pro-tagger-review-adapter.ts", find: `    events:           toEventStatsReportEvents(m.events),`, replace: `    events:           toEventStatsReportEvents(m.sport === "camogie" ? m.events.filter((e) => e.kind !== "FORTY_FIVE_WON") : m.events),`, browser: ["F"], noCrossSport: true, notAbsorbed: { finding: "CF-1", match: "F" }, mustSurface: "value under the label shown", engineBlind: true },
 ].filter((p) => !ONLY || ONLY.includes(p.id));
 
 const sh = (cmd, argv, opts = {}) => spawnSync(cmd, argv, { cwd: CLONE, encoding: "utf8", maxBuffer: 1 << 28, ...opts });
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 
+const hasFinding = (classification, id) => new RegExp(`(^|\\+)${id}(\\+|$)`).test(classification ?? "");
+/** Open findings watched for absorption: for every plant with notAbsorbed, NO watched finding may
+ *  explain a check or row it did not explain before the plant (engine and browser). */
+const FINDING_IDS = ["CF-2", "LF-2", "CF-1"];
+
+/** Fresh results only: the report is deleted before the run and must be re-created by it (and be
+ *  newer than the run's start); otherwise the plant fails instead of reading an earlier report. */
+function freshReport(path, started, what) {
+  if (!existsSync(path)) throw new Error(`${what} wrote no report (${path}) — no earlier report is reused`);
+  if (statSync(path).mtimeMs < started) throw new Error(`${what} report ${path} predates this run`);
+  return readJson(path);
+}
+let runCount = 0;
 function engine() {
+  const path = join(LAB, "out/engine-report.json"), started = Date.now();
+  rmSync(path, { force: true });
   sh(process.execPath, ["node_modules/vitest/vitest.mjs", "run", "--config", "lab/event-stats/engine/vitest.lab.config.ts"]);
-  const r = readJson(join(LAB, "out/engine-report.json"));
+  const r = freshReport(path, started, "engine laboratory");
+  runCount++;
   const per = {};
   for (const m of Object.keys(SPORT_OF_MATCH)) {
     const mine = r.checks.filter((c) => c.match === m && c.status !== "PASS");
-    per[m] = { failed: mine.length, unclassified: mine.filter((c) => !c.classification).length, keys: mine.map((c) => c.key ?? c.stat).sort() };
+    per[m] = { failed: mine.length, unclassified: mine.filter((c) => !c.classification).length, keys: mine.map((c) => c.key ?? c.stat).sort(),
+      unclassifiedKeys: mine.filter((c) => !c.classification).map((c) => c.key),
+      byFinding: Object.fromEntries(FINDING_IDS.map((id) => [id, mine.filter((c) => hasFinding(c.finding, id)).map((c) => c.key)])) };
   }
   return per;
 }
@@ -74,23 +109,31 @@ async function serve() {
 }
 function unserve() { if (server) { server.kill("SIGTERM"); server = null; } }
 
-/** Browser signals: results the registers do not explain (coverage/scope rows aside), by sport. */
+/** Browser signals: results the registers do not explain (coverage/scope rows aside), by sport;
+ *  and (lastBrowserByFinding) the failing results each watched register entry explains. */
+let lastBrowserByFinding = {};
 function browser(matches, crossSport) {
+  const path = join(LAB, "out/browser-report.json"), started = Date.now();
+  rmSync(path, { force: true });
   sh(process.execPath, ["lab/event-stats/tools/run-browser-lab.mjs", "--base", "http://localhost:5399", "--matches", matches.join(","), "--no-persistence", "--no-offline", ...(crossSport ? [] : ["--no-cross-sport"])], { timeout: 30 * 60_000 });
-  const r = readJson(join(LAB, "out/browser-report.json"));
+  const r = freshReport(path, started, "browser laboratory");
+  runCount++;
+  lastBrowserByFinding = Object.fromEntries(FINDING_IDS.map((id) => [id, r.results.filter((x) => x.status === "FAIL" && hasFinding(x.classification, id)).map((x) => `${x.area}: ${x.item}`)]));
   const per = {};
   for (const x of r.results.filter((x) => x.classification === "UNCLASSIFIED" && !/^coverage — /.test(x.item) && x.area !== "Constructed")) {
-    const sport = x.area === "Cross-sport" ? x.item.split(" ")[0] : SPORT_OF_MATCH[x.area.replace(/^Match /, "")] ?? x.area;
+    // A match run that aborts ("Run: Match F: …") belongs to that match's sport.
+    const runOf = x.area === "Run" ? x.item.match(/^Match ([A-F]):/)?.[1] : null;
+    const sport = x.area === "Cross-sport" ? x.item.split(" ")[0] : SPORT_OF_MATCH[runOf ?? x.area.replace(/^Match /, "")] ?? x.area;
     (per[sport] ??= []).push(`${x.area}: ${x.item}`);
   }
   return per;
 }
 
-const report = { clone: CLONE, generatedAt: new Date().toISOString(), plants: [] };
+const report = { clone: CLONE, generatedAt: new Date().toISOString(), freshReportsOnly: true, plants: [] };
 const baseline = engine();
-let baseBrowser = null;
+let baseBrowser = null, baseBrowserByFinding = {};
 const needBrowser = BROWSER && PLANTS.some((p) => p.browser.length || !p.noCrossSport);
-if (needBrowser) { await serve(); baseBrowser = browser(["C", "F"].filter((m) => PLANTS.some((p) => p.browser.includes(m))), true); unserve(); }
+if (needBrowser) { await serve(); baseBrowser = browser(["C", "E", "F"].filter((m) => PLANTS.some((p) => p.browser.includes(m))), true); baseBrowserByFinding = lastBrowserByFinding; unserve(); }
 report.baseline = { engine: Object.fromEntries(Object.entries(baseline).map(([m, v]) => [m, { failed: v.failed, unclassified: v.unclassified }])), browserUnexplained: baseBrowser };
 
 for (const p of PLANTS) {
@@ -104,17 +147,41 @@ for (const p of PLANTS) {
     const e = engine();
     const changed = Object.keys(SPORT_OF_MATCH).filter((m) => e[m].unclassified > 0 || JSON.stringify(e[m].keys) !== JSON.stringify(baseline[m].keys));
     out.engine = { matchesChanged: changed, sportsChanged: [...new Set(changed.map((m) => SPORT_OF_MATCH[m]))], newUnclassified: Object.fromEntries(changed.map((m) => [m, e[m].unclassified])) };
+    let newUnexplained = {};
     if (BROWSER) {
       await serve();
       const b = browser(p.browser, !p.noCrossSport);
       unserve();
+      newUnexplained = Object.fromEntries(Object.entries(b).map(([s, v]) => [s, v.filter((x) => !(baseBrowser?.[s] ?? []).includes(x))]));
       out.browser = { scope: [...p.browser, ...(p.noCrossSport ? [] : ["Cross-sport"])], sportsChanged: Object.keys(b).filter((s) => JSON.stringify(b[s]) !== JSON.stringify(baseBrowser?.[s] ?? [])), sample: Object.fromEntries(Object.entries(b).map(([s, v]) => [s, v.slice(0, 5)])) };
     }
     const detected = [...new Set([...(out.engine.sportsChanged ?? []), ...(out.browser?.sportsChanged ?? [])])];
     out.detected = detected.includes(p.sport);
     out.isolated = detected.every((s) => s === p.sport);
     out.engineDetected = out.engine.sportsChanged.includes(p.sport);
-    out.pass = out.detected && out.isolated && (p.engineBlind || out.engineDetected);
+    if (p.notAbsorbed) {
+      // Not absorbed into the open register entry: new UNCLASSIFIED failures in its match, in the
+      // engine (unless the plant is engine-blind) and in the browser laboratory.
+      const { finding, match } = p.notAbsorbed;
+      const newEngine = e[match].unclassifiedKeys.filter((k) => !baseline[match].unclassifiedKeys.includes(k));
+      const newBrowser = (newUnexplained[SPORT_OF_MATCH[match]] ?? []).filter((x) => x.startsWith(`Match ${match}: `) || x.startsWith(`Run: Match ${match}:`));
+      out.notAbsorbed = { finding, match,
+        engine: { newUnclassified: newEngine.length, findingKeysBefore: baseline[match].byFinding[finding].length, findingKeysAfter: e[match].byFinding[finding].length,
+          findingKeysNowUnclassified: newEngine.filter((k) => baseline[match].byFinding[finding].includes(k)).slice(0, 20) },
+        browser: BROWSER ? { newUnclassified: newBrowser.length, findingRowsBefore: (baseBrowserByFinding[finding] ?? []).length, findingRowsAfter: (lastBrowserByFinding[finding] ?? []).length,
+          findingRowsNowUnclassified: newBrowser.filter((x) => (baseBrowserByFinding[finding] ?? []).includes(x)).slice(0, 20),
+          mustSurface: p.mustSurface ? newBrowser.filter((x) => new RegExp(p.mustSurface).test(x)).slice(0, 20) : undefined } : null };
+      const nb = out.notAbsorbed.browser;
+      // Newly explained by any watched finding (anything here would be an absorbed defect).
+      out.newlyExplainedByOpenFindings = Object.fromEntries(FINDING_IDS.map((id) => [id, {
+        engine: Object.keys(SPORT_OF_MATCH).flatMap((mm) => e[mm].byFinding[id].filter((k) => !baseline[mm].byFinding[id].includes(k)).map((k) => `${mm}: ${k}`)),
+        browser: BROWSER ? (lastBrowserByFinding[id] ?? []).filter((x) => !(baseBrowserByFinding[id] ?? []).includes(x)) : [] }]));
+      const absorbed = Object.values(out.newlyExplainedByOpenFindings).some((v) => v.engine.length || v.browser.length);
+      out.notAbsorbedOk = !absorbed && (p.engineBlind || newEngine.length > 0) && (!BROWSER || nb.newUnclassified > 0) && (!p.mustSurface || !BROWSER || nb.mustSurface.length > 0);
+      // A plant on a statistic the entry already explains: at least one of its rows must become UNCLASSIFIED.
+      if (p.registeredStat) out.registeredStatSurfaced = (p.engineBlind || out.notAbsorbed.engine.findingKeysNowUnclassified.length > 0) && (!BROWSER || nb.findingRowsNowUnclassified.length > 0);
+    }
+    out.pass = out.detected && out.isolated && (p.engineBlind || out.engineDetected) && (!p.notAbsorbed || out.notAbsorbedOk) && (!p.registeredStat || out.registeredStatSurfaced);
   } catch (err) { out.error = String(err.message ?? err).slice(0, 600); unserve(); }
   finally { execFileSync("git", ["checkout", "--", p.file], { cwd: CLONE }); }
   report.plants.push(out);
@@ -124,6 +191,7 @@ for (const p of PLANTS) {
 if (BROWSER) sh(process.execPath, ["node_modules/vite/bin/vite.js", "build"]);
 const after = engine();
 report.restored = Object.keys(SPORT_OF_MATCH).every((m) => JSON.stringify(after[m].keys) === JSON.stringify(baseline[m].keys));
+report.labRuns = runCount; // every one read a report it had just written (freshReport)
 writeFileSync(join(LAB, "out/planted-defects.json"), JSON.stringify(report, null, 1));
 const ok = report.plants.every((p) => p.pass) && report.restored;
 console.log(`\n${report.plants.filter((p) => p.pass).length}/${report.plants.length} planted defects detected in their own sport only; clone restored: ${report.restored}`);

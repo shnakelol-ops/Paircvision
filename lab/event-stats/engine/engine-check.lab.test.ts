@@ -54,12 +54,20 @@ type Status = "PASS" | "FAIL";
 type Check = { key: string; match: string; ledger: string; scope: string; team: string; stat: string; expected: unknown; actual: unknown; status: Status; classification?: string; finding?: string; effect?: "direct" | "downstream" };
 
 const SQUAD_IDS = { home: "home-squad", away: "away-squad" };
-const CLASSIFICATIONS: Record<string, { category: string; evidence: string; finding?: string }> = readJson("engine/classifications.json").checks ?? {};
-/** Exact key, or a "re:<regex>" entry (Golden Matches E and F register findings by pattern). */
-function classify(key: string): { category: string; finding?: string } | undefined {
-  if (CLASSIFICATIONS[key]) return CLASSIFICATIONS[key];
-  const hit = Object.entries(CLASSIFICATIONS).find(([k]) => k.startsWith("re:") && new RegExp(k.slice(3)).test(key));
-  return hit?.[1];
+const CLASSIFICATIONS: Record<string, { category: string; evidence: string; finding?: string; expected?: unknown; actual?: unknown }> = readJson("engine/classifications.json").checks ?? {};
+const USED_CLASSIFICATIONS = new Set<string>();
+/**
+ * Exact key AND exact values: an entry explains a failed check only when the check's key equals the
+ * entry's key and its independent expected value and engine value equal the entry's `expected` and
+ * `actual`. No patterns. Any other value — a further defect in the same statistic — stays unclassified.
+ * An entry that explains nothing in a run is reported as stale (check "register|stale").
+ */
+function classify(key: string, expected: unknown, actual: unknown): { category: string; finding?: string } | undefined {
+  const c = CLASSIFICATIONS[key];
+  if (!c || !("expected" in c) || !("actual" in c)) return undefined;
+  if (JSON.stringify(c.expected) !== JSON.stringify(expected) || JSON.stringify(c.actual) !== JSON.stringify(actual)) return undefined;
+  USED_CLASSIFICATIONS.add(key);
+  return c;
 }
 const SPORT_RULES = readJson("rules/sport-rules.json").sports as Record<string, { captureProbes?: { family: string; familyLabel: string; present: string[]; absent: string[]; rule: string }[] }>;
 /** Laboratory sport → the app's sport. */
@@ -151,7 +159,8 @@ function compare(fx: Fixture, ledgerName: string, events: readonly LoggedMatchEv
   const add = (scope: string, team: string, stat: string, expected: unknown, actual: unknown) => {
     const key = `${ledgerName}|${scope}|${team}|${stat}`;
     const status: Status = JSON.stringify(expected) === JSON.stringify(actual) ? "PASS" : "FAIL";
-    const c = status === "FAIL" ? classify(key) : undefined;
+    // The reduced-reference comparison (ledger passed in) only supplies PASS keys: never classified.
+    const c = status === "FAIL" && !ledger ? classify(key, expected, actual) : undefined;
     checks.push({ key, match: fx.matchId, ledger: ledgerName, scope, team, stat, expected, actual, status, classification: c?.category, finding: c?.finding, effect: c ? "direct" : undefined });
   };
 
@@ -333,7 +342,7 @@ function captureOptionChecks(fx: Fixture): Check[] {
     const labels = family ? getFamilyTiles(family, sport).map((t) => getTileLabel(t, sport)) : [];
     const add = (stat: string, ok: boolean, actual: unknown) => {
       const key = `options|${fx.sport}|${probe.family}|${stat}`;
-      const c = ok ? undefined : classify(key);
+      const c = ok ? undefined : classify(key, true, actual);
       checks.push({ key, match: fx.matchId, ledger: "-", scope: "-", team: "-", stat: `capture option ${probe.family}: ${stat} (${probe.rule})`, expected: true, actual, status: ok ? "PASS" : "FAIL", classification: c?.category, finding: c?.finding, effect: c ? "direct" : undefined });
     };
     add("family offered", family != null, family ? getFamilyLabel(family, sport) : "not offered");
@@ -372,7 +381,7 @@ function disciplineProbeChecks(): Check[] {
     const status = buildDisciplineStatusMap(p.events, p.at[0], p.at[1]).get("home-6") ?? null;
     const key = `discipline|ladies_football|${p.name}`;
     const ok = status === p.expected;
-    const c = ok ? undefined : classify(key);
+    const c = ok ? undefined : classify(key, p.expected, status);
     return { key, match: "E", ledger: "-", scope: p.at.join(" "), team: "FOR", stat: `discipline probe: ${p.name} (Rule 327: ${p.note})`, expected: p.expected, actual: status, status: ok ? "PASS" : "FAIL", classification: c?.category, finding: c?.finding, effect: c ? "direct" : undefined } as Check;
   });
 }
@@ -385,29 +394,32 @@ function runAll() {
     const played = playMatch(fx);
     extras[m.id] = { notExercised: [...new Set(played.notes)], reviewEdits: played.edits, reviewProbes: played.probes };
     for (const edit of played.edits) {
-      const key = `review|${m.id}|edit ${edit.targetId}`, c = edit.ok ? undefined : classify(key);
+      const key = `review|${m.id}|edit ${edit.targetId}`, c = edit.ok ? undefined : classify(key, true, edit.ok);
       all.push({ key, match: m.id, ledger: "-", scope: "-", team: "-", stat: `Review edit ${edit.targetId} accepted`, expected: true, actual: edit.ok, status: edit.ok ? "PASS" : "FAIL", classification: c?.category, finding: c?.finding, effect: c ? "direct" : undefined });
     }
     for (const p of played.probes) {
-      const key = `review|${m.id}|probe ${p.targetId}`, c = p.forbidden.length ? classify(key) : undefined;
+      const key = `review|${m.id}|probe ${p.targetId}`, c = p.forbidden.length ? classify(key, [], p.forbidden) : undefined;
       all.push({ key, match: m.id, ledger: "-", scope: "-", team: "-", stat: `Review probe ${p.targetId}: listed kinds not offered`, expected: [], actual: p.forbidden, status: p.forbidden.length ? "FAIL" : "PASS", classification: c?.category, finding: c?.finding, effect: c ? "direct" : undefined });
     }
-    // Fixture events the app could not record: each is a direct failure (registered by family/tile).
+    // Fixture events the app could not record: each is a direct failure, registered one event at a
+    // time (exact key capture|<match>|<family>/<tile>|<event id>; no pattern).
+    const registeredBlocked = played.blocked.filter((b) => classify(`capture|${m.id}|${b.family}/${b.tile}|${b.id}`, true, false));
     for (const b of played.blocked) {
-      const key = `capture|${m.id}|${b.family}/${b.tile}`;
-      const c = classify(key);
-      all.push({ key: `${key}|${b.id}`, match: m.id, ledger: "-", scope: "-", team: "-", stat: `event ${b.id} (${b.family} / ${b.tile}) can be entered — ${b.reason}`, expected: true, actual: false, status: "FAIL", classification: c?.category, finding: c?.finding, effect: c ? "direct" : undefined });
+      const key = `capture|${m.id}|${b.family}/${b.tile}|${b.id}`;
+      const c = classify(key, true, false);
+      all.push({ key, match: m.id, ledger: "-", scope: "-", team: "-", stat: `event ${b.id} (${b.family} / ${b.tile}) can be entered — ${b.reason}`, expected: true, actual: false, status: "FAIL", classification: c?.category, finding: c?.finding, effect: c ? "direct" : undefined });
     }
     for (const l of m.ledgers) {
       const events = l.stage === "live" ? played.live : played.final;
       const checks = compare(fx, l.name, events);
-      if (played.blocked.length) {
+      if (registeredBlocked.length) {
         // Downstream of the missing events: a check that fails against the full independent ledger
-        // but passes against the same reference computed without the events the app could not
-        // record. Anything else is a direct difference and needs its own classification.
-        const reduced = authoritativeLedger({ ...fx, ...(l.stage === "live" ? { reviewOps: [] } : {}), excludeIds: played.blocked.map((b) => b.id) }).ledger;
+        // but passes against the same reference computed without the REGISTERED events the app
+        // could not record. An unregistered missing event stays in that reference, so whatever it
+        // changes still fails there and stays unclassified, as does every other direct difference.
+        const reduced = authoritativeLedger({ ...fx, ...(l.stage === "live" ? { reviewOps: [] } : {}), excludeIds: registeredBlocked.map((b) => b.id) }).ledger;
         const passesReduced = new Set(compare(fx, l.name, events, reduced).filter((c) => c.status === "PASS").map((c) => c.key));
-        const blockedBy = [...new Set(played.blocked.map((b) => classify(`capture|${m.id}|${b.family}/${b.tile}`)?.finding ?? "unregistered capture failure"))].join("+");
+        const blockedBy = [...new Set(registeredBlocked.map((b) => classify(`capture|${m.id}|${b.family}/${b.tile}|${b.id}`, true, false)!.finding))].join("+");
         for (const c of checks) if (c.status === "FAIL" && !c.classification && passesReduced.has(c.key)) Object.assign(c, { classification: "downstream-of-capture-defect", finding: blockedBy, effect: "downstream" });
       }
       all.push(...checks);
@@ -419,6 +431,10 @@ function runAll() {
   const validation = readJson("expected-authoritative/VALIDATION.json") as Record<string, { wrong: { restart: string; score: string }[] }>;
   const historical = (readJson("engine/classifications.json").historicalValidation ?? {}) as Record<string, unknown>;
   const unregistered = Object.entries(validation).flatMap(([ledger, v]) => v.wrong.map((w) => `${ledger}: ${w.restart} → ${w.score}`)).filter((k) => !(k in historical));
+  // Every register entry must explain at least one failed check, at its exact values: a repaired,
+  // partly repaired or changed defect leaves a stale entry, which fails until it is removed.
+  const stale = Object.keys(CLASSIFICATIONS).filter((k) => !USED_CLASSIFICATIONS.has(k));
+  all.push({ key: "register|stale", match: "-", ledger: "classifications.json", scope: "-", team: "-", stat: "every classification entry explains a failed check at its exact values", expected: [], actual: stale, status: stale.length ? "FAIL" : "PASS" });
   all.push({ key: "register|VALIDATION", match: "-", ledger: "VALIDATION.json", scope: "-", team: "-", stat: "every recorded validation difference is classified", expected: [], actual: unregistered, status: unregistered.length ? "FAIL" : "PASS" });
 
   // Information only: what today's Review Edit rules say about the planned Review edits that

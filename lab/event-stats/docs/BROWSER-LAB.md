@@ -48,17 +48,38 @@ storage rather than entered through the UI.
 - **live-not-supported** — a fixture scenario the live UI does not offer by design (match D's lost-restart
   players). The engine path covers it.
 
-**Direct and downstream (E, F).** When events could not be entered, the run recomputes the
-independent reference without exactly those events (`authoritativeLedger` with `excludeIds`,
-`results/reduced-<match>/`) and compares the same UI and PDFs again. A row that fails against the
-full reference but passes against the reduced one is **downstream** of the capture defect and is
-attributed to the register entry that names the match in `blockedCapture` (it still blocks). A row
-that still fails is **direct** and needs its own entry. The summary shows both counts.
+**Direct and downstream (E, F).** A register entry names, event by event, the fixture events it
+explains as not enterable (`blockedCapture: { "F": ["F-016", …] }`). The run recomputes the
+independent reference without exactly those registered events (`authoritativeLedger` with
+`excludeIds`, `results/reduced-<match>/`) and compares the same UI and PDFs again. A row that fails
+against the full reference but passes against the reduced one is **downstream** of the registered
+capture defect and is attributed to that entry (it still blocks). A row that still fails is
+**direct** and needs its own entry. Any other event the app cannot record is not left out of the
+reduced reference, so it and everything it changes stay **UNCLASSIFIED**; the not-entered and
+stored-event selectors list the event ids, and the capture count rows are explained only at their
+exact expected and actual values. The engine laboratory applies the same rule (one exact
+classification key per not-enterable event). The summary shows both counts.
+
+**Camogie 45 values while CF-1 is open.** CF-1 rows fail because the app labels the 45 "65", so
+under the "45" label no value is found. Each such row has a companion check — "… value under the
+label shown" — that reads the same figure under whichever label the app shows ("45" or "65") and
+compares it with the independent expectation. The label defect therefore never hides a wrong 45
+count, and the companion checks keep passing once the label is corrected.
+
+**Exact rows and values (Golden Matches E and F).** The open Phase B findings (LF-1, LF-2, CF-1,
+CF-2, XS-1) explain results one row at a time: each selector states the exact surface, page, scope,
+statistic, team, status, expected value, actual value and note of a UI/PDF row, or the exact item and
+detail of a capture-option, Review-probe or not-entered result. A further difference in the same
+statistic (another value, another team, another page) matches no selector and stays UNCLASSIFIED.
+Every pinned expected value was checked independently against the fixtures and the rules table. The
+engine register (`engine/classifications.json`) follows the same rule: exact key and exact expected
+and engine values, no patterns, and an entry that explains nothing fails as stale (check
+`register|stale`).
 
 A non-passing result that matches no entry fails as **UNCLASSIFIED**. Where a result lists
-occurrences, each occurrence must match an entry's pattern. An entry — or any single occurrence
-pattern — that matches nothing in a run fails as **STALE**, so a fixed or partly fixed defect must be
-removed from the register. A run that does not cover the full required scope (all of
+occurrences, each occurrence must match an entry's pattern. An entry — any single occurrence
+pattern, or any single selector — that matches nothing in a run whose scope it covers fails as
+**STALE**, so a fixed or partly fixed defect must be removed from the register. A run that does not cover the full required scope (all of
 `requiredMatches`, persistence, constructed tests) is **INCOMPLETE** and never passes. Expected values are never edited to
 make a run pass: comparator changes only re-map where the app now draws a figure or how it words it,
 and every such change is listed in `PROVENANCE.md`. The register, the comparators, the page counts
@@ -98,13 +119,28 @@ Workflow `.github/workflows/browser-lab.yml`, job **Event Stats laboratory (brow
 ## Planted-defect detection (four-sport isolation)
 
 `node lab/event-stats/tools/planted-defects.mjs <disposable clone>` plants, one at a time in a
-clone (it refuses the working repository), six sport-specific application defects — camogie 2PT
-family offered, camogie Sin Bin offered, Ladies Football "P/O" wording, Ladies Football kickout
-owner taken from the tapped side, camogie goals recorded as 1-point scores, camogie PDFs saying
-"Kickout" — and requires each to be detected, as new unexplained failures, **in its own sport
-only** (engine laboratory over all six matches; browser laboratory over the cross-sport test and,
-for the PDF defect, matches C and F). Every plant is reverted and the clone's results must return
-to the baseline. Not part of CI (about 15 minutes); run before changing the register, the
+clone (it refuses the working repository), eleven sport-specific application defects — camogie 2PT
+family offered (P1), camogie Sin Bin offered (P2), Ladies Football "P/O" wording (P3), Ladies
+Football kickout owner taken from the tapped side (P4), camogie goals recorded as 1-point scores
+(P5), camogie PDFs saying "Kickout" (P6), camogie Turnover without its Tackle tile (P7), camogie
+puck-out owner taken from the tapped side (P8), camogie saved-match reports without turnovers
+won (P9), Ladies Football saved-match reports without red cards (P10) and camogie saved-match
+reports without 45s won (P11) — and requires each to be detected, as new
+unexplained failures, **in its own sport only** (engine laboratory over all six matches; browser
+laboratory over the cross-sport test and, for P5–P11, match F or E (P6 also C)). P5, P7, P8 and P9 are made
+while CF-2's five sideline events are still missing: each must also appear as new UNCLASSIFIED
+failures in match F in both laboratories (P9, a report-only defect, in the browser laboratory;
+never absorbed into CF-2), and P5 — which changes
+statistics CF-2 already explains — must turn at least one CF-2 row into an UNCLASSIFIED one. P10
+changes red-card figures LF-2 already explains: at least one LF-2 row must become UNCLASSIFIED.
+P11 changes the camogie 45 figures behind CF-1's rows: the "value under the label shown" checks
+must report it as UNCLASSIFIED. For every one of these plants, no open finding (CF-2, LF-2, CF-1)
+may explain any engine check or browser row that it did not explain before the plant. Every plant is reverted and the clone's results must return
+to the baseline. Every laboratory run inside the tool reads only a report it has just written: the
+engine and browser reports are deleted before each run and must be re-created, and be newer than
+the run's start, or the plant fails (no earlier report is ever reused). The browser laboratory
+likewise clears each match's run folder, stored-event and comparison results, and its
+reduced-reference outputs before running it. Not part of CI (about 45 minutes); run before changing the register, the
 comparators or the rules table.
 
 ## Limitations
