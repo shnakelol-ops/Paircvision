@@ -1,16 +1,6 @@
 {
  "_about": "Classification of laboratory mismatches. 'checks': engine-path mismatches, keyed <ledger>|<scope>|<team>|<statistic> (or the exact key of an option, Review, capture or discipline check); each entry explains a failure only at its exact key AND its exact expected (independent) and actual (engine) values — no patterns — and an entry that explains nothing fails as stale. 'historicalValidation': differences recorded in expected-authoritative/VALIDATION.json, keyed '<ledger>: <restart> → <score>'. Categories: confirmed-application-defect, reference-or-fixture-defect, approved-definition-change, harness-drift, unresolved. An entry never changes an expected value; it records why a difference exists, with evidence. Every entry requires human review.",
  "checks": {
-  "review|E|probe E-091": {
-   "category": "confirmed-application-defect",
-   "finding": "LF-1",
-   "expected": [],
-   "actual": [
-    "TWO_POINTER"
-   ],
-   "evidence": "Review Edit offers TWO_POINTER for a Ladies Football point from a penalty. A penalty is taken from 11 m, inside the 40m arc — a goal or a point, never 2 (LGFA Official Guide 2026 Rule 426).",
-   "status": "open — approved for repair in Phase C"
-  },
   "review|E|probe E-X01": {
    "category": "confirmed-application-defect",
    "finding": "LF-2",
@@ -163,20 +153,6 @@
    "expected": 2,
    "actual": 1,
    "evidence": "Counts follow recorded SIN_BIN / RED_CARD events only. Rule 327: each first yellow is a sin-bin incident; a second yellow is a dismissal (counted once with an explicit red).",
-   "status": "open — approved for repair in Phase C"
-  },
-  "options|ladies_football|TWO_POINT|tile \"Penalty\" not offered": {
-   "category": "confirmed-application-defect",
-   "finding": "LF-1",
-   "expected": true,
-   "actual": [
-    "Play",
-    "Free",
-    "Penalty",
-    "Mark",
-    "45"
-   ],
-   "evidence": "The Ladies Football 2PT family offers a Penalty source (pro-tagger-families.ts TWO_POINT tiles). Rule 426: never a two-point score.",
    "status": "open — approved for repair in Phase C"
   },
   "options|ladies_football|DISCIPLINE|tile \"Sin Bin\" not offered": {

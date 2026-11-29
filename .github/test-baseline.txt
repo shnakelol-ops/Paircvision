@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3840 tests in 273 files. New tests are accepted; removing one needs this file updated
+# 3846 tests in 273 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -2422,6 +2422,12 @@
   CF-1 — camogie end-line free is shown as 45 historical camogie events stored as 65 still count as the 45 source
   CF-1 — camogie end-line free is shown as 45 hurling: the Goal, Point and Wide source tile and the restart family read "65"
   CF-1 — camogie end-line free is shown as 45 ladies_football: the Goal, Point and Wide source tile and the restart family read "45"
+  LF-1 — no Ladies Football penalty two-pointer Ladies Football scores from play, a free or a mark can still become two-pointers
+  LF-1 — no Ladies Football penalty two-pointer Men's Gaelic Football Review Edit is unchanged for a penalty score
+  LF-1 — no Ladies Football penalty two-pointer Men's Gaelic Football keeps its 2PT tiles unchanged
+  LF-1 — no Ladies Football penalty two-pointer Review Edit offers no two-pointer for a Ladies Football penalty score, and refuses it
+  LF-1 — no Ladies Football penalty two-pointer a stored Ladies Football penalty two-pointer is kept and can still be corrected
+  LF-1 — no Ladies Football penalty two-pointer the Ladies Football 2PT family offers no Penalty tile
   XS-1 — camogie capture offers no Mark source Gaelic Football, Ladies Football and Hurling keep the Mark tile
   XS-1 — camogie capture offers no Mark source Review Edit offers no source choice, and a historical camogie Mark event keeps its tag
   XS-1 — camogie capture offers no Mark source camogie Goal, Point and Wide offer no Mark tile

@@ -133,7 +133,9 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
     tiles: [
       { label: "Play" },
       { label: "Free" },
-      { label: "Penalty" },
+      // A Ladies Football penalty is never a two-point score (LGFA Official
+      // Guide 2026 Rule 426; finding LF-1).
+      { label: "Penalty", hideForSports: ["ladies_football"] },
       { label: "Mark" },
       { label: "45" },
     ],

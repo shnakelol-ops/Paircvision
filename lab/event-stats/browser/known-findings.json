@@ -97,57 +97,6 @@
       ]
     },
     {
-      "id": "LF-1",
-      "kind": "app-finding",
-      "status": "open — approved for repair in Phase C (not yet repaired)",
-      "title": "Ladies Football: a penalty two-pointer can be recorded",
-      "where": "Live capture: the 2PT family offers a 'Penalty' source tile; Review Edit offers TWO_POINTER for a penalty point (E-091).",
-      "rule": "LGFA Official Guide 2026 Rule 426 — a penalty is taken from 11 m, inside the 40 m arc: a goal (3) or a point (1), never 2.",
-      "evidence": "Golden Match E capture-option probe (rules/sport-rules.json captureProbes) and Review probe E-091. The fixture never records an invalid penalty two-pointer (no event substituted). Also seen by the cross-sport switching test (scripts/run-cross-sport.mjs) in every fresh and switched profile.",
-      "select": [
-        {
-          "source": "item",
-          "matches": [
-            "E"
-          ],
-          "item": "^Review probe E-091 — notOffered$",
-          "detail": "^\\{\"op\":\"probe\",\"targetId\":\"E-091\",\"kind\":\"POINT\",\"expect\":\"notOffered\",\"optionsOffered\":\\[\"GOAL\",\"POINT\",\"TWO_POINTER\",\"WIDE\"\\],\"offeredButShouldNotBe\":\\[\"TWO_POINTER\"\\],\"pass\":false,\"storedUnchanged\":true\\}$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "E"
-          ],
-          "item": "^capture option TWO_POINT: tile \"Penalty\" not offered \\(Special Congress Motions 1, 3, 11; Rule 426\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^ladies_football \\(fresh profile\\): capture option TWO_POINT: tile \"Penalty\" not offered \\(Special Congress Motions 1, 3, 11; Rule 426\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^ladies_football \\(step 3, after camogie\\): capture option TWO_POINT: tile \"Penalty\" not offered \\(Special Congress Motions 1, 3, 11; Rule 426\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^ladies_football \\(step 7, after football\\): capture option TWO_POINT: tile \"Penalty\" not offered \\(Special Congress Motions 1, 3, 11; Rule 426\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        }
-      ]
-    },
-    {
       "id": "LF-2",
       "kind": "app-finding",
       "status": "open — approved for repair in Phase C (not yet repaired)",

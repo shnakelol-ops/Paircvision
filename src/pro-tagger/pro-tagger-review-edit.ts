@@ -72,6 +72,10 @@ export function isCapturableKind(kind: MatchEventKind, sport: ProTaggerSport): b
 const familyOf = (kind: MatchEventKind) => FAMILIES.find((f) => f.includes(kind)) ?? null;
 const hasTag = (e: Pick<LoggedMatchEvent, "tags">, tag: string) => (e.tags ?? []).includes(tag);
 
+/** A Ladies Football penalty is never a two-point score (LGFA Official Guide 2026 Rule 426). */
+const penaltyCannotBeTwoPointer = (e: Pick<LoggedMatchEvent, "tags">, sport: ProTaggerSport) =>
+  sport === "ladies_football" && hasTag(e, "PENALTY");
+
 /**
  * The kinds offered in the edit form's Type list: the event's own kind plus
  * every other kind it may safely become. 45/65 and sideline awards, and
@@ -87,7 +91,7 @@ export function editableKindsFor(event: Pick<LoggedMatchEvent, "kind" | "tags">,
     if (family === ATTEMPTS) {
       if (k === "SHOT") return false;                                           // outcome of the shot unknown
       if (k === "FORTY_FIVE_TWO_POINT") return hasTag(event, "45");             // needs a recorded 45 source
-      if (k === "TWO_POINTER") return !hasTag(event, "45");                     // a 45 source makes it a 45 two-pointer
+      if (k === "TWO_POINTER") return !hasTag(event, "45") && !penaltyCannotBeTwoPointer(event, sport); // a 45 source makes it a 45 two-pointer
     }
     return true;
   });
@@ -139,6 +143,9 @@ export function applyReviewKindEdit(
   if (family === ATTEMPTS) {
     if (kind === "SHOT") {
       return refuse(`A ${nameOf(event.kind)} can't be changed to a shot — how the shot ended isn't known. Delete it and tag the event again.`);
+    }
+    if (kind === "TWO_POINTER" && penaltyCannotBeTwoPointer(event, sport)) {
+      return refuse("A penalty can't be a two-pointer in Ladies Football — it is a goal or a point.");
     }
     if (kind === "TWO_POINTER" && hasTag(event, "45")) kind = "FORTY_FIVE_TWO_POINT";
     if (kind === "FORTY_FIVE_TWO_POINT" && !hasTag(event, "45")) {
