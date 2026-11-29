@@ -8,7 +8,7 @@ ee4dbed3faa290f2877b5e6fef40b1d01b6916372076cdc28ef8b2cf2f599b5e  lab/event-stat
 36b7ab1ce1d7f6f14695edddf619332a0454a17866ae7c32cd50a058002e7cca  lab/event-stats/docs/KICKOUT-ORIGIN-DEFINITION.md
 1a6b800af33a2058ff8e7861b0f21d95e04546862835b18ca90a32703ccef5f5  lab/event-stats/engine/classifications.json
 f34e061e02b56c41ad76412555a14cb013978361a73c06eaa56269fa3e7f4634  lab/event-stats/engine/coverage-minimum.json
-0d2d622db06dd9916280ebdb0b071f7e67e1e696faf1e28c6a5d15a50e53f0e8  lab/event-stats/engine/engine-check.lab.test.ts
+5326eb15f9995ad86921bb86eb952bc418c8719092be53dab958aa0d41187649  lab/event-stats/engine/engine-check.lab.test.ts
 1ae1e2db878484932faeb4af1b59aae5ec5e773153933a0dc0f31fd96fbedb01  lab/event-stats/engine/vitest.lab.config.ts
 39a0a7b446749b05fc8daf5987d652693924824e7760847e211bf67928ce429e  lab/event-stats/expected-authoritative/VALIDATION.json
 f2f21035866eae96cba0ae0278e87e5571471d0f946f2bc35f42cb63d6c7f897  lab/event-stats/expected-authoritative/ledger-A.json

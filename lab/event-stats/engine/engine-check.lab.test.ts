@@ -410,6 +410,8 @@ function runAll() {
       const key = `review|${m.id}|probe ${p.targetId}`, c = p.forbidden.length ? classify(key, [], p.forbidden) : undefined;
       all.push({ key, match: m.id, ledger: "-", scope: "-", team: "-", stat: `Review probe ${p.targetId}: listed kinds not offered`, expected: [], actual: p.forbidden, status: p.forbidden.length ? "FAIL" : "PASS", classification: c?.category, finding: c?.finding, effect: c ? "direct" : undefined });
     }
+    // Always checked, in every match: no fixture event is refused by capture.
+    all.push({ key: `capture|${m.id}|every fixture event can be entered`, match: m.id, ledger: "-", scope: "-", team: "-", stat: "every fixture event can be entered through capture", expected: [], actual: played.blocked.map((b) => b.id), status: played.blocked.length ? "FAIL" : "PASS" });
     // Fixture events the app could not record: each is a direct failure, registered one event at a
     // time (exact key capture|<match>|<family>/<tile>|<event id>; no pattern).
     const registeredBlocked = played.blocked.filter((b) => classify(`capture|${m.id}|${b.family}/${b.tile}|${b.id}`, true, false));
