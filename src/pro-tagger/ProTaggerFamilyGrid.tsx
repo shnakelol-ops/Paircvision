@@ -54,9 +54,8 @@ export function ProTaggerFamilyGrid({ sport, awayTeamName, onTileTap }: Props) {
 
         const isSecondary = family.secondary === true;
         const isExpanded = !isSecondary || expandedSecondary.has(family.id);
-        // Sport-filtered — identical to family.tiles except for DISCIPLINE,
-        // where a sanction not valid for this sport (e.g. Sin Bin in
-        // Camogie) is simply absent from the tile list, not shown disabled.
+        // Sport-filtered — a tile not valid for this sport (e.g. Mark or Sin
+        // Bin in Camogie) is simply absent from the tile list, not shown disabled.
         const tiles = getFamilyTiles(family, sport);
 
         return (

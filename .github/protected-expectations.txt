@@ -3,10 +3,10 @@
 # lists under REVIEW REQUIRED. Regenerate with `test-guard.mjs update` (owner-reviewed only).
 591715cf37687616f40e4b5862f7d0031aca59a90f4bec9b9ce6a860c0cbecea  lab/event-stats/browser/coverage-minimum.json
 b097c3c2b148f092e9475954ce53e3742d9b20764710d7b6cef285c6cec6b89e  lab/event-stats/browser/expected-pdf-pages.json
-bd030cae38678c6eee2f09bc1ca81c00a4442a2a2493f37969357537b21ee214  lab/event-stats/browser/known-findings.json
+77c351bb09feda8eab80459106cea1f1769b65e386d5bcce7a64b4db429c0a28  lab/event-stats/browser/known-findings.json
 ee4dbed3faa290f2877b5e6fef40b1d01b6916372076cdc28ef8b2cf2f599b5e  lab/event-stats/browser/offline-plan.json
 36b7ab1ce1d7f6f14695edddf619332a0454a17866ae7c32cd50a058002e7cca  lab/event-stats/docs/KICKOUT-ORIGIN-DEFINITION.md
-03b97c4b7548571afb33e9be8a1fad139e2658093d97f51150ef4189e6047c19  lab/event-stats/engine/classifications.json
+31e24c1f4f44e2bd21b93620351e9d0b47b370dc8fc6568f8cecd64d37260df6  lab/event-stats/engine/classifications.json
 f34e061e02b56c41ad76412555a14cb013978361a73c06eaa56269fa3e7f4634  lab/event-stats/engine/coverage-minimum.json
 9678199fb0c6bd8838bb76615ab05525729c12cc7163f44009b20ac266f4c388  lab/event-stats/engine/engine-check.lab.test.ts
 1ae1e2db878484932faeb4af1b59aae5ec5e773153933a0dc0f31fd96fbedb01  lab/event-stats/engine/vitest.lab.config.ts

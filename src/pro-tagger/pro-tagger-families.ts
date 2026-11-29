@@ -16,6 +16,9 @@ export type ProTaggerFamilyId =
 
 export type ProTaggerTile = {
   label: string;
+  /** Sports whose rules have no such source, so the tile is not offered there
+   *  (getFamilyTiles). Capture only: events already stored keep their tag. */
+  hideForSports?: readonly ProTaggerSport[];
   altLabel?: string;
   altForSports?: readonly ProTaggerSport[];
   /**
@@ -101,7 +104,8 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
       { label: "Play" },
       { label: "Free" },
       { label: "Penalty" },
-      { label: "Mark" },
+      // Camogie has no mark (Camogie Official Guide 2025; finding XS-1).
+      { label: "Mark", hideForSports: ["camogie"] },
       FORTY_FIVE_TILE,
     ],
     hasMinus: true,
@@ -115,7 +119,8 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
       { label: "Play" },
       { label: "Free" },
       { label: "Penalty" },
-      { label: "Mark" },
+      // Camogie has no mark (Camogie Official Guide 2025; finding XS-1).
+      { label: "Mark", hideForSports: ["camogie"] },
       FORTY_FIVE_TILE,
     ],
     hasMinus: true,
@@ -163,7 +168,8 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
       { label: "Play" },
       { label: "Free" },
       { label: "Penalty" },
-      { label: "Mark" },
+      // Camogie has no mark (Camogie Official Guide 2025; finding XS-1).
+      { label: "Mark", hideForSports: ["camogie"] },
       FORTY_FIVE_TILE,
     ],
     hasMinus: true,
@@ -289,16 +295,20 @@ const DISCIPLINE_TILE_CARD_KIND: Record<string, ProTaggerDisciplineCardKind> = {
 };
 
 /**
- * A family's tiles for the given sport. Identical to family.tiles for every
- * family except DISCIPLINE, whose tiles are filtered against
- * getDisciplineOptions(sport) — e.g. Sin Bin never renders for Camogie.
+ * A family's tiles for the given sport: family.tiles without the tiles hidden
+ * for the sport (tile.hideForSports — e.g. Mark in camogie) and, for
+ * DISCIPLINE, filtered against getDisciplineOptions(sport) — e.g. Sin Bin
+ * never renders for Camogie. Returns family.tiles itself when nothing is hidden.
  * Non-destructive: PRO_TAGGER_FAMILIES itself is never mutated, so this must
  * be called at render time by anything that iterates a family's tiles.
  */
 export function getFamilyTiles(family: ProTaggerFamily, sport: ProTaggerSport): readonly ProTaggerTile[] {
-  if (family.id !== "DISCIPLINE") return family.tiles;
+  const offered = family.tiles.some((t) => t.hideForSports?.includes(sport))
+    ? family.tiles.filter((t) => !t.hideForSports?.includes(sport))
+    : family.tiles;
+  if (family.id !== "DISCIPLINE") return offered;
   const allowed = getDisciplineOptions(sport);
-  return family.tiles.filter((tile) => {
+  return offered.filter((tile) => {
     const cardKind = DISCIPLINE_TILE_CARD_KIND[tile.label];
     return cardKind == null || allowed.includes(cardKind);
   });

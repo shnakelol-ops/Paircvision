@@ -255,24 +255,9 @@
     "Play",
     "Free",
     "Penalty",
-    "Mark",
     "45"
    ],
    "evidence": "Rules 11.3 and 15.4: a sideline puck is a placed-ball scoring source (1-point score if touched in flight; a wide is a missed attempt).",
-   "status": "open — approved for repair in Phase C"
-  },
-  "options|camogie|POINT|tile \"Mark\" not offered": {
-   "category": "confirmed-application-defect",
-   "finding": "XS-1",
-   "expected": true,
-   "actual": [
-    "Play",
-    "Free",
-    "Penalty",
-    "Mark",
-    "45"
-   ],
-   "evidence": "Camogie capture offers a Mark scoring source; the Camogie Official Guide 2025 has no mark.",
    "status": "open — approved for repair in Phase C"
   },
   "options|camogie|WIDE|tile \"Sideline\" offered": {
@@ -283,38 +268,9 @@
     "Play",
     "Free",
     "Penalty",
-    "Mark",
     "45"
    ],
    "evidence": "Rules 11.3 and 15.4: a sideline puck is a placed-ball scoring source (1-point score if touched in flight; a wide is a missed attempt).",
-   "status": "open — approved for repair in Phase C"
-  },
-  "options|camogie|WIDE|tile \"Mark\" not offered": {
-   "category": "confirmed-application-defect",
-   "finding": "XS-1",
-   "expected": true,
-   "actual": [
-    "Play",
-    "Free",
-    "Penalty",
-    "Mark",
-    "45"
-   ],
-   "evidence": "Camogie capture offers a Mark scoring source; the Camogie Official Guide 2025 has no mark.",
-   "status": "open — approved for repair in Phase C"
-  },
-  "options|camogie|GOAL|tile \"Mark\" not offered": {
-   "category": "confirmed-application-defect",
-   "finding": "XS-1",
-   "expected": true,
-   "actual": [
-    "Play",
-    "Free",
-    "Penalty",
-    "Mark",
-    "45"
-   ],
-   "evidence": "Camogie capture offers a Mark scoring source; the Camogie Official Guide 2025 has no mark.",
    "status": "open — approved for repair in Phase C"
   },
   "discipline|ladies_football|30-min halves: first yellow at 10:00 — sin bin active at 19:59": {

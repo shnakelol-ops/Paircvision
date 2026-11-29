@@ -4,6 +4,9 @@
 //       Rule 11.14 "45 Metre Free"). Display only: camogie keeps storing the
 //       "65" code its matches have always used, so historical records,
 //       imports, backups and statistics are unchanged.
+// XS-1: camogie has no mark (Camogie Official Guide 2025), so camogie capture
+//       offers no Mark source. Other sports keep it; stored camogie events
+//       with a MARK tag are left exactly as they are.
 import { describe, expect, it } from "vitest";
 import { adaptProTaggerAction } from "./pro-tagger-adapter";
 import {
@@ -16,6 +19,8 @@ import {
 } from "./pro-tagger-families";
 import type { ProTaggerSport } from "./pro-tagger-session";
 import { eventSource } from "../stats/eventSource";
+import { applyReviewKindEdit, editableKindsFor } from "./pro-tagger-review-edit";
+import type { LoggedMatchEvent } from "../core/stats/saved-match";
 
 const SPORTS: readonly ProTaggerSport[] = ["gaelic", "ladies_football", "hurling", "camogie"];
 
@@ -74,5 +79,37 @@ describe("CF-1 — camogie end-line free is shown as 45", () => {
   it("historical camogie events stored as 65 still count as the 45 source", () => {
     expect(eventSource({ kind: "POINT", tags: ["65"] })).toBe("45");
     expect(eventSource({ kind: "WIDE", tags: ["65"] })).toBe("45");
+  });
+});
+
+describe("XS-1 — camogie capture offers no Mark source", () => {
+  it("camogie Goal, Point and Wide offer no Mark tile", () => {
+    for (const id of ["GOAL", "POINT", "WIDE"] as const) {
+      expect(tileLabels(id, "camogie")).toEqual(["Play", "Free", "Penalty", "45"]);
+    }
+  });
+
+  it("Gaelic Football, Ladies Football and Hurling keep the Mark tile", () => {
+    for (const sport of ["gaelic", "ladies_football", "hurling"] as const) {
+      for (const id of ["GOAL", "POINT", "WIDE"] as const) expect(tileLabels(id, sport)).toContain("Mark");
+    }
+    expect(tileLabels("TWO_POINT", "gaelic")).toContain("Mark");
+  });
+
+  it("families with nothing hidden still return their own tile list", () => {
+    for (const sport of SPORTS) {
+      for (const f of getFamiliesForSport(sport)) {
+        if (!f.tiles.some((t) => t.hideForSports?.includes(sport)) && f.id !== "DISCIPLINE") expect(getFamilyTiles(f, sport)).toBe(f.tiles);
+      }
+    }
+  });
+
+  it("Review Edit offers no source choice, and a historical camogie Mark event keeps its tag", () => {
+    const historical = { ...capture("POINT", "Play", "camogie"), tags: ["MARK"] } as LoggedMatchEvent;
+    expect(editableKindsFor(historical, "camogie")).toEqual(["GOAL", "POINT", "WIDE"]);
+    const edited = applyReviewKindEdit(historical, "WIDE", "camogie", false, { home: "h", away: "a" });
+    expect(edited.ok).toBe(true);
+    expect(edited.event!.tags).toEqual(["MARK"]);
+    expect(eventSource(historical)).toBe("MARK");
   });
 });

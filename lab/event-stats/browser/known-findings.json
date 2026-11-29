@@ -652,7 +652,7 @@
             "F"
           ],
           "item": "^capture option POINT: tile \"Sideline\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
+          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -660,7 +660,7 @@
             "F"
           ],
           "item": "^capture option WIDE: tile \"Sideline\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
+          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -684,7 +684,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(fresh profile\\): capture option POINT: tile \"Sideline\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -692,7 +692,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(fresh profile\\): capture option WIDE: tile \"Sideline\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -716,7 +716,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 2, after football\\): capture option POINT: tile \"Sideline\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -724,7 +724,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 2, after football\\): capture option WIDE: tile \"Sideline\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -748,7 +748,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 5, after hurling\\): capture option POINT: tile \"Sideline\" offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"45\"\\]$"
         },
         {
           "source": "item",
@@ -756,114 +756,7 @@
             "Cross-sport"
           ],
           "item": "^camogie \\(step 5, after hurling\\): capture option WIDE: tile \"Sideline\" offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        }
-      ]
-    },
-    {
-      "id": "XS-1",
-      "kind": "app-finding",
-      "status": "open — approved for repair in Phase C (not yet repaired)",
-      "title": "Camogie: a 'Mark' source is offered although camogie has no mark",
-      "where": "Live capture source tiles for Goal / Point / Wide include 'Mark' in camogie (hurling shares the tile set).",
-      "rule": "Camogie Official Guide 2025: no mark rule (Part 2 Rules 11, 15). Ladies Football keeps its kick-out mark (Special Congress Motion 1).",
-      "evidence": "Golden Match F capture-option probes (rules/sport-rules.json captureProbes). Also seen by the cross-sport switching test (scripts/run-cross-sport.mjs) in every fresh and switched profile.",
-      "select": [
-        {
-          "source": "item",
-          "matches": [
-            "F"
-          ],
-          "item": "^capture option POINT: tile \"Mark\" not offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "F"
-          ],
-          "item": "^capture option WIDE: tile \"Mark\" not offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "F"
-          ],
-          "item": "^capture option GOAL: tile \"Mark\" not offered \\(Rule 15\\.1; no mark\\)$",
-          "detail": "^tiles shown: \\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(fresh profile\\): capture option POINT: tile \"Mark\" not offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(fresh profile\\): capture option WIDE: tile \"Mark\" not offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(fresh profile\\): capture option GOAL: tile \"Mark\" not offered \\(Rule 15\\.1; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 2, after football\\): capture option POINT: tile \"Mark\" not offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 2, after football\\): capture option WIDE: tile \"Mark\" not offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 2, after football\\): capture option GOAL: tile \"Mark\" not offered \\(Rule 15\\.1; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 5, after hurling\\): capture option POINT: tile \"Mark\" not offered \\(Rules 15\\.2, 15\\.4, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 5, after hurling\\): capture option WIDE: tile \"Mark\" not offered \\(Rules 11\\.3, 11\\.14; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
-        },
-        {
-          "source": "item",
-          "matches": [
-            "Cross-sport"
-          ],
-          "item": "^camogie \\(step 5, after hurling\\): capture option GOAL: tile \"Mark\" not offered \\(Rule 15\\.1; no mark\\)$",
-          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"Mark\",\"45\"\\]$"
+          "detail": "^\\[\"Play\",\"Free\",\"Penalty\",\"45\"\\]$"
         }
       ]
     }
