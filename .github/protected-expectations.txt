@@ -3,7 +3,7 @@
 # lists under REVIEW REQUIRED. Regenerate with `test-guard.mjs update` (owner-reviewed only).
 0103eeafeed843338c2ac4836ee45e6d5ee59d014591a5645a69ffd2087b6e91  .github/scripts/guardian-integrity.mjs
 4378a325f12d9a266964130afaa1c01d41aa2b7e1deeb07f3ebdbbafbada5ad8  .github/scripts/guardian-integrity.test.mjs
-a42e56b9f43d9a2e8b6ae61f7b4a81fb381e7d7a0d5b2bc7b0a7516c8ffee8ae  .github/scripts/test-guard.mjs
+8c51e4653e77e61e32d33c790ead03aa0c7ea810c78566e4e6e705e0c1c4fd5c  .github/scripts/test-guard.mjs
 9794527820772aeee9ad58f1ff52630a038916028ac3ea95feb3bd0be152d324  .github/scripts/test-guard.test.mjs
 8f31cf7e3c3e0455b2051db32577c010b3522a873ac75ec4327d2aa979b2472b  .github/scripts/ts-baseline.mjs
 a6bdc7925f3ddbded912773208470953b17ec560804899b2cb997e8bdb325b99  .github/scripts/ts-baseline.test.mjs
@@ -84,6 +84,7 @@ dbca7224977e5f3354be1b1a1c711dce5a321b9a7a4515158d7dc268f11eb143  lab/event-stat
 8edef0893cdb7e1d6aab6a9ab4e9a2525fac449cec8cdaf3b285bf918d883f1d  src/StatsModeSurface.saved-match-persistence.test.ts
 ab3a32d9ac41269bb3282cdd5cb89d94474be0c32a23901d5669e4b91bfe4715  src/core/stats/draw-stats-zone-overlay.test.ts
 190bcd3a0ad5a61fcb5e06e8b5fc80bc3688beba5bcafafa69a572bc5c328aeb  src/core/stats/saved-match.test.ts
+6091fc0695ddb9c41e787d937c60aeb91c0fa5ea3bf7a09e13bd330c5a43bda8  src/pro-tagger/ProTaggerLiveScreen.restartOwnerReset.test.tsx
 ae0327d940c2bbf11a4ba92684517799c3db99e5b828f9e05e26f23fe89aa607  src/pro-tagger/ProTaggerLiveScreen.turnoverKickoutCounts.test.ts
 6c6f8ca8edee2fa3a85c96c4d95a86c7988077612eb3aeb7a1aefca19093ac35  src/pro-tagger/c1SportCaptureRepairs.test.ts
 16139d5880d3a42bff2ba81d5d23dc84c8621a23069549655291661e738dd1f8  src/pro-tagger/dashboard/htFtDashboardView.test.ts
@@ -108,6 +109,7 @@ cfe834db10dc2cdad71f1355ec9f9483a9da79974c218fd87cbbfaa52d20b041  src/stats/chai
 6da8be3d42b23b4b51aaac996cfd3a9e274651a270b8eb1e963bb5f9247d96fc  src/stats/coachingBrief.test.ts
 c8e769d782975592f2548c67cc5b980d52839b88d049a46bbe9631b655362a35  src/stats/discipline/c3LadiesDiscipline.test.ts
 5676ba694727ed1dc8fb0cf8322fd6f3898a96503ad2d03659a176914d397007  src/stats/ex2ShareSummaryCard.test.ts
+4b108038fefc846cfa18c6b4dacd55d6a9894f88493d7ff1a7e7d86d71ba5813  src/stats/ip1IntelligencePackTerminology.test.ts
 eab43a1758bfbe70c90696153961f1473fdbd348f288f5ed5d648c3a0ec3cd9d  src/stats/ledger/scoreLedger.test.ts
 2e01d34c68c8ed19b652943ae8d2ee87a176910c2fb84751cfb2f349c551366a  src/stats/matchIntelligenceSummary.test.ts
 1f7d87d3c49e5e817027d2998066f620f47fbf9e6b170ae52fe00cab086dffc4  src/stats/player-display.test.ts

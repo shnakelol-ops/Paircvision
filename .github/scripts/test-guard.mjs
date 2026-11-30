@@ -49,7 +49,7 @@ export const PROTECTED = [
   /^src\/stats\/.*fixture[^/]*\.ts$/,
   /^src\/stats\/.*\/fixtures\//,
   /^src\/core\/stats\/.*\.test\.ts$/,
-  /^src\/pro-tagger\/(eventStatsP0Integration|pro-tagger-score|quickReviewShotsReconciliation|turnoverOurPlayer|pro-tagger-review-zones-parity|ProTaggerLiveScreen\.turnoverKickoutCounts|pro-tagger-adapter|pro-tagger-review-edit|pro-tagger-discipline|pro-tagger-families|c1SportCaptureRepairs)\.test\.tsx?$/,
+  /^src\/pro-tagger\/(eventStatsP0Integration|pro-tagger-score|quickReviewShotsReconciliation|turnoverOurPlayer|pro-tagger-review-zones-parity|ProTaggerLiveScreen\.turnoverKickoutCounts|pro-tagger-adapter|pro-tagger-review-edit|pro-tagger-discipline|pro-tagger-families|c1SportCaptureRepairs|ProTaggerLiveScreen\.restartOwnerReset)\.test\.tsx?$/,
   /^src\/pro-tagger\/dashboard\/(matchMapTestFixtures\.ts|scoringMapView\.test\.ts|turnoverMapView\.test\.ts|htFtDashboardView\.test\.ts)$/,
   /^src\/StatsModeSurface\.saved-match-persistence\.test\.ts$/,
   // Event Stats laboratory: independent reference calculators, generator, synthetic matches,
