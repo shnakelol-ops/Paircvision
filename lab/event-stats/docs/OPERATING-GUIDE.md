@@ -11,12 +11,13 @@ app, never changes data, and can never repair, merge or deploy anything. It answ
 | App unit tests (~3,900) + test-integrity guard + TypeScript baseline + build | `.github/workflows/ci.yml` | every pull request and push to `main` | ~2 min |
 | Engine laboratory (6 Golden Matches vs independent ledgers, 6,490 checks), run verifier, reproducibility, lab TypeScript | `ci.yml` | every pull request and push to `main` | included above |
 | Browser laboratory (real UI, Chromium): Golden Matches A–F, match A fully offline, legacy JSON import, persistence and storage-failure scenarios, Review Edit / undo / delete, four-sport switching, constructed probes (hurling Review Edit, camogie sideline, Ladies sin-bin timing) | `.github/workflows/browser-lab.yml` | every pull request, push to `main`, Mondays 02:41 UTC, manual | ~13 min (45 min limit) |
-| Export Consistency Audit (Match Analysis PNGs, live Share Summary PNG, ~1,434 checks) | `browser-lab.yml`, step after the browser laboratory (`tools/run-export-audit.mjs`) | with the browser laboratory | ~5–6 min |
+| Export Consistency Audit (Match Analysis PNGs, live Share Summary PNG, ~1,434 checks), measured in the Android font (Roboto, pinned by `browser/fonts.conf`; installed by the workflow) | `browser-lab.yml`, step after the browser laboratory (`tools/run-export-audit.mjs`) | with the browser laboratory | ~8 min |
 | Planted-defect isolation (30 plants incl. export plants X1–X4) | `tools/planted-defects.mjs <disposable clone>` | **manual** — before changing a register, comparator or the rules table | ~90 min |
 
-Costs: GitHub-hosted `ubuntu-latest` minutes only (about 20 min per pull request across both
-workflows, of which ~5–6 min is the export audit); no secrets, no external services, read-only
-tokens.
+Costs: GitHub-hosted `ubuntu-latest` minutes only (about 23 min per pull request across both
+workflows, of which ~8 min is the export audit and font install); no secrets, no external services
+beyond the Ubuntu package mirror, read-only tokens. Running the export audit locally needs the
+Ubuntu package `fonts-roboto-unhinted`; without it the audit goes RED and names the missing font.
 
 ## 2. Reading a failure
 

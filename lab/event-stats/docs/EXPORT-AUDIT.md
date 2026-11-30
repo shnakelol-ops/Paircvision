@@ -55,8 +55,34 @@ registered or not — fails the audit, and an unused selector is STALE.
 
 The audit runs in CI as a step of `.github/workflows/browser-lab.yml`, right after the browser
 laboratory (it reuses the match states that run leaves). A failed export check fails the job. The
-PNGs are uploaded with the workflow artifact. It adds about 5–6 minutes to the browser-lab job (about
+PNGs are uploaded with the workflow artifact. It adds about 8 minutes (CI run 46365544195: 8 min 17 s) to the browser-lab job (about
 1,434 checks over 96 PNGs per run); no other cost.
+
+## Font environment
+
+Fitting, truncation ("…") and overlap depend on the measured width of the drawn text, so the audit
+pins its font. `tools/run-export-audit.mjs` runs every capture with
+`FONTCONFIG_FILE=browser/fonts.conf`, which resolves the exports' font stacks (`system-ui`,
+`sans-serif`, `Inter`, `Roboto`, `Arial`, `Segoe UI`) to **Roboto**, the font Android Chrome draws
+them in. The app ships no web font for these canvases, and Inter is not on phones. DejaVu Sans is
+only a fallback for glyphs Roboto lacks (the caption's "↑"). The audit goes RED before capturing
+anything if Roboto does not resolve. In CI, `browser-lab.yml` installs `fonts-roboto-unhinted`.
+Locally, install the same package (`/usr/share/fonts/truetype/roboto/unhinted`).
+
+Why: until C4R the result depended on the machine. Locally Inter was installed; the GitHub runner
+fell back to DejaVu Sans, which is wider than any phone font. In C4R's first CI run, 7 checks
+passed locally and failed in CI. Six were the Share Summary labels "Restart Share Conceded" and
+"Overcarried / Stripped" running into the value column. The seventh was the hurling Scoring Map
+legend, which ellipsized "Dropped short" and "Blocked / saved". Measured widths:
+
+| Text (space available) | Inter | Roboto (pinned) | DejaVu Sans |
+|---|---|---|---|
+| "Restart Share Conceded", 600 24px (288 px) | 282 | 268 | 328 |
+| "Overcarried / Stripped", 600 24px (288 px) | 259 | 240 | 302 |
+| "Dropped short", legend at its 16px minimum (~125 px) | 111 | ~103 | 130 |
+
+With wider fonts these pre-existing layouts truncate or overlap (OBS-9). They are recorded, not
+hidden.
 
 ## Planted export defects
 

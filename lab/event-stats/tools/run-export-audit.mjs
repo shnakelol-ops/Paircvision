@@ -27,10 +27,19 @@ const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const BASE = opt("--base", "http://localhost:5199");
 const MATCHES = opt("--matches", "A,B,C,D,E,F").split(",");
 const REGISTER = JSON.parse(readFileSync(join(LAB, "browser/export-findings.json"), "utf8")).findings;
-const node = (script, argv) => spawnSync(process.execPath, [join(LAB, script), ...argv], { cwd: LAB, encoding: "utf8", timeout: 15 * 60_000 });
+// Font environment (C4R): text widths decide fitting, truncation and overlap, so every run measures
+// with the font an Android phone draws these canvases in (Roboto), never with whatever the machine
+// has installed (Inter on one machine, DejaVu Sans on the GitHub runner). See browser/fonts.conf.
+const FONTS = join(LAB, "browser/fonts.conf");
+const env = { ...process.env, FONTCONFIG_FILE: FONTS };
+const node = (script, argv) => spawnSync(process.execPath, [join(LAB, script), ...argv], { cwd: LAB, encoding: "utf8", timeout: 15 * 60_000, env });
 
 const results = [], problems = [];
-for (const m of MATCHES) {
+for (const family of ["system\\-ui", "sans\\-serif", "Inter"]) {
+  const fc = spawnSync("fc-match", [family, "family"], { encoding: "utf8", env });
+  if (fc.status !== 0 || fc.stdout.trim() !== "Roboto") problems.push(`font environment: ${family.replace(/\\/g, "")} resolves to ${JSON.stringify((fc.stdout || fc.stderr || "").trim())}, not Roboto — install fonts-roboto-unhinted (see docs/EXPORT-AUDIT.md)`);
+}
+for (const m of problems.length ? [] : MATCHES) {
   for (const source of ["saved", "live"]) {
     const store = join(LAB, `runs/${m}/state/${source === "saved" ? "final" : "HT"}.json`);
     if (!existsSync(store)) { problems.push(`${m} ${source}: no browser-lab state (${store}) — run the browser laboratory first`); continue; }

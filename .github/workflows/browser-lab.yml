@@ -74,6 +74,12 @@ jobs:
           cat "$RUNNER_TEMP/preview.log"; echo "::error::vite preview did not start"; exit 1
       - name: Browser laboratory (matches A–F; offline; cross-sport; persistence; constructed tests; PDFs)
         run: node lab/event-stats/tools/run-browser-lab.mjs --base http://localhost:5199 --summary "$GITHUB_STEP_SUMMARY"
+      # The audit measures drawn text in the font Android phones use for these canvases (Roboto), pinned
+      # by lab/event-stats/browser/fonts.conf; without it the runner's fallback font (DejaVu Sans) decides
+      # fitting and overlap. The audit refuses to run (RED) if Roboto does not resolve.
+      - name: Install the laboratory font (Roboto)
+        if: ${{ !cancelled() }}
+        run: sudo apt-get install -y --no-install-recommends fonts-roboto-unhinted || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends fonts-roboto-unhinted; }
       # The exported images (Match Analysis PNGs, live Share Summary PNG) as the app draws them, against
       # the independent ledgers. Needs the match states the laboratory just left; runs even if it failed,
       # so both verdicts are reported. Any failed export check fails the job.

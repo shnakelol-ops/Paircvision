@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3928 tests in 277 files. New tests are accepted; removing one needs this file updated
+# 3929 tests in 277 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -3561,6 +3561,7 @@
   EX-2 — Share Summary PNG (Event Stats) both teams' turnover methods, mirrored (away team no longer 0)
   EX-2 — Share Summary PNG (Event Stats) current Event Stats method tags are counted (INTERCEPTION, HP ERROR)
   EX-2 — Share Summary PNG (Event Stats) discipline is shown with the sport's sanctions
+  EX-2 — Share Summary PNG (Event Stats) full time: the whole match, second half included (Ladies Football second Yellow in 2H)
   EX-2 — Share Summary PNG (Event Stats) sport wording: puckouts and 65 in hurling, no 2PT row; camogie's Sideline 2PT; football unchanged
   EX-2 — Share Summary PNG (Event Stats) the restart method rows name their definition (won clean / from a break)
   EX-2 — Share Summary PNG (Event Stats) without a sport (Match Stats) the card is unchanged
