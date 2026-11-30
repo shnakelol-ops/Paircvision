@@ -304,6 +304,8 @@ export type MatchIntelligenceCardInput = {
   homeScore: { goals: number; points: number; total: number };
   awayScore: { goals: number; points: number; total: number };
   summary: PossessionOutcomeSummary;
+  /** Restart wording: "Kickouts" (default) or "Puckouts" (hurling, camogie). */
+  restartTerm?: "Kickouts" | "Puckouts";
 };
 
 export async function buildMatchIntelligenceCardPng(
@@ -320,6 +322,7 @@ export async function buildMatchIntelligenceCardPng(
   const away = awayTeamName || "Team B";
 
   const { kickouts, turnovers, frees } = summary;
+  const term = input.restartTerm ?? "Kickouts";
 
   drawBackground(ctx);
   let y = drawHeader(ctx, home, away, stageLabel);
@@ -329,7 +332,7 @@ export async function buildMatchIntelligenceCardPng(
   // ── How the Points Were Scored ─────────────────────────────────────────────
   const contributionRows: ContributionRow[] = [
     {
-      sourceLabel: "KICKOUTS",
+      sourceLabel: term.toUpperCase(),
       accentColor: CLR.cyan,
       homeWon:     kickouts.retainedCount,
       awayWon:     kickouts.concededCount,
@@ -373,7 +376,7 @@ export async function buildMatchIntelligenceCardPng(
       value: `${home}: ${homeStarts}  ·  ${away}: ${awayStarts}`,
     },
     {
-      label: "Kickout wins",
+      label: `${term.slice(0, -1)} wins`,
       value: `${home}: ${kickouts.retainedCount}/${kickouts.total}  ·  ${away}: ${kickouts.concededCount}/${kickouts.total}`,
     },
     {

@@ -45,6 +45,8 @@ export type IntelligencePackInput = {
   homeScore: IntelligencePackScore;
   awayScore: IntelligencePackScore;
   events: readonly ChainableEvent[];
+  /** Match sport. Hurling and camogie cards say "Puckouts"; every other sport (or none) "Kickouts". */
+  sport?: string;
 };
 
 /**
@@ -69,8 +71,9 @@ export async function buildIntelligencePack(
 ): Promise<IntelligencePack> {
   const {
     stageLabel, homeTeamName, awayTeamName,
-    homeScore, awayScore, events,
+    homeScore, awayScore, events, sport,
   } = input;
+  const restartTerm = sport === "hurling" || sport === "camogie" ? "Puckouts" : "Kickouts";
 
   const scope = stageLabel === "Half Time" ? "1H" : "FULL";
   const report = buildMatchReport({
@@ -84,13 +87,13 @@ export async function buildIntelligencePack(
   const [restartOutcomesCard, turnoverFreeOutcomesCard, matchIntelligenceCard] =
     await Promise.all([
       buildRestartOutcomesCardPng({
-        homeTeamName, awayTeamName, stageLabel, homeScore, awayScore, summary,
+        homeTeamName, awayTeamName, stageLabel, homeScore, awayScore, summary, restartTerm,
       }),
       buildTurnoverFreeOutcomesCardPng({
         homeTeamName, awayTeamName, stageLabel, summary,
       }),
       buildMatchIntelligenceCardPng({
-        homeTeamName, awayTeamName, stageLabel, homeScore, awayScore, summary,
+        homeTeamName, awayTeamName, stageLabel, homeScore, awayScore, summary, restartTerm,
       }),
     ]);
 

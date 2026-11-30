@@ -58,7 +58,8 @@ function layout(e) {
   }
   ck(e.name, "layout: no two texts overlap", [], overl);
   ck(e.name, "layout: no empty text drawn", 0, own.filter((t) => !t.t.trim()).length);
-  if (!e.name.startsWith("summary")) ck(e.name, "image is 1080 × 1350", [1080, 1350], [e.w, e.h]); // the summary card's height follows its content
+  if (e.name.startsWith("pack-")) ck(e.name, "image is 1080 × 1920", [1080, 1920], [e.w, e.h]); // Intelligence Pack cards are portrait stories
+  else if (!e.name.startsWith("summary")) ck(e.name, "image is 1080 × 1350", [1080, 1350], [e.w, e.h]); // the summary card's height follows its content
 }
 
 function wording(e, texts) {
@@ -186,6 +187,51 @@ for (const e of cap.exports) {
   if (e.page === "dashboard") dashboard(e, texts, scope, e.period);
   if (e.page === "scoring") scoring(e, texts, scope, e.period, team);
   if (e.page === "turnovers") turnovers(e, texts, scope, e.period, team);
+}
+// Saved Review → Intelligence Pack (IP-1, final release): three cards. Restart wording is the
+// sport's own term in every label; the restart, turnover and possession-free counts and the
+// scoreline come from the ledger. (The "produced" G-PP lines are not compared here: the ledger
+// counts point scores, the cards a points value; see docs/OBSERVATIONS.md, IP-1.)
+if (cap.source === "saved") {
+  const cards = cap.pack?.cards ?? [];
+  ck("-", "Intelligence Pack: all three cards were produced", ["pack-restarts", "pack-turnovers-frees", "pack-impact"], cards.filter(produced).map((c) => c.name));
+  const TERM = PUCK ? "Puckouts" : "Kickouts";
+  const home = fx.homeTeam, away = fx.awayTeam;
+  const ofp = (num, den) => `${num} of ${den}  (${den ? Math.round((100 * num) / den) : 0}%)`;
+  for (const c of cards.filter(produced)) {
+    const e = { ...c };
+    const texts = e.texts.filter((t) => !t.nested).map((t) => t.t);
+    const scope = texts.includes("HALF TIME") ? "H1" : "FULL";
+    const F = L[scope].FOR, O = L[scope].OPP, P = L[scope].possession;
+    layout(e);
+    wording(e, texts);
+    ck(e.name, "team names", `${home}  ·  ${away}`, texts.find((t) => t.includes("  ·  ") && t.startsWith(home)) ?? null);
+    if (c.name === "pack-restarts") {
+      ck(e.name, `restart term: "<TEAM> ${TERM.toUpperCase()}" heads each team's restarts`,
+        [F.ownRestarts.taken > 0 ? 2 : 0, O.ownRestarts.taken > 0 ? 2 : 0],
+        [texts.filter((t) => t === `${home.toUpperCase()} ${TERM.toUpperCase()}`).length, texts.filter((t) => t === `${away.toUpperCase()} ${TERM.toUpperCase()}`).length]);
+      if (F.ownRestarts.taken > 0) {
+        ck(e.name, `${home} retained own restarts`, [ofp(F.ownRestarts.retained, F.ownRestarts.taken)], after(texts, `${home} retained`));
+        ck(e.name, `${away} won ${home}'s restarts`, [ofp(F.ownRestarts.lost, F.ownRestarts.taken)], after(texts, `${away} won it`));
+      }
+      if (O.ownRestarts.taken > 0) {
+        ck(e.name, `${home} won ${away}'s restarts`, [ofp(O.ownRestarts.lost, O.ownRestarts.taken)], after(texts, `${home} won it`));
+        ck(e.name, `${away} retained own restarts`, [ofp(O.ownRestarts.retained, O.ownRestarts.taken)], after(texts, `${away} retained`));
+      }
+      ck(e.name, "scoreline", [scoreText(F.score), scoreText(O.score)], texts.filter((t) => /^\d+-\d+$/.test(t)).slice(0, 2));
+    }
+    if (c.name === "pack-turnovers-frees") {
+      ck(e.name, "turnovers won / lost", [String(P.turnoverWon.count), String(P.turnoverLost.count)], [after(texts, "TURNOVERS WON")?.[0] ?? null, after(texts, "TURNOVERS LOST")?.[0] ?? null]);
+      ck(e.name, "possession frees won / conceded", [String(P.freeWon.count), String((P.freeLost ?? P.freeConceded).count)], [after(texts, "POSSESSION FREES WON")?.[0] ?? null, after(texts, "FREES CONCEDED")?.[0] ?? null]);
+    }
+    if (c.name === "pack-impact") {
+      ck(e.name, `restart term: "${TERM.toUpperCase()}" source row and "${TERM.slice(0, -1)} wins" contest row`, [true, true], [texts.includes(TERM.toUpperCase()), texts.includes(`${TERM.slice(0, -1)} wins`)]);
+      ck(e.name, `${TERM.slice(0, -1)} wins (both teams, of all restarts)`, [`${home}: ${F.restartShare.num}/${F.restartShare.den}  ·  ${away}: ${O.restartShare.num}/${O.restartShare.den}`], after(texts, `${TERM.slice(0, -1)} wins`));
+      ck(e.name, "turnovers won (both teams)", [`${home} won ${F.turnoversWon}  ·  ${away} won ${O.turnoversWon}`], after(texts, "Turnovers"));
+      ck(e.name, "possession frees won (both teams)", [`${home} won ${F.freesWon}  ·  ${away} won ${O.freesWon}`], after(texts, "Possession frees"));
+      ck(e.name, "scoreline", [scoreText(F.score), scoreText(O.score)], texts.filter((t) => /^\d+-\d+$/.test(t)).slice(0, 2));
+    }
+  }
 }
 // Live Share Summary PNG (half-time): read as rows "<label> | <home> | <away>".
 if (cap.summary) {

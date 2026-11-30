@@ -367,6 +367,8 @@ export type RestartOutcomesCardInput = {
   homeScore: { goals: number; points: number; total: number };
   awayScore: { goals: number; points: number; total: number };
   summary: PossessionOutcomeSummary;
+  /** Restart wording: "Kickouts" (default) or "Puckouts" (hurling, camogie). */
+  restartTerm?: "Kickouts" | "Puckouts";
 };
 
 export async function buildRestartOutcomesCardPng(
@@ -382,6 +384,8 @@ export async function buildRestartOutcomesCardPng(
   // Team name fallback
   const home = homeTeamName || "Team A";
   const away = awayTeamName || "Team B";
+  const term = input.restartTerm ?? "Kickouts";
+  const TERM = term.toUpperCase();
 
   drawBackground(ctx);
   let y = drawHeader(ctx, home, away, stageLabel);
@@ -395,7 +399,7 @@ export async function buildRestartOutcomesCardPng(
       const ok = summary.ourKickouts;
       // Branch 1: home took kickout → home kept it
       branches.push({
-        groupLabel:    `${home.toUpperCase()} KICKOUTS`,
+        groupLabel:    `${home.toUpperCase()} ${TERM}`,
         branchLabel:   `${home} retained`,
         accentColor:   CLR.green,
         count:         ok.retainedCount,
@@ -408,7 +412,7 @@ export async function buildRestartOutcomesCardPng(
       });
       // Branch 2: home took kickout → away won it
       branches.push({
-        groupLabel:    `${home.toUpperCase()} KICKOUTS`,
+        groupLabel:    `${home.toUpperCase()} ${TERM}`,
         branchLabel:   `${away} won it`,
         accentColor:   CLR.red,
         count:         ok.concededCount,
@@ -425,7 +429,7 @@ export async function buildRestartOutcomesCardPng(
       const tk = summary.theirKickouts;
       // Branch 3: away took kickout → home won it
       branches.push({
-        groupLabel:    `${away.toUpperCase()} KICKOUTS`,
+        groupLabel:    `${away.toUpperCase()} ${TERM}`,
         branchLabel:   `${home} won it`,
         accentColor:   CLR.green,
         count:         tk.retainedCount,
@@ -438,7 +442,7 @@ export async function buildRestartOutcomesCardPng(
       });
       // Branch 4: away took kickout → away kept it
       branches.push({
-        groupLabel:    `${away.toUpperCase()} KICKOUTS`,
+        groupLabel:    `${away.toUpperCase()} ${TERM}`,
         branchLabel:   `${away} retained`,
         accentColor:   CLR.red,
         count:         tk.concededCount,
@@ -467,9 +471,9 @@ export async function buildRestartOutcomesCardPng(
 
     y = drawLegacyKickoutSection(
       ctx,
-      "KICKOUTS — ALL RESTARTS COMBINED",
+      `${TERM} — ALL RESTARTS COMBINED`,
       CLR.green,
-      "Kickouts",
+      term,
       ko.netOutcome,
       {
         header:        `${home} won`,

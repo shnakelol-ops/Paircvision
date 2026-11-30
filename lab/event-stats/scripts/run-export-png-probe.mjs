@@ -15,7 +15,9 @@
 // (HTMLCanvasElement.toBlob), and saves the encoded PNG itself. Nothing is read from the view model:
 // the comparison (compare-exports.mjs) works from this capture and the independent ledgers only.
 //
-// Writes <outDir>/state/png-exports.json and <outDir>/png/<page>-<period>[-<team>].png.
+// Saved matches also generate the Review Intelligence Pack (three PNG cards, IP-1).
+//
+// Writes <outDir>/state/png-exports.json and <outDir>/png/<page>-<period>[-<team>].png (+ pack-*.png).
 
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -172,11 +174,29 @@ if (LIVE) {
     summary = { name: "summary-HT", w: rec.w, h: rec.h, texts: rec.texts };
   }
 }
+// Saved only (IP-1, final release): Review → Intelligence Pack → Generate (three PNG cards).
+// Each card is identified by the title it draws, not by encoding order (the cards render in parallel).
+let pack = null;
+if (!LIVE) {
+  await page.evaluate(() => { window.__pngs = []; });
+  await page.getByRole("button", { name: "Generate", exact: true }).first().click();
+  for (let i = 0; i < 80 && (await page.evaluate(() => window.__pngs.length)) < 3; i++) await page.waitForTimeout(150);
+  await page.waitForTimeout(300);
+  const recs = await page.evaluate(() => { const r = window.__pngs; window.__pngs = []; return r; });
+  const TITLES = [["pack-restarts", "Restart Outcomes"], ["pack-turnovers-frees", "Turnover & Free Outcomes"], ["pack-impact", "Match Impact"]];
+  pack = { renders: recs.length, cards: [] };
+  for (const [cardName, title] of TITLES) {
+    const rec = recs.find((r) => r.texts.some((t) => !t.nested && t.t === title));
+    if (!rec) { pack.cards.push({ name: cardName, missing: true }); continue; }
+    if (rec.dataUrl) writeFileSync(`${outDir}/png/${cardName}.png`, Buffer.from(rec.dataUrl.split(",")[1], "base64"));
+    pack.cards.push({ name: cardName, title, w: rec.w, h: rec.h, texts: rec.texts });
+  }
+}
 const after = await page.evaluate((k) => localStorage.getItem(k), KEY);
 await browser.close();
 writeFileSync(`${outDir}/state/png-exports.json`, JSON.stringify({
   source: LIVE ? "live" : "saved", matchState: saved.restoreContext?.matchState ?? null,
   match: { id: saved.id, sport: saved.sport, home: saved.homeTeamName, away: saved.awayTeamName },
-  storageUnchanged: before === after, pageErrors: errors, exports, summary,
+  storageUnchanged: before === after, pageErrors: errors, exports, summary, pack,
 }, null, 1));
 console.log(`${exports.filter((e) => !e.missing && !e.unavailable).length} PNG exports captured (${exports.filter((e) => e.missing).length} missing)`);

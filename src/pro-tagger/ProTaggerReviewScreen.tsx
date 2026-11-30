@@ -548,6 +548,7 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
       homeScore,
       awayScore,
       events:       toEventStatsReportEvents(match.events),
+      sport:        match.sport,
     })
       .then((result) => {
         setPack(result);

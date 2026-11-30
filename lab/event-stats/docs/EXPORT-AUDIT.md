@@ -23,6 +23,7 @@ human review. Contact sheets are in `docs/acceptance/visual/`.
 | Match Analysis PNGs: Dashboard, Scoring Map, Turnover Map × HT / FT × team (saved match) | Text vs ledgers; legend; marker count per category on the pitch (locked marker set); halves split; layout; viewing writes nothing | **This audit** |
 | The same at half-time from the live screen (live data path) | As above | **This audit** |
 | Share Summary PNG (live screen, half-time) | Rows vs ledger; sport wording; discipline row | **This audit** |
+| Intelligence Pack (Review → Generate, saved match: Restart Outcomes, Turnover & Free Outcomes, Match Impact) | Restart term (Kickouts / Puckouts) in every label; restart, turnover and possession-free counts and scoreline vs ledgers; layout. The "produced" G-PP lines are not compared (the ledger counts point scores, the cards a points value — OBSERVATIONS.md, IP-1) | **This audit** (final release, IP-1) |
 | Match JSON export (Review → Export) | Stored record round trip (camogie probe: backup export and import, events identical) | Browser laboratory constructed probe — CI |
 
 Player Analysis lives in the Full Review PDF (Player Breakdown / Player Contributions pages,
@@ -56,11 +57,12 @@ registered or not — fails the audit, and an unused selector is STALE.
 The audit runs in CI as a step of `.github/workflows/browser-lab.yml`, right after the browser
 laboratory (it reuses the match states that run leaves). A failed export check fails the job. The
 PNGs are uploaded with the workflow artifact. It adds about 8 minutes (CI run 46374774581: 8 min 10 s) to the browser-lab job (about
-1,434 checks over 96 PNGs per run); no other cost.
+1,434 checks over 96 PNGs per run; 1,626 over 114 since the Intelligence Pack was added); no other cost.
 
 **Inventory and coverage (C4R hardening).** Every expected export must be produced, including the
 live Share Summary PNG of each match. Coverage may not fall below `browser/export-coverage-minimum.json`:
-1,434 in total, per match and source, and per export (108 minimums). A run limited with `--matches`
+1,626 in total, per match and source, and per export (126 minimums; 1,434 / 108 before the
+Intelligence Pack was added in the final release). A run limited with `--matches`
 is PARTIAL, never GREEN. The browser job's last step (`tools/verify-export-audit.mjs`, always runs)
 fails unless a complete GREEN result from that same workflow run exists. See
 `docs/GUARDIAN-PROTECTION.md`.

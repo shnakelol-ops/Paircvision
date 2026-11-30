@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3929 tests in 277 files. New tests are accepted; removing one needs this file updated
+# 3936 tests in 278 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -3565,6 +3565,14 @@
   EX-2 — Share Summary PNG (Event Stats) sport wording: puckouts and 65 in hurling, no 2PT row; camogie's Sideline 2PT; football unchanged
   EX-2 — Share Summary PNG (Event Stats) the restart method rows name their definition (won clean / from a break)
   EX-2 — Share Summary PNG (Event Stats) without a sport (Match Stats) the card is unchanged
+@ src/stats/ip1IntelligencePackTerminology.test.ts
+  IP-1 — Intelligence Pack restart terminology camogie: says Puckouts, never the other sport's term
+  IP-1 — Intelligence Pack restart terminology combined restarts (taker not established) use the sport's term too
+  IP-1 — Intelligence Pack restart terminology gaelic: says Kickouts, never the other sport's term
+  IP-1 — Intelligence Pack restart terminology hurling: says Puckouts, never the other sport's term
+  IP-1 — Intelligence Pack restart terminology ladies_football: says Kickouts, never the other sport's term
+  IP-1 — Intelligence Pack restart terminology no sport (default): says Kickouts, never the other sport's term
+  IP-1 — Intelligence Pack restart terminology the sport changes only the restart word — every figure and every other text is identical
 @ src/stats/ledger/scoreLedger.test.ts
   buildScoreLedger — spec fixture acceptance direct-attribution labels stay textually distinct from origin-possession wording
   buildScoreLedger — spec fixture acceptance every score appears in exactly one row

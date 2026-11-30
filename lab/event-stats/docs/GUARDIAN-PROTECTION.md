@@ -26,18 +26,19 @@ The export audit is **not a separate status check**. It is a step of `Event Stat
    - a capture fails, or a match state is missing;
    - the font environment is wrong;
    - any expected export is missing from the inventory, including the live **Share Summary PNG**
-     of every match (missing, failed, or drew nothing);
+     and the saved-match **Intelligence Pack** (three cards) of every match (missing, failed, or
+     drew nothing);
    - coverage falls below `browser/export-coverage-minimum.json`:
-     - 1,434 checks in total;
-     - each match × source (143 saved, 96 live);
-     - each of the 108 exports (match × source × PNG).
+     - 1,626 checks in total (1,434 before the Intelligence Pack was added in the final release);
+     - each match × source (175 saved, 96 live);
+     - each of the 126 exports (match × source × PNG).
    Because every export has its own minimum, additional checks elsewhere cannot hide a missing
    comparison. A run limited with `--matches` is **PARTIAL**, never GREEN.
 2. **Result verification** (`tools/verify-export-audit.mjs`) is the last step of the browser job
    and runs with `if: always()`. It fails unless `out/export-audit.json`:
    - exists and was written by **this workflow run** (`GITHUB_RUN_ID`);
    - is GREEN and not partial;
-   - covers all six Golden Matches with at least 1,434 checks and no problems.
+   - covers all six Golden Matches with at least 1,626 checks and no problems.
    A removed, skipped (`if: false`) or disabled audit step therefore fails the check, and so does a
    failing audit marked `continue-on-error`.
 3. **Workflow structure** (`.github/scripts/guardian-integrity.mjs structure`, in `Unit tests`).

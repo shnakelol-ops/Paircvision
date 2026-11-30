@@ -5183,6 +5183,7 @@ export default function StatsModeSurface() {
         homeScore:    packHomeScore,
         awayScore:    packAwayScore,
         events:       packEvents,
+        sport:        isHurlingMode ? "hurling" : "gaelic",
       })
         .then((result) => {
           setPack(result);
@@ -5191,7 +5192,7 @@ export default function StatsModeSurface() {
         .catch(() => { /* canvas unavailable */ })
         .finally(() => setPackGenerating(false));
     },
-    [packGenerating, loggedEvents, teamNames, venueName],
+    [packGenerating, loggedEvents, teamNames, venueName, isHurlingMode],
   );
 
   const openNotesPanel = () => {
