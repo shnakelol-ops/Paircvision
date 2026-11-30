@@ -90,3 +90,96 @@ index 7b27ecb..7c24915 100644
 +  if (fx.sport === "camogie" && texts.includes("2PT")) words.push("2PT (camogie's two-pointer is the sideline two-pointer)");
    ck(e.name, "terminology: sport wording", [], words);
  }
+
+# --- bd99631 (font environment): protected lab files ---
+diff --git a/.github/workflows/browser-lab.yml b/.github/workflows/browser-lab.yml
+index a90d50d..75fff9e 100644
+--- a/.github/workflows/browser-lab.yml
++++ b/.github/workflows/browser-lab.yml
+@@ -74,6 +74,12 @@ jobs:
+           cat "$RUNNER_TEMP/preview.log"; echo "::error::vite preview did not start"; exit 1
+       - name: Browser laboratory (matches A–F; offline; cross-sport; persistence; constructed tests; PDFs)
+         run: node lab/event-stats/tools/run-browser-lab.mjs --base http://localhost:5199 --summary "$GITHUB_STEP_SUMMARY"
++      # The audit measures drawn text in the font Android phones use for these canvases (Roboto), pinned
++      # by lab/event-stats/browser/fonts.conf; without it the runner's fallback font (DejaVu Sans) decides
++      # fitting and overlap. The audit refuses to run (RED) if Roboto does not resolve.
++      - name: Install the laboratory font (Roboto)
++        if: ${{ !cancelled() }}
++        run: sudo apt-get install -y --no-install-recommends fonts-roboto-unhinted || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends fonts-roboto-unhinted; }
+       # The exported images (Match Analysis PNGs, live Share Summary PNG) as the app draws them, against
+       # the independent ledgers. Needs the match states the laboratory just left; runs even if it failed,
+       # so both verdicts are reported. Any failed export check fails the job.
+diff --git a/lab/event-stats/browser/fonts.conf b/lab/event-stats/browser/fonts.conf
+new file mode 100644
+index 0000000..cb77664
+--- /dev/null
++++ b/lab/event-stats/browser/fonts.conf
+@@ -0,0 +1,42 @@
++<?xml version="1.0"?>
++<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
++<!--
++  Guardian V1 laboratory font environment (C4R). The browser laboratory and the Export Consistency
++  Audit render with FONTCONFIG_FILE pointing here, so every run measures text with the font an
++  Android phone uses for the app's canvas exports: Roboto (Android Chrome's system-ui / sans-serif;
++  "Inter" in the Share Summary stack is not installed on phones and falls back to it).
++  Without this file the result depended on whatever fonts the machine had: Inter locally, DejaVu Sans
++  on the GitHub runner. Font: Ubuntu package fonts-roboto-unhinted (installed by browser-lab.yml).
++  DejaVu Sans is only the fallback for glyphs Roboto lacks (arrows such as the caption's "↑"), as
++  Android falls back to its Noto symbol fonts. See docs/EXPORT-AUDIT.md ("Font environment").
++-->
++<fontconfig>
++  <dir>/usr/share/fonts/truetype/roboto/unhinted</dir>
++  <dir>/usr/share/fonts/truetype/dejavu</dir>
++  <cachedir prefix="xdg">guardian-lab-fontconfig</cachedir>
++  <selectfont><rejectfont><glob>*/RobotoCondensed*</glob></rejectfont></selectfont>
++  <!-- Chromium resolves system-ui through a default-font query (no family): Roboto is the default. -->
++  <match target="pattern">
++    <edit name="family" mode="append_last"><string>Roboto</string></edit>
++  </match>
++  <match target="pattern">
++    <test name="family" compare="eq" qual="any"><string>system-ui</string></test>
++    <edit name="family" mode="prepend" binding="strong"><string>Roboto</string></edit>
++  </match>
++  <match target="pattern">
++    <test name="family" compare="eq" qual="any"><string>sans-serif</string></test>
++    <edit name="family" mode="prepend" binding="strong"><string>Roboto</string></edit>
++  </match>
++  <match target="pattern">
++    <test name="family" compare="eq" qual="any"><string>Inter</string></test>
++    <edit name="family" mode="prepend" binding="strong"><string>Roboto</string></edit>
++  </match>
++  <match target="pattern">
++    <test name="family" compare="eq" qual="any"><string>Arial</string></test>
++    <edit name="family" mode="prepend" binding="strong"><string>Roboto</string></edit>
++  </match>
++  <match target="pattern">
++    <test name="family" compare="eq" qual="any"><string>Segoe UI</string></test>
++    <edit name="family" mode="prepend" binding="strong"><string>Roboto</string></edit>
++  </match>
++</fontconfig>
+diff --git a/lab/event-stats/tools/run-export-audit.mjs b/lab/event-stats/tools/run-export-audit.mjs
+index 034f284..c24379e 100644
+--- a/lab/event-stats/tools/run-export-audit.mjs
++++ b/lab/event-stats/tools/run-export-audit.mjs
+@@ -27,10 +27,19 @@ const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
+ const BASE = opt("--base", "http://localhost:5199");
+ const MATCHES = opt("--matches", "A,B,C,D,E,F").split(",");
+ const REGISTER = JSON.parse(readFileSync(join(LAB, "browser/export-findings.json"), "utf8")).findings;
+-const node = (script, argv) => spawnSync(process.execPath, [join(LAB, script), ...argv], { cwd: LAB, encoding: "utf8", timeout: 15 * 60_000 });
++// Font environment (C4R): text widths decide fitting, truncation and overlap, so every run measures
++// with the font an Android phone draws these canvases in (Roboto), never with whatever the machine
++// has installed (Inter on one machine, DejaVu Sans on the GitHub runner). See browser/fonts.conf.
++const FONTS = join(LAB, "browser/fonts.conf");
++const env = { ...process.env, FONTCONFIG_FILE: FONTS };
++const node = (script, argv) => spawnSync(process.execPath, [join(LAB, script), ...argv], { cwd: LAB, encoding: "utf8", timeout: 15 * 60_000, env });
+ 
+ const results = [], problems = [];
+-for (const m of MATCHES) {
++for (const family of ["system\\-ui", "sans\\-serif", "Inter"]) {
++  const fc = spawnSync("fc-match", [family, "family"], { encoding: "utf8", env });
++  if (fc.status !== 0 || fc.stdout.trim() !== "Roboto") problems.push(`font environment: ${family.replace(/\\/g, "")} resolves to ${JSON.stringify((fc.stdout || fc.stderr || "").trim())}, not Roboto — install fonts-roboto-unhinted (see docs/EXPORT-AUDIT.md)`);
++}
++for (const m of problems.length ? [] : MATCHES) {
+   for (const source of ["saved", "live"]) {
+     const store = join(LAB, `runs/${m}/state/${source === "saved" ? "final" : "HT"}.json`);
+     if (!existsSync(store)) { problems.push(`${m} ${source}: no browser-lab state (${store}) — run the browser laboratory first`); continue; }

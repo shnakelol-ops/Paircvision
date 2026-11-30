@@ -55,7 +55,7 @@ registered or not — fails the audit, and an unused selector is STALE.
 
 The audit runs in CI as a step of `.github/workflows/browser-lab.yml`, right after the browser
 laboratory (it reuses the match states that run leaves). A failed export check fails the job. The
-PNGs are uploaded with the workflow artifact. It adds about 8 minutes (CI run 46365544195: 8 min 17 s) to the browser-lab job (about
+PNGs are uploaded with the workflow artifact. It adds about 8 minutes (CI run 46374774581: 8 min 10 s) to the browser-lab job (about
 1,434 checks over 96 PNGs per run); no other cost.
 
 ## Font environment
