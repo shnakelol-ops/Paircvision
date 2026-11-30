@@ -18,6 +18,23 @@ Match expectations.
 | OBS-8 | Match Stats (not Event Stats) | The same Share Summary card drawn by **Match Stats** (`StatsModeSurface`, no sport passed) keeps its original rows: per-team method counts by each event's own side, football wording, and no Discipline row (its counts are never filled). C4R changed only the Event Stats path, as scoped. | `src/stats/statsShareCard.ts` (no-sport path), `src/StatsModeSurface.tsx` | Open — outside Event Stats |
 | OBS-6 | — | The production build ships two unrelated files from `public/` that pre-date Guardian (`Screenshot_20260510_195230_ChatGPT.jpg`, `recorder-test.html`, from PR #347 on `main`). Not laboratory content and not in the service-worker precache; noted only because the C4 isolation audit listed `dist/`. | `public/` | Open — outside Guardian scope |
 
+## Final release acceptance audit — findings and deferred work
+
+| Id | Sport(s) | Finding | Evidence | Status |
+|---|---|---|---|---|
+| **IP-1** | Hurling, Camogie | **Intelligence Pack (Review → Generate) uses football restart wording in every sport.** The cards draw "&lt;TEAM&gt; KICKOUTS", "KICKOUTS" and "Kickout wins" (6 texts per pack) in hurling and camogie, where the locked term is Puckouts (CLAUDE.md Terminology). `ProTaggerReviewScreen.handleGeneratePack` passes no sport to `buildIntelligencePack`, and the three card renderers hard-code the word. The figures are correct: 67 of 72 compared figures equal the independent ledgers exactly, and the other 5 differ only because the cards show a goals-points value (a two-pointer adds 2) while the ledger counts point scores. Recomputed by value, all agree (A, C, D, E, F with the reference rule; B with the authoritative count plus its three two-pointers). The export was outside Guardian's coverage until this audit. | Real-UI capture of all six Golden Matches (candidate `f71cbde`); `docs/acceptance/visual/IP1-intelligence-pack-hurling-camogie.jpg` | **Open — application defect, reported for owner decision (not repaired)** |
+| DEF-A | All (esp. Hurling) | FT Snapshot shot maps: distinguish first-half and second-half shots, keeping outcome colours, symbols and recorded locations (hurling shots can come from a team's own half). | Owner Samsung testing | Deferred — separate post-Guardian PR |
+| DEF-B | All | Event Voice Notes bottom sheet: bring it to the PáircVision design system (no default browser buttons, no duplicate headings, spacing, a clear recording state, match timestamp, existing playback controls). | Owner Samsung testing | Deferred — separate post-Guardian PR |
+
+## Export coverage notes (final audit)
+
+| Export | Independent verification |
+|---|---|
+| Intelligence Pack (3 PNG cards) | Ad-hoc in the final audit only (figures vs ledgers; wording found IP-1). Not yet in the permanent laboratory. |
+| Review pitch board "Share pitch map image" (Pixi / WebGL) | Not independently verified: canvas text / path capture cannot read WebGL. Category labels use the sport's restart term. |
+| Marker positions on Match Analysis maps and the Snapshot PDF shot maps | Count, colour, shape, team and half are verified against the ledgers; **exact coordinates and attacking direction are not** (unit-tested in the app, not independently in the exported image). |
+| Several matches exported one after another in one profile (stale content) | Ad-hoc check in the final audit: 24 / 24 images (dashboard + three pack cards × six matches, four sports, one profile) showed only the match just opened. |
+
 ## Export findings (C4 Export Consistency Audit) — repaired in C4R
 
 | Id | Export | Finding | Repair |
