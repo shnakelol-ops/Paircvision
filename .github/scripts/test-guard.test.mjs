@@ -47,12 +47,30 @@ test("an unchanged run passes", () => {
   assert.equal(r.executed, 3);
 });
 
-test("added tests and new protected files are accepted, as notices", () => {
-  const r = evaluate(input(report({ ...BASE_FILES, "src/c.test.ts": ["c one"] }), {
+test("added tests are accepted, as a notice", () => {
+  const r = evaluate(input(report({ ...BASE_FILES, "src/c.test.ts": ["c one"] })));
+  assert.deepEqual(r.failures, []);
+  assert.equal(r.notices.length, 1);
+});
+
+test("a new protected file missing from the manifest fails; existing entries are still checked", () => {
+  const r = evaluate(input(report(BASE_FILES), {
+    currentHashes: new Map([["src/stats/b.test.ts", H2], ["src/stats/new.test.ts", H2]]),
+  }));
+  assert.deepEqual(r.failures, [
+    "Protected expectation file changed without a manifest update: src/stats/b.test.ts",
+    "Protected file not in the manifest (register it with `update` in a reviewed maintenance PR): src/stats/new.test.ts",
+  ]);
+  assert.equal(r.notices.length, 0);
+});
+
+test("a new protected file registered in the manifest passes", () => {
+  const r = evaluate(input(report(BASE_FILES), {
+    manifest: new Map([["src/stats/b.test.ts", H1], ["src/stats/new.test.ts", H2]]),
     currentHashes: new Map([["src/stats/b.test.ts", H1], ["src/stats/new.test.ts", H2]]),
   }));
   assert.deepEqual(r.failures, []);
-  assert.equal(r.notices.length, 2);
+  assert.deepEqual(r.notices, []);
 });
 
 test("a deleted test file fails (not executed, and its baseline tests missing)", () => {

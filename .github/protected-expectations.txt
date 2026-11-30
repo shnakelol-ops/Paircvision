@@ -1,10 +1,10 @@
 # PáircVision Guardian V1 — protected Event Stats statistical expectations (SHA-256).
 # A change to any listed file needs this manifest updated in the same PR, which the guard
 # lists under REVIEW REQUIRED. Regenerate with `test-guard.mjs update` (owner-reviewed only).
-0103eeafeed843338c2ac4836ee45e6d5ee59d014591a5645a69ffd2087b6e91  .github/scripts/guardian-integrity.mjs
+452faf078fc1f5be2f4f0b8e6d9d3df07669261e4401300bf8869ce5828dcf88  .github/scripts/guardian-integrity.mjs
 4378a325f12d9a266964130afaa1c01d41aa2b7e1deeb07f3ebdbbafbada5ad8  .github/scripts/guardian-integrity.test.mjs
-8c51e4653e77e61e32d33c790ead03aa0c7ea810c78566e4e6e705e0c1c4fd5c  .github/scripts/test-guard.mjs
-9794527820772aeee9ad58f1ff52630a038916028ac3ea95feb3bd0be152d324  .github/scripts/test-guard.test.mjs
+c7321dd1fd849e47afc98ec754d5a277594ce2b11d8fe5948b07c22aa4e324a1  .github/scripts/test-guard.mjs
+3c06cbea900421c9f7c7bb170a84b2561c896316f0f99f163433b1d542953ea3  .github/scripts/test-guard.test.mjs
 8f31cf7e3c3e0455b2051db32577c010b3522a873ac75ec4327d2aa979b2472b  .github/scripts/ts-baseline.mjs
 a6bdc7925f3ddbded912773208470953b17ec560804899b2cb997e8bdb325b99  .github/scripts/ts-baseline.test.mjs
 f94eb213feff683b60fab5669cdaaba822847a4dc399c969ca5c99d4f9d18429  .github/workflows/browser-lab.yml

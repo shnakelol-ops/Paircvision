@@ -15,8 +15,10 @@
 //   - a baseline test that did not run (deleted file, removed or renamed test)
 //   - executed test count below the baseline count
 //   - a protected expectation file that changed or disappeared
+//   - a file matching a PROTECTED pattern that is not in the manifest (a new protected
+//     file is registered with `update` in the same, reviewed maintenance PR)
 //
-// ACCEPTS new tests and new protected files (listed as notices).
+// ACCEPTS new tests (listed as notices).
 //
 // A legitimate removal or expectation change is made by updating the baseline
 // files in the same PR (`update` mode). On pull requests the guard compares them
@@ -238,7 +240,7 @@ export function evaluate({ run, trackedTests, sources, baseline, manifest, curre
     else if (now !== hash) failures.push(`Protected expectation file changed without a manifest update: ${path}`);
   }
   const unlisted = [...currentHashes.keys()].filter((p) => !manifest.has(p)).sort();
-  for (const p of unlisted) notices.push(`New protected file, not yet in the manifest (accepted): ${p}`);
+  for (const p of unlisted) failures.push(`Protected file not in the manifest (register it with \`update\` in a reviewed maintenance PR): ${p}`);
 
   if (baseBaseline) for (const t of missingFrom(baseBaseline, baseline)) review.push(`Test removed from the baseline: ${t}`);
   if (baseManifest) {
