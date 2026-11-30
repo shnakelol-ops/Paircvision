@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Export Consistency Audit (Guardian V1, C4). Not part of CI yet (see docs/EXPORT-AUDIT.md).
+// Export Consistency Audit (Guardian V1, C4 / C4R). Runs in CI after the browser laboratory
+// (.github/workflows/browser-lab.yml); see docs/EXPORT-AUDIT.md.
 //
-//   node lab/event-stats/tools/run-export-audit.mjs [--base http://localhost:5199] [--matches A,B,C,D,E,F]
+//   node lab/event-stats/tools/run-export-audit.mjs [--base http://localhost:5199] [--matches A,B,C,D,E,F] [--summary <file>]
 //
 // Needs a completed browser-lab run (runs/<X>/state/final.json and HT.json) and the production
 // build served at --base. For each Golden Match it captures, through the real UI:
@@ -11,11 +12,12 @@
 // and compares what the app drew with the independent ledgers (scripts/compare-exports.mjs).
 // Every failed check must match an exact entry in browser/export-findings.json (match, source, PNG,
 // check, expected and actual values) or the audit is RED; an entry that matches nothing is STALE.
+// Any failed check — registered or not — exits non-zero: a known export defect blocks like a new one.
 // Writes out/export-audit.json and out/export-audit.md; the PNGs are kept under runs/<X>-png-*/png
 // for human visual review.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -55,7 +57,7 @@ const explain = (c) => REGISTER.find((f) => f.select.some((s) => {
 const failed = results.filter((c) => !c.pass).map((c) => ({ ...c, finding: explain(c)?.id ?? null }));
 const unclassified = failed.filter((c) => !c.finding);
 const stale = REGISTER.flatMap((f) => f.select.filter((s) => !used.has(`${f.id}|${JSON.stringify(s)}`)).map((s) => `${f.id}: ${s.match} ${s.source} ${s.png} ${s.check}`));
-const verdict = problems.length || unclassified.length || stale.length ? "RED" : failed.length ? "AMBER (registered export findings open)" : "GREEN";
+const verdict = problems.length || unclassified.length || stale.length ? "RED" : failed.length ? "RED (registered export findings open)" : "GREEN";
 const report = { verdict, total: results.length, passed: results.length - failed.length, failed: failed.length, unclassified: unclassified.length, stale, problems,
   byFinding: Object.fromEntries(REGISTER.map((f) => [f.id, failed.filter((c) => c.finding === f.id).length])), failures: failed };
 writeFileSync(join(LAB, "out/export-audit.json"), JSON.stringify(report, null, 1));
@@ -65,4 +67,6 @@ const md = [`# Export Consistency Audit — ${verdict}`, "", `${report.passed}/$
   ...(stale.length ? ["", "## Stale register selectors", ...stale.map((s) => `- ${s}`)] : [])].join("\n");
 writeFileSync(join(LAB, "out/export-audit.md"), md + "\n");
 console.log(md.split("\n").slice(0, 3).join("\n"));
-process.exit(verdict === "RED" ? 1 : 0);
+if (opt("--summary", null)) appendFileSync(opt("--summary", null), `\n${md}\n`);
+for (const c of unclassified) console.log(`::error::Export check failed: ${c.match} ${c.source} ${c.png} — ${c.check}: expected ${JSON.stringify(c.expected)}, the app drew ${JSON.stringify(c.actual)}`.slice(0, 600));
+process.exit(verdict === "GREEN" ? 0 : 1);

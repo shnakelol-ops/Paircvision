@@ -147,7 +147,9 @@ R1–R5 re-introduce the defects repaired in C1 (CF-1 wording, CF-1's stored "65
 LF-1 tile and the LF-1 Review Edit); their register entries are gone, so each must come back as new
 UNCLASSIFIED failures in its own sport only. R6–R9 do the same for CF-2 (repaired in C2): no camogie
 2PT family, sideline scores not counted as placed balls, Review Edit refusing a sideline
-two-pointer, and no Quick Review "Sideline 2PT" row. R10–R14 do the same for LF-2 / LF-2T (repaired
+two-pointer, and no Quick Review "Sideline 2PT" row. X1–X4 re-introduce the C4 export findings
+EX-1 / EX-2 (repaired in C4R) and are detected by the Export Consistency Audit (docs/EXPORT-AUDIT.md).
+R10–R14 do the same for LF-2 / LF-2T (repaired
 in C3): a separate Ladies Football Sin Bin card offered again, counts that read the recorded cards only,
 a Red after a second Yellow counted as a second dismissal, a first-half sin bin active for the whole
 second half, and the recorded first-half end ignored. Failures in constructed tests (the camogie sideline

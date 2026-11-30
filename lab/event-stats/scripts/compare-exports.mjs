@@ -116,6 +116,10 @@ function scoring(e, texts, scope, period, team) {
     ["Wide", "Dropped short", "Hit the post", "Blocked / saved"].map((l) => { const i = texts.findIndex((t, k) => t === l && k > texts.indexOf("MISSED")); return i < 0 ? null : texts[i + 1]; }));
   const src = (s) => `${s.scores} ${s.scores === 1 ? "score" : "scores"} · ${scoreText({ goals: s.goals, points: s.value - s.goals * 3 })} (${s.value})`;
   ck(e.name, "scores by source", [src(T.directBreakdown.fromPlay), src(T.directBreakdown.placed)], [after(texts, "From play", 1)?.[0] ?? null, after(texts, "Placed balls", 1)?.[0] ?? null]);
+  // Scores with no recorded source: their own "Unattributed" entry, only when there are any (as the
+  // Full Review direct breakdown; finding EX-1).
+  const un = T.directBreakdown.unattributed ?? { scores: 0, goals: 0, value: 0 };
+  ck(e.name, "scores by source: unattributed", un.scores > 0 ? src(un) : null, after(texts, "Unattributed", 1)?.[0] ?? null);
   // Legend: the categories present in this scope, in the locked order; marker counts per category.
   const expectCounts = { Goal: T.goals, Point: T.pointScores, "Two-pointer": T.twoPointScores, Wide: T.wides, "Dropped short": T.shotShort, "Hit the post": T.shotPost, "Blocked / saved": T.shotBlockSave };
   const order = Object.keys(expectCounts);
@@ -192,25 +196,43 @@ if (cap.summary) {
   ck(e.name, "Points (one-point scores)", both((T) => T.pointScores), row("Points"));
   ck(e.name, "Wides", both((T) => T.wides), row("Wides"));
   ck(e.name, "Conversion", both((T) => pct(T.conversion.num, T.conversion.den)), row("Conversion"));
-  ck(e.name, "Short / Post / 45 / Blocked", both((T) => `${T.shotShort}/${T.shotPost}/${fx.sport === "hurling" ? 0 : T.shotsFrom45 ?? 0}/${T.shotBlockSave}`).map((v) => v), row("Short/Post/45/Blk"));
+  // The end-line-free column is the 45s / 65s the team won (ledger fortyFivesWon); hurling calls it 65.
+  const endLabel = fx.sport === "hurling" ? "Short/Post/65/Blk" : "Short/Post/45/Blk";
+  ck(e.name, "Short / Post / 45 (65) / Blocked", both((T) => `${T.shotShort}/${T.shotPost}/${T.fortyFivesWon}/${T.shotBlockSave}`), row(endLabel));
   ck(e.name, "restarts won", both((T) => T.restartsWon), row("Restart Share Won"));
   ck(e.name, "restarts lost", both((T) => T.restartsLost), row("Restart Share Conceded"));
   ck(e.name, "restart share", both((T) => `${T.restartShare.pct}%`), row("Restart Share"));
-  ck(e.name, "restarts won clean / from a break", both((T) => `${T.restartMethods.wonClean}/${T.restartMethods.wonBreak}`), row("Clean / Break"));
+  ck(e.name, "restarts won clean / from a break", both((T) => `${T.restartMethods.wonClean}/${T.restartMethods.wonBreak}`), row("Clean / Break Won") ?? row("Clean / Break"));
   ck(e.name, "restarts won / lost from a foul", both((T) => `${T.restartMethods.wonFoul}/${T.restartMethods.lostFoul}`), row("Foul Won / Conceded"));
   ck(e.name, "turnovers won", both((T) => T.turnoversWon), row("Won"));
   ck(e.name, "turnovers lost", both((T) => T.turnoversLost), row("Lost"));
-  ck(e.name, "turnovers won by tackle", both((T) => T.turnoverMethodsWon.Tackle), (row("Tackle / Press") ?? []).map((v) => v.split("/")[0]));
-  ck(e.name, "turnovers won by interception", both((T) => T.turnoverMethodsWon.Interception), (row("Swarm / Intercept") ?? []).map((v) => v.split("/")[1]));
-  ck(e.name, "turnovers lost by kick-pass / hand-pass error", both((T) => `${T.turnoverMethodsLost["KP Error"]}/${T.turnoverMethodsLost["HP Error"]}`), row("Slack KP / HP"));
+  // A row is one figure (Tackle + Press …, the Full Review Match Summary definition) or, in the
+  // older card, a "first/second" pair: read the method's own part either way. Event Stats records no
+  // Press or Swarm, so the figure is the ledger's Tackle / Interception count.
+  const part = (r, i) => (r ?? []).map((v) => (v.includes("/") ? v.split("/")[i] : v));
+  ck(e.name, "turnovers won by tackle", both((T) => T.turnoverMethodsWon.Tackle), part(row("Tackle / Press"), 0));
+  ck(e.name, "turnovers won by interception", both((T) => T.turnoverMethodsWon.Interception), part(row("Swarm / Intercept"), 1));
+  // "Slack KP / HP": balls lost through the team's own kick-pass and hand-pass errors, one figure
+  // (the Full Review Match Summary "Slack KP / HP" definition).
+  ck(e.name, "turnovers lost by kick-pass / hand-pass error", both((T) => T.turnoverMethodsLost["KP Error"] + T.turnoverMethodsLost["HP Error"]),
+    (row("Slack KP / HP") ?? []).map((v) => (v.includes("/") ? v.split("/").reduce((a, x) => a + Number(x), 0) : Number(v))).map(String));
   ck(e.name, "frees for / against", [...both((T) => T.freesWon), ...both((T) => T.freesConceded)], [...(row("Frees For") ?? []), ...(row("Frees Against") ?? [])]);
   ck(e.name, "placed attempts / scores", [...both((T) => T.placed.attempts), ...both((T) => T.placed.scores)], [...(row("Placed Attempts") ?? []), ...(row("Placed Scores") ?? [])]);
   const cards = (T) => T.cards.yellow + T.cards.sinBin + T.cards.red;
   ck(e.name, "discipline shown when cards were given", cards(L.H1.FOR) + cards(L.H1.OPP) > 0, texts.includes("Discipline"));
+  if (cards(L.H1.FOR) + cards(L.H1.OPP) > 0) {
+    // The sport's sanctions (rules table / LGFA Rule 327 reading in the ledger): sin bins where the
+    // sport has them, otherwise Yellow / Red.
+    const withSinBin = !PUCK || L.H1.FOR.cards.sinBin + L.H1.OPP.cards.sinBin > 0;
+    const label = withSinBin ? "Yellow / Sin Bin / Red" : "Yellow / Red";
+    ck(e.name, `discipline: ${label}`, both((T) => (withSinBin ? `${T.cards.yellow}/${T.cards.sinBin}/${T.cards.red}` : `${T.cards.yellow}/${T.cards.red}`)), row(label));
+  }
   const words = [];
   if (PUCK && texts.some((t) => /kick/i.test(t))) words.push(...texts.filter((t) => /kick/i.test(t)));
   if (fx.sport === "hurling" && texts.includes("2PT")) words.push("2PT (hurling has no two-point score)");
   if (fx.sport === "hurling" && texts.includes("Short/Post/45/Blk")) words.push("Short/Post/45/Blk (hurling's end-line free is a 65)");
+  if (fx.sport !== "hurling" && texts.includes("Short/Post/65/Blk")) words.push("Short/Post/65/Blk (the end-line free is a 45 here)");
+  if (fx.sport === "camogie" && texts.includes("2PT")) words.push("2PT (camogie's two-pointer is the sideline two-pointer)");
   ck(e.name, "terminology: sport wording", [], words);
 }
 const failed = checks.filter((c) => !c.pass);

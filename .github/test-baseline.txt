@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3914 tests in 275 files. New tests are accepted; removing one needs this file updated
+# 3928 tests in 277 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -2620,6 +2620,15 @@
   saved-match Review — one Match Analysis row a record with no match state shows a reason instead of crashing
   saved-match Review — one Match Analysis row all three pages, HT and FT, both teams — without changing the match or storage
   saved-match Review — one Match Analysis row an unfinished saved match never offers Full Time
+@ src/pro-tagger/dashboard/ex1ScoringMapAttribution.test.ts
+  EX-1 — scores without a recorded source are Unattributed a team with no unattributed score shows a zero Unattributed source (the map then draws two columns)
+  EX-1 — scores without a recorded source are Unattributed camogie: from play / placed / unattributed partition every score
+  EX-1 — scores without a recorded source are Unattributed gaelic: from play / placed / unattributed partition every score
+  EX-1 — scores without a recorded source are Unattributed hurling: from play / placed / unattributed partition every score
+  EX-1 — scores without a recorded source are Unattributed ladies_football: from play / placed / unattributed partition every score
+  EX-1 — scores without a recorded source are Unattributed no event is rewritten
+  EX-1 — scores without a recorded source are Unattributed the Scoring Map and the Full Review direct breakdown agree, score by score
+  EX-1 — scores without a recorded source are Unattributed the shared classifier: tagged sources as recorded, no tag → UNATTRIBUTED
 @ src/pro-tagger/dashboard/htFtDashboardRenderer.test.ts
   drawHtFtDashboard layout draws both scorelines, the stage label, the attributed panels and PáircVision branding
   drawHtFtDashboard layout draws the no-data dash muted, and the restart-owner note when takers are unknown
@@ -3548,6 +3557,13 @@
   the PDFs read Ladies Football cards with the same interpretation a stored legacy model is passed through unchanged
   the PDFs read Ladies Football cards with the same interpretation men's football, hurling and camogie PDFs carry no Ladies reading and count cards as recorded
   the Red-tap exception is presentation only the status map itself still holds RED for the dismissed player
+@ src/stats/ex2ShareSummaryCard.test.ts
+  EX-2 — Share Summary PNG (Event Stats) both teams' turnover methods, mirrored (away team no longer 0)
+  EX-2 — Share Summary PNG (Event Stats) current Event Stats method tags are counted (INTERCEPTION, HP ERROR)
+  EX-2 — Share Summary PNG (Event Stats) discipline is shown with the sport's sanctions
+  EX-2 — Share Summary PNG (Event Stats) sport wording: puckouts and 65 in hurling, no 2PT row; camogie's Sideline 2PT; football unchanged
+  EX-2 — Share Summary PNG (Event Stats) the restart method rows name their definition (won clean / from a break)
+  EX-2 — Share Summary PNG (Event Stats) without a sport (Match Stats) the card is unchanged
 @ src/stats/ledger/scoreLedger.test.ts
   buildScoreLedger — spec fixture acceptance direct-attribution labels stay textually distinct from origin-possession wording
   buildScoreLedger — spec fixture acceptance every score appears in exactly one row

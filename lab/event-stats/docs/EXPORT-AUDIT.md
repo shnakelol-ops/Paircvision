@@ -1,4 +1,4 @@
-# Export Consistency Audit (Guardian V1, C4)
+# Export Consistency Audit (Guardian V1, C4 / C4R)
 
 Checks that what Event Stats **actually exports** agrees with the independent Golden Match ledgers.
 It reads what the app drew (each `fillText` / `strokeText` and the marker paths, captured on the
@@ -47,11 +47,30 @@ The comparator was itself tested by planting mutations in a captured export: a c
 recoloured marker, text pushed off the image, overlapping text, kickout wording in camogie, and a
 changed method count. Each was detected.
 
-## Register
+## Register and CI
 
-Failed checks must match an exact selector in `browser/export-findings.json`: match, source, PNG,
-check, expected value and actual value. Anything else is UNCLASSIFIED (RED), and an unused selector
-is STALE (RED). Open findings EX-1 and EX-2 are described in `docs/OBSERVATIONS.md`.
+`browser/export-findings.json` records exact rows (match, source, PNG, check, expected and actual
+values) for documented findings. It is empty: EX-1 and EX-2 were repaired in C4R. Any failed check —
+registered or not — fails the audit, and an unused selector is STALE.
 
-The audit is not a CI gate yet, so that EX-1 and EX-2 do not turn every pull request red before the
-owner decides on them. Recommended: add it to `browser-lab.yml` after those decisions.
+The audit runs in CI as a step of `.github/workflows/browser-lab.yml`, right after the browser
+laboratory (it reuses the match states that run leaves). A failed export check fails the job. The
+PNGs are uploaded with the workflow artifact. It adds about 5–6 minutes to the browser-lab job (about
+1,434 checks over 96 PNGs per run); no other cost.
+
+## Planted export defects
+
+`tools/planted-defects.mjs` plants X1–X4, each re-introducing part of EX-1 or EX-2 in one sport, and
+requires the audit to detect it in that sport only:
+- X1: Scoring Map unattributed → From play (football).
+- X2: Share Summary away Tackle / Press reads 0 (Ladies Football).
+- X3: Share Summary says Kickouts (camogie).
+- X4: Share Summary loses its Discipline row (hurling).
+
+## Coverage gaps
+
+- **Live full-time PNGs.** A match at full time cannot be resumed, so live FT Match Analysis and the
+  FT Share Summary are not captured. FT Match Analysis is verified from the saved match (same view
+  builder). The FT summary card uses the same code path as HT (scope FULL); unit-tested.
+- **Visual quality** is a human check (contact sheets and before / after images in
+  `docs/acceptance/visual/`).

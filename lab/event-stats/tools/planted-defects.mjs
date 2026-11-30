@@ -101,6 +101,16 @@ const PLANTS = [
     file: "src/pro-tagger/pro-tagger-discipline.ts", find: `      const remaining = duration - Math.max(0, halfEnd - from.clock);`, replace: `      const remaining = Number.POSITIVE_INFINITY;`, browser: ["E"], noCrossSport: true },
   { id: "R14", sport: "ladies_football", what: "LF-2T broken: the recorded first-half end is ignored (stoppage time not served)",
     file: "src/stats/discipline/disciplineInterpretation.ts", find: `  if (recorded != null && Number.isFinite(recorded) && recorded >= 0) return { seconds: recorded, estimated: false };`, replace: `  void recorded;`, browser: ["E"], noCrossSport: true },
+  // Re-introductions of the C4 export findings (repaired in C4R). Only the Export Consistency Audit
+  // sees the exported PNGs, so these are engine-blind; `exports` names the matches the audit runs on.
+  { id: "X1", sport: "football", what: "EX-1 re-introduced (football): Scoring Map counts scores with no recorded source as From play",
+    file: "src/pro-tagger/dashboard/scoringMapView.ts", find: `scoreSource = direct === "PLACED" ? "PLACED" : direct === "UNATTRIBUTED" ? "UNATTRIBUTED" : "PLAY";`, replace: `scoreSource = direct === "PLACED" ? "PLACED" : direct === "UNATTRIBUTED" && source.sport !== "gaelic" ? "UNATTRIBUTED" : "PLAY";`, browser: ["B", "D"], exports: ["B", "D"], noCrossSport: true, engineBlind: true },
+  { id: "X2", sport: "ladies_football", what: "EX-2 re-introduced (Ladies Football): Share Summary away-team Tackle / Press reads 0",
+    file: "src/stats/statsShareCard.ts", find: `row(ctx,y,"Tackle / Press",String(hb.toTacklePress),String(ab.toTacklePress)); y+=42;`, replace: `row(ctx,y,"Tackle / Press",String(hb.toTacklePress),String(sport === "ladies_football" ? 0 : ab.toTacklePress)); y+=42;`, browser: ["E"], exports: ["E"], noCrossSport: true, engineBlind: true },
+  { id: "X3", sport: "camogie", what: "EX-2 re-introduced (camogie): Share Summary says Kickouts",
+    file: "src/stats/statsShareCard.ts", find: `head(puck ? "Puckouts" : "Kickouts");`, replace: `head(puck && sport !== "camogie" ? "Puckouts" : "Kickouts");`, browser: ["F"], exports: ["F"], noCrossSport: true, engineBlind: true },
+  { id: "X4", sport: "hurling", what: "EX-2 re-introduced (hurling): Share Summary has no Discipline row",
+    file: "src/stats/statsShareCard.ts", find: `  if (hasDiscipline){`, replace: `  if (hasDiscipline && sport !== "hurling"){`, browser: ["C"], exports: ["C"], noCrossSport: true, engineBlind: true },
 ].filter((p) => !ONLY || ONLY.includes(p.id));
 
 const sh = (cmd, argv, opts = {}) => spawnSync(cmd, argv, { cwd: CLONE, encoding: "utf8", maxBuffer: 1 << 28, ...opts });
@@ -177,12 +187,32 @@ function browser(matches, crossSport) {
   return per;
 }
 
+/** Export Consistency Audit over the matches just run (the browser laboratory left their states):
+ *  every failed export check, by the sport of its match. Fresh report only. */
+function exportAudit(matches) {
+  const path = join(LAB, "out/export-audit.json"), started = Date.now();
+  rmSync(path, { force: true });
+  spawnSync(process.execPath, ["lab/event-stats/tools/run-export-audit.mjs", "--base", "http://localhost:5399", "--matches", matches.join(",")], { cwd: CLONE, stdio: "inherit", timeout: 40 * 60_000 });
+  const r = freshReport(path, started, "export audit");
+  const per = {};
+  for (const f of r.failures) (per[SPORT_OF_MATCH[f.match]] ??= []).push(`Export ${f.match} ${f.source} ${f.png}: ${f.check}`);
+  for (const p of r.problems) (per["export-audit"] ??= []).push(p);
+  return per;
+}
+
 const report = { clone: CLONE, generatedAt: new Date().toISOString(), freshReportsOnly: true, plants: [] };
 const baseline = engine();
 let baseBrowser = null, baseBrowserByFinding = {};
 const needBrowser = BROWSER && PLANTS.some((p) => p.browser.length || !p.noCrossSport);
-if (needBrowser) { await serve(); baseBrowser = browser(["C", "D", "E", "F"].filter((m) => PLANTS.some((p) => p.browser.includes(m))), true); baseBrowserByFinding = lastBrowserByFinding; unserve(); }
-report.baseline = { engine: Object.fromEntries(Object.entries(baseline).map(([m, v]) => [m, { failed: v.failed, unclassified: v.unclassified }])), browserUnexplained: baseBrowser };
+const EXPORT_MATCHES = [...new Set(PLANTS.flatMap((p) => p.exports ?? []))].sort();
+let baseExports = {};
+if (needBrowser) {
+  await serve();
+  baseBrowser = browser(["B", "C", "D", "E", "F"].filter((m) => PLANTS.some((p) => p.browser.includes(m))), true); baseBrowserByFinding = lastBrowserByFinding;
+  if (EXPORT_MATCHES.length) baseExports = exportAudit(EXPORT_MATCHES);
+  unserve();
+}
+report.baseline = { engine: Object.fromEntries(Object.entries(baseline).map(([m, v]) => [m, { failed: v.failed, unclassified: v.unclassified }])), browserUnexplained: baseBrowser, exportFailures: baseExports };
 
 for (const p of PLANTS) {
   const file = join(CLONE, p.file);
@@ -199,6 +229,12 @@ for (const p of PLANTS) {
     if (BROWSER) {
       await serve();
       const b = browser(p.browser, !p.noCrossSport);
+      // Export plants: the audit's new failures join the browser results, by sport.
+      if (p.exports) {
+        const x = exportAudit(p.exports);
+        for (const [s, v] of Object.entries(x)) b[s] = [...(b[s] ?? []), ...v.filter((k) => !(baseExports[s] ?? []).includes(k))];
+        out.exportAudit = Object.fromEntries(Object.entries(x).map(([s, v]) => [s, v.slice(0, 6)]));
+      }
       unserve();
       newUnexplained = Object.fromEntries(Object.entries(b).map(([s, v]) => [s, v.filter((x) => !(baseBrowser?.[s] ?? []).includes(x))]));
       out.browser = { scope: [...p.browser, ...(p.noCrossSport ? [] : ["Cross-sport"])], sportsChanged: Object.keys(b).filter((s) => JSON.stringify(b[s]) !== JSON.stringify(baseBrowser?.[s] ?? [])), sample: Object.fromEntries(Object.entries(b).map(([s, v]) => [s, v.slice(0, 5)])) };
