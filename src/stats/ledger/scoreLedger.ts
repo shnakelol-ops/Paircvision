@@ -327,6 +327,15 @@ export type DirectScoringBreakdown = {
   margin: number;
 };
 
+/**
+ * A score's direct source: PLACED (placed ball), UNATTRIBUTED (no recorded source, e.g. a shot
+ * changed to a score in Review Edit, or legacy data) or FROM_PLAY. The one definition shared by the
+ * Full Review direct breakdown and the Match Analysis Scoring Map.
+ */
+export function classifyDirectScoreSource(e: ChainableEvent): DirectLedgerRowId {
+  return classifyDirect(e);
+}
+
 function classifyDirect(e: ChainableEvent): DirectLedgerRowId {
   if (isPlacedScore(e)) return "PLACED";
   return eventSource(e) === "UNKNOWN" ? "UNATTRIBUTED" : "FROM_PLAY";

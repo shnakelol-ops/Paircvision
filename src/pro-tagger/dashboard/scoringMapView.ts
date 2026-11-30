@@ -11,7 +11,8 @@
  *     same figure as the HT / FT dashboard and Quick Review.
  *   - Goals, two-pointers, points value, scoreline: buildTeamSummaryBlock().
  *   - Placed-ball scores: report.placedBalls (ledger classification) and, per
- *     event, isPlacedScore() — the same function placedBalls counts with.
+ *     event, classifyDirectScoreSource() — the Full Review direct-breakdown
+ *     definition: PLACED, UNATTRIBUTED (no recorded source) or FROM_PLAY.
  *   - Blocked / saved: isBlockedOrSavedAttempt() — the one shared definition.
  *
  * The miss breakdown and the markers come from one per-shot classification,
@@ -29,7 +30,7 @@
 
 import type { MatchEventKind } from "../../core/stats/stats-event-model";
 import type { ChainableEvent } from "../../stats/chains/chain-types";
-import { isPlacedScore } from "../../stats/ledger/scoreLedger";
+import { classifyDirectScoreSource } from "../../stats/ledger/scoreLedger";
 import { isBlockedOrSavedAttempt } from "../../stats/reporting/eventTagClassification";
 import {
   SHOT_KINDS,
@@ -63,7 +64,7 @@ import {
 export type ShotOutcome = "GOAL" | "TWO_POINT" | "POINT" | "WIDE" | "SHORT" | "POST" | "BLOCKED" | "OTHER";
 
 /** Where a score came from. Only scores carry a source; misses do not (see header). */
-export type ScoreSource = "PLAY" | "PLACED";
+export type ScoreSource = "PLAY" | "PLACED" | "UNATTRIBUTED";
 
 export type ShotMarker = {
   id: string;
@@ -122,6 +123,8 @@ export type ScoringMapView = {
   sources: {
     fromPlay: ScoreSourceTotals;
     placedBalls: ScoreSourceTotals;
+    /** Scores with no recorded source (classifyDirectScoreSource). Shown only when non-zero. */
+    unattributed: ScoreSourceTotals;
   };
   /**
    * FT only: first- and second-half shooting. null at HT, and null whenever any
@@ -191,6 +194,7 @@ export function buildScoringMapView(source: MatchMapSource, side: MapTeamSide, s
   const misses = { wides: 0, short: 0, post: 0, blockedSaved: 0, otherOrUnknown: 0 };
   const fromPlay = emptySource();
   const placedBalls = emptySource();
+  const unattributed = emptySource();
   const markers: ShotMarker[] = [];
   const reasons: ReturnType<typeof plotEvent>["reason"][] = [];
 
@@ -198,8 +202,11 @@ export function buildScoringMapView(source: MatchMapSource, side: MapTeamSide, s
     const outcome = shotOutcome(e);
     let scoreSource: ScoreSource | null = null;
     if (isScore(outcome)) {
-      scoreSource = isPlacedScore(e) ? "PLACED" : "PLAY";
-      const bucket = scoreSource === "PLACED" ? placedBalls : fromPlay;
+      // Same definition as the Full Review direct breakdown (classifyDirectScoreSource): a score
+      // with no recorded source is Unattributed, never From play (finding EX-1).
+      const direct = classifyDirectScoreSource(e);
+      scoreSource = direct === "PLACED" ? "PLACED" : direct === "UNATTRIBUTED" ? "UNATTRIBUTED" : "PLAY";
+      const bucket = scoreSource === "PLACED" ? placedBalls : scoreSource === "UNATTRIBUTED" ? unattributed : fromPlay;
       const v = scoreValue(outcome);
       bucket.scores += 1;
       bucket.goals += v.goals;
@@ -254,7 +261,7 @@ export function buildScoringMapView(source: MatchMapSource, side: MapTeamSide, s
       totalValue: block.scoreTotal,
     },
     misses,
-    sources: { fromPlay, placedBalls },
+    sources: { fromPlay, placedBalls, unattributed },
     halves,
     markers,
     location: summariseLocations(reasons),
