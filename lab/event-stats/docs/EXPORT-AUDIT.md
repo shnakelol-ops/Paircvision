@@ -58,6 +58,13 @@ laboratory (it reuses the match states that run leaves). A failed export check f
 PNGs are uploaded with the workflow artifact. It adds about 8 minutes (CI run 46374774581: 8 min 10 s) to the browser-lab job (about
 1,434 checks over 96 PNGs per run); no other cost.
 
+**Inventory and coverage (C4R hardening).** Every expected export must be produced, including the
+live Share Summary PNG of each match. Coverage may not fall below `browser/export-coverage-minimum.json`:
+1,434 in total, per match and source, and per export (108 minimums). A run limited with `--matches`
+is PARTIAL, never GREEN. The browser job's last step (`tools/verify-export-audit.mjs`, always runs)
+fails unless a complete GREEN result from that same workflow run exists. See
+`docs/GUARDIAN-PROTECTION.md`.
+
 ## Font environment
 
 Fitting, truncation ("…") and overlap depend on the measured width of the drawn text, so the audit

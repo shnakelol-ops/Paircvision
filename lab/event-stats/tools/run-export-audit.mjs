@@ -13,6 +13,10 @@
 // Every failed check must match an exact entry in browser/export-findings.json (match, source, PNG,
 // check, expected and actual values) or the audit is RED; an entry that matches nothing is STALE.
 // Any failed check — registered or not — exits non-zero: a known export defect blocks like a new one.
+// Coverage (C4R hardening): browser/export-coverage-minimum.json sets the minimum number of checks
+// in total, per match and source, and per export (PNG). A run below any minimum is RED, so extra
+// checks in one place can never hide missing coverage in another. A run limited with --matches is
+// PARTIAL — never GREEN — and is checked against the per-export minimums of the matches it ran.
 // Writes out/export-audit.json and out/export-audit.md; the PNGs are kept under runs/<X>-png-*/png
 // for human visual review.
 
@@ -25,7 +29,9 @@ const LAB = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const BASE = opt("--base", "http://localhost:5199");
-const MATCHES = opt("--matches", "A,B,C,D,E,F").split(",");
+const COVERAGE = JSON.parse(readFileSync(join(LAB, "browser/export-coverage-minimum.json"), "utf8"));
+const MATCHES = opt("--matches", COVERAGE.requiredMatches.join(",")).split(",");
+const PARTIAL = COVERAGE.requiredMatches.some((m) => !MATCHES.includes(m));
 const REGISTER = JSON.parse(readFileSync(join(LAB, "browser/export-findings.json"), "utf8")).findings;
 // Font environment (C4R): text widths decide fitting, truncation and overlap, so every run measures
 // with the font an Android phone draws these canvases in (Roboto), never with whatever the machine
@@ -66,8 +72,22 @@ const explain = (c) => REGISTER.find((f) => f.select.some((s) => {
 const failed = results.filter((c) => !c.pass).map((c) => ({ ...c, finding: explain(c)?.id ?? null }));
 const unclassified = failed.filter((c) => !c.finding);
 const stale = REGISTER.flatMap((f) => f.select.filter((s) => !used.has(`${f.id}|${JSON.stringify(s)}`)).map((s) => `${f.id}: ${s.match} ${s.source} ${s.png} ${s.check}`));
-const verdict = problems.length || unclassified.length || stale.length ? "RED" : failed.length ? "RED (registered export findings open)" : "GREEN";
-const report = { verdict, total: results.length, passed: results.length - failed.length, failed: failed.length, unclassified: unclassified.length, stale, problems,
+// Coverage: count the checks per match / source / export, then hold them to the minimums.
+const counts = {};
+for (const c of results) for (const k of [`${c.match}|${c.source}`, `${c.match}|${c.source}|${c.png}`]) counts[k] = (counts[k] ?? 0) + 1;
+const coverage = [];
+for (const m of MATCHES) for (const source of COVERAGE.sources) {
+  const want = COVERAGE.perMatchSourceMin[`${m}|${source}`];
+  if (want === undefined) { coverage.push(`${m} ${source}: no coverage minimum recorded`); continue; }
+  if ((counts[`${m}|${source}`] ?? 0) < want) coverage.push(`${m} ${source}: ${counts[`${m}|${source}`] ?? 0} checks, minimum ${want}`);
+  for (const [key, min] of Object.entries(COVERAGE.perExportMin).filter(([k]) => k.startsWith(`${m}|${source}|`)))
+    if ((counts[key] ?? 0) < min) coverage.push(`${key.replace(/\|/g, " ")}: ${counts[key] ?? 0} checks, minimum ${min}`);
+}
+if (!PARTIAL && results.length < COVERAGE.totalChecksMin) coverage.push(`total: ${results.length} checks, minimum ${COVERAGE.totalChecksMin}`);
+for (const c of coverage) problems.push(`coverage: ${c}`);
+const verdict = problems.length || unclassified.length || stale.length ? "RED" : failed.length ? "RED (registered export findings open)" : PARTIAL ? "PARTIAL" : "GREEN";
+const report = { verdict, partial: PARTIAL, matches: MATCHES, runId: process.env.GITHUB_RUN_ID ?? null, generatedAt: new Date().toISOString(),
+  totalChecksMin: COVERAGE.totalChecksMin, coverage, counts, total: results.length, passed: results.length - failed.length, failed: failed.length, unclassified: unclassified.length, stale, problems,
   byFinding: Object.fromEntries(REGISTER.map((f) => [f.id, failed.filter((c) => c.finding === f.id).length])), failures: failed };
 writeFileSync(join(LAB, "out/export-audit.json"), JSON.stringify(report, null, 1));
 const md = [`# Export Consistency Audit — ${verdict}`, "", `${report.passed}/${report.total} checks passed; ${report.failed} failed (${report.unclassified} unclassified); stale register selectors: ${stale.length}.`, "",

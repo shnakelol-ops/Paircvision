@@ -1,0 +1,55 @@
+# PáircVision Guardian V1 — protection integrity (engineering infrastructure only).
+#
+# Fails a pull request that changes Guardian's protection system: these workflows, the scripts in
+# .github/scripts (the test-integrity guard included), the guard's manifest and baseline,
+# CODEOWNERS, or the Event Stats laboratory (lab/event-stats/, except docs/). See
+# lab/event-stats/docs/GUARDIAN-PROTECTION.md.
+#
+# pull_request_target: the workflow and the script that judge the pull request come from the BASE
+# branch, so a pull request cannot rewrite its own judge. The pull request's commits are fetched
+# only as data for `git diff` / `git show`; none of its code is checked out into the working tree,
+# installed or executed. Read-only token, no secrets.
+#
+# It runs only once this file is on main (pull_request_target always uses the base branch's
+# workflows), so the pull request that introduces it is not judged by it.
+
+name: Guardian integrity
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardian-integrity-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  integrity:
+    name: Guardian protection integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The base branch (pull_request_target's default ref), full history for the merge base. The
+      # read-only token stays configured so the next step can fetch the pull request's commits; no
+      # pull-request code runs in this job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Fetch the pull request's commits as data (never checked out or run)
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "+refs/pull/${PR_NUMBER}/head:refs/guardian/pr-head"
+      - name: Guardian protection integrity
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/guardian-integrity.mjs diff --base "$BASE_SHA" --head "$HEAD_SHA" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Guardian workflow structure of the pull request (read as data)
+        if: ${{ always() }}
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/guardian-integrity.mjs structure --ref "$HEAD_SHA" --summary "$GITHUB_STEP_SUMMARY"

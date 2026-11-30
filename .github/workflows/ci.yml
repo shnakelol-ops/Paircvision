@@ -66,7 +66,12 @@ jobs:
       - run: npx vitest run --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/vitest-report.json"
       - name: Self-test the test-integrity guard
         if: always()
-        run: node --test .github/scripts/test-guard.test.mjs
+        run: node --test .github/scripts/test-guard.test.mjs .github/scripts/guardian-integrity.test.mjs
+      # The mandatory workflows still hold Guardian's checks exactly as approved (browser laboratory,
+      # Export Consistency Audit, its result verification); nothing makes them optional.
+      - name: Guardian workflow structure
+        if: always()
+        run: node .github/scripts/guardian-integrity.mjs structure --summary "$GITHUB_STEP_SUMMARY"
       - name: Base branch copies of the test baselines (pull requests only)
         if: always() && github.event_name == 'pull_request'
         run: |

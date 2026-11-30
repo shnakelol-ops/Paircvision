@@ -86,6 +86,12 @@ jobs:
       - name: Export Consistency Audit (Match Analysis and Share Summary PNGs)
         if: ${{ !cancelled() }}
         run: node lab/event-stats/tools/run-export-audit.mjs --base http://localhost:5199 --summary "$GITHUB_STEP_SUMMARY"
+      # Always runs: fails the job unless a complete, GREEN audit result from THIS run exists, so the
+      # check cannot pass with the audit removed, skipped, partial or allowed to continue after a
+      # failure. These three steps are pinned by .github/scripts/guardian-integrity.mjs (structure).
+      - name: Verify the Export Consistency Audit ran completely in this job
+        if: ${{ always() }}
+        run: node lab/event-stats/tools/verify-export-audit.mjs --summary "$GITHUB_STEP_SUMMARY"
       - name: Upload report and PDFs
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -68,8 +68,14 @@ export const PROTECTED = [
   // minimums and the expected PDF page counts.
   /^lab\/event-stats\/scripts\/(verify-events|compare|compare-legacy|run-match|ui-driver|run-legacy-import|run-edit-probe|run-cross-sport|run-camogie-sideline-probe|run-ladies-sinbin-timing-probe|run-export-png-probe|compare-exports)\.mjs$/,
   /^lab\/event-stats\/persistence\/(probe-p0|probe-sp|probe-final|ui-driver)\.mjs$/,
-  /^lab\/event-stats\/tools\/(run-browser-lab|run-export-audit)\.mjs$/,
+  /^lab\/event-stats\/tools\/(run-browser-lab|run-export-audit|verify-export-audit)\.mjs$/,
   /^lab\/event-stats\/browser\//,
+  // Guardian itself (C4R hardening): the mandatory workflows, this guard, its self-test, the
+  // TypeScript baseline checker and the protection-integrity check. The manifest and baseline files
+  // cannot hash themselves; a change to them is listed under REVIEW REQUIRED here and fails the
+  // "Guardian protection integrity" check (.github/workflows/guardian-integrity.yml).
+  /^\.github\/workflows\/(ci|browser-lab|guardian-integrity)\.yml$/,
+  /^\.github\/scripts\/[^/]+\.mjs$/,
 ];
 
 /** skip / only / todo / conditional / expected-failure markers that stop a test from really running. */

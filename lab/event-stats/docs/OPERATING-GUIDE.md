@@ -12,12 +12,18 @@ app, never changes data, and can never repair, merge or deploy anything. It answ
 | Engine laboratory (6 Golden Matches vs independent ledgers, 6,490 checks), run verifier, reproducibility, lab TypeScript | `ci.yml` | every pull request and push to `main` | included above |
 | Browser laboratory (real UI, Chromium): Golden Matches A–F, match A fully offline, legacy JSON import, persistence and storage-failure scenarios, Review Edit / undo / delete, four-sport switching, constructed probes (hurling Review Edit, camogie sideline, Ladies sin-bin timing) | `.github/workflows/browser-lab.yml` | every pull request, push to `main`, Mondays 02:41 UTC, manual | ~13 min (45 min limit) |
 | Export Consistency Audit (Match Analysis PNGs, live Share Summary PNG, ~1,434 checks), measured in the Android font (Roboto, pinned by `browser/fonts.conf`; installed by the workflow) | `browser-lab.yml`, step after the browser laboratory (`tools/run-export-audit.mjs`) | with the browser laboratory | ~8 min |
+| Export audit result verification (complete, GREEN, this run; coverage minimums) | `browser-lab.yml`, last step, always runs (`tools/verify-export-audit.mjs`) | with the browser laboratory | < 1 s |
+| Guardian workflow structure + integrity self-tests | `ci.yml` (`Unit tests`) | every pull request and push to `main` | < 1 s |
+| Guardian protection integrity (base-branch judge; fails a pull request that changes Guardian) | `.github/workflows/guardian-integrity.yml` (`pull_request_target`; active once on `main`) | every pull request to `main` | ~15 s |
 | Planted-defect isolation (30 plants incl. export plants X1–X4) | `tools/planted-defects.mjs <disposable clone>` | **manual** — before changing a register, comparator or the rules table | ~90 min |
 
 Costs: GitHub-hosted `ubuntu-latest` minutes only (about 23 min per pull request across both
 workflows, of which ~8 min is the export audit and font install); no secrets, no external services
 beyond the Ubuntu package mirror, read-only tokens. Running the export audit locally needs the
 Ubuntu package `fonts-roboto-unhinted`; without it the audit goes RED and names the missing font.
+
+Mandatory checks, the protection layers and their one limitation (an administrator can still
+deliberately change the protection) are in `docs/GUARDIAN-PROTECTION.md`.
 
 ## 2. Reading a failure
 

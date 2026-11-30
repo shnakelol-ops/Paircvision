@@ -168,7 +168,12 @@ function turnovers(e, texts, scope, period, team) {
 const expectedPages = cap.source === "live" && cap.matchState === "HALF_TIME"
   ? ["dashboard-HT", "scoring-HT-home", "scoring-HT-away", "turnovers-HT-home", "turnovers-HT-away"]
   : ["dashboard-HT", "dashboard-FT", "scoring-HT-home", "scoring-HT-away", "scoring-FT-home", "scoring-FT-away", "turnovers-HT-home", "turnovers-HT-away", "turnovers-FT-home", "turnovers-FT-away"];
-ck("-", "every Match Analysis PNG the match state allows was produced", expectedPages, cap.exports.filter((e) => e.texts).map((e) => e.name));
+// Inventory (C4R hardening): every export the match state allows, the live Share Summary PNG
+// included. A capture that is missing, failed or drew nothing (no text, no size) is not produced.
+const produced = (e) => !!(e && e.texts && e.texts.length && e.w > 0 && e.h > 0);
+const expectedInventory = cap.source === "live" ? [...expectedPages, "summary-HT"] : expectedPages;
+ck("-", "every export the match state allows was produced (Match Analysis PNGs; live: Share Summary PNG)", expectedInventory,
+  [...cap.exports.filter(produced).map((e) => e.name), ...(cap.source === "live" && produced(cap.summary) ? ["summary-HT"] : [])]);
 ck("-", "no page error while rendering", [], cap.pageErrors);
 if (cap.source === "saved") ck("-", "viewing the saved match wrote nothing to storage", true, cap.storageUnchanged);
 for (const e of cap.exports) {
