@@ -1073,6 +1073,9 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
       awayScore:    oppScore,
       eventCount:   events.length,
       events,
+      // Event Stats: verified report definitions and the sport's own wording (EX-2).
+      sport:           session.sport,
+      disciplineModel: disciplineModelRef.current,
     });
     if (!file) {
       throw new Error("Could not build summary image");
