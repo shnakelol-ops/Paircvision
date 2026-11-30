@@ -12,6 +12,7 @@ import { ProTaggerReviewScreen } from "./ProTaggerReviewScreen";
 import { ProTaggerOptionsScreen } from "./ProTaggerOptionsScreen";
 import type { ProTaggerSavedMatch } from "./pro-tagger-storage";
 import { readProTaggerMatches, saveFailureText, saveProTaggerMatchFullResult, selectMostRecentInProgressMatch } from "./pro-tagger-storage";
+import { resolveDisciplineModel } from "./pro-tagger-discipline";
 
 type AppPhase = "home" | "setup" | "squads" | "direction" | "live" | "saved-matches" | "review" | "options";
 
@@ -35,6 +36,9 @@ export function savedMatchToSession(m: ProTaggerSavedMatch): ProTaggerSession {
     // omitting it here silently dropped MatchTargets the moment a match was
     // reopened (resume, or the saved-matches list).
     targets:             m.targets,
+    // Ladies Football: the stored model, or the one its recorded cards imply — kept for the whole
+    // session and written with the next save, so it can no longer change after an edit.
+    ...(m.sport === "ladies_football" ? { disciplineModel: resolveDisciplineModel(m.sport, m.disciplineModel, m.events) } : {}),
   };
 }
 
@@ -46,6 +50,10 @@ function savedMatchToRestoreState(m: ProTaggerSavedMatch): RestoreState {
     matchState:          m.restoreContext.matchState,
     half:                m.restoreContext.currentHalf,
     clockSeconds:        m.restoreContext.matchTimeSeconds,
+    // When the first half ended: the recorded time; or, for a match saved at half-time before it
+    // was recorded, the clock frozen at Half Time (the same moment).
+    firstHalfEndSeconds: m.restoreContext.firstHalfEndSeconds
+      ?? (m.restoreContext.matchState === "HALF_TIME" ? m.restoreContext.matchTimeSeconds : undefined),
   };
 }
 

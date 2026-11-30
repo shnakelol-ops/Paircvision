@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3821 tests in 271 files. New tests are accepted; removing one needs this file updated
+# 3936 tests in 278 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -2414,6 +2414,24 @@
   QuickReviewPage3 — Half Time vs Full Time Full Time: stacks First Half then Second Half, each with both teams' Early/Mid/Late tables
   QuickReviewPage3 — Half Time vs Full Time Half Time: first half only — one table per team, no half headings, no second-half values
   QuickReviewPage3 — Half Time vs Full Time Half Time: rendering is identical to the pre-fix call without a secondHalfModel prop
+@ src/pro-tagger/c1SportCaptureRepairs.test.ts
+  CF-1 — camogie end-line free is shown as 45 camogie keeps storing the historical 65 code for a score or wide from a 45
+  CF-1 — camogie end-line free is shown as 45 camogie: the Goal, Point and Wide source tile and the restart family read "45"
+  CF-1 — camogie end-line free is shown as 45 every other tag, and every other sport, stores exactly the label shown
+  CF-1 — camogie end-line free is shown as 45 gaelic: the Goal, Point and Wide source tile and the restart family read "45"
+  CF-1 — camogie end-line free is shown as 45 historical camogie events stored as 65 still count as the 45 source
+  CF-1 — camogie end-line free is shown as 45 hurling: the Goal, Point and Wide source tile and the restart family read "65"
+  CF-1 — camogie end-line free is shown as 45 ladies_football: the Goal, Point and Wide source tile and the restart family read "45"
+  LF-1 — no Ladies Football penalty two-pointer Ladies Football scores from play, a free or a mark can still become two-pointers
+  LF-1 — no Ladies Football penalty two-pointer Men's Gaelic Football Review Edit is unchanged for a penalty score
+  LF-1 — no Ladies Football penalty two-pointer Men's Gaelic Football keeps its 2PT tiles unchanged
+  LF-1 — no Ladies Football penalty two-pointer Review Edit offers no two-pointer for a Ladies Football penalty score, and refuses it
+  LF-1 — no Ladies Football penalty two-pointer a stored Ladies Football penalty two-pointer is kept and can still be corrected
+  LF-1 — no Ladies Football penalty two-pointer the Ladies Football 2PT family offers no Penalty tile
+  XS-1 — camogie capture offers no Mark source Gaelic Football, Ladies Football and Hurling keep the Mark tile
+  XS-1 — camogie capture offers no Mark source Review Edit offers no source choice, and a historical camogie Mark event keeps its tag
+  XS-1 — camogie capture offers no Mark source camogie Goal, Point and Wide offer no Mark tile
+  XS-1 — camogie capture offers no Mark source families with nothing hidden still return their own tile list
 @ src/pro-tagger/crest/CrestSheet.test.tsx
   CrestSheet — rejected files a GIF is rejected before decoding and nothing is stored
   CrestSheet — rejected files a corrupt file is rejected before decoding and nothing is stored
@@ -2602,6 +2620,15 @@
   saved-match Review — one Match Analysis row a record with no match state shows a reason instead of crashing
   saved-match Review — one Match Analysis row all three pages, HT and FT, both teams — without changing the match or storage
   saved-match Review — one Match Analysis row an unfinished saved match never offers Full Time
+@ src/pro-tagger/dashboard/ex1ScoringMapAttribution.test.ts
+  EX-1 — scores without a recorded source are Unattributed a team with no unattributed score shows a zero Unattributed source (the map then draws two columns)
+  EX-1 — scores without a recorded source are Unattributed camogie: from play / placed / unattributed partition every score
+  EX-1 — scores without a recorded source are Unattributed gaelic: from play / placed / unattributed partition every score
+  EX-1 — scores without a recorded source are Unattributed hurling: from play / placed / unattributed partition every score
+  EX-1 — scores without a recorded source are Unattributed ladies_football: from play / placed / unattributed partition every score
+  EX-1 — scores without a recorded source are Unattributed no event is rewritten
+  EX-1 — scores without a recorded source are Unattributed the Scoring Map and the Full Review direct breakdown agree, score by score
+  EX-1 — scores without a recorded source are Unattributed the shared classifier: tagged sources as recorded, no tag → UNATTRIBUTED
 @ src/pro-tagger/dashboard/htFtDashboardRenderer.test.ts
   drawHtFtDashboard layout draws both scorelines, the stage label, the attributed panels and PáircVision branding
   drawHtFtDashboard layout draws the no-data dash muted, and the restart-owner note when takers are unknown
@@ -2911,7 +2938,7 @@
   getDisciplineOptions — sport mode decides which sanctions exist Camogie does not expose Sin Bin merely because Football has one
   getDisciplineOptions — sport mode decides which sanctions exist Football (gaelic) returns Yellow, Sin Bin and Red
   getDisciplineOptions — sport mode decides which sanctions exist Hurling returns the configured set — Yellow and Red only (no confirmed Sin Bin ruleset yet)
-  getDisciplineOptions — sport mode decides which sanctions exist Ladies Football returns the same set as Football
+  getDisciplineOptions — sport mode decides which sanctions exist Ladies Football returns Yellow and Red — a first Yellow is the sin bin (LGFA Rule 327, LF-2)
 @ src/pro-tagger/pro-tagger-event-map-outcome-color.test.ts
   resolveEventMapOutcomeFill — Kickouts Away kickout lost / won by Home (OPP view) → red
   resolveEventMapOutcomeFill — Kickouts Away kickout won/retained (OPP view) → purple
@@ -2941,7 +2968,7 @@
   Discipline tiles are sport-aware Camogie does not expose Sin Bin merely because Football has one
   Discipline tiles are sport-aware Football (gaelic) exposes Yellow, Sin Bin and Red
   Discipline tiles are sport-aware Hurling does not expose Sin Bin (no confirmed ruleset yet)
-  Discipline tiles are sport-aware Ladies Football exposes the same set as Football
+  Discipline tiles are sport-aware Ladies Football exposes Yellow and Red — no separate Sin Bin card (LGFA Rule 327, LF-2)
   Discipline tiles are sport-aware PRO_TAGGER_FAMILIES itself is never mutated by filtering
   SHOT exposes only non-scoring shot outcomes SHOT tiles are exactly Short, Block/Save and Post — no 45, no Mark
   SHOT exposes only non-scoring shot outcomes sport filtering doesn't add anything back — SHOT has no per-sport tile variation
@@ -2950,7 +2977,7 @@
   resolveTileRestartOwner Kickout (hasOwnerToggle, no ownerImplicitFromTappedSide) always uses the toggled owner, regardless of which row was tapped
   resolveTileRestartOwner SIDELINE (ownerImplicitFromTappedSide) always uses the tapped side, ignoring the toggled value entirely
   resolveTileRestartOwner a family without hasOwnerToggle at all never gets a restartOwner
-  unrelated 45/65 mode labels remain unchanged the FORTY_FIVE family still displays 45 for football and 65 for hurling/camogie
+  unrelated 45/65 mode labels remain unchanged the FORTY_FIVE family displays 45 for football and camogie, 65 for hurling
 @ src/pro-tagger/pro-tagger-lineup-geometry.test.ts
   pro-tagger-lineup-geometry every formation position is a valid 0-100 percentage on both axes
   pro-tagger-lineup-geometry goalkeeper (#1) sits nearest one end of the pitch, not in the middle
@@ -3476,6 +3503,76 @@
   deriveCoachingBrief — Ballylanders v Galbally FT Summary says whose kickouts Galbally won
   deriveCoachingBrief — Ballylanders v Galbally HT Notes has no MATCH PATTERN section and keeps the factual margin
   deriveCoachingBrief — longest scoring run names both teams on a tie and labels minutes the way the Full Report does
+@ src/stats/discipline/c3LadiesDiscipline.test.ts
+  LF-2 — Review Edit and delete re-derive discipline from the edited events Ladies Football Review Edit of a Yellow offers Yellow and Red only (no Sin Bin)
+  LF-2 — Review Edit and delete re-derive discipline from the edited events deleting the Red after a second Yellow leaves the dismissal counted once
+  LF-2 — Review Edit and delete re-derive discipline from the edited events deleting the second Yellow returns the count and status to one sin bin
+  LF-2 — Review Edit and delete re-derive discipline from the edited events editing the first Yellow into a Red: a direct Red, then a Yellow that is the player's first sin bin
+  LF-2 — Review Edit and delete re-derive discipline from the edited events editing the second Yellow into a Red keeps one sin bin and one dismissal
+  LF-2 — Rule 327 card interpretation a Red recorded after the second Yellow is the same dismissal — counted once
+  LF-2 — Rule 327 card interpretation a Yellow after a direct Red adds no second dismissal
+  LF-2 — Rule 327 card interpretation a card without a player is read on its own (never linked to another card)
+  LF-2 — Rule 327 card interpretation a direct Red is reported as a dismissal, with no sin bin
+  LF-2 — Rule 327 card interpretation a first Yellow is one sin bin, not a dismissal
+  LF-2 — Rule 327 card interpretation a per-half count reads the whole match: a second-half second Yellow is a second-half dismissal
+  LF-2 — Rule 327 card interpretation a player number links cards when no playerId was recorded
+  LF-2 — Rule 327 card interpretation a second Yellow is a dismissal — before or after the first sin bin expired
+  LF-2 — Rule 327 card interpretation cards are per player and per team — two players' first Yellows are two sin bins
+  LF-2 — Rule 327 card interpretation sin-bin length follows the half length: 10 / 5 / 3 minutes
+  LF-2 — Yellow and Sin Bin for one incident count once LGFA model: a SIN_BIN in the other half, or for another player, is its own sin bin
+  LF-2 — Yellow and Sin Bin for one incident count once LGFA model: a SIN_BIN straight after the same player's first Yellow in the same half is that same sin bin
+  LF-2 — Yellow and Sin Bin for one incident count once LGFA model: another player's card in between does not break the link; a later Red is a dismissal
+  LF-2 — Yellow and Sin Bin for one incident count once legacy model counts exactly as the cards were recorded (the earlier reading is preserved)
+  LF-2 — Yellow and Sin Bin for one incident count once legacy model: a recorded Yellow + Sin Bin is one sin bin; the Yellow stays a yellow only
+  LF-2 — Yellow and Sin Bin for one incident count once no event is rewritten or removed by the interpretation
+  LF-2 — the Red card for a second-Yellow dismissal can still be recorded a Discipline → Red tap may pick a player dismissed by a second Yellow, once
+  LF-2 — the Red card for a second-Yellow dismissal can still be recorded a direct Red, and every other sport, are unchanged
+  LF-2 — the Red card for a second-Yellow dismissal can still be recorded every other tap keeps the dismissed player unselectable
+  LF-2 — the model is stable after edits and deletes a stored LGFA match stays LGFA if a SIN_BIN arrives later (imported data)
+  LF-2 — the model is stable after edits and deletes deleting a legacy match's only SIN_BIN keeps the stored legacy reading
+  LF-2 — the model is stable after edits and deletes only Ladies Football has a model
+  LF-2 — the model is stable after edits and deletes undo / delete of a second Yellow returns the player to the running sin bin
+  LF-2T — first-half end priority 1. the recorded half end is used exactly
+  LF-2T — first-half end priority 2/3. without a recorded end the estimate is the half length, raised by a later first-half event — flagged estimated
+  LF-2T — first-half end priority a historical match with no recorded half end: Yellow at 27:00 carries 7 minutes on the estimate
+  LF-2T — first-half end priority an invalid recorded value is not trusted
+  LF-2T — sin-bin timing across half-time (playing time) Yellow at 27:00 of a 30-minute half: 3 min served, 7 min carried into the second half
+  LF-2T — sin-bin timing across half-time (playing time) a paused clock does not run the sin bin down — only playing-clock seconds count
+  LF-2T — sin-bin timing across half-time (playing time) a second Yellow after the carried sin bin expired → RED
+  LF-2T — sin-bin timing across half-time (playing time) a second Yellow in the second half while the carried sin bin runs → RED
+  LF-2T — sin-bin timing across half-time (playing time) a sin bin fully served in stoppage time does not carry over
+  LF-2T — sin-bin timing across half-time (playing time) first-half stoppage time is served: half ended at 32:00 → 5 min served, 5 min carried
+  LF-2T — sin-bin timing across half-time (playing time) legacy SIN_BIN cards gain the same playing-time timing
+  LF-2T — sin-bin timing across half-time (playing time) shorter durations: 15-minute half (3-minute sin bin) — Yellow at 14:00, half ended 15:00
+  LF-2T — sin-bin timing across half-time (playing time) shorter durations: 25-minute half (5-minute sin bin) — Yellow at 24:00, half ended 25:00
+  LF-2T — sin-bin timing across half-time (playing time) within one half a sin bin expires after its length
+  other sports are unchanged hurling and camogie counts are the raw recorded cards
+  other sports are unchanged men's football counts are the raw recorded cards
+  other sports are unchanged men's football status map is unchanged (OBS-3: a first-half sin bin still shows in the second half)
+  persistence and historical compatibility a match saved before C3 (no new fields) still validates and is read by derivation and estimate
+  persistence and historical compatibility an older app version ignores the unknown fields (an extra key never fails validation)
+  persistence and historical compatibility the new optional fields survive a JSON round trip and still validate
+  the PDFs read Ladies Football cards with the same interpretation a live PDF uses the session's model
+  the PDFs read Ladies Football cards with the same interpretation a saved Ladies Football match passes its model; the counts match the live reading
+  the PDFs read Ladies Football cards with the same interpretation a stored legacy model is passed through unchanged
+  the PDFs read Ladies Football cards with the same interpretation men's football, hurling and camogie PDFs carry no Ladies reading and count cards as recorded
+  the Red-tap exception is presentation only the status map itself still holds RED for the dismissed player
+@ src/stats/ex2ShareSummaryCard.test.ts
+  EX-2 — Share Summary PNG (Event Stats) both teams' turnover methods, mirrored (away team no longer 0)
+  EX-2 — Share Summary PNG (Event Stats) current Event Stats method tags are counted (INTERCEPTION, HP ERROR)
+  EX-2 — Share Summary PNG (Event Stats) discipline is shown with the sport's sanctions
+  EX-2 — Share Summary PNG (Event Stats) full time: the whole match, second half included (Ladies Football second Yellow in 2H)
+  EX-2 — Share Summary PNG (Event Stats) sport wording: puckouts and 65 in hurling, no 2PT row; camogie's Sideline 2PT; football unchanged
+  EX-2 — Share Summary PNG (Event Stats) the restart method rows name their definition (won clean / from a break)
+  EX-2 — Share Summary PNG (Event Stats) without a sport (Match Stats) the card is unchanged
+@ src/stats/ip1IntelligencePackTerminology.test.ts
+  IP-1 — Intelligence Pack restart terminology camogie: says Puckouts, never the other sport's term
+  IP-1 — Intelligence Pack restart terminology combined restarts (taker not established) use the sport's term too
+  IP-1 — Intelligence Pack restart terminology gaelic: says Kickouts, never the other sport's term
+  IP-1 — Intelligence Pack restart terminology hurling: says Puckouts, never the other sport's term
+  IP-1 — Intelligence Pack restart terminology ladies_football: says Kickouts, never the other sport's term
+  IP-1 — Intelligence Pack restart terminology no sport (default): says Kickouts, never the other sport's term
+  IP-1 — Intelligence Pack restart terminology the sport changes only the restart word — every figure and every other text is identical
 @ src/stats/ledger/scoreLedger.test.ts
   buildScoreLedger — spec fixture acceptance direct-attribution labels stay textually distinct from origin-possession wording
   buildScoreLedger — spec fixture acceptance every score appears in exactly one row
@@ -3594,6 +3691,22 @@
   Quick Review separates own kickouts kept from opposition kickouts won each team's kickouts won, how they split, and what they produced
   The point from a 45 (8:15) on pitch maps Full Review Free Kick Analysis plots every placed-ball attempt the page counts
   The point from a 45 (8:15) on pitch maps HT Snapshot Our Shot Profile draws every Ballylanders attempt, including the 45
+@ src/stats/reporting/c2CamogieSidelineScoring.test.ts
+  CF-2 Review Edit a sideline score or wide can become a sideline two-pointer; a score from play cannot
+  CF-2 Review Edit a sideline two-pointer corrected to a point keeps its sideline source
+  CF-2 Review Edit hurling still offers no two-pointer
+  CF-2 capture — camogie offers sideline scoring; other sports are unchanged camogie 2PT offers the Sideline source only; Point and Wide add Sideline; Goal does not
+  CF-2 capture — camogie offers sideline scoring; other sports are unchanged each sideline attempt is stored once, with the SIDELINE source, as a placed ball
+  CF-2 capture — camogie offers sideline scoring; other sports are unchanged football keeps its 40 m arc 2PT tiles, hurling has no 2PT family, and no other sport offers a Sideline source
+  CF-2 reports — the approved camogie design Match Summary: a Sideline 2-pointers row per team, no football 2-Pointers row
+  CF-2 reports — the approved camogie design Opposition Facts names sideline 2-pointers in camogie only
+  CF-2 reports — the approved camogie design Shot Efficiency: a Sideline source row, no 2-Point Profile
+  CF-2 reports — the approved camogie design no other sport's report gains a sideline row
+  CF-2 reports — the approved camogie design shot profiles call out sideline 2-pointers when there are any
+  CF-2 scoring — a sideline two-pointer is one attempt, one score, two points team totals, conversion and placed balls
+  CF-2 wording — camogie names its two-point score "Sideline 2-pointer" (owner decision, C2) a breakdown with no two-pointers reads the same in every sport
+  CF-2 wording — camogie names its two-point score "Sideline 2-pointer" (owner decision, C2) camogie: singular and plural
+  CF-2 wording — camogie names its two-point score "Sideline 2-pointer" (owner decision, C2) every other sport keeps "Two-Point score", and no sport is the same as omitting it
 @ src/stats/reporting/chainIntelligenceTurnoverLabel.test.ts
   Chain Intelligence — turnovers won that led to a shot but no score is labelled "Won → Shot, no score", never the misleading "Won → Shot"
   Chain Intelligence — turnovers won that led to a shot but no score the value is turnovers won → shot without a score (unchanged definition)
@@ -3842,16 +3955,16 @@
   buildQuickReviewSegmentBreakdown — turnover territory orientation turnovers lost are classified the same way as turnovers won (own rotation primitive, no separate logic)
 @ src/stats/reporting/r1StatisticalAccuracy.test.ts
   F-10 — 45 / 65 row counts Event Stats' 45 / 65 records counts awards per team (kept or lost), never the score from the 45
+  F-10 — 45 / 65 row counts Event Stats' 45 / 65 records labels the row and the efficiency source "45" in camogie
   F-10 — 45 / 65 row counts Event Stats' 45 / 65 records labels the row and the efficiency source "45" in gaelic
-  F-10 — 45 / 65 row counts Event Stats' 45 / 65 records labels the row and the efficiency source "65" in camogie
   F-10 — 45 / 65 row counts Event Stats' 45 / 65 records labels the row and the efficiency source "65" in hurling
   F-10 — 45 / 65 row counts Event Stats' 45 / 65 records still counts historical Match Stats shots tagged FORTY_FIVE
   F-11 — average seconds to score uses the intended team's restarts only computes each team's average from its own won restarts
   F-11 — average seconds to score uses the intended team's restarts only excludes restarts without a recorded clock, and any that would span half-time
   F-11 — average seconds to score uses the intended team's restarts only prints the home team's figure on Restart Analysis and Restart Chain
-  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Match Summary has no 2-Pointers row and every other row and figure is unchanged
-  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Opposition page says "Points (incl. frees)"
-  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Shot Efficiency has no 2-Point Profile, and every other figure is unchanged
+  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Match Summary has no 2-Pointers row, has the Sideline 2-pointers row and every other row and figure is unchanged
+  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Opposition page says "Points (incl. frees & sideline 2-pointers)"
+  Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: Shot Efficiency has no 2-Point Profile, adds the Sideline source row, and every other figure is unchanged
   Hurling and camogie reports use puckout wording and hide football's 2-Point Profile camogie: restart labels say "Puckout"
   Hurling and camogie reports use puckout wording and hide football's 2-Point Profile gaelic: Match Summary keeps the 2-Pointers row; Opposition says "incl. frees & 2-pointers"
   Hurling and camogie reports use puckout wording and hide football's 2-Point Profile gaelic: Shot Efficiency keeps the 2-Point Profile, labelled "Two-point scores"
@@ -3950,6 +4063,15 @@
   splitPercentages — exhaustive partitions always total 100 is deterministic for three-way ties and sums to 100
   splitPercentages — exhaustive partitions always total 100 returns null when there is nothing to divide
   splitPercentages — exhaustive partitions always total 100 treats negative and non-finite counts as zero
+@ src/stats/reporting/sportPresentationRepairs.test.ts
+  freeAnalysisTitle — BL-F4 football keeps 'Free Kick Analysis'
+  freeAnalysisTitle — BL-F4 hurling and camogie say 'Free Analysis'
+  restartDeadLabel — BL-F3 football keeps 'Kicked Dead'
+  restartDeadLabel — BL-F3 hurling and camogie say 'Puckout Dead'
+  sin-bin row — BL-F2 football always shows the Sin Bins row, even at zero
+  sin-bin row — BL-F2 hurling and camogie hide a zero Sin Bins row
+  sin-bin row — BL-F2 recorded sin bins are never hidden, whatever the sport
+  sin-bin row — BL-F2 the Full Review rule matches the app's discipline ruleset for every Event Stats sport
 @ src/stats/reporting/surfaceParity.test.ts
   instant-score parity — opposition instant-score marker excluded consistently everywhere Coaching Brief — ledger opposition scoreline is unchanged
   instant-score parity — opposition instant-score marker excluded consistently everywhere Full Review PDF — Match Summary Table (OPP) is unchanged

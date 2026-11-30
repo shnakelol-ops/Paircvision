@@ -1,0 +1,38 @@
+{
+  "about": "Minimum coverage a browser-lab run must reach to pass. requiredMatches must all run, and the offline reliability run (match A entirely offline, key 'A-offline', browser/offline-plan.json) must run too, and so must the cross-sport switching test (scripts/run-cross-sport.mjs, at least crossSportChecksMin checks) (a partial run is INCOMPLETE, never PASS). compareChecksMin: UI/PDF comparison checks per match (raised with each added check — last for the camogie \"45 value under the label shown\" checks (F 1092 → 1112, Guardian C0); never lowered to make a run pass). pdfsPerMatch / legacyPdfs: every report export a run must produce. camogieSidelineChecksMin: checks the camogie sideline scoring probe (scripts/run-camogie-sideline-probe.mjs, CF-2) must judge. ladiesSinBinTimingChecksMin: checks the Ladies Football sin-bin timing probe (scripts/run-ladies-sinbin-timing-probe.mjs, LF-2 / LF-2T) must judge. Other counts (taps, lifecycle steps, Review operations, persistence scenarios) come from the fixtures and the pass rules in tools/run-browser-lab.mjs. Protected by the test-integrity guard.",
+  "requiredMatches": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "compareChecksMin": {
+    "A": 641,
+    "B": 1093,
+    "C": 651,
+    "D": 1026,
+    "A-offline": 641,
+    "E": 1054,
+    "F": 1112
+  },
+  "pdfsPerMatch": [
+    "HT-snapshot-live",
+    "HT-snapshot-reopened",
+    "FT-snapshot-live",
+    "FT-snapshot-reopened",
+    "FT-snapshot-reopened2",
+    "FullReview-live",
+    "FullReview-reopened"
+  ],
+  "legacyPdfs": [
+    "L-HT-snapshot-legacy",
+    "L-FT-snapshot-legacy",
+    "L-FullReview-legacy"
+  ],
+  "persistenceScenarios": 18,
+  "crossSportChecksMin": 202,
+  "camogieSidelineChecksMin": 18,
+  "ladiesSinBinTimingChecksMin": 54
+}

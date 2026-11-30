@@ -1,4 +1,4 @@
-export type ScoreSource = "PLAY" | "FREE" | "MARK" | "45" | "PENALTY" | "UNKNOWN";
+export type ScoreSource = "PLAY" | "FREE" | "MARK" | "45" | "PENALTY" | "SIDELINE" | "UNKNOWN";
 
 type EventLike = { kind?: string; tags?: readonly string[] | string[] | null };
 
@@ -26,6 +26,9 @@ export function eventSource(event: EventLike): ScoreSource {
     tags.includes("65")
   ) return "45";
   if (tags.includes("SOURCE_PENALTY") || tags.includes("PENALTY")) return "PENALTY";
+  // Camogie's sideline puck as a scoring source (Event Stats "Sideline" tile;
+  // Camogie Official Guide Part 2 Rules 11.3, 15.4).
+  if (tags.includes("SIDELINE")) return "SIDELINE";
   return "UNKNOWN";
 }
 

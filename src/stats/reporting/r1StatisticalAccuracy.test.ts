@@ -163,7 +163,8 @@ describe("F-10 — 45 / 65 row counts Event Stats' 45 / 65 records", () => {
     expect(buildTeamSummaryBlock(report, "FOR").shot45).toBe(1);
   });
 
-  for (const [sport, label] of [["gaelic", "45"], ["hurling", "65"], ["camogie", "65"]] as Array<[PitchSport, string]>) {
+  // Camogie's end-line free is a 45 (Camogie Official Guide Rule 11.14; finding CF-1).
+  for (const [sport, label] of [["gaelic", "45"], ["hurling", "65"], ["camogie", "45"]] as Array<[PitchSport, string]>) {
     it(`labels the row and the efficiency source "${label}" in ${sport}`, () => {
       const { events, report } = input(stored);
       const summary = texts(makeSummaryPage(events, report, HOME, AWAY, undefined, 1, sport));
@@ -355,7 +356,7 @@ describe("Hurling and camogie reports use puckout wording and hide football's 2-
   }
 
   for (const sport of ["hurling", "camogie"] as PitchSport[]) {
-    it(`${sport}: Shot Efficiency has no 2-Point Profile, and every other figure is unchanged`, () => {
+    it(`${sport}: Shot Efficiency has no 2-Point Profile${sport === "camogie" ? ", adds the Sideline source row" : ""}, and every other figure is unchanged`, () => {
       const { events, report } = input(stored);
       const eff = texts(makeShotEfficiencyPage(events, report, HOME, AWAY, 1, 1, sport));
       for (const label of [...TWO_POINT_BLOCK, "TWO_POINTER Scores"]) expect(upper(eff)).not.toContain(label.toUpperCase());
@@ -366,32 +367,58 @@ describe("Hurling and camogie reports use puckout wording and hide football's 2-
       const football = texts(makeShotEfficiencyPage(events, report, HOME, AWAY, 1, 1, "gaelic"));
       const footballFigures = figures(football);
       const blockValues = 8; // 4 rows × 2 teams
-      expect(figures(eff)).toHaveLength(footballFigures.length - blockValues);
-      expect([...figures(eff)].sort()).toEqual(removeN([...footballFigures].sort(), "0", blockValues));
+      // Camogie (CF-2, approved design): one Sideline source row per team — the sideline puck is a
+      // scoring source (Part 2 Rules 11.3, 15.4). With no sideline attempt here, each row reads
+      // exactly like another source row with no attempts (the Penalty row).
+      const rowAfter = (label: string, nth: number) => { const at = eff.reduce<number[]>((a, x, i) => (x === label ? [...a, i] : a), [])[nth]; return eff.slice(at + 1, at + 5); };
+      const extra = sport === "camogie" ? [...rowAfter("Sideline", 0), ...rowAfter("Sideline", 1)] : [];
+      if (sport === "camogie") {
+        expect(eff.filter((x) => x === "Sideline")).toHaveLength(2);
+        expect(rowAfter("Sideline", 0)).toEqual(rowAfter("Penalty", 0));
+        expect(rowAfter("Sideline", 1)).toEqual(rowAfter("Penalty", 1));
+      } else {
+        expect(eff).not.toContain("Sideline");
+      }
+      expect(figures(eff)).toHaveLength(footballFigures.length - blockValues + figures(extra).length);
+      expect([...figures(eff)].sort()).toEqual([...removeN([...footballFigures].sort(), "0", blockValues), ...figures(extra)].sort());
     });
-    it(`${sport}: Match Summary has no 2-Pointers row and every other row and figure is unchanged`, () => {
+    it(`${sport}: Match Summary has no 2-Pointers row${sport === "camogie" ? ", has the Sideline 2-pointers row" : ""} and every other row and figure is unchanged`, () => {
       const { events, report } = input(stored);
       const summary = texts(makeSummaryPage(events, report, HOME, AWAY, undefined, 1, sport));
       const football = texts(makeSummaryPage(events, report, HOME, AWAY, undefined, 1, "gaelic"));
       expect(summary).not.toContain("2-Pointers");
-      expect(summary.some((x) => /2-point|two-point|2PT/i.test(x))).toBe(false);
+      // Camogie (CF-2, approved design): a "Sideline 2-pointers" row per team block, shown at zero too
+      // (Part 2 Rule 15.4). No other two-point wording, and no row for hurling.
+      const SIDELINE_ROW = "Sideline 2-pointers";
+      const sidelineAt = summary.reduce<number[]>((a, x, i) => (x === SIDELINE_ROW ? [...a, i] : a), []);
+      expect(sidelineAt).toHaveLength(sport === "camogie" ? 2 : 0);
+      for (const i of sidelineAt) expect(summary[i + 1]).toBe("0");
+      expect(summary.some((x) => x !== SIDELINE_ROW && /2-point|two-point|2PT/i.test(x))).toBe(false);
+      // The dead-restart row is sport-worded (BL-F3): "Puckout Dead" here, football keeps "Kicked Dead".
+      expect(summary).toContain("Puckout Dead");
+      expect(summary).not.toContain("Kicked Dead");
+      expect(football).toContain("Kicked Dead");
       // Football minus its two "2-Pointers" label/value pairs (the value is 0 here), ignoring the sport-worded labels.
-      const sportWords = /^(45|65|KICKOUTS|PUCKOUTS)$/;
+      const sportWords = /^(45|65|KICKOUTS|PUCKOUTS|Kicked Dead|Puckout Dead)$/;
       const strip = (t: readonly string[]) => {
         const out: string[] = [];
         for (let i = 0; i < t.length; i++) {
-          if (t[i] === "2-Pointers") { i++; continue; } // skip label and its value
+          if (t[i] === "2-Pointers" || t[i] === "Sideline 2-pointers") { i++; continue; } // skip label and its value
           if (!sportWords.test(t[i])) out.push(t[i]);
         }
         return out;
       };
       expect(strip(summary)).toEqual(strip(football));
     });
-    it(`${sport}: Opposition page says "Points (incl. frees)"`, () => {
+    // Camogie's points include the sideline two-pointer (CF-2, approved design; Part 2 Rule 15.4).
+    const oppPointsLabel = sport === "camogie" ? "Points (incl. frees & sideline 2-pointers)" : "Points (incl. frees)";
+    it(`${sport}: Opposition page says "${oppPointsLabel}"`, () => {
       const { events, report } = input(stored);
       const opp = texts(makeOppositionFactsPage(events, report, HOME, AWAY, 1, 1, sport));
-      expect(opp).toContain("Points (incl. frees)");
-      expect(opp.some((x) => /2-pointer/i.test(x))).toBe(false);
+      expect(opp).toContain(oppPointsLabel);
+      expect(opp).not.toContain(sport === "camogie" ? "Points (incl. frees)" : "Points (incl. frees & sideline 2-pointers)");
+      expect(opp).not.toContain("Points (incl. frees & 2-pointers)");
+      expect(opp.some((x) => x !== oppPointsLabel && /2-pointer/i.test(x))).toBe(false);
     });
     it(`${sport}: restart labels say "Puckout"`, () => {
       const { events, report } = input(stored);

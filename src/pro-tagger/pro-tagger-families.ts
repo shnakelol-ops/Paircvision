@@ -16,6 +16,9 @@ export type ProTaggerFamilyId =
 
 export type ProTaggerTile = {
   label: string;
+  /** Sports whose rules have no such source, so the tile is not offered there
+   *  (getFamilyTiles). Capture only: events already stored keep their tag. */
+  hideForSports?: readonly ProTaggerSport[];
   altLabel?: string;
   altForSports?: readonly ProTaggerSport[];
   /**
@@ -82,11 +85,20 @@ export type ProTaggerFamily = {
   pickerAlwaysFor?: boolean;
 };
 
+// The end-line free: "65" in hurling, "45" in football and camogie (Camogie
+// Official Guide Rule 11.14 "45 Metre Free"). Display only — camogie keeps its
+// stored "65" code (see getCaptureTagLabel).
 const FORTY_FIVE_TILE: ProTaggerTile = {
   label: "45",
   altLabel: "65",
-  altForSports: ["hurling", "camogie"],
+  altForSports: ["hurling"],
 };
+
+// Camogie's sideline puck as a scoring source (Camogie Official Guide 2025
+// Part 2 Rule 11.3: a sideline puck is a placed ball; Rule 15.4: played
+// directly over the crossbar and untouched in flight it is worth two points,
+// otherwise a score from it is a point). Camogie only (finding CF-2).
+const SIDELINE_SCORE_TILE: ProTaggerTile = { label: "Sideline", hideForSports: ["gaelic", "ladies_football", "hurling"] };
 
 export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
   {
@@ -98,7 +110,8 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
       { label: "Play" },
       { label: "Free" },
       { label: "Penalty" },
-      { label: "Mark" },
+      // Camogie has no mark (Camogie Official Guide 2025; finding XS-1).
+      { label: "Mark", hideForSports: ["camogie"] },
       FORTY_FIVE_TILE,
     ],
     hasMinus: true,
@@ -112,8 +125,10 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
       { label: "Play" },
       { label: "Free" },
       { label: "Penalty" },
-      { label: "Mark" },
+      // Camogie has no mark (Camogie Official Guide 2025; finding XS-1).
+      { label: "Mark", hideForSports: ["camogie"] },
       FORTY_FIVE_TILE,
+      SIDELINE_SCORE_TILE,
     ],
     hasMinus: true,
   },
@@ -122,14 +137,20 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
     label: "2PT",
     colour: "#15803d",
     textColour: "#ffffff",
+    // Football: the 40 m arc two-pointer from play, a free, a mark or a 45.
+    // Camogie: only the direct sideline puck is worth two (Rule 15.4), so its
+    // 2PT family offers the Sideline source alone — no arc profile.
     tiles: [
-      { label: "Play" },
-      { label: "Free" },
-      { label: "Penalty" },
-      { label: "Mark" },
-      { label: "45" },
+      { label: "Play", hideForSports: ["camogie"] },
+      { label: "Free", hideForSports: ["camogie"] },
+      // A Ladies Football penalty is never a two-point score (LGFA Official
+      // Guide 2026 Rule 426; finding LF-1).
+      { label: "Penalty", hideForSports: ["ladies_football", "camogie"] },
+      { label: "Mark", hideForSports: ["camogie"] },
+      { label: "45", hideForSports: ["camogie"] },
+      SIDELINE_SCORE_TILE,
     ],
-    hideForSports: ["hurling", "camogie"],
+    hideForSports: ["hurling"],
     hasMinus: true,
   },
   {
@@ -160,8 +181,10 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
       { label: "Play" },
       { label: "Free" },
       { label: "Penalty" },
-      { label: "Mark" },
+      // Camogie has no mark (Camogie Official Guide 2025; finding XS-1).
+      { label: "Mark", hideForSports: ["camogie"] },
       FORTY_FIVE_TILE,
+      SIDELINE_SCORE_TILE,
     ],
     hasMinus: true,
   },
@@ -191,7 +214,7 @@ export const PRO_TAGGER_FAMILIES: readonly ProTaggerFamily[] = [
     id: "FORTY_FIVE",
     label: "45",
     altLabel: "65",
-    altLabelForSports: ["hurling", "camogie"],
+    altLabelForSports: ["hurling"],
     colour: "#0891b2",
     textColour: "#ffffff",
     tiles: [
@@ -286,19 +309,34 @@ const DISCIPLINE_TILE_CARD_KIND: Record<string, ProTaggerDisciplineCardKind> = {
 };
 
 /**
- * A family's tiles for the given sport. Identical to family.tiles for every
- * family except DISCIPLINE, whose tiles are filtered against
- * getDisciplineOptions(sport) — e.g. Sin Bin never renders for Camogie.
+ * A family's tiles for the given sport: family.tiles without the tiles hidden
+ * for the sport (tile.hideForSports — e.g. Mark in camogie) and, for
+ * DISCIPLINE, filtered against getDisciplineOptions(sport) — e.g. Sin Bin
+ * never renders for Camogie. Returns family.tiles itself when nothing is hidden.
  * Non-destructive: PRO_TAGGER_FAMILIES itself is never mutated, so this must
  * be called at render time by anything that iterates a family's tiles.
  */
 export function getFamilyTiles(family: ProTaggerFamily, sport: ProTaggerSport): readonly ProTaggerTile[] {
-  if (family.id !== "DISCIPLINE") return family.tiles;
+  const offered = family.tiles.some((t) => t.hideForSports?.includes(sport))
+    ? family.tiles.filter((t) => !t.hideForSports?.includes(sport))
+    : family.tiles;
+  if (family.id !== "DISCIPLINE") return offered;
   const allowed = getDisciplineOptions(sport);
-  return family.tiles.filter((tile) => {
+  return offered.filter((tile) => {
     const cardKind = DISCIPLINE_TILE_CARD_KIND[tile.label];
     return cardKind == null || allowed.includes(cardKind);
   });
+}
+
+/**
+ * The tag a tapped tile stores, from the label the coach saw. Identical to the
+ * label except camogie's end-line free: shown as "45" but stored as "65", the
+ * code every camogie match has always used for it. Historical records,
+ * imports, backups and statistics (eventSource reads "65" as the 45 source)
+ * are therefore unchanged.
+ */
+export function getCaptureTagLabel(displayLabel: string, sport: ProTaggerSport): string {
+  return sport === "camogie" && displayLabel === "45" ? "65" : displayLabel;
 }
 
 export function getTileLabel(tile: ProTaggerTile, sport: ProTaggerSport): string {

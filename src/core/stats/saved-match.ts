@@ -30,6 +30,8 @@ export type SavedMatchRestoreContext = {
   currentHalf?: 1 | 2;
   matchTimeSeconds?: number;
   firstHalfAttackingDirection?: "LEFT" | "RIGHT";
+  /** Playing-clock seconds when Half Time was pressed (absent on matches saved before it was recorded). */
+  firstHalfEndSeconds?: number;
   fullTimeResumeState?: {
     matchState: "FIRST_HALF" | "SECOND_HALF";
     currentHalf: 1 | 2;

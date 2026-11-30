@@ -47,6 +47,7 @@ describe("Scoring Map — real first half, both teams", () => {
     expect(home.sources).toEqual({
       fromPlay: { scores: 2, goals: 0, points: 2, total: 2 },
       placedBalls: { scores: 3, goals: 0, points: 4, total: 4 },
+      unattributed: { scores: 0, goals: 0, points: 0, total: 0 },
     });
     expect(Object.fromEntries(home.markers.map((m) => [m.id, [m.outcome, m.scoreSource]]))).toEqual({
       e01: ["POINT", "PLAY"], e08: ["POST", null], e10: ["POINT", "PLACED"], e14: ["TWO_POINT", "PLACED"],
@@ -63,6 +64,7 @@ describe("Scoring Map — real first half, both teams", () => {
     expect(away.sources).toEqual({
       fromPlay: { scores: 3, goals: 0, points: 4, total: 4 },
       placedBalls: { scores: 1, goals: 0, points: 1, total: 1 },
+      unattributed: { scores: 0, goals: 0, points: 0, total: 0 },
     });
     expect(away.markers.map((m) => m.id).sort()).toEqual(["e04", "e16", "e18", "e25", "e33"]);
   });
@@ -118,8 +120,9 @@ function reconcile(m: ScoringMapView, scopeSrc: ReturnType<typeof mapSourceFromS
   expect(m.scores.onePointScores + 2 * m.scores.twoPointScores).toBe(m.scores.pointsValue);
   const missSum = m.misses.wides + m.misses.short + m.misses.post + m.misses.blockedSaved + m.misses.otherOrUnknown;
   expect(missSum).toBe(m.shooting.missedShots);
-  expect(m.sources.fromPlay.scores + m.sources.placedBalls.scores).toBe(m.shooting.scoringShots);
-  expect(m.sources.fromPlay.total + m.sources.placedBalls.total).toBe(m.scores.totalValue);
+  // Every score is in exactly one source: from play, placed or unattributed (EX-1).
+  expect(m.sources.fromPlay.scores + m.sources.placedBalls.scores + m.sources.unattributed.scores).toBe(m.shooting.scoringShots);
+  expect(m.sources.fromPlay.total + m.sources.placedBalls.total + m.sources.unattributed.total).toBe(m.scores.totalValue);
   expect(m.markers).toHaveLength(m.shooting.totalShots);
 }
 

@@ -13,6 +13,7 @@
 
 import type { MatchEventKind } from "../../core/stats/stats-event-model";
 import type { ChainableEvent } from "../chains/chain-types";
+import type { PitchSport } from "../../core/pitch/pitch-config";
 
 const SCORE_KINDS = new Set<MatchEventKind>([
   "GOAL", "POINT", "TWO_POINTER", "FORTY_FIVE_TWO_POINT", "FREE_SCORED",
@@ -72,7 +73,7 @@ function joinParts(parts: string[]): string {
  * Formats a scoring breakdown for coach-facing copy.
  * Omits zero categories; always includes total point value in parentheses.
  */
-export function formatScoringBreakdown(b: ScoringBreakdown): string {
+export function formatScoringBreakdown(b: ScoringBreakdown, sport?: PitchSport): string {
   const total = scoringBreakdownTotal(b);
   if (total === 0) return "0 pts";
 
@@ -84,7 +85,11 @@ export function formatScoringBreakdown(b: ScoringBreakdown): string {
     parts.push(`${b.points} Point${b.points !== 1 ? "s" : ""}`);
   }
   if (b.twoPointers > 0) {
-    const label = b.twoPointers === 1 ? "Two-Point score" : "Two-Point scores";
+    // Camogie's only two-point score is the direct sideline puck (Part 2 Rule 15.4),
+    // named as in the camogie reports. Every other sport keeps "Two-Point score".
+    const label = sport === "camogie"
+      ? (b.twoPointers === 1 ? "Sideline 2-pointer" : "Sideline 2-pointers")
+      : (b.twoPointers === 1 ? "Two-Point score" : "Two-Point scores");
     parts.push(`${b.twoPointers} ${label}`);
   }
 
@@ -92,6 +97,6 @@ export function formatScoringBreakdown(b: ScoringBreakdown): string {
 }
 
 /** Same as formatScoringBreakdown but returns "—" when total is zero. */
-export function formatScoringBreakdownOrDash(b: ScoringBreakdown): string {
-  return scoringBreakdownTotal(b) === 0 ? "—" : formatScoringBreakdown(b);
+export function formatScoringBreakdownOrDash(b: ScoringBreakdown, sport?: PitchSport): string {
+  return scoringBreakdownTotal(b) === 0 ? "—" : formatScoringBreakdown(b, sport);
 }

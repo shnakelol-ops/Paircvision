@@ -10,6 +10,7 @@ import type {
   ProTaggerSquadPlayer,
 } from "./pro-tagger-session";
 import type { MatchTargets } from "../stats/matchTargets";
+import type { DisciplineModel } from "../stats/discipline/disciplineInterpretation";
 
 // ── Shared key (Stats Lite cross-visibility) ──────────────────────────────────
 
@@ -95,6 +96,13 @@ export type ProTaggerRestoreContext = {
   currentHalf: 1 | 2;
   matchTimeSeconds: number;
   firstHalfAttackingDirection: "left" | "right";
+  /**
+   * Playing-clock seconds when Half Time was pressed — when the first half ended (Ladies
+   * Football sin bins carry their unserved playing time into the second half, LGFA Rule 327).
+   * Optional and additive: absent on matches saved before it was recorded (then estimated —
+   * see resolveFirstHalfEnd) and ignored by older app versions.
+   */
+  firstHalfEndSeconds?: number;
 };
 
 export type ProTaggerSavedMatch = {
@@ -134,6 +142,12 @@ export type ProTaggerSavedMatch = {
   // Clock + match phase restore
   restoreContext: ProTaggerRestoreContext;
   targets?: MatchTargets;
+
+  // Ladies Football only: how this match's cards are read (stats/discipline/
+  // disciplineInterpretation.ts). Written the first time this version saves the match — never on
+  // a read-only view — and never changed afterwards, so editing or deleting a recorded card
+  // cannot switch the reading. Absent: derived from the events (deriveDisciplineModel).
+  disciplineModel?: DisciplineModel;
 
   // Set once the touchline-axis coordinate mirror repair (see
   // pro-tagger-coordinate-repair.ts) has been applied to this match's

@@ -49,17 +49,33 @@ export const PROTECTED = [
   /^src\/stats\/.*fixture[^/]*\.ts$/,
   /^src\/stats\/.*\/fixtures\//,
   /^src\/core\/stats\/.*\.test\.ts$/,
-  /^src\/pro-tagger\/(eventStatsP0Integration|pro-tagger-score|quickReviewShotsReconciliation|turnoverOurPlayer|pro-tagger-review-zones-parity|ProTaggerLiveScreen\.turnoverKickoutCounts|pro-tagger-adapter|pro-tagger-review-edit|pro-tagger-discipline|pro-tagger-families)\.test\.tsx?$/,
+  /^src\/pro-tagger\/(eventStatsP0Integration|pro-tagger-score|quickReviewShotsReconciliation|turnoverOurPlayer|pro-tagger-review-zones-parity|ProTaggerLiveScreen\.turnoverKickoutCounts|pro-tagger-adapter|pro-tagger-review-edit|pro-tagger-discipline|pro-tagger-families|c1SportCaptureRepairs)\.test\.tsx?$/,
   /^src\/pro-tagger\/dashboard\/(matchMapTestFixtures\.ts|scoringMapView\.test\.ts|turnoverMapView\.test\.ts|htFtDashboardView\.test\.ts)$/,
   /^src\/StatsModeSurface\.saved-match-persistence\.test\.ts$/,
   // Event Stats laboratory: independent reference calculators, generator, synthetic matches,
   // expected ledgers, the kickout-origin definition, and the engine comparison + its classifications.
-  /^lab\/event-stats\/scripts\/(reference|reference-kickout-phase|gen-fixtures|gen-fixture-d)\.mjs$/,
+  /^lab\/event-stats\/scripts\/(reference|reference-kickout-phase|gen-fixtures|gen-fixture-d|gen-fixture-ef)\.mjs$/,
+  /^lab\/event-stats\/scripts\/reference-kickout-phase\.d\.mts$/,
+  // Independent sport rules (Ladies Football / Camogie scoring, discipline, wording, capture probes).
+  /^lab\/event-stats\/rules\//,
   /^lab\/event-stats\/(fixtures|expected|expected-authoritative)\//,
   /^lab\/event-stats\/docs\/KICKOUT-ORIGIN-DEFINITION\.md$/,
   /^lab\/event-stats\/engine\//,
-  /^lab\/event-stats\/tools\/(reproduce|check-lab-types|verify-lab-run)\.mjs$/,
+  /^lab\/event-stats\/tools\/(reproduce|check-lab-types|verify-lab-run|planted-defects)\.mjs$/,
   /^lab\/event-stats\/tsconfig\.json$/,
+  // Browser laboratory: the comparators that turn ledgers into expected UI/PDF text, the runner and
+  // probes that compute pass/fail, the run's pass rules, the known-findings register, the coverage
+  // minimums and the expected PDF page counts.
+  /^lab\/event-stats\/scripts\/(verify-events|compare|compare-legacy|run-match|ui-driver|run-legacy-import|run-edit-probe|run-cross-sport|run-camogie-sideline-probe|run-ladies-sinbin-timing-probe|run-export-png-probe|compare-exports)\.mjs$/,
+  /^lab\/event-stats\/persistence\/(probe-p0|probe-sp|probe-final|ui-driver)\.mjs$/,
+  /^lab\/event-stats\/tools\/(run-browser-lab|run-export-audit|verify-export-audit)\.mjs$/,
+  /^lab\/event-stats\/browser\//,
+  // Guardian itself (C4R hardening): the mandatory workflows, this guard, its self-test, the
+  // TypeScript baseline checker and the protection-integrity check. The manifest and baseline files
+  // cannot hash themselves; a change to them is listed under REVIEW REQUIRED here and fails the
+  // "Guardian protection integrity" check (.github/workflows/guardian-integrity.yml).
+  /^\.github\/workflows\/(ci|browser-lab|guardian-integrity)\.yml$/,
+  /^\.github\/scripts\/[^/]+\.mjs$/,
 ];
 
 /** skip / only / todo / conditional / expected-failure markers that stop a test from really running. */

@@ -35,6 +35,7 @@ import { mapSourceFromSavedMatch, type MatchMapSource } from "./dashboard/matchM
 import type { MatchEventKind } from "../core/stats/stats-event-model";
 import { formatMatchClock } from "../core/match/match-state-store";
 import { computeScoreSide, computeScorelineSnapshot } from "./pro-tagger-score";
+import { deriveDisciplineModel } from "./pro-tagger-discipline";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -418,6 +419,9 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
   function commitEventsChange(updatedEvents: LoggedMatchEvent[]): void {
     const updated: ProTaggerSavedMatch = {
       ...match,
+      // Ladies Football: fix the match's discipline model from its cards BEFORE this edit, the
+      // first time it is written, so deleting or changing a card can never switch the reading.
+      ...(match.sport === "ladies_football" && !match.disciplineModel ? { disciplineModel: deriveDisciplineModel(match.events) } : {}),
       events:            updatedEvents,
       eventCount:        updatedEvents.length,
       scorelineSnapshot: computeScorelineSnapshot(updatedEvents, match.homeTeamName, match.awayTeamName),
@@ -544,6 +548,7 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
       homeScore,
       awayScore,
       events:       toEventStatsReportEvents(match.events),
+      sport:        match.sport,
     })
       .then((result) => {
         setPack(result);

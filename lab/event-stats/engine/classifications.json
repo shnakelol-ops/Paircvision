@@ -1,5 +1,5 @@
 {
- "_about": "Classification of laboratory mismatches. 'checks': engine-path mismatches, keyed <ledger>|<scope>|<team>|<statistic>. 'historicalValidation': differences recorded in expected-authoritative/VALIDATION.json, keyed '<ledger>: <restart> → <score>'. Categories: confirmed-application-defect, reference-or-fixture-defect, approved-definition-change, harness-drift, unresolved. An entry never changes an expected value; it records why a difference exists, with evidence. Every entry requires human review.",
+ "_about": "Classification of laboratory mismatches. 'checks': engine-path mismatches, keyed <ledger>|<scope>|<team>|<statistic> (or the exact key of an option, Review, capture or discipline check); each entry explains a failure only at its exact key AND its exact expected (independent) and actual (engine) values — no patterns — and an entry that explains nothing fails as stale. 'historicalValidation': differences recorded in expected-authoritative/VALIDATION.json, keyed '<ledger>: <restart> → <score>'. Categories: confirmed-application-defect, reference-or-fixture-defect, approved-definition-change, harness-drift, unresolved. An entry never changes an expected value; it records why a difference exists, with evidence. Every entry requires human review.",
  "checks": {},
  "historicalValidation": {
   "ledger-A: A-118 → A-X02": {
@@ -19,6 +19,12 @@
    "status": "resolved — expected value upheld",
    "evidence": "C-135: Lab C Home wins Lab C Away's puckout, clean (2H 1198 s). C-X01: Lab C Home penalty goal at 1222 s, nothing recorded in between (next event C-136, a Lab C Home wide whose truth origin is RESTART C-135). C-X01 is a scripted event with truth origin OTHER, as for A-X02.",
    "resolution": "Same cause and resolution as ledger-A: A-118 → A-X02. The current production engine agrees with the ledger. VALIDATION.json is left unchanged as historical record."
+  },
+  "ledger-E: E-078 → E-079": {
+   "category": "reference-or-fixture-defect",
+   "status": "resolved — expected value upheld",
+   "evidence": "E-079 was captured as a wide in the possession of Lab E Home's kickout E-078 (lost) and a Review edit made it a point. VALIDATION.json compares the post-edit ledger with pre-edit simulator truth (no score existed there before the edit) — the same pattern as ledger-B: B-025 → B-026.",
+   "resolution": "The credit follows the written kickout-origin definition. VALIDATION.json is left unchanged."
   }
  }
 }

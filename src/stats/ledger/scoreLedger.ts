@@ -132,14 +132,14 @@ export function isPlacedScore(e: ChainableEvent): boolean {
   if (e.kind === "FREE_SCORED" || e.kind === "FORTY_FIVE_TWO_POINT") return true;
   if (!SCORE_KINDS.has(e.kind)) return false;
   const src = eventSource(e);
-  return src === "FREE" || src === "45" || src === "PENALTY" || src === "MARK";
+  return src === "FREE" || src === "45" || src === "PENALTY" || src === "MARK" || src === "SIDELINE";
 }
 
 export function isPlacedMiss(e: ChainableEvent): boolean {
   if (isFreeMiss(e)) return true;
   if (e.kind !== "WIDE") return false;
   const src = eventSource(e);
-  return src === "45" || src === "PENALTY" || src === "MARK";
+  return src === "45" || src === "PENALTY" || src === "MARK" || src === "SIDELINE";
 }
 
 // ─── Row labels ───────────────────────────────────────────────────────────────
@@ -326,6 +326,15 @@ export type DirectScoringBreakdown = {
   oppScore: ScoreLine;
   margin: number;
 };
+
+/**
+ * A score's direct source: PLACED (placed ball), UNATTRIBUTED (no recorded source, e.g. a shot
+ * changed to a score in Review Edit, or legacy data) or FROM_PLAY. The one definition shared by the
+ * Full Review direct breakdown and the Match Analysis Scoring Map.
+ */
+export function classifyDirectScoreSource(e: ChainableEvent): DirectLedgerRowId {
+  return classifyDirect(e);
+}
 
 function classifyDirect(e: ChainableEvent): DirectLedgerRowId {
   if (isPlacedScore(e)) return "PLACED";

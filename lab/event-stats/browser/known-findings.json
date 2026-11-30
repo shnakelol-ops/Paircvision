@@ -1,0 +1,100 @@
+{
+  "about": "Every browser-lab result that is not PASS must match an entry here, or the run fails as UNCLASSIFIED. Kinds: 'app-finding' = a genuine application defect, which still fails the run unless the product owner records ownerAccepted: true (with name and date in ownerAcceptance); 'live-not-supported' = a fixture scenario the live UI does not offer by design, so the browser path cannot reproduce it (covered by the engine path instead). Where a result lists occurrences (overlapping text pairs, wording hits), every occurrence must match an entry's 'occurrences' pattern, and every pattern must still occur in the run: an entry or pattern that matches nothing fails the run as STALE, so a fixed defect (or a partly fixed one) must be removed from this register. Expected values are never edited to match the app. Protected by the test-integrity guard.",
+  "findings": [
+    {
+      "id": "BL-L1",
+      "kind": "live-not-supported",
+      "title": "Match D: a player of the team that LOST a restart (D-005 home #1, D-029 away #1)",
+      "where": "Live player picker: on a lost restart it offers only the winning team's squad (observed: 'player picker does not offer D Home 1 (#1); offered: D Away 1').",
+      "evidence": "Match D represents legacy events corrected in Review (PROVENANCE.md). The browser run tags these two events with no player (UNSUPPORTED_PLAYER=unknown) and records it; the engine path verifies the expected 'restarts lost' for both players.",
+      "select": [
+        {
+          "source": "verify",
+          "matches": [
+            "D"
+          ],
+          "ids": [
+            "D-005",
+            "D-029"
+          ],
+          "field": "player"
+        },
+        {
+          "source": "compare",
+          "matches": [
+            "D"
+          ],
+          "surface": "^Capture$",
+          "page": "^store@FT$",
+          "scope": "^FULL$",
+          "stat": "^player number recorded as tapped \\(incl\\. Unknown\\)$",
+          "team": "^$",
+          "status": "^FAIL$",
+          "expected": "^0$",
+          "actual": "^2$",
+          "note": "^count of mismatches$"
+        },
+        {
+          "source": "compare",
+          "matches": [
+            "D"
+          ],
+          "surface": "^Full Review PDF \\(live\\)$",
+          "page": "^Player Breakdown$",
+          "scope": "^FULL$",
+          "stat": "^Score\\|Shots\\|Wides\\|TO W\\|TO L\\|Net\\|KO W\\|KO L\\|Frees W\\|Frees C\\|Actions$",
+          "team": "^FOR #1$",
+          "status": "^FAIL$",
+          "expected": "^0-00 \\(0\\) \\| 0 \\| 0 \\| 0 \\| 0 \\| \\+0 \\| 0 \\| 1 \\| 0 \\| 0 \\| 1$",
+          "actual": "^— \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| —$",
+          "note": "^$"
+        },
+        {
+          "source": "compare",
+          "matches": [
+            "D"
+          ],
+          "surface": "^Full Review PDF \\(live\\)$",
+          "page": "^Player Breakdown$",
+          "scope": "^FULL$",
+          "stat": "^Score\\|Shots\\|Wides\\|TO W\\|TO L\\|Net\\|KO W\\|KO L\\|Frees W\\|Frees C\\|Actions$",
+          "team": "^OPP #1$",
+          "status": "^FAIL$",
+          "expected": "^0-00 \\(0\\) \\| 0 \\| 0 \\| 0 \\| 0 \\| \\+0 \\| 0 \\| 1 \\| 0 \\| 0 \\| 1$",
+          "actual": "^— \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| —$",
+          "note": "^$"
+        },
+        {
+          "source": "compare",
+          "matches": [
+            "D"
+          ],
+          "surface": "^Full Review PDF \\(reopened after review edits\\)$",
+          "page": "^Player Breakdown$",
+          "scope": "^FULL$",
+          "stat": "^Score\\|Shots\\|Wides\\|TO W\\|TO L\\|Net\\|KO W\\|KO L\\|Frees W\\|Frees C\\|Actions$",
+          "team": "^FOR #1$",
+          "status": "^FAIL$",
+          "expected": "^0-00 \\(0\\) \\| 0 \\| 0 \\| 0 \\| 0 \\| \\+0 \\| 0 \\| 1 \\| 0 \\| 0 \\| 1$",
+          "actual": "^— \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| —$",
+          "note": "^$"
+        },
+        {
+          "source": "compare",
+          "matches": [
+            "D"
+          ],
+          "surface": "^Full Review PDF \\(reopened after review edits\\)$",
+          "page": "^Player Breakdown$",
+          "scope": "^FULL$",
+          "stat": "^Score\\|Shots\\|Wides\\|TO W\\|TO L\\|Net\\|KO W\\|KO L\\|Frees W\\|Frees C\\|Actions$",
+          "team": "^OPP #1$",
+          "status": "^FAIL$",
+          "expected": "^0-00 \\(0\\) \\| 0 \\| 0 \\| 0 \\| 0 \\| \\+0 \\| 0 \\| 1 \\| 0 \\| 0 \\| 1$",
+          "actual": "^— \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| — \\| —$",
+          "note": "^$"
+        }
+      ]
+    }
+  ]
+}

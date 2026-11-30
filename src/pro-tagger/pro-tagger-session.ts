@@ -1,5 +1,6 @@
 import type { MatchTargets } from "../stats/matchTargets";
 import type { JerseyKit } from "./jersey-kit";
+import type { DisciplineModel } from "../stats/discipline/disciplineInterpretation";
 
 export type ProTaggerSport = "gaelic" | "ladies_football" | "hurling" | "camogie";
 
@@ -53,6 +54,8 @@ export interface ProTaggerSession {
   homeSquad: ProTaggerSquad;
   awaySquad: ProTaggerSquad;
   targets?: MatchTargets;
+  /** Ladies Football: the match's discipline model (resolved when a saved match is reopened). */
+  disciplineModel?: DisciplineModel;
 }
 
 export function newSessionId(): string {

@@ -36,8 +36,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Pull requests: a newer push cancels the older run. Pushes to main and manual runs each get their
+  # own group, so no run on main is ever cancelled or replaced (a shared group keeps only one pending
+  # run and cancels older pending ones).
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.ref) || format('ci-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NODE_VERSION: "22"
@@ -63,7 +66,12 @@ jobs:
       - run: npx vitest run --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/vitest-report.json"
       - name: Self-test the test-integrity guard
         if: always()
-        run: node --test .github/scripts/test-guard.test.mjs
+        run: node --test .github/scripts/test-guard.test.mjs .github/scripts/guardian-integrity.test.mjs
+      # The mandatory workflows still hold Guardian's checks exactly as approved (browser laboratory,
+      # Export Consistency Audit, its result verification); nothing makes them optional.
+      - name: Guardian workflow structure
+        if: always()
+        run: node .github/scripts/guardian-integrity.mjs structure --summary "$GITHUB_STEP_SUMMARY"
       - name: Base branch copies of the test baselines (pull requests only)
         if: always() && github.event_name == 'pull_request'
         run: |

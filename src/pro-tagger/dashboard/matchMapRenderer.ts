@@ -838,20 +838,35 @@ export function drawScoringMap(ctx: CanvasRenderingContext2D, view: ScoringMapVi
   panelAt(ctx, MARGIN, sy, MAP_WIDTH - MARGIN * 2, 122);
   text(ctx, "SCORES BY SOURCE", MARGIN + 26, sy + 36, { weight: 800, size: 22, color: SECTION });
   fittedLine(ctx, "count · goals-points (total)", MAP_WIDTH - MARGIN - 26, sy + 36, 420, { weight: 500, maxSize: 20, minSize: 16, color: FAINT, align: "right" });
-  const half = (MAP_WIDTH - MARGIN * 2) / 2;
-  const source = (label: string, s: ScoringMapView["sources"]["fromPlay"], x: number) => {
-    fittedLine(ctx, label, x + 26, sy + 90, 200, { weight: 700, maxSize: 26, minSize: 18, color: "#cbd5e1", align: "left" });
-    const value = `${plural(s.scores, "score")} · ${s.goals}-${String(s.points).padStart(2, "0")} (${s.total})`;
-    fittedLine(ctx, value, x + half - 26, sy + 92, half - 250, { weight: 800, maxSize: 32, minSize: 20, color: TEXT, align: "right" });
+  const sourceValue = (s: ScoringMapView["sources"]["fromPlay"]) => `${plural(s.scores, "score")} · ${s.goals}-${String(s.points).padStart(2, "0")} (${s.total})`;
+  const divider = (x: number) => {
+    ctx.strokeStyle = "rgba(255,255,255,0.10)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, sy + 56);
+    ctx.lineTo(x, sy + 108);
+    ctx.stroke();
   };
-  source("From play", view.sources.fromPlay, MARGIN);
-  source("Placed balls", view.sources.placedBalls, MARGIN + half);
-  ctx.strokeStyle = "rgba(255,255,255,0.10)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(MARGIN + half, sy + 56);
-  ctx.lineTo(MARGIN + half, sy + 108);
-  ctx.stroke();
+  if (view.sources.unattributed.scores > 0) {
+    // Scores with no recorded source get their own column, as in the Full Review (finding EX-1);
+    // label above value so three columns fit the same panel.
+    const third = (MAP_WIDTH - MARGIN * 2) / 3;
+    ([["From play", view.sources.fromPlay], ["Placed balls", view.sources.placedBalls], ["Unattributed", view.sources.unattributed]] as const).forEach(([label, s], i) => {
+      const x = MARGIN + i * third;
+      fittedLine(ctx, label, x + 26, sy + 72, third - 52, { weight: 700, maxSize: 22, minSize: 16, color: "#cbd5e1", align: "left" });
+      fittedLine(ctx, sourceValue(s), x + 26, sy + 106, third - 52, { weight: 800, maxSize: 28, minSize: 18, color: TEXT, align: "left" });
+      if (i > 0) divider(x);
+    });
+  } else {
+    const half = (MAP_WIDTH - MARGIN * 2) / 2;
+    const source = (label: string, s: ScoringMapView["sources"]["fromPlay"], x: number) => {
+      fittedLine(ctx, label, x + 26, sy + 90, 200, { weight: 700, maxSize: 26, minSize: 18, color: "#cbd5e1", align: "left" });
+      fittedLine(ctx, sourceValue(s), x + half - 26, sy + 92, half - 250, { weight: 800, maxSize: 32, minSize: 20, color: TEXT, align: "right" });
+    };
+    source("From play", view.sources.fromPlay, MARGIN);
+    source("Placed balls", view.sources.placedBalls, MARGIN + half);
+    divider(MARGIN + half);
+  }
 
   drawMapFooter(ctx, "Scoring Map");
 }

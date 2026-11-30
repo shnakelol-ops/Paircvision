@@ -1,0 +1,16 @@
+{
+ "about": "Export Consistency Audit register (tools/run-export-audit.mjs, Guardian V1 C4). Each selector explains one failed export check at its exact match, source, PNG, check, expected (independent ledger) and actual (what the app drew) values — no patterns. A selector that matches nothing makes the audit STALE (remove it once fixed); any other failure is UNCLASSIFIED. Expected values are never edited to match the app. Owner decision pending on both findings; neither is repaired.",
+ "findings": [],
+ "repaired": [
+  {
+   "id": "EX-1",
+   "repairedIn": "C4R (7c535ce)",
+   "note": "Scoring Map scores by source use the Full Review classifier; Unattributed shown when non-zero."
+  },
+  {
+   "id": "EX-2",
+   "repairedIn": "C4R (88f6532)",
+   "note": "Share Summary PNG reads the verified report definitions (both teams), the C3 discipline reading and sport wording."
+  }
+ ]
+}
