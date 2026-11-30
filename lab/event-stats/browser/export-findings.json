@@ -1,0 +1,460 @@
+{
+ "about": "Export Consistency Audit register (tools/run-export-audit.mjs, Guardian V1 C4). Each selector explains one failed export check at its exact match, source, PNG, check, expected (independent ledger) and actual (what the app drew) values — no patterns. A selector that matches nothing makes the audit STALE (remove it once fixed); any other failure is UNCLASSIFIED. Expected values are never edited to match the app. Owner decision pending on both findings; neither is repaired.",
+ "findings": [
+  {
+   "id": "EX-1",
+   "kind": "app-finding",
+   "status": "open — documented in C4, not repaired (owner decision)",
+   "title": "Scoring Map counts scores with no recorded source as \"From play\"",
+   "where": "Match Analysis → Scoring Map, SCORES BY SOURCE (src/pro-tagger/dashboard/scoringMapView.ts: every non-placed score is PLAY). The Full Review PDF Score Origins keeps these as Unattributed, and the independent reference does too, so the two exports disagree.",
+   "evidence": "Golden Match B (Lab B Away, HT and FT) and D (Lab D Home, FT): a shot review-edited into a score carries no source; the map adds it to From play (B away FT: 15 scores · 1-16 (19) shown, 14 · 1-15 (18) expected + 1 unattributed). Live HT maps (before the review edits) pass.",
+   "select": [
+    {
+     "match": "B",
+     "source": "saved",
+     "png": "scoring-HT-away",
+     "check": "scores by source",
+     "expected": [
+      "8 scores · 0-08 (8)",
+      "2 scores · 0-03 (3)"
+     ],
+     "actual": [
+      "9 scores · 0-09 (9)",
+      "2 scores · 0-03 (3)"
+     ]
+    },
+    {
+     "match": "B",
+     "source": "saved",
+     "png": "scoring-FT-away",
+     "check": "scores by source",
+     "expected": [
+      "14 scores · 1-15 (18)",
+      "5 scores · 0-06 (6)"
+     ],
+     "actual": [
+      "15 scores · 1-16 (19)",
+      "5 scores · 0-06 (6)"
+     ]
+    },
+    {
+     "match": "D",
+     "source": "saved",
+     "png": "scoring-FT-home",
+     "check": "scores by source",
+     "expected": [
+      "1 score · 0-01 (1)",
+      "0 scores · 0-00 (0)"
+     ],
+     "actual": [
+      "2 scores · 0-02 (2)",
+      "0 scores · 0-00 (0)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EX-2",
+   "kind": "app-finding",
+   "status": "open — documented in C4, not repaired (owner decision)",
+   "title": "Live Share Summary PNG: outdated method rows, away-team method counts always 0, no discipline row, football wording in every sport",
+   "where": "Live screen ⋯ Options → Share Summary PNG (src/stats/statsShareCard.ts, buildShareCardBreakdown in src/stats/reporting/teamStatsViews.ts).",
+   "evidence": "All six Golden Matches at half-time. The away team’s turnover-method and restart-foul rows read 0 where the ledger has counts; turnover method rows read tags the current capture no longer writes (SLACK_KICK_PASS, INTERCEPT…); the Discipline row is never drawn though cards were given (its counts are never incremented); hurling and camogie show Kickouts / Kicked Dead (and hurling 2PT and the 45 label). The Clean / Break row does not match restarts won clean / from a break under the natural reading; the row has no documented definition, so its intended meaning is an owner decision. Shots, scores, goals, points, wides, conversion, misses, restarts won / lost / share, turnovers won / lost, frees and placed balls all agree with the ledger.",
+   "select": [
+    {
+     "match": "A",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "restarts won clean / from a break",
+     "expected": [
+      "6/5",
+      "5/6"
+     ],
+     "actual": [
+      "5/7",
+      "6/4"
+     ]
+    },
+    {
+     "match": "A",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "restarts won / lost from a foul",
+     "expected": [
+      "0/1",
+      "1/0"
+     ],
+     "actual": [
+      "0/1",
+      "0/0"
+     ]
+    },
+    {
+     "match": "A",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers won by interception",
+     "expected": [
+      "0",
+      "1"
+     ],
+     "actual": [
+      "0",
+      "0"
+     ]
+    },
+    {
+     "match": "A",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers lost by kick-pass / hand-pass error",
+     "expected": [
+      "2/1",
+      "0/1"
+     ],
+     "actual": [
+      "2/1",
+      "0/0"
+     ]
+    },
+    {
+     "match": "A",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "discipline shown when cards were given",
+     "expected": true,
+     "actual": false
+    },
+    {
+     "match": "B",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "restarts won clean / from a break",
+     "expected": [
+      "12/12",
+      "3/9"
+     ],
+     "actual": [
+      "9/10",
+      "6/11"
+     ]
+    },
+    {
+     "match": "B",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "restarts won / lost from a foul",
+     "expected": [
+      "1/1",
+      "1/1"
+     ],
+     "actual": [
+      "1/1",
+      "0/0"
+     ]
+    },
+    {
+     "match": "B",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers won by tackle",
+     "expected": [
+      "5",
+      "7"
+     ],
+     "actual": [
+      "5",
+      "0"
+     ]
+    },
+    {
+     "match": "B",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers won by interception",
+     "expected": [
+      "8",
+      "4"
+     ],
+     "actual": [
+      "8",
+      "0"
+     ]
+    },
+    {
+     "match": "B",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers lost by kick-pass / hand-pass error",
+     "expected": [
+      "7/13",
+      "7/4"
+     ],
+     "actual": [
+      "7/13",
+      "0/0"
+     ]
+    },
+    {
+     "match": "B",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "discipline shown when cards were given",
+     "expected": true,
+     "actual": false
+    },
+    {
+     "match": "C",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "restarts won clean / from a break",
+     "expected": [
+      "6/9",
+      "8/5"
+     ],
+     "actual": [
+      "7/6",
+      "7/8"
+     ]
+    },
+    {
+     "match": "C",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "restarts won / lost from a foul",
+     "expected": [
+      "2/1",
+      "1/2"
+     ],
+     "actual": [
+      "0/1",
+      "0/2"
+     ]
+    },
+    {
+     "match": "C",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers won by interception",
+     "expected": [
+      "0",
+      "1"
+     ],
+     "actual": [
+      "0",
+      "0"
+     ]
+    },
+    {
+     "match": "C",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers lost by kick-pass / hand-pass error",
+     "expected": [
+      "2/0",
+      "1/1"
+     ],
+     "actual": [
+      "2/0",
+      "0/0"
+     ]
+    },
+    {
+     "match": "C",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "discipline shown when cards were given",
+     "expected": true,
+     "actual": false
+    },
+    {
+     "match": "C",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "terminology: sport wording",
+     "expected": [],
+     "actual": [
+      "Kickouts",
+      "Kicked Dead",
+      "2PT (hurling has no two-point score)",
+      "Short/Post/45/Blk (hurling's end-line free is a 65)"
+     ]
+    },
+    {
+     "match": "D",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "restarts won clean / from a break",
+     "expected": [
+      "5/1",
+      "3/1"
+     ],
+     "actual": [
+      "6/2",
+      "2/0"
+     ]
+    },
+    {
+     "match": "D",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers won by tackle",
+     "expected": [
+      "0",
+      "1"
+     ],
+     "actual": [
+      "0",
+      "0"
+     ]
+    },
+    {
+     "match": "D",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers won by interception",
+     "expected": [
+      "1",
+      "1"
+     ],
+     "actual": [
+      "1",
+      "0"
+     ]
+    },
+    {
+     "match": "D",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers lost by kick-pass / hand-pass error",
+     "expected": [
+      "0/0",
+      "0/1"
+     ],
+     "actual": [
+      "0/0",
+      "0/0"
+     ]
+    },
+    {
+     "match": "D",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "discipline shown when cards were given",
+     "expected": true,
+     "actual": false
+    },
+    {
+     "match": "D",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "terminology: sport wording",
+     "expected": [],
+     "actual": [
+      "Kickouts",
+      "Kicked Dead",
+      "2PT (hurling has no two-point score)",
+      "Short/Post/45/Blk (hurling's end-line free is a 65)"
+     ]
+    },
+    {
+     "match": "E",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "restarts won clean / from a break",
+     "expected": [
+      "5/7",
+      "3/6"
+     ],
+     "actual": [
+      "7/4",
+      "1/9"
+     ]
+    },
+    {
+     "match": "E",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers won by tackle",
+     "expected": [
+      "1",
+      "2"
+     ],
+     "actual": [
+      "1",
+      "0"
+     ]
+    },
+    {
+     "match": "E",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "discipline shown when cards were given",
+     "expected": true,
+     "actual": false
+    },
+    {
+     "match": "F",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "restarts won clean / from a break",
+     "expected": [
+      "5/3",
+      "8/7"
+     ],
+     "actual": [
+      "8/6",
+      "5/4"
+     ]
+    },
+    {
+     "match": "F",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "restarts won / lost from a foul",
+     "expected": [
+      "2/1",
+      "1/2"
+     ],
+     "actual": [
+      "2/1",
+      "0/0"
+     ]
+    },
+    {
+     "match": "F",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "turnovers won by tackle",
+     "expected": [
+      "3",
+      "2"
+     ],
+     "actual": [
+      "3",
+      "0"
+     ]
+    },
+    {
+     "match": "F",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "discipline shown when cards were given",
+     "expected": true,
+     "actual": false
+    },
+    {
+     "match": "F",
+     "source": "live",
+     "png": "summary-HT",
+     "check": "terminology: sport wording",
+     "expected": [],
+     "actual": [
+      "Kickouts",
+      "Kicked Dead"
+     ]
+    }
+   ]
+  }
+ ]
+}

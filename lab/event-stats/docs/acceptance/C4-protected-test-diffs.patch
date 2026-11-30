@@ -1,0 +1,162 @@
+diff --git a/src/pro-tagger/pro-tagger-discipline.test.ts b/src/pro-tagger/pro-tagger-discipline.test.ts
+index 6add14e..bbc685d 100644
+--- a/src/pro-tagger/pro-tagger-discipline.test.ts
++++ b/src/pro-tagger/pro-tagger-discipline.test.ts
+@@ -32,8 +32,9 @@ describe("getDisciplineOptions — sport mode decides which sanctions exist", ()
+     expect(getDisciplineOptions("gaelic")).toEqual(["YELLOW_CARD", "SIN_BIN", "RED_CARD"]);
+   });
+ 
+-  it("Ladies Football returns the same set as Football", () => {
+-    expect(getDisciplineOptions("ladies_football")).toEqual(["YELLOW_CARD", "SIN_BIN", "RED_CARD"]);
++  it("Ladies Football returns Yellow and Red — a first Yellow is the sin bin (LGFA Rule 327, LF-2)", () => {
++    expect(getDisciplineOptions("ladies_football")).toEqual(["YELLOW_CARD", "RED_CARD"]);
++    expect(getDisciplineOptions("gaelic")).toEqual(["YELLOW_CARD", "SIN_BIN", "RED_CARD"]);
+   });
+ 
+   it("Hurling returns the configured set — Yellow and Red only (no confirmed Sin Bin ruleset yet)", () => {
+diff --git a/src/pro-tagger/pro-tagger-families.test.ts b/src/pro-tagger/pro-tagger-families.test.ts
+index d7e3fd8..456ba41 100644
+--- a/src/pro-tagger/pro-tagger-families.test.ts
++++ b/src/pro-tagger/pro-tagger-families.test.ts
+@@ -31,9 +31,10 @@ describe("Discipline tiles are sport-aware", () => {
+     expect(labels).toEqual(["Yellow", "Sin Bin", "Red"]);
+   });
+ 
+-  it("Ladies Football exposes the same set as Football", () => {
++  it("Ladies Football exposes Yellow and Red — no separate Sin Bin card (LGFA Rule 327, LF-2)", () => {
+     const labels = getFamilyTiles(disciplineFamily(), "ladies_football").map((t) => t.label);
+-    expect(labels).toEqual(["Yellow", "Sin Bin", "Red"]);
++    expect(labels).toEqual(["Yellow", "Red"]);
++    expect(getFamilyTiles(disciplineFamily(), "gaelic").map((t) => t.label)).toEqual(["Yellow", "Sin Bin", "Red"]);
+   });
+ 
+   it("Hurling does not expose Sin Bin (no confirmed ruleset yet)", () => {
+@@ -63,11 +64,13 @@ describe("getFamilyTiles is a no-op for every other family", () => {
+ });
+ 
+ describe("unrelated 45/65 mode labels remain unchanged", () => {
+-  it("the FORTY_FIVE family still displays 45 for football and 65 for hurling/camogie", () => {
++  it("the FORTY_FIVE family displays 45 for football and camogie, 65 for hurling", () => {
+     const family = PRO_TAGGER_FAMILIES.find((f) => f.id === "FORTY_FIVE")!;
+     expect(getFamilyLabel(family, "gaelic")).toBe("45");
++    expect(getFamilyLabel(family, "ladies_football")).toBe("45");
+     expect(getFamilyLabel(family, "hurling")).toBe("65");
+-    expect(getFamilyLabel(family, "camogie")).toBe("65");
++    // Camogie Official Guide Rule 11.14 "45 Metre Free" (finding CF-1).
++    expect(getFamilyLabel(family, "camogie")).toBe("45");
+     expect(getFamilyTiles(family, "gaelic")).toBe(family.tiles);
+     expect(getFamilyTiles(family, "hurling")).toBe(family.tiles);
+   });
+diff --git a/src/stats/reporting/r1StatisticalAccuracy.test.ts b/src/stats/reporting/r1StatisticalAccuracy.test.ts
+index ac08ccb..1f31e91 100644
+--- a/src/stats/reporting/r1StatisticalAccuracy.test.ts
++++ b/src/stats/reporting/r1StatisticalAccuracy.test.ts
+@@ -163,7 +163,8 @@ describe("F-10 — 45 / 65 row counts Event Stats' 45 / 65 records", () => {
+     expect(buildTeamSummaryBlock(report, "FOR").shot45).toBe(1);
+   });
+ 
+-  for (const [sport, label] of [["gaelic", "45"], ["hurling", "65"], ["camogie", "65"]] as Array<[PitchSport, string]>) {
++  // Camogie's end-line free is a 45 (Camogie Official Guide Rule 11.14; finding CF-1).
++  for (const [sport, label] of [["gaelic", "45"], ["hurling", "65"], ["camogie", "45"]] as Array<[PitchSport, string]>) {
+     it(`labels the row and the efficiency source "${label}" in ${sport}`, () => {
+       const { events, report } = input(stored);
+       const summary = texts(makeSummaryPage(events, report, HOME, AWAY, undefined, 1, sport));
+@@ -355,7 +356,7 @@ describe("Hurling and camogie reports use puckout wording and hide football's 2-
+   }
+ 
+   for (const sport of ["hurling", "camogie"] as PitchSport[]) {
+-    it(`${sport}: Shot Efficiency has no 2-Point Profile, and every other figure is unchanged`, () => {
++    it(`${sport}: Shot Efficiency has no 2-Point Profile${sport === "camogie" ? ", adds the Sideline source row" : ""}, and every other figure is unchanged`, () => {
+       const { events, report } = input(stored);
+       const eff = texts(makeShotEfficiencyPage(events, report, HOME, AWAY, 1, 1, sport));
+       for (const label of [...TWO_POINT_BLOCK, "TWO_POINTER Scores"]) expect(upper(eff)).not.toContain(label.toUpperCase());
+@@ -366,15 +367,33 @@ describe("Hurling and camogie reports use puckout wording and hide football's 2-
+       const football = texts(makeShotEfficiencyPage(events, report, HOME, AWAY, 1, 1, "gaelic"));
+       const footballFigures = figures(football);
+       const blockValues = 8; // 4 rows × 2 teams
+-      expect(figures(eff)).toHaveLength(footballFigures.length - blockValues);
+-      expect([...figures(eff)].sort()).toEqual(removeN([...footballFigures].sort(), "0", blockValues));
++      // Camogie (CF-2, approved design): one Sideline source row per team — the sideline puck is a
++      // scoring source (Part 2 Rules 11.3, 15.4). With no sideline attempt here, each row reads
++      // exactly like another source row with no attempts (the Penalty row).
++      const rowAfter = (label: string, nth: number) => { const at = eff.reduce<number[]>((a, x, i) => (x === label ? [...a, i] : a), [])[nth]; return eff.slice(at + 1, at + 5); };
++      const extra = sport === "camogie" ? [...rowAfter("Sideline", 0), ...rowAfter("Sideline", 1)] : [];
++      if (sport === "camogie") {
++        expect(eff.filter((x) => x === "Sideline")).toHaveLength(2);
++        expect(rowAfter("Sideline", 0)).toEqual(rowAfter("Penalty", 0));
++        expect(rowAfter("Sideline", 1)).toEqual(rowAfter("Penalty", 1));
++      } else {
++        expect(eff).not.toContain("Sideline");
++      }
++      expect(figures(eff)).toHaveLength(footballFigures.length - blockValues + figures(extra).length);
++      expect([...figures(eff)].sort()).toEqual([...removeN([...footballFigures].sort(), "0", blockValues), ...figures(extra)].sort());
+     });
+-    it(`${sport}: Match Summary has no 2-Pointers row and every other row and figure is unchanged`, () => {
++    it(`${sport}: Match Summary has no 2-Pointers row${sport === "camogie" ? ", has the Sideline 2-pointers row" : ""} and every other row and figure is unchanged`, () => {
+       const { events, report } = input(stored);
+       const summary = texts(makeSummaryPage(events, report, HOME, AWAY, undefined, 1, sport));
+       const football = texts(makeSummaryPage(events, report, HOME, AWAY, undefined, 1, "gaelic"));
+       expect(summary).not.toContain("2-Pointers");
+-      expect(summary.some((x) => /2-point|two-point|2PT/i.test(x))).toBe(false);
++      // Camogie (CF-2, approved design): a "Sideline 2-pointers" row per team block, shown at zero too
++      // (Part 2 Rule 15.4). No other two-point wording, and no row for hurling.
++      const SIDELINE_ROW = "Sideline 2-pointers";
++      const sidelineAt = summary.reduce<number[]>((a, x, i) => (x === SIDELINE_ROW ? [...a, i] : a), []);
++      expect(sidelineAt).toHaveLength(sport === "camogie" ? 2 : 0);
++      for (const i of sidelineAt) expect(summary[i + 1]).toBe("0");
++      expect(summary.some((x) => x !== SIDELINE_ROW && /2-point|two-point|2PT/i.test(x))).toBe(false);
+       // The dead-restart row is sport-worded (BL-F3): "Puckout Dead" here, football keeps "Kicked Dead".
+       expect(summary).toContain("Puckout Dead");
+       expect(summary).not.toContain("Kicked Dead");
+@@ -384,18 +403,22 @@ describe("Hurling and camogie reports use puckout wording and hide football's 2-
+       const strip = (t: readonly string[]) => {
+         const out: string[] = [];
+         for (let i = 0; i < t.length; i++) {
+-          if (t[i] === "2-Pointers") { i++; continue; } // skip label and its value
++          if (t[i] === "2-Pointers" || t[i] === "Sideline 2-pointers") { i++; continue; } // skip label and its value
+           if (!sportWords.test(t[i])) out.push(t[i]);
+         }
+         return out;
+       };
+       expect(strip(summary)).toEqual(strip(football));
+     });
+-    it(`${sport}: Opposition page says "Points (incl. frees)"`, () => {
++    // Camogie's points include the sideline two-pointer (CF-2, approved design; Part 2 Rule 15.4).
++    const oppPointsLabel = sport === "camogie" ? "Points (incl. frees & sideline 2-pointers)" : "Points (incl. frees)";
++    it(`${sport}: Opposition page says "${oppPointsLabel}"`, () => {
+       const { events, report } = input(stored);
+       const opp = texts(makeOppositionFactsPage(events, report, HOME, AWAY, 1, 1, sport));
+-      expect(opp).toContain("Points (incl. frees)");
+-      expect(opp.some((x) => /2-pointer/i.test(x))).toBe(false);
++      expect(opp).toContain(oppPointsLabel);
++      expect(opp).not.toContain(sport === "camogie" ? "Points (incl. frees)" : "Points (incl. frees & sideline 2-pointers)");
++      expect(opp).not.toContain("Points (incl. frees & 2-pointers)");
++      expect(opp.some((x) => x !== oppPointsLabel && /2-pointer/i.test(x))).toBe(false);
+     });
+     it(`${sport}: restart labels say "Puckout"`, () => {
+       const { events, report } = input(stored);
+diff --git a/src/stats/reporting/sportPresentationRepairs.test.ts b/src/stats/reporting/sportPresentationRepairs.test.ts
+index 044c3b7..62d2431 100644
+--- a/src/stats/reporting/sportPresentationRepairs.test.ts
++++ b/src/stats/reporting/sportPresentationRepairs.test.ts
+@@ -3,7 +3,7 @@
+ // jsdom has no canvas — and is guarded by the Event Stats browser laboratory's overlap check.)
+ import { describe, expect, it } from "vitest";
+ import { freeAnalysisTitle, restartDeadLabel, sportHasSinBin } from "../reviewPdfExport";
+-import { getDisciplineOptions, showSinBinRow } from "../../pro-tagger/pro-tagger-discipline";
++import { getDisciplineOptions, showSinBinRow, sportHasSinBin as appSportHasSinBin } from "../../pro-tagger/pro-tagger-discipline";
+ 
+ describe("restartDeadLabel — BL-F3", () => {
+   it("football keeps 'Kicked Dead'", () => {
+@@ -29,7 +29,10 @@ describe("sin-bin row — BL-F2", () => {
+   it("the Full Review rule matches the app's discipline ruleset for every Event Stats sport", () => {
+     // The PDF's sport type has no ladies_football (ladies' matches export as "gaelic").
+     for (const [pdfSport, appSport] of [["gaelic", "gaelic"], ["gaelic", "ladies_football"], ["hurling", "hurling"], ["camogie", "camogie"]] as const) {
+-      expect(sportHasSinBin(pdfSport)).toBe(getDisciplineOptions(appSport).includes("SIN_BIN"));
++      // The sanction exists for both footballs: recorded as a card in men's football, derived from
++      // the first Yellow in Ladies Football (LF-2), so the capture options alone no longer decide it.
++      expect(sportHasSinBin(pdfSport)).toBe(appSportHasSinBin(appSport));
++      expect(getDisciplineOptions(appSport).includes("SIN_BIN")).toBe(appSport === "gaelic");
+     }
+   });
+   it("football always shows the Sin Bins row, even at zero", () => {

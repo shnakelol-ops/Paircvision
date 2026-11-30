@@ -65,6 +65,19 @@ heads.forEach((h, n) => {
 });
 check("Full Review (legacy) — Restart Chain Analysis", "own-kickout panels found", 2, heads.length);
 
+// Historical records are never rewritten: after import, review and three PDF exports the stored
+// match holds exactly the imported events, in order, and no field was added, removed or changed
+// except updatedAt (stamped by the import's own save). (Guardian V1 C4.)
+{
+  const imported = JSON.parse(readFileSync(`${runDir}/state/legacy-import.json`, "utf8"));
+  const a = Array.isArray(imported) ? imported[0] : imported;
+  const b = JSON.parse(readFileSync(`${runDir}/state/legacy-stored.json`, "utf8"))[0] ?? {};
+  const surf = "Legacy import — stored record after review and exports";
+  check(surf, "events stored exactly as imported (count, order, every field)", true, JSON.stringify(a.events) === JSON.stringify(b.events));
+  const changed = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => k !== "events" && k !== "updatedAt" && JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+  check(surf, "no other field added, removed or changed (updatedAt aside)", "", changed.join(","));
+}
+
 const summary = { total: checks.length, pass: checks.filter((c) => c.status === "PASS").length, fail: checks.filter((c) => c.status === "FAIL").length };
 writeFileSync(outFile, JSON.stringify({ summary, checks }, null, 1));
 console.log(JSON.stringify(summary));
