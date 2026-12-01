@@ -5,14 +5,19 @@
 # .zip even though it is uploaded with `archive: false`; extract it on the phone to get the
 # .apk (android/a1a/README.md). Downloads require being signed in to GitHub.
 #
-# Two jobs keep repository code away from the signing key:
+# Three jobs keep repository code away from the signing key:
 #   build  runs Gradle (repository code) with no environment and no secrets, and passes the
-#          unsigned APK on as a short-lived artifact.
-#   sign   runs no repository code (no checkout). On pushes to android/* branches it uses the
+#          unsigned APK on as an artifact of this run.
+#   test   runs the signing regression tests (android/a1a/tests) with no environment and no
+#          secrets. Signing does not start unless they pass.
+#   sign   runs no repository code (no checkout). Only runs of the dedicated branch
+#          android/a1a-twa-feasibility (push or manual run, never a pull request) use the
 #          a1a-test-signing environment, which requires the owner's approval before the job
 #          starts and holds A1A_KEYSTORE_BASE64 / A1A_KEYSTORE_PASSWORD (created by
-#          android/a1a/scripts/setup-test-signing.sh). Pull requests, other branches and runs
-#          without those secrets sign with a throwaway key generated in the runner.
+#          android/a1a/scripts/setup-test-signing.sh). Such a run FAILS if either secret is
+#          missing or does not open; it never falls back to a temporary key. Every other run
+#          (pull requests, other android/** branches) signs with a throwaway key generated in
+#          the runner and never reads the project secrets.
 #
 # Builds nothing else: no web app changes, no deployment, no release, no Play upload.
 
@@ -72,14 +77,32 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  test:
+    name: Signing regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Run signing regression tests (disposable keys, fake GitHub CLI)
+        run: bash android/a1a/tests/run-signing-tests.sh
+
   sign:
     name: Sign A1A APK
-    needs: build
+    needs: [build, test]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Only pushes to android/* branches ask for the project key, and the environment's own
-    # branch rules and required owner approval are enforced by GitHub, not by this expression.
-    environment: ${{ github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/android/') && 'a1a-test-signing' || '' }}
+    # Only the dedicated branch asks for the project key. The environment's own branch rule
+    # and required owner approval are enforced by GitHub, not by this expression. This
+    # condition must stay identical to PROTECTED below (checked by the regression tests).
+    environment: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/android/a1a-twa-feasibility' && 'a1a-test-signing' || '' }}
     steps:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -98,41 +121,66 @@ jobs:
 
       - name: Prepare signing key
         env:
+          PROTECTED: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/android/a1a-twa-feasibility' }}
           KEYSTORE_B64: ${{ secrets.A1A_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.A1A_KEYSTORE_PASSWORD }}
         run: |
           umask 077
           ks="$RUNNER_TEMP/a1a.p12"
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            printf '%s' "$KEYSTORE_B64" | base64 -d > "$ks"
-            printf '%s' "$KEYSTORE_PASSWORD" > "$RUNNER_TEMP/a1a.pw"
+          pw="$RUNNER_TEMP/a1a.pw"
+          if [ "$PROTECTED" = true ]; then
+            missing=""
+            [ -n "$KEYSTORE_B64" ] || missing="$missing A1A_KEYSTORE_BASE64"
+            [ -n "$KEYSTORE_PASSWORD" ] || missing="$missing A1A_KEYSTORE_PASSWORD"
+            if [ -n "$missing" ]; then
+              echo "::error title=Project signing key missing::The a1a-test-signing environment is missing:$missing. No APK was signed and no temporary key was used. Store the key with android/a1a/scripts/setup-test-signing.sh (see android/a1a/README.md)."
+              exit 1
+            fi
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$ks" 2>/dev/null \
+              || { echo "::error title=Project signing key unreadable::A1A_KEYSTORE_BASE64 is not valid base64. No APK was signed."; exit 1; }
+            printf '%s' "$KEYSTORE_PASSWORD" > "$pw"
+            keytool -list -storetype PKCS12 -keystore "$ks" -alias paircvision-a1a \
+              -storepass:file "$pw" > /dev/null 2>&1 \
+              || { echo "::error title=Project signing key unreadable::The stored keystore does not open with A1A_KEYSTORE_PASSWORD or has no paircvision-a1a key. No APK was signed."; exit 1; }
             echo "SIGNING_MODE=project test key (a1a-test-signing environment)" >> "$GITHUB_ENV"
           else
-            pw="$(openssl rand -hex 24)"
-            echo "::add-mask::$pw"
-            printf '%s' "$pw" > "$RUNNER_TEMP/a1a.pw"
+            # Unprotected runs never use the project secrets, even if some were visible.
+            unset KEYSTORE_B64 KEYSTORE_PASSWORD
+            p="$(openssl rand -hex 24)"
+            echo "::add-mask::$p"
+            printf '%s' "$p" > "$pw"
             keytool -genkeypair -storetype PKCS12 -keystore "$ks" -alias paircvision-a1a \
               -keyalg RSA -keysize 2048 -validity 3650 \
               -dname "CN=PaircVision A1A CI throwaway, O=PaircVision" \
-              -storepass:file "$RUNNER_TEMP/a1a.pw" -keypass:file "$RUNNER_TEMP/a1a.pw"
-            echo "SIGNING_MODE=throwaway key generated in this run (not stored)" >> "$GITHUB_ENV"
+              -storepass:file "$pw" -keypass:file "$pw"
+            echo "SIGNING_MODE=throwaway key generated in this run (not stored; cannot update an app signed with the project key)" >> "$GITHUB_ENV"
           fi
-          echo "KS=$ks" >> "$GITHUB_ENV"
 
-      - name: Zipalign, sign and verify
+      - name: Zipalign and sign
+        run: |
+          bt="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          mkdir -p "$RUNNER_TEMP/out"
+          "$bt/zipalign" -P 16 -f 4 "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          "$bt/apksigner" sign --ks "$RUNNER_TEMP/a1a.p12" --ks-key-alias paircvision-a1a \
+            --ks-pass "file:$RUNNER_TEMP/a1a.pw" \
+            --out "$RUNNER_TEMP/out/paircvision-a1a.apk" "$RUNNER_TEMP/aligned.apk"
+
+      # Runs even when an earlier step failed or the run was cancelled.
+      - name: Remove signing key
+        if: ${{ always() }}
+        run: |
+          rm -f "$RUNNER_TEMP/a1a.p12" "$RUNNER_TEMP/a1a.pw"
+          [ ! -e "$RUNNER_TEMP/a1a.p12" ] && [ ! -e "$RUNNER_TEMP/a1a.pw" ]
+          echo "Signing key and password file removed from the runner."
+
+      - name: Verify and summarise
         run: |
           bt="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
           out="$RUNNER_TEMP/out/paircvision-a1a.apk"
-          mkdir -p "$(dirname "$out")"
-          "$bt/zipalign" -P 16 -f 4 "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
-          "$bt/apksigner" sign --ks "$KS" --ks-key-alias paircvision-a1a \
-            --ks-pass "file:$RUNNER_TEMP/a1a.pw" \
-            --out "$out" "$RUNNER_TEMP/aligned.apk" || { rm -f "$KS" "$RUNNER_TEMP/a1a.pw"; exit 1; }
-          rm -f "$KS" "$RUNNER_TEMP/a1a.pw"
           "$bt/apksigner" verify --verbose --print-certs "$out" | tee "$RUNNER_TEMP/verify.txt"
           {
             echo "## PáircVision A1A test APK"
-            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Commit: \`$GITHUB_SHA\` (branch \`$GITHUB_REF_NAME\`)"
             echo "- Package: \`$("$bt/aapt2" dump badging "$out" | head -1)\`"
             echo "- APK SHA-256: \`$(sha256sum "$out" | cut -d' ' -f1)\`"
             cert="$(grep -m1 'certificate SHA-256' "$RUNNER_TEMP/verify.txt" | awk '{print $NF}')"
