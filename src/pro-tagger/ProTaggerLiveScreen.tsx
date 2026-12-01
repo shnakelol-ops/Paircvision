@@ -371,8 +371,9 @@ const CB: Record<string, CSSProperties> = {
     whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis", minWidth: 0,
   },
   cancelBtn: {
-    background: "transparent", border: "1px solid #30363d", borderRadius: 6,
-    color: "#8b949e", fontSize: 12, fontWeight: 600, padding: "4px 10px",
+    background: "transparent", border: "1px solid #30363d",
+    color: "#c9d1d9", fontSize: 15, fontWeight: 700, padding: "0 16px",
+    minHeight: 44, borderRadius: 12, touchAction: "manipulation",
     cursor: "pointer", outline: "none", flexShrink: 0, whiteSpace: "nowrap" as const,
   },
 };
@@ -1358,7 +1359,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
           <button
             onClick={undo}
             disabled={!canUndo}
-            style={{ ...S.iconBtn, ...(!canUndo ? S.btnDisabled : {}) }}
+            style={{ ...S.iconBtn, ...S.undoBtn, ...(!canUndo ? S.btnDisabled : {}) }}
           >
             ↩
           </button>
@@ -2118,7 +2119,7 @@ const S: Record<string, CSSProperties> = {
   scoreboard: {
     display: "flex",
     alignItems: "center",
-    padding: "8px 14px 4px",
+    padding: "5px 14px 2px",
     gap: 6,
   },
   teamNameLeft: {
@@ -2167,7 +2168,7 @@ const S: Record<string, CSSProperties> = {
     display: "flex",
     alignItems: "center",
     gap: 6,
-    padding: "0 12px 8px",
+    padding: "2px 12px 4px",
     borderTop: "1px solid #21262d",
   },
   stateBadge: {
@@ -2281,6 +2282,18 @@ const S: Record<string, CSSProperties> = {
     flexShrink: 0,
   },
   btnDisabled: { opacity: 0.35, cursor: "default" },
+  // Undo — enlarged sideline touch target (Training Tracker-sized).
+  undoBtn: {
+    minWidth: 52,
+    minHeight: 44,
+    fontSize: 22,
+    fontWeight: 700,
+    borderRadius: 12,
+    padding: "0 12px",
+    lineHeight: "1",
+    touchAction: "manipulation",
+    WebkitTapHighlightColor: "transparent",
+  },
 
   // ── Break screens (HALF_TIME / FULL_TIME) ───────────────────────────────────
   breakScreen: {
