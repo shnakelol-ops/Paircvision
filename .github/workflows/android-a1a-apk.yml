@@ -70,7 +70,7 @@ jobs:
           name: a1a-unsigned
           path: android/a1a/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 30
 
   sign:
     name: Sign A1A APK
