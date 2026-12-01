@@ -69,10 +69,17 @@ if [ "$DRY_RUN" = 0 ]; then
   ! grep -q '^A1A_KEYSTORE_' <<<"$repo_secrets" \
     || die "repository-wide A1A_KEYSTORE_* secrets exist and would bypass the environment. Delete them first."
   current="$(existing_secrets)"
-  if grep -qE '^A1A_KEYSTORE_(BASE64|PASSWORD)$' <<<"$current" && [ "$REPLACE" = 0 ]; then
+  stored_count="$(grep -cE '^A1A_KEYSTORE_(BASE64|PASSWORD)$' <<<"$current" || true)"
+  if [ "$stored_count" = 2 ] && [ "$REPLACE" = 0 ]; then
     echo "A project test key is already stored in $ENV_NAME. Nothing changed."
     echo "To overwrite it (installed apps must then be uninstalled once), add --replace."
     exit 0
+  fi
+  if [ "$stored_count" = 1 ] && [ "$REPLACE" = 0 ]; then
+    echo "Only one of A1A_KEYSTORE_BASE64 / A1A_KEYSTORE_PASSWORD is stored in $ENV_NAME, so"
+    echo "builds sign with throwaway keys. Nothing changed. To overwrite it, add --replace"
+    echo "(with --restore <folder> to put the saved key back)."
+    exit 1
   fi
 fi
 
