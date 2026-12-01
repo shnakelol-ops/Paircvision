@@ -128,6 +128,43 @@ describe("Score Keeper capture", () => {
     expect(screen.getByRole("button", { name: "Share half-time graphic" })).toBeTruthy();
   });
 
+  it("Match Timeline opens at half-time, reflects Undo, and filters to scores", () => {
+    render(<ScoreKeeperScreen match={fresh()} onExit={() => {}} />);
+    tap("Start match");
+    act(() => { vi.advanceTimersByTime(185_000); });
+    tap("Ballylanders Point");
+    act(() => { vi.advanceTimersByTime(60_000); });
+    tap("Galbally Wide");
+    tap("Galbally Goal");
+    tap("↶ Undo");
+    tap("Half-time…");
+    tap("Confirm half-time");
+    tap("Yes, all shots recorded");
+    tap("Match Timeline");
+
+    const dialog = screen.getByRole("dialog", { name: "Match Timeline" });
+    expect(dialog.textContent).toContain("First half");
+    expect(dialog.textContent).toContain("03:05");
+    expect(dialog.textContent).toContain("04:05");
+    expect(dialog.textContent).toContain("Wide");
+    expect(dialog.textContent).not.toContain("Goal"); // undone
+    expect(dialog.textContent).toContain("Half-time");
+    expect(dialog.textContent).toContain("Ballylanders 0-01 (1) · Galbally 0-00 (0)");
+
+    tap("Scores Only");
+    expect(screen.getByRole("dialog", { name: "Match Timeline" }).textContent).not.toContain("Wide");
+    tap("All Events");
+    expect(screen.getByRole("dialog", { name: "Match Timeline" }).textContent).toContain("Wide");
+    tap("← Back");
+    expect(screen.queryByRole("dialog", { name: "Match Timeline" })).toBeNull();
+  });
+
+  it("Match Timeline is offered at full-time too", () => {
+    render(<ScoreKeeperScreen match={{ ...fresh(), matchState: "FULL_TIME", half: 2 }} onExit={() => {}} />);
+    tap("Match Timeline");
+    expect(screen.getByRole("dialog", { name: "Match Timeline" })).toBeTruthy();
+  });
+
   it("cancelling half-time leaves the match in play", () => {
     render(<ScoreKeeperScreen match={fresh()} onExit={() => {}} />);
     tap("Start match");

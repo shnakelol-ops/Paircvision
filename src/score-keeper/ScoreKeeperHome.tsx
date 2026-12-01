@@ -22,6 +22,7 @@ import {
   type ScoreKeeperMatch,
 } from "./score-keeper-storage";
 import { teamName } from "./scoreKeeperGraphic";
+import { ScoreKeeperTimeline } from "./ScoreKeeperTimeline";
 
 type Props = {
   onBack: () => void;
@@ -43,6 +44,7 @@ export function ScoreKeeperHome({ onBack, onNew, onOpen }: Props) {
   const [matches, setMatches] = useState(() => readScoreKeeperMatches());
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [timelineFor, setTimelineFor] = useState<ScoreKeeperMatch | null>(null);
   const unreadable = readScoreKeeperStoreStatus() === "unreadable";
   const inProgress = selectInProgressScoreKeeperMatch(matches);
 
@@ -86,6 +88,7 @@ export function ScoreKeeperHome({ onBack, onNew, onOpen }: Props) {
                   {formatDashboardDate(m.createdAt)}{m.venue ? ` · ${m.venue}` : ""} · {STATE_TEXT[m.matchState]}
                 </span>
               </button>
+              <button style={S.timelineBtn} aria-label="Match Timeline" onClick={() => setTimelineFor(m)}>Timeline</button>
               {confirmDelete === m.id ? (
                 <span style={S.confirm}>
                   <button style={S.deleteYes} onClick={() => remove(m.id)}>Delete</button>
@@ -98,6 +101,7 @@ export function ScoreKeeperHome({ onBack, onNew, onOpen }: Props) {
           ))}
         </div>
       </div>
+      {timelineFor && <ScoreKeeperTimeline match={timelineFor} onClose={() => setTimelineFor(null)} />}
     </div>
   );
 }
@@ -134,6 +138,10 @@ const S: Record<string, CSSProperties> = {
   },
   rowScore: { fontSize: 14, fontWeight: 700 },
   rowMeta: { fontSize: 12, color: "#7a95ad" },
+  timelineBtn: {
+    background: "transparent", border: "none", borderLeft: "1px solid #1c3a52", color: "#79c0ff", fontSize: 13,
+    fontWeight: 700, padding: "0 12px", cursor: "pointer",
+  },
   deleteBtn: { background: "transparent", border: "none", color: "#7a95ad", fontSize: 16, padding: "0 14px", cursor: "pointer" },
   confirm: { display: "flex", gap: 6, alignItems: "center", paddingRight: 8 },
   deleteYes: { background: "transparent", border: "1px solid #f85149", color: "#f85149", borderRadius: 8, padding: "6px 10px", fontWeight: 700, cursor: "pointer" },

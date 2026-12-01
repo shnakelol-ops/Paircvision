@@ -11,9 +11,16 @@
  *
  * No kickout, turnover, free or player section exists here, and shooting is
  * never drawn unless the user confirmed every shot was recorded.
+ *
+ * Club identity: a saved club crest where one exists; otherwise a rectangular
+ * two-colour club flag (primary | secondary, 50/50 vertical split, no
+ * letters). The flag is handed to the existing crest drawing as artwork, so
+ * it gets the crest's size and position without changing the shared
+ * Event Stats renderer.
  */
 
-import type { MatchCrests } from "../pro-tagger/crest/crest-artwork";
+import type { CrestArtwork, MatchCrests } from "../pro-tagger/crest/crest-artwork";
+import { isDrawableCrest } from "../pro-tagger/dashboard/crestDraw";
 import {
   ACCENT,
   DASHBOARD_HEIGHT,
@@ -122,6 +129,35 @@ function scoresDetail(s: ScoreKeeperTeamStats, twoPointersApply: boolean): strin
   return parts.join(" · ");
 }
 
+/** Club flag artwork size (3:2). Drawn into the crest box at about 152 × 101 px. */
+export const FLAG_WIDTH = 300;
+export const FLAG_HEIGHT = 200;
+
+/** A rectangular two-colour club flag: primary on the left half, secondary on the right. */
+export function clubFlagArtwork(primary: string, secondary: string, doc: Document = document): CrestArtwork | null {
+  const canvas = doc.createElement("canvas");
+  canvas.width = FLAG_WIDTH;
+  canvas.height = FLAG_HEIGHT;
+  const g = canvas.getContext("2d");
+  if (!g) return null;
+  g.fillStyle = primary;
+  g.fillRect(0, 0, FLAG_WIDTH / 2, FLAG_HEIGHT);
+  g.fillStyle = secondary;
+  g.fillRect(FLAG_WIDTH / 2, 0, FLAG_WIDTH / 2, FLAG_HEIGHT);
+  // Light edge so a dark flag still stands out on the dark graphic background.
+  g.strokeStyle = "rgba(255,255,255,0.55)";
+  g.lineWidth = 6;
+  g.strokeRect(3, 3, FLAG_WIDTH - 6, FLAG_HEIGHT - 6);
+  return { image: canvas, width: FLAG_WIDTH, height: FLAG_HEIGHT, needsBacking: false, key: `flag:${primary}:${secondary}` };
+}
+
+/** Each team's crest when it has one; otherwise its club flag. */
+export function crestsWithFlagFallback(crests: MatchCrests | undefined, g: ScoreKeeperGraphic, doc: Document = document): MatchCrests {
+  const pick = (crest: CrestArtwork | null | undefined, team: DashboardTeamView) =>
+    isDrawableCrest(crest) ? crest : clubFlagArtwork(team.primary, team.secondary, doc);
+  return { home: pick(crests?.home, g.view.home), away: pick(crests?.away, g.view.away) };
+}
+
 function drawFooter(ctx: CanvasRenderingContext2D): void {
   ctx.strokeStyle = "rgba(255,255,255,0.10)";
   ctx.lineWidth = 2;
@@ -184,12 +220,13 @@ export async function renderScoreKeeperPng(
   crests?: MatchCrests,
   doc: Document = document,
 ): Promise<File> {
+  const identity = crestsWithFlagFallback(crests, g, doc);
   const canvas = doc.createElement("canvas");
   canvas.width = DASHBOARD_WIDTH;
   canvas.height = DASHBOARD_HEIGHT;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available on this device.");
-  drawScoreKeeperGraphic(ctx, g, twoPointersApply, crests);
+  drawScoreKeeperGraphic(ctx, g, twoPointersApply, identity);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
   canvas.width = 0;
   if (!blob || blob.size === 0) throw new Error("Couldn't create the graphic.");

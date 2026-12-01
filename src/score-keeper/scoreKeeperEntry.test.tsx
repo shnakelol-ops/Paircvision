@@ -59,6 +59,24 @@ describe("Event Stats home", () => {
   });
 });
 
+describe("saved Score Keeper match history", () => {
+  it("each saved match opens its Match Timeline", () => {
+    render(<ProTaggerPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Score Keeper" }));
+    fireEvent.click(screen.getByRole("button", { name: "New Score Keeper match" }));
+    fireEvent.change(screen.getByPlaceholderText("e.g. Kilkenny"), { target: { value: "Ballylanders" } });
+    fireEvent.click(screen.getByRole("button", { name: "Start Score Keeper" }));
+    fireEvent.click(screen.getByRole("button", { name: "Start match" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ballylanders Goal" }));
+    fireEvent.click(screen.getByRole("button", { name: "‹ Exit" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Match Timeline" }));
+    const dialog = screen.getByRole("dialog", { name: "Match Timeline" });
+    expect(dialog.textContent).toContain("Goal");
+    expect(dialog.textContent).toContain("1-00 – 0-00");
+  });
+});
+
 describe("simplified setup — saved club", () => {
   it("picking a saved club fills its name, colours and crest link", () => {
     saveTeam(buildNewTeam({ teamName: "Ballylanders", primaryColour: "#7f1d1d", secondaryColour: "#ffffff", players: [] }));

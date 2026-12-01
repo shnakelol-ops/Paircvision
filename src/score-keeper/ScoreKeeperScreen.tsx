@@ -45,6 +45,7 @@ import {
   type ShootingCompleteness,
 } from "./score-keeper-storage";
 import { buildScoreKeeperGraphic, renderScoreKeeperPng, teamName } from "./scoreKeeperGraphic";
+import { ScoreKeeperTimeline } from "./ScoreKeeperTimeline";
 
 type Props = {
   match: ScoreKeeperMatch;
@@ -111,6 +112,7 @@ export function ScoreKeeperScreen({ match, onExit }: Props) {
   const [shootingComplete, setShootingComplete] = useState<ShootingCompleteness>(match.shootingComplete ?? {});
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [preview, setPreview] = useState<"HT" | "FT" | null>(null);
+  const [timelineOpen, setTimelineOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [saveFailure, setSaveFailure] = useState<ProTaggerSaveFailure | null>(null);
 
@@ -409,6 +411,7 @@ export function ScoreKeeperScreen({ match, onExit }: Props) {
             {matchState === "FULL_TIME" && (
               <button style={S.secondaryBtn} onClick={() => openGraphic("HT")}>Share half-time graphic</button>
             )}
+            <button style={S.secondaryBtn} onClick={() => setTimelineOpen(true)}>Match Timeline</button>
           </div>
         ) : (
           <div style={S.cols}>
@@ -482,6 +485,8 @@ export function ScoreKeeperScreen({ match, onExit }: Props) {
           </div>
         </div>
       )}
+
+      {timelineOpen && <ScoreKeeperTimeline match={currentRecord} onClose={() => setTimelineOpen(false)} />}
 
       {preview && graphic && (
         <HtFtDashboardPreview view={graphic.view} render={renderGraphic} onClose={() => setPreview(null)} />

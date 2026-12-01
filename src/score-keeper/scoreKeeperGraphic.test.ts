@@ -113,3 +113,79 @@ describe("Score Keeper share graphic", () => {
     expect(file.type).toBe("image/png");
   });
 });
+
+// ─── Club flag fallback ───────────────────────────────────────────────────────
+
+/** A fake document whose canvases record fillRect colours and the text drawn on them. */
+function recordingDoc() {
+  const canvases: { width: number; height: number; rects: { colour: string; x: number; w: number }[]; texts: string[] }[] = [];
+  const doc = {
+    createElement: () => {
+      const rec = { width: 0, height: 0, rects: [] as { colour: string; x: number; w: number }[], texts: [] as string[] };
+      canvases.push(rec);
+      const state: Record<string, unknown> = { font: "10px sans-serif" };
+      const methods: Record<string, (...args: never[]) => unknown> = {
+        measureText: (t: string) => ({ width: [...t].length * 10 }),
+        fillText: (t: string) => { rec.texts.push(t); },
+        fillRect: (x: number, _y: number, w: number) => { rec.rects.push({ colour: String(state.fillStyle), x, w }); },
+        createLinearGradient: () => ({ addColorStop: () => undefined }),
+      };
+      const ctx = new Proxy(state, {
+        get: (target, prop: string) => (prop in methods ? methods[prop] : prop in target ? target[prop] : () => undefined),
+        set: (target, prop: string, value) => { target[prop] = value; return true; },
+      });
+      return Object.assign(rec, {
+        getContext: () => ctx,
+        toBlob: (cb: (b: Blob) => void) => cb(new Blob([new Uint8Array([1])], { type: "image/png" })),
+      });
+    },
+  } as unknown as Document;
+  return { doc, canvases };
+}
+
+describe("club flag fallback", () => {
+  it("draws a rectangular two-colour flag, primary left and secondary right, with no letters", async () => {
+    const { clubFlagArtwork, FLAG_WIDTH, FLAG_HEIGHT } = await import("./scoreKeeperGraphic");
+    const { doc, canvases } = recordingDoc();
+    const flag = clubFlagArtwork("#7f1d1d", "#ffffff", doc)!;
+    expect([flag.width, flag.height]).toEqual([FLAG_WIDTH, FLAG_HEIGHT]);
+    expect(flag.width).toBeGreaterThan(flag.height);
+    expect(canvases[0].rects).toEqual([
+      { colour: "#7f1d1d", x: 0, w: FLAG_WIDTH / 2 },
+      { colour: "#ffffff", x: FLAG_WIDTH / 2, w: FLAG_WIDTH / 2 },
+    ]);
+    expect(canvases[0].texts).toEqual([]);
+  });
+
+  it("HT and FT graphics use the flags (no initials) when no crest exists", async () => {
+    for (const period of ["HT", "FT"] as const) {
+      const { doc, canvases } = recordingDoc();
+      await renderScoreKeeperPng(buildScoreKeeperGraphic(match({ shootingComplete: { HT: true, FT: true } }), period), true, undefined, doc);
+      const graphic = canvases.find((c) => c.texts.length > 0)!;
+      const flags = canvases.filter((c) => c.width === 300);
+      expect(flags.map((f) => f.rects.map((r) => r.colour))).toEqual([["#7f1d1d", "#ffffff"], ["#1d4ed8", "#fde68a"]]);
+      // The monogram badge letters ("B", "G") are never drawn.
+      expect(graphic.texts).not.toContain("B");
+      expect(graphic.texts).not.toContain("G");
+      expect(graphic.texts).toContain("Ballylanders");
+    }
+  });
+
+  it("keeps a real club crest and uses the flag only for the side without one", async () => {
+    const { crestsWithFlagFallback } = await import("./scoreKeeperGraphic");
+    const { doc } = recordingDoc();
+    const crest = { image: { width: 240, height: 280 } as unknown as CanvasImageSource, width: 240, height: 280, needsBacking: false, key: "c" };
+    const result = crestsWithFlagFallback({ home: crest, away: null }, buildScoreKeeperGraphic(match(), "FT"), doc);
+    expect(result.home).toBe(crest);
+    expect(result.away?.key).toBe("flag:#1d4ed8:#fde68a");
+  });
+
+  it("the rest of the graphic is unchanged: the same text with or without flags", async () => {
+    const g = buildScoreKeeperGraphic(match({ shootingComplete: { FT: true } }), "FT");
+    const { doc, canvases } = recordingDoc();
+    await renderScoreKeeperPng(g, true, undefined, doc);
+    const withFlags = canvases.find((c) => c.texts.length > 0)!.texts;
+    const withoutBadges = drawn(match({ shootingComplete: { FT: true } }), "FT").filter((t) => t !== "B" && t !== "G");
+    expect(withFlags).toEqual(withoutBadges);
+  });
+});
