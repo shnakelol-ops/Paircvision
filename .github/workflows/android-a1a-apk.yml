@@ -80,7 +80,7 @@ jobs:
           bt="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
           "$bt/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           "$bt/apksigner" sign --ks "$KS" --ks-key-alias paircvision-a1a \
-            --ks-pass "file:$RUNNER_TEMP/a1a.pw"
+            --ks-pass "file:$RUNNER_TEMP/a1a.pw" \
             --out paircvision-a1a.apk "$RUNNER_TEMP/aligned.apk"
           rm -f "$KS" "$RUNNER_TEMP/a1a.pw"
           "$bt/apksigner" verify --verbose --print-certs paircvision-a1a.apk | tee "$RUNNER_TEMP/verify.txt"
