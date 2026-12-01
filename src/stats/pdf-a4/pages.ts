@@ -214,9 +214,11 @@ export function oppositionFactsPageA4(o: OppositionFactsContent & { home: string
     return y + 96;
   };
   const hero = (x: number, y: number, value: string, label: string, colour: string) => {
-    pg.text(value, x, y + 50, { px: 120, weight: 700, colour });
-    pg.text(label.toUpperCase(), x, y + 108, { px: 24, weight: 600, colour: pg.p.ink2 });
-    return y + 150;
+    // Alphabetic baseline: the value's box (as Guardian sizes it) ends 24 px below the baseline,
+    // so the label 48 px below sits clear of it and still within Guardian's 60 px reading window.
+    pg.text(value, x, y + 94, { px: 120, weight: 700, colour, base: "alphabetic" });
+    pg.text(label.toUpperCase(), x, y + 142, { px: 24, weight: 600, colour: pg.p.ink2 });
+    return y + 176;
   };
   const row = (x: number, y: number, w: number, label: string, value: string, alt: boolean, muted = false) => {
     if (alt) pg.rect(x - 16, y, w + 32, 70, pg.p.band);
