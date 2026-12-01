@@ -211,8 +211,8 @@ const S: Record<string, CSSProperties> = {
     flexShrink: 0,
   },
   title: {
-    fontSize: 13,
-    fontWeight: 700,
+    fontSize: 15,
+    fontWeight: 800,
     color: "#e6edf3",
     letterSpacing: "-0.2px",
   },
@@ -228,10 +228,12 @@ const S: Record<string, CSSProperties> = {
     gap: 5,
     alignItems: "center",
   },
+  // Wider horizontal spacing between neighbouring players reduces
+  // mis-taps with a cold or gloved thumb.
   formRow: {
     display: "flex",
     justifyContent: "center",
-    gap: 6,
+    gap: 12,
   },
   // Wraps only the formation-rows block (not the bench, not the header, not
   // No player/Unknown) so the pitch belongs strictly to the 15-slot canvas.
@@ -312,7 +314,7 @@ const S: Record<string, CSSProperties> = {
   subsRow: {
     display: "flex",
     justifyContent: "center",
-    gap: 6,
+    gap: 10,
     flexWrap: "wrap" as const,
   },
   subBtn: {
@@ -365,11 +367,13 @@ const S: Record<string, CSSProperties> = {
     width: "100%",
     background: "#21262d",
     border: "1px solid #30363d",
-    borderRadius: 8,
-    color: "#8b949e",
-    fontSize: 13,
-    fontWeight: 600,
+    borderRadius: 12,
+    color: "#c9d1d9",
+    fontSize: 16,
+    fontWeight: 700,
+    minHeight: 56,
     padding: "10px",
+    touchAction: "manipulation",
     cursor: "pointer",
     outline: "none",
     WebkitTapHighlightColor: "transparent",

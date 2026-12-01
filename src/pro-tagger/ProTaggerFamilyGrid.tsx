@@ -57,6 +57,12 @@ export function ProTaggerFamilyGrid({ sport, awayTeamName, onTileTap }: Props) {
         // Sport-filtered — a tile not valid for this sport (e.g. Mark or Sin
         // Bin in Camogie) is simply absent from the tile list, not shown disabled.
         const tiles = getFamilyTiles(family, sport);
+        // Full-width layout: every tile in a row gets an equal share of the
+        // card width. The column count is worked out from BOTH rows' labels,
+        // so the home and opposition rows always produce identical tile
+        // dimensions. Long labels (Turnover) or more than five tiles drop
+        // to three columns so each label stays legible.
+        const tileRowStyle = { ...S.tileRow, gridTemplateColumns: `repeat(${tileColumnCount(tiles, sport)}, minmax(0, 1fr))` };
 
         return (
           <div key={family.id} style={isSecondary ? S.secondaryCard : S.card}>
@@ -101,7 +107,7 @@ export function ProTaggerFamilyGrid({ sport, awayTeamName, onTileTap }: Props) {
                     heading is grouped with the row exactly like the OPP row's. */}
                 {(() => {
                   const forRow = (
-                    <div style={S.tileRow}>
+                    <div style={tileRowStyle}>
                       {tiles.map((tile) => {
                         const label = getTileLabel(tile, sport);
                         const displayLabel = getTileRowLabel(tile, sport, "FOR");
@@ -144,7 +150,7 @@ export function ProTaggerFamilyGrid({ sport, awayTeamName, onTileTap }: Props) {
                     ) : (
                       <span style={S.oppTeamLabel} title={awayShortLabel}>{awayShortLabel}</span>
                     )}
-                    <div style={S.tileRow}>
+                    <div style={tileRowStyle}>
                       {tiles.map((tile) => {
                         const label = getTileLabel(tile, sport);
                         // Display-only row label. The tap always sends the original
@@ -178,142 +184,197 @@ export function ProTaggerFamilyGrid({ sport, awayTeamName, onTileTap }: Props) {
   );
 }
 
+// Labels longer than this share a row three-up rather than five-up.
+const LONG_LABEL_CHARS = 9;
+const MAX_COLUMNS = 5;
+
+function tileColumnCount(tiles: ReturnType<typeof getFamilyTiles>, sport: ProTaggerSport): number {
+  const n = Math.max(1, tiles.length);
+  const longest = Math.max(
+    0,
+    ...tiles.flatMap((t) => [getTileRowLabel(t, sport, "FOR").length, getTileRowLabel(t, sport, "OPP").length]),
+  );
+  if (n > MAX_COLUMNS || longest > LONG_LABEL_CHARS) return Math.min(3, n);
+  return n;
+}
+
+// Ergonomic sizing (sideline use: cold hands, wet screens, one thumb).
+// Every event tile — home and opposition — is the same height.
+const TILE_HEIGHT = 60;
+const TILE_RADIUS = 12;
+const TILE_GAP = 5;
+
 const S: Record<string, CSSProperties> = {
+  // Single column on phones; two columns of cards once there is room
+  // (tablets / landscape). Cards keep their reading order left→right.
   scroll: {
     flex: 1,
     minHeight: 0,
     overflowY: "auto",
-    padding: "4px 10px 12px",
-    display: "flex",
-    flexDirection: "column",
-    gap: 4,
+    padding: "6px 6px 12px",
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))",
+    alignContent: "start",
+    alignItems: "start",
+    gap: 8,
   },
   card: {
     background: "#161b22",
     border: "1px solid #21262d",
-    borderRadius: 8,
-    padding: "4px 8px 5px",
+    borderRadius: 14,
+    padding: "6px 6px 8px",
     display: "flex",
     flexDirection: "column",
-    gap: 5,
+    gap: 6,
+    minWidth: 0,
+    // Tile labels size against the card width (cqi units).
+    containerType: "inline-size",
   },
   // Rare, low-frequency families (Discipline) — visually quieter than the
   // core cards so they never compete with scoring/turnover/restart tiles.
   secondaryCard: {
     background: "#161b22",
     border: "1px dashed #30363d",
-    borderRadius: 8,
-    padding: "4px 8px 5px",
+    borderRadius: 14,
+    padding: "6px 6px 8px",
     display: "flex",
     flexDirection: "column",
-    gap: 5,
+    gap: 6,
+    minWidth: 0,
+    // Tile labels size against the card width (cqi units).
+    containerType: "inline-size",
     opacity: 0.82,
   },
   cardHeader: {
     display: "flex",
     alignItems: "center",
-    gap: 6,
+    gap: 8,
     marginBottom: 0,
+    minHeight: 22,
   },
+  // The whole header row is the tap target for expanding Discipline.
   secondaryCardHeader: {
     cursor: "pointer",
     WebkitTapHighlightColor: "transparent",
+    minHeight: 44,
   },
   secondaryChevron: {
-    fontSize: 10,
-    color: "#6e7681",
+    fontSize: 16,
+    color: "#8b949e",
     marginLeft: "auto",
+    padding: "0 6px",
   },
   dot: {
-    width: 8,
-    height: 8,
+    width: 10,
+    height: 10,
     borderRadius: "50%",
     flexShrink: 0,
   },
   familyLabel: {
-    fontSize: 10,
-    fontWeight: 700,
-    color: "#8b949e",
+    fontSize: 13,
+    fontWeight: 800,
+    color: "#c9d1d9",
     letterSpacing: "0.06em",
     textTransform: "uppercase" as const,
   },
   ownerToggle: {
     display: "flex",
-    gap: 3,
+    gap: 6,
     marginLeft: "auto",
   },
   ownerBtn: {
     background: "transparent",
-    border: "1px solid #30363d",
-    borderRadius: 4,
-    color: "#6e7681",
-    fontSize: 9,
-    fontWeight: 700,
+    border: "2px solid #30363d",
+    borderRadius: 10,
+    color: "#8b949e",
+    fontSize: 14,
+    fontWeight: 800,
     letterSpacing: "0.04em",
-    padding: "2px 6px",
+    minHeight: 44,
+    minWidth: 84,
+    padding: "0 12px",
     cursor: "pointer",
     outline: "none",
     WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
     whiteSpace: "nowrap" as const,
   },
   ownerBtnActive: {
     borderColor: "#9333ea",
-    color: "#c084fc",
-    background: "rgba(147,51,234,0.12)",
+    color: "#e9d5ff",
+    background: "rgba(147,51,234,0.28)",
   },
   // Opposition row group — a one-line team-name label plus its tile row,
   // bundled as a single flex child of `card` so the label doesn't consume an
   // extra card-level gap slot. The label sits on its own line (full row
-  // width available to it) instead of competing with the tiles for space,
-  // which is what caused wrapping when tried inline. Supplements the
-  // colour/minus-sign distinction on the row below it, doesn't replace it.
+  // width available to it) instead of competing with the tiles for space.
+  // Supplements the colour/minus-sign distinction on the row below it,
+  // doesn't replace it.
   oppGroup: {
     display: "flex",
     flexDirection: "column",
-    gap: 1,
+    gap: 3,
   },
   oppTeamLabel: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: 800,
-    letterSpacing: "0.03em",
+    letterSpacing: "0.04em",
     textTransform: "uppercase" as const,
     color: "#f87171",
-    lineHeight: "1",
+    lineHeight: "1.1",
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap" as const,
   },
+  // Equal-width columns across the full card width (gridTemplateColumns is
+  // set per family from tileColumnCount).
   tileRow: {
-    display: "flex",
-    flexWrap: "wrap" as const,
-    alignItems: "center",
-    gap: 4,
+    display: "grid",
+    gap: TILE_GAP,
   },
   tile: {
-    border: "none",
-    borderRadius: 6,
-    fontSize: 12,
-    fontWeight: 700,
-    padding: "7px 10px",
+    border: "2px solid transparent",
+    borderRadius: TILE_RADIUS,
+    fontSize: "clamp(12px, 3.9cqi, 17px)",
+    letterSpacing: "-0.01em",
+    fontWeight: 800,
+    height: TILE_HEIGHT,
+    overflow: "hidden",
+    minWidth: 0,
+    padding: "2px 2px",
     cursor: "pointer",
     outline: "none",
-    whiteSpace: "nowrap" as const,
+    whiteSpace: "normal" as const,
+    overflowWrap: "normal" as const,
+    textAlign: "center" as const,
+    lineHeight: "1.1",
     WebkitTapHighlightColor: "transparent",
-    lineHeight: "1.2",
-    flexShrink: 0,
+    touchAction: "manipulation",
+    boxSizing: "border-box" as const,
+    boxShadow: "0 2px 6px rgba(0,0,0,0.28)",
   },
+  // Same footprint as `tile` (identical home/opposition dimensions); the
+  // outline-only treatment is what marks the opposition row.
   minusTile: {
-    background: "#161b22",
-    border: "1px solid #f87171",
-    borderRadius: 6,
-    fontSize: 11,
-    fontWeight: 600,
-    color: "#e6edf3",
-    padding: "5px 8px",
+    background: "#0d1117",
+    border: "2px solid #f87171",
+    borderRadius: TILE_RADIUS,
+    fontSize: "clamp(12px, 3.9cqi, 17px)",
+    letterSpacing: "-0.01em",
+    fontWeight: 800,
+    color: "#f0f6fc",
+    height: TILE_HEIGHT,
+    overflow: "hidden",
+    minWidth: 0,
+    padding: "2px 2px",
     cursor: "pointer",
     outline: "none",
-    whiteSpace: "nowrap" as const,
+    whiteSpace: "normal" as const,
+    overflowWrap: "normal" as const,
+    textAlign: "center" as const,
+    lineHeight: "1.1",
     WebkitTapHighlightColor: "transparent",
-    flexShrink: 0,
+    touchAction: "manipulation",
+    boxSizing: "border-box" as const,
   },
 };
