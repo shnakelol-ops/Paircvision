@@ -38,7 +38,7 @@ def twaManifest = [
     // The fallback strategy for when Trusted Web Activity is not available. Possible values are
     // 'customtabs' and 'webview'.
     fallbackType: 'customtabs',
-    enableSiteSettingsShortcut: 'false',
+    enableSiteSettingsShortcut: 'true',
     orientation: 'default',
 ]
 
@@ -50,8 +50,8 @@ android {
         applicationId "com.paircvision.a1a"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 1
-        versionName "0.1.0-a1a"
+        versionCode 2
+        versionName "0.1.1-a1a"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
