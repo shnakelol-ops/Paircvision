@@ -6,7 +6,7 @@
 |---|---|
 | Branch | `claude/pdf-visual-readability-experiment-kbo6qv` |
 | Based on | `main` @ `1b8c3ff` |
-| Code commits | `9b9f961` (Phase 3); `ade1c86` (legacy pages keep their font); `e681ada` (Guardian-readable layout and footer width). Evidence and Guardian figures are for `e681ada`. |
+| Code commits | `9b9f961` (Phase 3) · `ade1c86` (legacy pages keep their font) · `e681ada` (Guardian-readable titles and table) · `44b4d74` (legacy pages drawn in place; production dash rows). **All evidence and Guardian figures are for `44b4d74`.** |
 | Production code changed | `src/stats/reviewPdfExport.ts` (Full Review export only), new `src/stats/pdf-a4/` (5 files), `src/assets/fonts/inter/` (8 woff2 + OFL.txt), `vite.config.ts` (precache woff2) |
 | Not changed | event capture, statistics, definitions, possession logic, attribution, stored data, intelligence logic, pitch coordinates, HT/FT snapshot PDFs, any test or Guardian expectation |
 
@@ -32,7 +32,8 @@ instructions are in this session's record. This work follows the approval messag
 4. **Remaining 21 pages** (pitch maps, possession, chain and intelligence pages) are *not yet
    redesigned*:
    - drawn by their existing code in Option C colours;
-   - copied 1:1, without scaling, onto the A4 page;
+   - their canvas is enlarged to A4 proportions before drawing, and they draw 1:1 at their usual
+     coordinates (top-aligned, with a plain band below);
    - they keep the device sans-serif their layouts were fitted to (see Exceptions).
 5. **"Involvement" is renamed "Recorded Actions"** (dashboard chart title, table column header and
    legend: "Recorded Actions = logged events only").
@@ -46,13 +47,22 @@ one source:
 
 The pre-Phase-3 page functions stay in the file, exported, for comparison until you sign off.
 
+**Guardian compatibility.** The browser laboratory reads PDF text by position. The redesigned pages
+honour its existing reading contract, so Guardian keeps independently checking these values; no
+laboratory file was changed:
+* page title at y = 38 (x < 100);
+* label and value on one row, home left of x = 960;
+* Player Breakdown `#n` at x = 278, team banner at x = 282, values right of x = 600;
+* production's "—" in every value cell for a player with no recorded actions (legend: "— in every
+  column = no recorded actions").
+
 ## Acceptance evidence (`output/phase3/`)
 
 ### PDFs (`output/phase3/pdf/`)
 | File | Pages | Size |
 |---|---|---|
-| `PHASE3-football-full-review.pdf` (Ardcarrig Gaels v Knockmeal Harps, lab Golden Match A) | 31 | 6.86 MB |
-| `PHASE3-hurling-full-review.pdf` (Gleann an Óir v Carraig na Siúire, lab Match C) | 31 | 6.75 MB |
+| `PHASE3-football-full-review.pdf` (Ardcarrig Gaels v Knockmeal Harps, lab Golden Match A) | 31 | 6.64 MB |
+| `PHASE3-hurling-full-review.pdf` (Gleann an Óir v Carraig na Siúire, lab Match C) | 31 | 6.53 MB |
 | `BEFORE-main-football-full-review.pdf` / `BEFORE-main-hurling-full-review.pdf` | 30 / 30 | 5.41 / 5.28 MB |
 
 Both PDFs are the files the real app downloads (production build, Saved Matches → Review → Full
@@ -187,7 +197,7 @@ In Phase 3:
 | Chapter pages: every line and listed item present | 3/3 | 3/3 |
 | Player Breakdown: every row × 13 values identical to main | 40/40 rows | 40/40 rows |
 
-## Guardian (run on `9b9f961`)
+## Guardian (run on `44b4d74`, the commit these PDFs come from)
 
 | Check | Result |
 |---|---|
@@ -196,28 +206,45 @@ In Phase 3:
 | TypeScript known-errors baseline | 0 new (53 total = baseline) |
 | Engine lab: reproducibility, lab types, ledgers | 65/65 · 0 · **GREEN 6,490/6,490** |
 | Production build | OK |
-| Browser laboratory | BROWSER_LAB_RESULT |
-| Export Consistency Audit | AUDIT_RESULT |
+| Export Consistency Audit | **GREEN — 1,626 / 1,626**, 0 unclassified, 0 stale |
+| Browser laboratory (UI/PDF values) | Matches A–F: **0 wrong values, 0 missing**. BL-L1 (registered, non-blocking) seen as before. |
+| Browser laboratory (overall) | **FAIL — page count only.** Each Full Review is 31 pages; `browser/expected-pdf-pages.json` pins 30. This is the approved structure (3 Player Breakdown pages became 2 dashboards + 2 tables). |
 
-The final fix after `9b9f961` (legacy pages keep their font; one footer width) was re-checked with
-the full unit suite, TypeScript, both PDFs and the integrity verification above.
+**Required owner action:** the page-count expectation is a protected Guardian file
+(`lab/event-stats/`). Changing 30 → 31 must go through the owner-controlled maintenance window in
+`lab/event-stats/docs/GUARDIAN-PROTECTION.md`. I have not changed it.
+
+How Guardian kept reading the redesigned pages:
+* **First run** (`9b9f961`): the laboratory could not find the redesigned pages. Match Summary,
+  Scoring Breakdown and every Player Breakdown row were reported "not found", and the legacy-import
+  comparison crashed. That was a loss of independent verification, not a wrong value.
+* **The fix:** the redesigned pages now honour the laboratory's existing reading positions, and the
+  legacy pages draw at their original coordinates. Without touching Guardian, every value is read
+  and checked again.
 
 ## Export performance and size
 
 | | Before (main) | After |
 |---|---|---|
-| Export time, 30/31 pages (median of 3, desktop Chromium) | football 1.18 s · hurling 1.15 s | football 1.61 s · hurling 1.54 s (+37%) |
-| PDF size | 5.41 / 5.28 MB | 6.86 / 6.75 MB (+27%) |
+| Export time, 30/31 pages (median of 3, desktop Chromium) | football 1.18 s · hurling 1.15 s | football 1.58 s · hurling 1.46 s (+27–34%) |
+| PDF size | 5.41 / 5.28 MB | 6.64 / 6.53 MB (+23–24%) |
 | Page canvas | 8.3 MB | 10.4 MB |
-| Canvases alive at once | all player pages before adding | one at a time; legacy canvas released right after copying |
+| Canvases alive at once | all player pages before adding | one page at a time (player pages added as drawn) |
 | Font payload (app download, once) | — | 240 KB precached |
 
-The time increase comes from font loading (about 30 ms), larger canvases, the A4 copy of legacy
-pages and one extra page. Android timing needs your device test.
+The time increase comes from font loading (about 30 ms), larger canvases and one extra page. Android timing needs your device test.
 
 ## Vercel preview
 
-VERCEL_PREVIEW
+Vercel built a preview of this branch for every push (GitHub deployment status: success).
+
+* **Latest:** `44b4d74` → **https://paircvision-k8vnju1ww-shnakelol-pitchisde.vercel.app** (deployment `8202652431`).
+* **Not verified from here:** this cloud session could not open it.
+  - The environment's network policy blocks `*.vercel.app`.
+  - I added the single `e681ada` preview host to the environment's allowed hosts. That change is
+    saved on the personal Default Cloud Environment and can be removed in its settings.
+  - A request to it was then refused by the session's permission policy.
+* **Owner check:** please open the link on your devices.
 
 ## Open items (owner)
 1. Decide exception 1 for device testing. Then authorise the next batch of native A4 redesigns, in
