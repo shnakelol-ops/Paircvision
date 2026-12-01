@@ -74,7 +74,6 @@ def player_rows_after(ledger):
         while i < len(T):
             if re.fullmatch(r"#\d+|—", T[i]) and i + 2 < len(T) and T[i] != "#" and T[i + 1] not in ("Player",):
                 if T[i + 2] == "No recorded actions": rows.append([T[i], T[i + 1]] + ["—"] * 11); i += 3; continue
-                if T[i + 2] == "—" and i + 3 < len(T) and T[i + 3] == "No recorded actions": rows.append([T[i], T[i + 1]] + ["—"] * 11); i += 4; continue
                 rows.append(T[i:i + 13]); i += 13; continue
             i += 1
     return rows
@@ -93,7 +92,7 @@ def integrity(fx):
             missing = nb - na
             res["pages"][t] = {"kind": "redesigned", "numbers_before": sum(nb.values()), "missing_numbers": dict(missing), "ok": not missing}
         else:
-            tb, ta = texts(bp), texts(ap, nested=True)
+            tb, ta = texts(bp), texts(ap)
             res["pages"][t] = {"kind": "legacy (Option C, A4 frame)", "texts": len(tb), "identical_text_sequence": tb == ta, "ok": tb == ta}
     # Chapters: every item and line of the divider is still there.
     for p in b["ledger"]:
@@ -121,11 +120,11 @@ def sizes(fx, which):
             s = px(r["font"])
             if which == "before":   # 1920×1080 stretched onto A4: 0.1547 mm across, 0.1944 mm down
                 h, w, fam = s * 0.1944, s * 0.1547, "system sans-serif"
-            elif r.get("nested"):    # legacy page, 1:1, bundled Inter at 93% size-adjust
-                h = w = s * 0.93 * 0.1547; fam = "PV Inter Compat" if "Compat" in r["font"] else "system"
+            elif "PV Inter" not in r["font"]:   # legacy page, drawn 1:1 on A4, device sans-serif
+                h = w = s * 0.1547; fam = "system"
             else:                    # redesigned A4 page, 1:1
                 h = w = s * 0.1547; fam = "PV Inter" if "PV Inter" in r["font"] else "system"
-            recs.append({"px": s, "h_mm": h, "w_mm": w, "fam": fam, "narrowed": r.get("maxWidth") is not None and "PV Inter" in r["font"] and not r.get("nested")})
+            recs.append({"px": s, "h_mm": h, "w_mm": w, "fam": fam, "narrowed": r.get("maxWidth") is not None and "PV Inter" in r["font"]})
         if not recs: continue
         hs = sorted(x["h_mm"] for x in recs)
         out.setdefault(t, {"texts": 0, "min_px": 999, "min_h_mm": 99, "median_h_mm": [], "below_20px": 0, "narrowed": 0, "fonts": Counter()})
@@ -178,7 +177,7 @@ def aspect(fx):
     # Pitch pixels: the legacy page is copied 1:1 with a 139 px top band; compare the turf region.
     x0, y0, x1, y1 = bb["before_canvas"]
     pb = np.asarray(can_b).astype(int)[y0:y1, x0:x1]
-    pa = np.asarray(can_a).astype(int)[y0 + 139:y1 + 139, x0:x1]
+    pa = np.asarray(can_a).astype(int)[y0:y1, x0:x1]
     diff = np.abs(pa - pb).max(axis=2)
     res["pitch_pixels_identical_pct"] = round(100 * float((diff == 0).mean()), 3)
     res["pitch_pixels_max_diff"] = int(diff.max())

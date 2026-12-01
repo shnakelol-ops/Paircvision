@@ -192,14 +192,14 @@
     "Understanding P\u00e1ircVision Analytics": {
      "texts": 53,
      "min_px": 15.0,
-     "min_h_mm": 2.16,
-     "median_h_mm": 2.59,
+     "min_h_mm": 2.32,
+     "median_h_mm": 2.78,
      "below_20px": 44,
      "narrowed": 0,
      "fonts": {
       "system": 53
      },
-     "min_pt": 6.1
+     "min_pt": 6.6
     },
     "PART 1 \u2014 MATCH FACTS": {
      "texts": 17,
@@ -240,14 +240,14 @@
     "Game Segments Breakdown": {
      "texts": 120,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.74,
+     "min_h_mm": 2.01,
+     "median_h_mm": 4.02,
      "below_20px": 24,
      "narrowed": 0,
      "fonts": {
       "system": 120
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Player Contributions Dashboard": {
      "texts": 215,
@@ -262,88 +262,88 @@
      "min_pt": 8.8
     },
     "Player Breakdown": {
-     "texts": 443,
+     "texts": 578,
      "min_px": 20.0,
      "min_h_mm": 3.09,
-     "median_h_mm": 4.18,
+     "median_h_mm": 3.87,
      "below_20px": 0,
      "narrowed": 0,
      "fonts": {
-      "PV Inter": 443
+      "PV Inter": 578
      },
      "min_pt": 8.8
     },
     "Player Contributions": {
      "texts": 225,
      "min_px": 12.0,
-     "min_h_mm": 1.73,
-     "median_h_mm": 2.3,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.48,
      "below_20px": 223,
      "narrowed": 0,
      "fonts": {
       "system": 225
      },
-     "min_pt": 4.9
+     "min_pt": 5.3
     },
     "Shot Pitch Maps": {
      "texts": 14,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.3,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
      "below_20px": 12,
      "narrowed": 0,
      "fonts": {
       "system": 14
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Shot & Scoring Efficiency": {
      "texts": 130,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.45,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.71,
      "below_20px": 21,
      "narrowed": 0,
      "fonts": {
       "system": 130
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Zone Analysis": {
      "texts": 49,
      "min_px": 12.0,
-     "min_h_mm": 1.73,
-     "median_h_mm": 2.45,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.63,
      "below_20px": 43,
      "narrowed": 0,
      "fonts": {
       "system": 49
      },
-     "min_pt": 4.9
+     "min_pt": 5.3
     },
     "1H Pitch Overview": {
      "texts": 14,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.3,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
      "below_20px": 12,
      "narrowed": 0,
      "fonts": {
       "system": 14
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "2H Pitch Overview": {
      "texts": 14,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.3,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
      "below_20px": 12,
      "narrowed": 0,
      "fonts": {
       "system": 14
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "PART 2 \u2014 POSSESSION FACTS": {
      "texts": 13,
@@ -360,50 +360,50 @@
     "Opposition Facts": {
      "texts": 29,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.45,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.71,
      "below_20px": 7,
      "narrowed": 0,
      "fonts": {
       "system": 29
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Restart Analysis": {
      "texts": 62,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.45,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
      "below_20px": 58,
      "narrowed": 0,
      "fonts": {
       "system": 62
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Turnover Analysis": {
      "texts": 58,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.45,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
      "below_20px": 54,
      "narrowed": 0,
      "fonts": {
       "system": 58
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Free Kick Analysis": {
      "texts": 54,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.45,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
      "below_20px": 50,
      "narrowed": 0,
      "fonts": {
       "system": 54
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
      "texts": 17,
@@ -420,110 +420,110 @@
     "Scoring Possession Origins": {
      "texts": 21,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.17,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
      "below_20px": 4,
      "narrowed": 0,
      "fonts": {
       "system": 21
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Player Chain Involvement": {
      "texts": 155,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.73,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.94,
      "below_20px": 145,
      "narrowed": 0,
      "fonts": {
       "system": 155
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Opposition Origin & Chain Analysis": {
      "texts": 48,
      "min_px": 12.0,
-     "min_h_mm": 1.73,
-     "median_h_mm": 2.16,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.32,
      "below_20px": 43,
      "narrowed": 0,
      "fonts": {
       "system": 48
      },
-     "min_pt": 4.9
+     "min_pt": 5.3
     },
     "Intelligence Summary": {
      "texts": 79,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.88,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.09,
      "below_20px": 20,
      "narrowed": 0,
      "fonts": {
       "system": 79
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Match Markers": {
      "texts": 23,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.59,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.78,
      "below_20px": 14,
      "narrowed": 0,
      "fonts": {
       "system": 23
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Chain Intelligence": {
      "texts": 97,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.17,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
      "below_20px": 15,
      "narrowed": 0,
      "fonts": {
       "system": 97
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Restart Chain Analysis": {
      "texts": 105,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.17,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
      "below_20px": 16,
      "narrowed": 0,
      "fonts": {
       "system": 105
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Turnover Chain Analysis": {
      "texts": 121,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.17,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
      "below_20px": 37,
      "narrowed": 0,
      "fonts": {
       "system": 121
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Scoring Momentum": {
      "texts": 112,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.17,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
      "below_20px": 6,
      "narrowed": 0,
      "fonts": {
       "system": 112
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     }
    },
    "sizes_before": {
@@ -886,20 +886,20 @@
     "after_canvas": {
      "bbox": [
       18,
-      264,
+      125,
       948,
       744
      ],
-     "width_over_height": 1.938
+     "width_over_height": 1.502
     },
     "after_pdf": {
      "bbox": [
       18,
-      264,
+      125,
       948,
       744
      ],
-     "width_over_height": 1.938
+     "width_over_height": 1.502
     },
     "before_distortion": 1.36,
     "after_distortion": 1.0,
@@ -969,6 +969,13 @@
       "pt_per_px_y": 0.4384,
       "vertical_stretch": 0.9997
      }
+    },
+    "same_pitch_by_geometry": {
+     "drawn_width_over_height": 2.173,
+     "before_pdf": 1.729,
+     "after_pdf": 2.173,
+     "before_distortion": 1.257,
+     "after_distortion": 1.0
     }
    },
    "pages": {
@@ -977,7 +984,7 @@
    },
    "pdf_bytes": {
     "before": 5407720,
-    "after": 6854039
+    "after": 6637148
    },
    "images": [
     "compare/A-01-match-summary.jpg",
@@ -1186,14 +1193,14 @@
     "Understanding P\u00e1ircVision Analytics": {
      "texts": 53,
      "min_px": 15.0,
-     "min_h_mm": 2.16,
-     "median_h_mm": 2.59,
+     "min_h_mm": 2.32,
+     "median_h_mm": 2.78,
      "below_20px": 44,
      "narrowed": 0,
      "fonts": {
       "system": 53
      },
-     "min_pt": 6.1
+     "min_pt": 6.6
     },
     "PART 1 \u2014 MATCH FACTS": {
      "texts": 17,
@@ -1234,14 +1241,14 @@
     "Game Segments Breakdown": {
      "texts": 120,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.74,
+     "min_h_mm": 2.01,
+     "median_h_mm": 4.02,
      "below_20px": 24,
      "narrowed": 0,
      "fonts": {
       "system": 120
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Player Contributions Dashboard": {
      "texts": 220,
@@ -1256,88 +1263,88 @@
      "min_pt": 8.8
     },
     "Player Breakdown": {
-     "texts": 460,
+     "texts": 577,
      "min_px": 20.0,
      "min_h_mm": 3.09,
      "median_h_mm": 4.18,
      "below_20px": 0,
      "narrowed": 0,
      "fonts": {
-      "PV Inter": 460
+      "PV Inter": 577
      },
      "min_pt": 8.8
     },
     "Player Contributions": {
      "texts": 228,
      "min_px": 12.0,
-     "min_h_mm": 1.73,
-     "median_h_mm": 2.3,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.48,
      "below_20px": 226,
      "narrowed": 0,
      "fonts": {
       "system": 228
      },
-     "min_pt": 4.9
+     "min_pt": 5.3
     },
     "Shot Pitch Maps": {
      "texts": 14,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.3,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
      "below_20px": 12,
      "narrowed": 0,
      "fonts": {
       "system": 14
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Shot & Scoring Efficiency": {
      "texts": 118,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.45,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.71,
      "below_20px": 22,
      "narrowed": 0,
      "fonts": {
       "system": 118
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Zone Analysis": {
      "texts": 49,
      "min_px": 12.0,
-     "min_h_mm": 1.73,
-     "median_h_mm": 2.45,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.63,
      "below_20px": 43,
      "narrowed": 0,
      "fonts": {
       "system": 49
      },
-     "min_pt": 4.9
+     "min_pt": 5.3
     },
     "1H Pitch Overview": {
      "texts": 14,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.3,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
      "below_20px": 12,
      "narrowed": 0,
      "fonts": {
       "system": 14
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "2H Pitch Overview": {
      "texts": 14,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.3,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
      "below_20px": 12,
      "narrowed": 0,
      "fonts": {
       "system": 14
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "PART 2 \u2014 POSSESSION FACTS": {
      "texts": 13,
@@ -1354,50 +1361,50 @@
     "Opposition Facts": {
      "texts": 29,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.45,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.71,
      "below_20px": 7,
      "narrowed": 0,
      "fonts": {
       "system": 29
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Restart Analysis": {
      "texts": 61,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.45,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
      "below_20px": 57,
      "narrowed": 0,
      "fonts": {
       "system": 61
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Turnover Analysis": {
      "texts": 57,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.45,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
      "below_20px": 53,
      "narrowed": 0,
      "fonts": {
       "system": 57
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Free Analysis": {
      "texts": 54,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.45,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
      "below_20px": 50,
      "narrowed": 0,
      "fonts": {
       "system": 54
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
      "texts": 17,
@@ -1414,110 +1421,110 @@
     "Scoring Possession Origins": {
      "texts": 21,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.17,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
      "below_20px": 4,
      "narrowed": 0,
      "fonts": {
       "system": 21
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Player Chain Involvement": {
      "texts": 156,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.73,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.94,
      "below_20px": 146,
      "narrowed": 0,
      "fonts": {
       "system": 156
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Opposition Origin & Chain Analysis": {
      "texts": 48,
      "min_px": 12.0,
-     "min_h_mm": 1.73,
-     "median_h_mm": 2.16,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.32,
      "below_20px": 43,
      "narrowed": 0,
      "fonts": {
       "system": 48
      },
-     "min_pt": 4.9
+     "min_pt": 5.3
     },
     "Intelligence Summary": {
      "texts": 75,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.88,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.09,
      "below_20px": 19,
      "narrowed": 0,
      "fonts": {
       "system": 75
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Match Markers": {
      "texts": 21,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 2.59,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.78,
      "below_20px": 13,
      "narrowed": 0,
      "fonts": {
       "system": 21
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Chain Intelligence": {
      "texts": 103,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.17,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
      "below_20px": 15,
      "narrowed": 0,
      "fonts": {
       "system": 103
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Restart Chain Analysis": {
      "texts": 103,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.17,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
      "below_20px": 10,
      "narrowed": 0,
      "fonts": {
       "system": 103
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Turnover Chain Analysis": {
      "texts": 121,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.17,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
      "below_20px": 37,
      "narrowed": 0,
      "fonts": {
       "system": 121
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     },
     "Scoring Momentum": {
      "texts": 132,
      "min_px": 13.0,
-     "min_h_mm": 1.87,
-     "median_h_mm": 3.17,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
      "below_20px": 6,
      "narrowed": 0,
      "fonts": {
       "system": 132
      },
-     "min_pt": 5.3
+     "min_pt": 5.7
     }
    },
    "sizes_before": {
@@ -1880,20 +1887,20 @@
     "after_canvas": {
      "bbox": [
       18,
-      264,
+      125,
       948,
       744
      ],
-     "width_over_height": 1.938
+     "width_over_height": 1.502
     },
     "after_pdf": {
      "bbox": [
       18,
-      264,
+      125,
       948,
       744
      ],
-     "width_over_height": 1.938
+     "width_over_height": 1.502
     },
     "before_distortion": 1.29,
     "after_distortion": 1.0,
@@ -1963,6 +1970,13 @@
       "pt_per_px_y": 0.4384,
       "vertical_stretch": 0.9997
      }
+    },
+    "same_pitch_by_geometry": {
+     "drawn_width_over_height": 2.173,
+     "before_pdf": 1.729,
+     "after_pdf": 2.173,
+     "before_distortion": 1.257,
+     "after_distortion": 1.0
     }
    },
    "pages": {
@@ -1971,7 +1985,7 @@
    },
    "pdf_bytes": {
     "before": 5280830,
-    "after": 6736032
+    "after": 6525342
    },
    "images": [
     "compare/C-01-match-summary.jpg",
@@ -1988,19 +2002,19 @@
  "timing_after": {
   "A": {
    "runs_ms": [
-    1528,
-    1614,
-    1696
+    1393,
+    1577,
+    1581
    ],
-   "median_ms": 1614
+   "median_ms": 1577
   },
   "C": {
    "runs_ms": [
-    1513,
-    1544,
-    1576
+    1307,
+    1456,
+    1515
    ],
-   "median_ms": 1544
+   "median_ms": 1456
   }
  },
  "timing_before": {

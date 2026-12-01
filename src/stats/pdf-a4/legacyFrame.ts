@@ -8,9 +8,9 @@
 //    turf, markings, markers and their positions are exactly as before.
 //    This is the remapping validated in the Phase 1 trial (integrity: identical
 //    text, positions and sizes on all pages).
-// 2. Frame: the 1920 × 1080 legacy canvas is copied 1:1 (no scaling) onto a
-//    1920 × 1358 A4-proportioned page, so it is no longer stretched 1.257×
-//    vertically. Its circles stay circles and its pitch keeps its drawn shape.
+// 2. A4: the legacy 1920 × 1080 page canvas is enlarged to 1920 × 1358 before
+//    drawing and the page draws 1:1, top-aligned, so it is no longer stretched
+//    1.257× vertically. Circles stay circles; every pitch keeps its drawn shape.
 
 import { PDF_FONT_FAMILY_COMPAT } from "./fonts";
 import { A4_H, A4_W } from "./kit";
@@ -264,23 +264,29 @@ function themeContext(ctx: CanvasRenderingContext2D, tone: PdfTone, useBundledFo
  */
 export function renderLegacyPageA4(tone: PdfTone, build: () => HTMLCanvasElement, useBundledFont: boolean): HTMLCanvasElement {
   const Canvas = typeof HTMLCanvasElement !== "undefined" ? HTMLCanvasElement : null;
-  let legacy: HTMLCanvasElement;
-  if (Canvas) {
-    const orig = Canvas.prototype.getContext;
-    Canvas.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-      const ctx = (orig as (...a: unknown[]) => RenderingContext | null).call(this, type, ...rest);
-      if (type === "2d" && ctx) themeContext(ctx as CanvasRenderingContext2D, tone, useBundledFont);
-      return ctx;
-    } as typeof orig;
-    try { legacy = build(); } finally { Canvas.prototype.getContext = orig; }
-  } else {
-    // No real canvas (e.g. unit-test canvas mocks): nothing to recolour or copy pixels from.
-    return build();
-  }
-  return frameA4(legacy, tone);
+  if (!Canvas) return build();   // no real canvas (e.g. unit-test canvas mocks): nothing to recolour or resize
+  const bg = paletteFor(tone).bg;
+  const orig = Canvas.prototype.getContext;
+  Canvas.prototype.getContext = function (this: HTMLCanvasElement & { __pvA4?: boolean }, type: string, ...rest: unknown[]) {
+    // A 1920 × 1080 page canvas becomes A4-proportioned (1920 × 1358) before anything is drawn:
+    // the page then draws 1:1 at its usual coordinates (top-aligned), so its text keeps the
+    // positions the Guardian laboratory reads, and the extra 278 px is a plain band below.
+    if (type === "2d" && !this.__pvA4 && this.width === 1920 && this.height === 1080) {
+      this.__pvA4 = true;
+      this.height = A4_H;
+      const raw = (orig as (...a: unknown[]) => RenderingContext | null).call(this, type, ...rest) as CanvasRenderingContext2D | null;
+      if (raw) { raw.fillStyle = bg; raw.fillRect(0, 0, A4_W, A4_H); }
+    }
+    const ctx = (orig as (...a: unknown[]) => RenderingContext | null).call(this, type, ...rest);
+    if (type === "2d" && ctx) themeContext(ctx as CanvasRenderingContext2D, tone, useBundledFont);
+    return ctx;
+  } as typeof orig;
+  let page: HTMLCanvasElement;
+  try { page = build(); } finally { Canvas.prototype.getContext = orig; }
+  return page.height === A4_H ? page : frameA4(page, tone);
 }
 
-/** Copies a legacy canvas 1:1 onto an A4 page, centred vertically. */
+/** Copies a canvas 1:1 onto an A4 page (fallback when a builder's page was not resized). */
 export function frameA4(legacy: HTMLCanvasElement, tone: PdfTone): HTMLCanvasElement {
   const page = document.createElement("canvas");
   page.width = A4_W; page.height = A4_H;
@@ -288,8 +294,7 @@ export function frameA4(legacy: HTMLCanvasElement, tone: PdfTone): HTMLCanvasEle
   if (!ctx) return legacy;
   ctx.fillStyle = paletteFor(tone).bg;
   ctx.fillRect(0, 0, A4_W, A4_H);
-  const y = Math.round((A4_H - legacy.height) / 2);
-  ctx.drawImage(legacy, 0, y, legacy.width, legacy.height);   // 1:1 — no scaling in either axis
-  legacy.width = 0; legacy.height = 0;                          // release the legacy backing store early (Android memory)
+  ctx.drawImage(legacy, 0, 0, legacy.width, legacy.height);   // 1:1 — no scaling in either axis
+  legacy.width = 0; legacy.height = 0;                          // release early (Android memory)
   return page;
 }

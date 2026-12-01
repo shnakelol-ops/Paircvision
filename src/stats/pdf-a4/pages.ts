@@ -266,8 +266,8 @@ function table(c: PCtx, side: Side, nextPage: () => number, totalPages: number):
   // Geometry honours the Guardian browser laboratory's Player Breakdown reader
   // (lab/event-stats/scripts/compare.mjs playerPages): "#n" at x = 278, the team
   // name at x = 282 above the rows, and every value cell right of x = 600 on the
-  // same row, in production column order. A player with no recorded actions starts
-  // with "—" (production's marker), then "No recorded actions".
+  // same row, in production column order. A player with no recorded actions shows
+  // production's marker, "—" in every value cell (explained in the legend).
   const ko = c.ko.toUpperCase();
   const cols: { k: string; h: string; w: number; g: string }[] = [
     { k: "num", h: "#", w: 60, g: "" }, { k: "name", h: "Player", w: 272, g: "" },
@@ -313,8 +313,8 @@ function table(c: PCtx, side: Side, nextPage: () => number, totalPages: number):
       pg.text(numStr(ps), xs[0] + 10, mid, { px: 24, weight: 700, colour: accent });
       pg.text(nameStr(ps), xs[1] + 8, mid, { px: 25, weight: none ? 400 : 500, colour: none ? pg.p.ink3 : pg.p.ink, maxW: cols[1].w - 14, fitMin: 20 });
       if (none) {
-        pg.text("—", xs[2] + 16, mid, { px: 24, colour: pg.p.ink3 });
-        pg.text("No recorded actions", xs[2] + 48, mid, { px: 23, italic: true, colour: pg.p.ink3 });
+        // Production's marker for "no recorded actions": a dash in every value cell.
+        cols.slice(2).forEach((col, k) => pg.text("—", xs[k + 2] + col.w - 12, mid, { px: 24, colour: pg.p.ink3, align: "right" }));
         return;
       }
       for (let ci = 2; ci < cols.length; ci++) if (cols[ci].g !== cols[ci - 1].g) pg.rect(xs[ci], t, 2, TABLE_ROW_H, pg.p.rule);
@@ -326,7 +326,7 @@ function table(c: PCtx, side: Side, nextPage: () => number, totalPages: number):
       });
     });
     pg.hline(X0, X1, y + Math.min(TABLE_ROWS, list.length - i) * TABLE_ROW_H, pg.p.rule, 2);
-    pg.footer("0 = none recorded for a player with other actions  ·  No recorded actions = the player has no logged events  ·  Recorded Actions = logged events only");
+    pg.footer("—  in every column = no recorded actions (no logged events)  ·  0 = none recorded for a player with other actions  ·  Recorded Actions = logged events only");
     out.push(pg.canvas);
   }
   return out;

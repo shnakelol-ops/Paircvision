@@ -6,7 +6,7 @@
 |---|---|
 | Branch | `claude/pdf-visual-readability-experiment-kbo6qv` |
 | Based on | `main` @ `1b8c3ff` |
-| Code commits | `9b9f961` (Phase 3), plus a final fix to legacy-page fonts and a footer width (see git log) |
+| Code commits | `9b9f961` (Phase 3); `ade1c86` (legacy pages keep their font); `e681ada` (Guardian-readable layout and footer width). Evidence and Guardian figures are for `e681ada`. |
 | Production code changed | `src/stats/reviewPdfExport.ts` (Full Review export only), new `src/stats/pdf-a4/` (5 files), `src/assets/fonts/inter/` (8 woff2 + OFL.txt), `vite.config.ts` (precache woff2) |
 | Not changed | event capture, statistics, definitions, possession logic, attribution, stored data, intelligence logic, pitch coordinates, HT/FT snapshot PDFs, any test or Guardian expectation |
 
@@ -83,10 +83,11 @@ With targets set, add one page to both. The table holds 22 players per team per 
 
 ### A4 aspect-ratio correction (`metrics.json → aspect`, `evidence/*-pitch-aspect.jpg`)
 * **PDF geometry**, read from the PDFs: vertical stretch **1.257 → 0.9997** (both sports).
-* **Pitch shape on the printed page:**
-  - Width/height of the drawn pitch versus the same pitch on the PDF page: distorted before
-    (measured 1.29–1.36 by turf-edge detection; geometric value 1.257);
-  - **1.000 after**.
+* **Pitch shape on the printed page:** the same Shot Pitch Maps pitch, cropped through the page
+  geometry:
+  - drawn at width/height 2.173;
+  - on the old PDF it measured **1.729** (distortion 1.257);
+  - on the new PDF it measures **2.173** (distortion 1.000), in both sports.
   - Circles, arcs and markers are round again.
 * **Event locations:**
   - On every page with a pitch, the turf, markings, zone labels and every event marker are
