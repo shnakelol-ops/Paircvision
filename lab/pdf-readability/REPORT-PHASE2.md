@@ -204,7 +204,8 @@ These timings are headless desktop Chromium, so a phone will be slower, but the 
 | TypeScript known-errors baseline | 0 new, 0 resolved-but-listed, 0 added |
 | Engine lab (reproducibility / lab types / ledgers) | 65/65 · 0 lab errors · **GREEN 6,490/6,490** |
 | Production build | OK |
-| Browser laboratory and Export Consistency Audit | running at the time of this commit; result recorded in the next commit |
+| Browser laboratory (matches A–F, offline, persistence, constructed) | **PASS** |
+| Export Consistency Audit | **GREEN — 1,626 / 1,626 checks**, 0 unclassified, 0 stale |
 
 No test expectations were changed, and no production code changed.
 
