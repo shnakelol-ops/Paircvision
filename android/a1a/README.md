@@ -39,38 +39,41 @@ Download on an Android phone: sign in to GitHub in the phone's browser, open the
 run under **Actions → Android A1A APK**, and tap `paircvision-a1a.apk` under
 **Artifacts**. The artifact is uploaded unzipped, so the download is the APK
 itself. Allow the browser to install unknown apps when Android asks. Artifacts
-expire after 30 days. The run summary lists the APK and certificate SHA-256.
+expire after 30 days. The run summary lists the APK SHA-256, the certificate
+SHA-256 and the Digital Asset Links fingerprint.
 
 If a download arrives as a `.zip` (older artifacts, or `gh run download`), open
 **My Files** (Samsung) or **Files by Google**, tap the ZIP in Downloads, choose
 **Extract**, then tap the extracted `.apk`.
 
-## Consistent test signing certificate
+## Project test signing key
 
 Android installs an update over an existing app only when both are signed with
-the same certificate. Without signing secrets the workflow uses a throwaway key
-per run, so each CI APK must be installed after uninstalling the previous one.
+the same certificate, and Digital Asset Links name that certificate. The project
+test key lives only in GitHub, as the secrets `A1A_KEYSTORE_BASE64` and
+`A1A_KEYSTORE_PASSWORD` of the `a1a-test-signing` environment. That environment
+admits only `android/**` branches, so pull requests and every other branch
+(including other agents' work) sign with a throwaway key instead. Never use this
+key for Google Play, and never commit it.
 
-To keep one test certificate across builds:
+Create it once, from a phone, with a GitHub Codespace (needs repository admin):
 
-1. On a trusted computer, create a dedicated test keystore. Never reuse it for
-   Google Play.
+1. In the phone's browser, signed in to GitHub, open
+   `https://codespaces.new/shnakelol-ops/Paircvision?ref=android/a1a-twa-feasibility`
+   and tap **Create codespace**. Wait for the editor to load.
+2. Open the terminal: **☰ menu → Terminal → New Terminal**.
+3. Type `bash android/a1a/scripts/setup-test-signing.sh` and press Enter.
+4. When asked to sign in, copy the one-time code, open the link shown, paste
+   the code and tap **Authorize**. Return to the Codespace tab.
+5. The script stores the key and prints its certificate SHA-256 fingerprint,
+   which is public. Copy it into `public/.well-known/assetlinks.json` and
+   `twa-manifest.json` `fingerprints`.
+6. Delete the Codespace at `https://github.com/codespaces` (**⋯ → Delete**).
 
-   ```sh
-   keytool -genkeypair -storetype PKCS12 -keystore a1a-test.p12 \
-     -alias paircvision-a1a -keyalg RSA -keysize 2048 -validity 10000 \
-     -dname "CN=PaircVision A1A Test, O=PaircVision"
-   base64 -w0 a1a-test.p12 > a1a-test.p12.b64   # macOS: base64 -i a1a-test.p12
-   ```
-
-2. In GitHub, open **Settings → Secrets and variables → Actions** and add the
-   repository secrets `A1A_KEYSTORE_BASE64` (contents of `a1a-test.p12.b64`) and
-   `A1A_KEYSTORE_PASSWORD`. The key alias must be `paircvision-a1a`.
-3. Delete `a1a-test.p12.b64`, and keep `a1a-test.p12` and its password in a
-   password manager as the only backup. `.gitignore` already excludes keystores.
-4. Uninstall any APK signed with another key once, then install the next CI
-   build. Later builds update in place when `versionCode` increases.
-
-GitHub masks secret values in logs and does not pass them to pull requests from
-forks. Anyone who can push to an `android/**` branch can change the workflow and
-read the test key, so use this key for testing only.
+The key and password are generated inside the Codespace, sent straight to GitHub
+encrypted, and never shown. Running the script again does nothing unless
+`--replace` is given. GitHub secrets cannot be read back, so if the key is ever
+lost, run the script with `--replace`, add the new fingerprint to
+`assetlinks.json` and uninstall the app once. To keep an offline copy instead,
+add `--backup` and download `~/a1a-signing-backup` into a password manager before
+deleting the Codespace.

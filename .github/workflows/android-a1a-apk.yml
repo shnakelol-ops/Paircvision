@@ -5,11 +5,11 @@
 # page's download is the .apk itself, not a ZIP, so it installs directly on an Android phone
 # (download requires being signed in to GitHub).
 #
-# Signing: uses the repository secrets A1A_KEYSTORE_BASE64 (PKCS12, base64) and
-# A1A_KEYSTORE_PASSWORD when both are set, so every run shares one certificate and
-# installs as an in-place update. Without them it signs with a throwaway key generated
-# in the runner and never stored, so each such APK has a different certificate. Secrets are
-# not passed to pull requests from forks, which therefore use the throwaway key.
+# Signing: pushes to android/** use the a1a-test-signing environment, whose secrets
+# A1A_KEYSTORE_BASE64 (PKCS12, base64) and A1A_KEYSTORE_PASSWORD hold the project test key
+# (created once by android/a1a/scripts/setup-test-signing.sh). Every such run shares one
+# certificate and installs as an in-place update. Pull requests, other branches and runs
+# without those secrets sign with a throwaway key generated in the runner and never stored.
 #
 # Builds nothing else: no web app changes, no deployment, no release, no Play upload.
 
@@ -38,6 +38,9 @@ jobs:
     name: Build and sign A1A APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The environment only admits android/** branches, so no other branch or pull request
+    # can read the project test key.
+    environment: ${{ github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/android/') && 'a1a-test-signing' || '' }}
     defaults:
       run:
         working-directory: android/a1a
@@ -69,7 +72,7 @@ jobs:
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
             printf '%s' "$KEYSTORE_B64" | base64 -d > "$ks"
             pw="$KEYSTORE_PASSWORD"
-            echo "SIGNING_MODE=repository secret A1A_KEYSTORE_BASE64" >> "$GITHUB_ENV"
+            echo "SIGNING_MODE=project test key (a1a-test-signing environment)" >> "$GITHUB_ENV"
           else
             pw="$(openssl rand -hex 24)"
             keytool -genkeypair -storetype PKCS12 -keystore "$ks" -alias paircvision-a1a \
@@ -96,7 +99,9 @@ jobs:
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Package: \`$("$bt/aapt2" dump badging paircvision-a1a.apk | head -1)\`"
             echo "- APK SHA-256: \`$(sha256sum paircvision-a1a.apk | cut -d' ' -f1)\`"
-            echo "- Signer certificate SHA-256: \`$(grep -m1 'certificate SHA-256' "$RUNNER_TEMP/verify.txt" | awk '{print $NF}')\`"
+            cert="$(grep -m1 'certificate SHA-256' "$RUNNER_TEMP/verify.txt" | awk '{print $NF}')"
+            echo "- Signer certificate SHA-256: \`$cert\`"
+            echo "- Digital Asset Links fingerprint: \`$(echo "$cert" | tr a-f A-F | sed 's/../&:/g; s/:$//')\`"
             echo "- Signing: $SIGNING_MODE"
             echo
             echo "Download **paircvision-a1a.apk** from the Artifacts section below (not zipped)."
