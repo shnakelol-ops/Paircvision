@@ -8272,8 +8272,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   //   p.28+N  Performance Against Targets (optional — only when targets are set)
   //   Total fixed: 27 + N (+ 1 when targets set)
   // Phase 3 (owner-approved): bundled Inter, A4-proportioned pages, Option C colours.
-  const pdfFonts = await ensurePdfFonts();
-  const bundledFont = pdfFonts.ready;
+  await ensurePdfFonts();   // bundled Inter for the redesigned pages (offline, never throws)
   const sectionPlayers = collectPlayerStats(events, homeSquadPlayers, awaySquadPlayers);
   const playerSection = playerSectionPageCount(sectionPlayers);
   // Player section = one Player Contributions Dashboard per team + the Player Breakdown table pages.
@@ -8321,9 +8320,15 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
     return c;
   }
 
-  /** A page not yet redesigned at A4: Option C colours + bundled font, placed 1:1 on an A4 page. */
+  /**
+   * A page not yet redesigned at A4: Option C colours, placed 1:1 on an A4 page.
+   * It keeps the device sans-serif its layout was fitted to: with Inter its own
+   * fitting and wrapping produced different line breaks and up to 26% wider strings
+   * (Phase 3 measurement), so the bundled font is applied page by page as each is
+   * redesigned rather than swapped in underneath a fixed layout.
+   */
   const legacy = (tone: "dark" | "light", build: () => HTMLCanvasElement): HTMLCanvasElement =>
-    renderLegacyPageA4(tone, build, bundledFont);
+    renderLegacyPageA4(tone, build, false);
 
   function chapterA4(
     chapterNum: number, title: string, layerName: string, description: string, coachQuestion: string,

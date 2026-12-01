@@ -172,7 +172,7 @@ function themeContext(ctx: CanvasRenderingContext2D, tone: PdfTone, useBundledFo
       Object.defineProperty(c, "font", {
         configurable: true,
         get: () => desc.get!.call(c),
-        set: (v: string) => desc.set!.call(c, typeof v === "string" ? v.replace(/(^|,\s*)sans-serif\b/, `$1"${PDF_FONT_FAMILY_COMPAT}", sans-serif`) : v),
+        set: (v: string) => desc.set!.call(c, typeof v === "string" && !v.includes(PDF_FONT_FAMILY_COMPAT) ? v.replace(/(^|[\s,])sans-serif\b/, `$1"${PDF_FONT_FAMILY_COMPAT}", sans-serif`) : v),
       });
       c.font = desc.get.call(c) as string;
     }
