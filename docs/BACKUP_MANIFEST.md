@@ -33,6 +33,7 @@ unsupported — never a surprise either way.
 | `savedSquadTemplates` | `pitchflow_saved_squads_v1` | JSON array | `core/stats/saved-match.ts` (shared: Match Stats + Pro Tagger) |
 | `proTaggerMatches` | `pitchflow_pro_tagger_matches_v1` | JSON array | `pro-tagger/pro-tagger-storage.ts` |
 | `rapidCaptureMatches` | `paircvision_rapid_capture_matches_v1` | JSON array | `rapid-capture/rapid-capture-storage.ts` |
+| `scoreKeeperMatches` | `paircvision_score_keeper_matches_v1` | JSON array | `score-keeper/score-keeper-storage.ts` |
 | `quickboardBoards` | `pitchflow_quickboard_boards_v1` | JSON array | `features/quickboard/storage/quickboard-types.ts` |
 | `quickboardTrainingBoards` | `pitchflow_quickboard_boards_v1:training` | JSON array | `features/quickboard/storage/quickboard-storage.ts` (Tactical Slate Training Grass library; namespace from `pages/tacticalSlateSurface.ts`) |
 | `quickboardWhiteboardBoards` | `pitchflow_quickboard_boards_v1:whiteboard` | JSON array | `features/quickboard/storage/quickboard-storage.ts` (Tactical Slate Whiteboard library) |
