@@ -86,6 +86,10 @@ import {
 import type { AttackingDirection, ZoneLabelPerspective } from "./zones/zone-orientation";
 import type { ZoneCount } from "./zones/zone-types";
 import { eventSource, isFreeScore, isFreeMiss } from "./eventSource";
+import { ensurePdfFonts, pdfFont } from "./pdf-a4/fonts";
+import { A4_H, A4_W } from "./pdf-a4/kit";
+import { renderLegacyPageA4 } from "./pdf-a4/legacyFrame";
+import { chapterPageA4, coverPageA4, playerSectionPageCount, playerSectionPagesA4, scoringBreakdownPageA4, swingTimelinePageA4 } from "./pdf-a4/pages";
 import type { ScoreSource } from "./eventSource";
 import { summariseDiscipline, type DisciplineModel } from "./discipline/disciplineInterpretation";
 import {
@@ -1038,6 +1042,90 @@ function renderEventMarkers(
  * Geometry: two 408px sub-columns per team, rowH=36, secH=28 → block height 796px.
  * With default blockY=244: bottom y=1040 — clear of the footer text at y=1060.
  */
+/** Match Summary rows per team (Scoring, Shot Detail, Kickouts/Puckouts, Turnovers,
+ *  Frees). Extracted unchanged from drawSummaryStatsTable so the A4 Match Overview
+ *  and the original page share one definition of what is shown. */
+export type SummarySection = { label: string; accent: string; bg: string; rows: { label: string; value: string; vColor?: string }[] };
+export function buildSummarySections(
+  st: ReturnType<typeof buildTeamSummaryBlock<PdfExportEvent>>,
+  sport: PitchSport = "gaelic",
+): SummarySection[] {
+  const showTwoPointers = !isPuck(sport);
+
+  const netStr   = st.netTo >= 0 ? `+${st.netTo}` : String(st.netTo);
+  const netColor = st.netTo > 0  ? "#4ade80" : st.netTo < 0 ? "#fb7185" : "#94a3b8";
+  return [
+    {
+      label: "SCORING", accent: "#7dd3fc", bg: "rgba(125,211,252,0.08)",
+      rows: [
+        { label: "Goals",          value: String(st.goals) },
+        { label: "Points",         value: String(st.points) },
+        ...(showTwoPointers ? [{ label: "2-Pointers", value: String(st.twoPointers) }] : []),
+        // Camogie's only two-point score is the direct sideline puck (Part 2
+        // Rule 15.4) — always shown, at zero too (finding CF-2).
+        ...(sport === "camogie" ? [{ label: "Sideline 2-pointers", value: String(st.twoPointers) }] : []),
+        { label: "Total Score",    value: String(st.scoreTotal) },
+        { label: "Shots",          value: String(st.shots) },
+        { label: "Wides",          value: String(st.wides) },
+        { label: "Conversion",     value: st.conv },
+      ],
+    },
+    {
+      label: "SHOT DETAIL", accent: "#fbbf24", bg: "rgba(251,191,36,0.06)",
+      rows: [
+        { label: "Short",          value: String(st.shotShort) },
+        { label: "Post",           value: String(st.shotPost) },
+        { label: fortyFiveLabel(sport), value: String(st.shot45) },
+        { label: "Block / Save",   value: String(st.shotBlock) },
+      ],
+    },
+    {
+      label: koLabelPluralUC(sport), accent: "#22d3ee", bg: "rgba(34,211,238,0.06)",
+      rows: [
+        { label: "Restart Share Won",      value: String(st.restartShareWon) },
+        { label: "Restart Share Conceded", value: String(st.restartShareConceded) },
+        { label: "Restart Share", value: st.koPct },
+        // Method rows count ALL restarts this team won / lost (the Restart
+        // Share population), so they are named as such: the own-kickout
+        // panels (Restart Analysis, Restart Chain) use "Clean Won" etc. for
+        // own kickouts retained / conceded only.
+        { label: "Restart Share — Clean Won",     value: String(st.koCleanWon) },
+        { label: "Restart Share — Break Won",     value: String(st.koBreakWon) },
+        { label: "Restart Share — Foul Won",      value: String(st.koFoulWon) },
+        { label: "Dead Ball Won",  value: String(st.koDeadWon) },
+        { label: "Restart Share — Clean Lost",    value: String(st.koCleanLost) },
+        { label: "Restart Share — Break Lost",    value: String(st.koBreakLost) },
+        { label: "Restart Share — Foul Conceded", value: String(st.koFoulCon) },
+        { label: restartDeadLabel(sport), value: String(st.koKickedDead) },
+      ],
+    },
+    {
+      label: "TURNOVERS", accent: "#a78bfa", bg: "rgba(167,139,250,0.08)",
+      rows: [
+        { label: "T/O Won",        value: String(st.toWon) },
+        { label: "T/O Lost",       value: String(st.toLost) },
+        { label: "Net T/O",        value: netStr, vColor: netColor },
+        { label: "Tackle / Press", value: String(st.toTacklePress) },
+        { label: "Swarm / Int.",   value: String(st.toSwarmInt) },
+        { label: "Unforced",       value: String(st.toUnforced) },
+        { label: "Slack KP / HP",  value: String(st.toSlackKpHp) },
+        { label: "OC / Stripped",  value: String(st.toOcStripped) },
+      ],
+    },
+    {
+      label: "FREES", accent: "#34d399", bg: "rgba(52,211,153,0.08)",
+      rows: [
+        { label: "Frees Won",      value: String(st.freesWon) },
+        { label: "Frees Conceded", value: String(st.freesCon) },
+        { label: "Placed Attempts", value: String(st.placedAttempts) },
+        { label: "Placed Scores",   value: String(st.placedScores) },
+        { label: "Placed Points",   value: String(st.placedPoints) },
+        { label: "Placed Misses",   value: String(st.placedMisses) },
+      ],
+    },
+  ];
+}
+
 function drawSummaryStatsTable(
   ctx: CanvasRenderingContext2D,
   report: MatchReport<PdfExportEvent>,
@@ -1074,87 +1162,15 @@ function drawSummaryStatsTable(
   const LABEL_PX = 22;
   const LABEL_MIN_PX = 17;
   const VALUE_PX = 24;
-  // Hurling / camogie have no two-point score, so the 2-Pointers row is not
-  // drawn there (the left sub-column is one row shorter; the block is sized
-  // by the taller right sub-column either way).
-  const showTwoPointers = !isPuck(sport);
+  // Hurling / camogie have no two-point score: buildSummarySections() leaves the
+  // 2-Pointers row out there (the left sub-column is one row shorter; the block
+  // is sized by the taller right sub-column either way).
 
   type SRow = { label: string; value: string; vColor?: string };
   type Section = { label: string; accent: string; bg: string; rows: SRow[] };
 
   function makeSections(st: BlockStats): Section[] {
-    const netStr   = st.netTo >= 0 ? `+${st.netTo}` : String(st.netTo);
-    const netColor = st.netTo > 0  ? "#4ade80" : st.netTo < 0 ? "#fb7185" : "#94a3b8";
-    return [
-      {
-        label: "SCORING", accent: "#7dd3fc", bg: "rgba(125,211,252,0.08)",
-        rows: [
-          { label: "Goals",          value: String(st.goals) },
-          { label: "Points",         value: String(st.points) },
-          ...(showTwoPointers ? [{ label: "2-Pointers", value: String(st.twoPointers) }] : []),
-          // Camogie's only two-point score is the direct sideline puck (Part 2
-          // Rule 15.4) — always shown, at zero too (finding CF-2).
-          ...(sport === "camogie" ? [{ label: "Sideline 2-pointers", value: String(st.twoPointers) }] : []),
-          { label: "Total Score",    value: String(st.scoreTotal) },
-          { label: "Shots",          value: String(st.shots) },
-          { label: "Wides",          value: String(st.wides) },
-          { label: "Conversion",     value: st.conv },
-        ],
-      },
-      {
-        label: "SHOT DETAIL", accent: "#fbbf24", bg: "rgba(251,191,36,0.06)",
-        rows: [
-          { label: "Short",          value: String(st.shotShort) },
-          { label: "Post",           value: String(st.shotPost) },
-          { label: fortyFiveLabel(sport), value: String(st.shot45) },
-          { label: "Block / Save",   value: String(st.shotBlock) },
-        ],
-      },
-      {
-        label: koLabelPluralUC(sport), accent: "#22d3ee", bg: "rgba(34,211,238,0.06)",
-        rows: [
-          { label: "Restart Share Won",      value: String(st.restartShareWon) },
-          { label: "Restart Share Conceded", value: String(st.restartShareConceded) },
-          { label: "Restart Share", value: st.koPct },
-          // Method rows count ALL restarts this team won / lost (the Restart
-          // Share population), so they are named as such: the own-kickout
-          // panels (Restart Analysis, Restart Chain) use "Clean Won" etc. for
-          // own kickouts retained / conceded only.
-          { label: "Restart Share — Clean Won",     value: String(st.koCleanWon) },
-          { label: "Restart Share — Break Won",     value: String(st.koBreakWon) },
-          { label: "Restart Share — Foul Won",      value: String(st.koFoulWon) },
-          { label: "Dead Ball Won",  value: String(st.koDeadWon) },
-          { label: "Restart Share — Clean Lost",    value: String(st.koCleanLost) },
-          { label: "Restart Share — Break Lost",    value: String(st.koBreakLost) },
-          { label: "Restart Share — Foul Conceded", value: String(st.koFoulCon) },
-          { label: restartDeadLabel(sport), value: String(st.koKickedDead) },
-        ],
-      },
-      {
-        label: "TURNOVERS", accent: "#a78bfa", bg: "rgba(167,139,250,0.08)",
-        rows: [
-          { label: "T/O Won",        value: String(st.toWon) },
-          { label: "T/O Lost",       value: String(st.toLost) },
-          { label: "Net T/O",        value: netStr, vColor: netColor },
-          { label: "Tackle / Press", value: String(st.toTacklePress) },
-          { label: "Swarm / Int.",   value: String(st.toSwarmInt) },
-          { label: "Unforced",       value: String(st.toUnforced) },
-          { label: "Slack KP / HP",  value: String(st.toSlackKpHp) },
-          { label: "OC / Stripped",  value: String(st.toOcStripped) },
-        ],
-      },
-      {
-        label: "FREES", accent: "#34d399", bg: "rgba(52,211,153,0.08)",
-        rows: [
-          { label: "Frees Won",      value: String(st.freesWon) },
-          { label: "Frees Conceded", value: String(st.freesCon) },
-          { label: "Placed Attempts", value: String(st.placedAttempts) },
-          { label: "Placed Scores",   value: String(st.placedScores) },
-          { label: "Placed Points",   value: String(st.placedPoints) },
-          { label: "Placed Misses",   value: String(st.placedMisses) },
-        ],
-      },
-    ];
+    return buildSummarySections(st, sport);
   }
 
   function sectionsHeight(secs: readonly Section[]): number {
@@ -1916,7 +1932,8 @@ export function rankFreesConcededByPlayer(
  * Pre-computes how many player breakdown pages will be needed.
  * Mirrors the exact page-break logic in makePlayerPages — must stay in sync.
  */
-function calcPlayerPageCount(
+/** Pre-Phase-3 (16:9) layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function calcPlayerPageCount(
   events: readonly PdfExportEvent[],
   homeSquad?: readonly PdfSquadPlayer[],
   awaySquad?: readonly PdfSquadPlayer[],
@@ -1970,7 +1987,8 @@ function hasIncompletePlayerAttribution(events: readonly PdfExportEvent[]): bool
  * Returns an array — one canvas per page. No players are ever silently dropped.
  * Grouped by team (FOR first, then OPP), sorted by playerNumber within group.
  */
-function makePlayerPages(
+/** Pre-Phase-3 (16:9) layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function makePlayerPages(
   events: readonly PdfExportEvent[],
   homeTeam: string,
   awayTeam: string,
@@ -5878,69 +5896,36 @@ export function makeZoneAnalysisPage(
  * value within the half; resolveRawClock() adds SECOND_HALF_OFFSET for 2H and falls back to
  * segment midpoint when matchClockSeconds is absent.
  */
-function makeMatchSwingTimelinePage(
+type SwingKind =
+  | "SCORE_RUN"
+  | "KICKOUT_CLUSTER"
+  | "TURNOVER_CLUSTER"
+  | "LEAD_CHANGE"
+  | "SCORE_EQUALISED";
+
+type SwingEvent = {
+  kind:       SwingKind;
+  teamSide:   "FOR" | "OPP" | null;
+  clockOrder: number;    // sort key; 2H = raw + 3600 (SECOND_HALF_OFFSET)
+  period:     "1H" | "2H";
+  label:      string;    // primary description line
+  sublabel:   string;    // clock / time range — shown left of dot
+  count:      number;    // run length / cluster size — drives priority cap
+};
+
+/** Match Swing Timeline items, both halves, each capped at 13 by priority and
+ *  kept in chronological order. Extracted unchanged from makeMatchSwingTimelinePage
+ *  so the A4 page and the original page share one derivation. */
+export type MatchSwingItem = SwingEvent;
+export function deriveMatchSwingColumns(
   events: readonly PdfExportEvent[],
   report: MatchReport<PdfExportEvent>,
   homeTeam: string,
   awayTeam: string,
-  pageNum: number,
-  totalPages: number,
   sport: PitchSport = "gaelic",
-): HTMLCanvasElement {
+): { col1Items: SwingEvent[]; col2Items: SwingEvent[] } {
   const analysis = report.chain;
-  const canvas = document.createElement("canvas");
-  canvas.width  = CANVAS_W;
-  canvas.height = CANVAS_H;
-  const ctx2d = canvas.getContext("2d");
-  if (!ctx2d) return canvas;
-  const ctx: CanvasRenderingContext2D = ctx2d;
-
-  fillDarkBg(ctx);
-  drawTopAccentBar(ctx);
-  drawPageHeader(ctx, "Match Swing Timeline", `${homeTeam} v ${awayTeam}`, pageNum, totalPages);
-  drawEventCountFooter(ctx, analysis.totalEventsAnalysed);
-
-  // ── Layout constants ──────────────────────────────────────────────────────────
-  const CONTENT_TOP  = 86;
-  const CONTENT_BOT  = CANVAS_H - 36;     // 1044
-  const L_COL_X      = 24;
-  const L_COL_W      = 928;
-  const R_COL_X      = 968;
-  const COL_HDR_H    = 40;
-  const ITEMS_TOP    = CONTENT_TOP + COL_HDR_H;    // 126
-  const ITEM_H       = 65;
-  const MAX_ITEMS    = 13;
-  // Phone readability: wider clock gutter so 18px clock labels fit.
-  const DOT_OFFSET_X = 140;   // px from column left to dot centre
-  const CLOCK_MAX_X  = DOT_OFFSET_X - 14;   // 126 — right edge of clock label area (col-relative)
-  const DESC_OFFSET  = DOT_OFFSET_X + 18;   // 158 — left edge of description text (col-relative)
-  const DOT_HALF     = 4;                   // half-size of filled-square dot → 8×8 px
-  const RING_HALF    = DOT_HALF + 5;        // 9 — strokeRect halo half-size
-  // Description text available width (same for both columns since L_COL_W === R_COL_W)
-  const DESC_MAX_W   = L_COL_W - DESC_OFFSET - 16;   // 804
-
-  // Team accent colours
-  const FOR_COLOR    = "#4ade80";
-  const OPP_COLOR    = "#f87171";
-  const STRUCT_COLOR = "#fbbf24";
-
-  // ── Internal swing event type ─────────────────────────────────────────────────
-  type SwingKind =
-    | "SCORE_RUN"
-    | "KICKOUT_CLUSTER"
-    | "TURNOVER_CLUSTER"
-    | "LEAD_CHANGE"
-    | "SCORE_EQUALISED";
-
-  type SwingEvent = {
-    kind:       SwingKind;
-    teamSide:   "FOR" | "OPP" | null;
-    clockOrder: number;    // sort key; 2H = raw + 3600 (SECOND_HALF_OFFSET)
-    period:     "1H" | "2H";
-    label:      string;    // primary description line
-    sublabel:   string;    // clock / time range — shown left of dot
-    count:      number;    // run length / cluster size — drives priority cap
-  };
+  const MAX_ITEMS = 13;
 
   // ── Clock helpers ─────────────────────────────────────────────────────────────
   function clockToMin(clockSecs: number, period: "1H" | "2H"): number {
@@ -6181,6 +6166,57 @@ function makeMatchSwingTimelinePage(
 
   const col1Items = capItems(h1Raw);
   const col2Items = capItems(h2Raw);
+  return { col1Items, col2Items };
+}
+
+/** Pre-Phase-3 (16:9) layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function makeMatchSwingTimelinePage(
+  events: readonly PdfExportEvent[],
+  report: MatchReport<PdfExportEvent>,
+  homeTeam: string,
+  awayTeam: string,
+  pageNum: number,
+  totalPages: number,
+  sport: PitchSport = "gaelic",
+): HTMLCanvasElement {
+  const analysis = report.chain;
+  const canvas = document.createElement("canvas");
+  canvas.width  = CANVAS_W;
+  canvas.height = CANVAS_H;
+  const ctx2d = canvas.getContext("2d");
+  if (!ctx2d) return canvas;
+  const ctx: CanvasRenderingContext2D = ctx2d;
+
+  fillDarkBg(ctx);
+  drawTopAccentBar(ctx);
+  drawPageHeader(ctx, "Match Swing Timeline", `${homeTeam} v ${awayTeam}`, pageNum, totalPages);
+  drawEventCountFooter(ctx, analysis.totalEventsAnalysed);
+
+  // ── Layout constants ──────────────────────────────────────────────────────────
+  const CONTENT_TOP  = 86;
+  const CONTENT_BOT  = CANVAS_H - 36;     // 1044
+  const L_COL_X      = 24;
+  const L_COL_W      = 928;
+  const R_COL_X      = 968;
+  const COL_HDR_H    = 40;
+  const ITEMS_TOP    = CONTENT_TOP + COL_HDR_H;    // 126
+  const ITEM_H       = 65;
+  // Phone readability: wider clock gutter so 18px clock labels fit.
+  const DOT_OFFSET_X = 140;   // px from column left to dot centre
+  const CLOCK_MAX_X  = DOT_OFFSET_X - 14;   // 126 — right edge of clock label area (col-relative)
+  const DESC_OFFSET  = DOT_OFFSET_X + 18;   // 158 — left edge of description text (col-relative)
+  const DOT_HALF     = 4;                   // half-size of filled-square dot → 8×8 px
+  const RING_HALF    = DOT_HALF + 5;        // 9 — strokeRect halo half-size
+  // Description text available width (same for both columns since L_COL_W === R_COL_W)
+  const DESC_MAX_W   = L_COL_W - DESC_OFFSET - 16;   // 804
+
+  // Team accent colours
+  const FOR_COLOR    = "#4ade80";
+  const OPP_COLOR    = "#f87171";
+  const STRUCT_COLOR = "#fbbf24";
+
+  // ── Internal swing event type ─────────────────────────────────────────────────
+  const { col1Items, col2Items } = deriveMatchSwingColumns(events, report, homeTeam, awayTeam, sport);
 
   // ── Rendering ─────────────────────────────────────────────────────────────────
 
@@ -6960,7 +6996,8 @@ function makeHowToReadPage(
 
 // ─── Chapter divider page ─────────────────────────────────────────────────────
 
-function makeChapterDividerPage(
+/** Pre-Phase-3 (16:9) layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function makeChapterDividerPage(
   chapterNum: number,
   title: string,
   layerName: string,
@@ -8234,7 +8271,13 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   //   p.27+N  Scoring Momentum
   //   p.28+N  Performance Against Targets (optional — only when targets are set)
   //   Total fixed: 27 + N (+ 1 when targets set)
-  const playerPageCount = calcPlayerPageCount(events, homeSquadPlayers, awaySquadPlayers);
+  // Phase 3 (owner-approved): bundled Inter, A4-proportioned pages, Option C colours.
+  const pdfFonts = await ensurePdfFonts();
+  const bundledFont = pdfFonts.ready;
+  const sectionPlayers = collectPlayerStats(events, homeSquadPlayers, awaySquadPlayers);
+  const playerSection = playerSectionPageCount(sectionPlayers);
+  // Player section = one Player Contributions Dashboard per team + the Player Breakdown table pages.
+  const playerPageCount = playerSection.dashboards + playerSection.table;
   const TOTAL_PAGES = 27 + playerPageCount + (hasTargets ? 1 : 0);
 
   // Chain analysis — computed once via canonical MatchReport; shared by all page builders.
@@ -8267,26 +8310,61 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   function fallbackCanvas(label: string): HTMLCanvasElement {
     const c = document.createElement("canvas");
-    c.width = CANVAS_W; c.height = CANVAS_H;
+    c.width = A4_W; c.height = A4_H;
     const ctx = c.getContext("2d");
     if (ctx) {
-      ctx.fillStyle = "#0d1117"; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-      ctx.fillStyle = "#94a3b8"; ctx.font = "27px sans-serif";
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, A4_W, A4_H);
+      ctx.fillStyle = "#334155"; ctx.font = pdfFont(30);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(`${label} — could not be rendered`, CANVAS_W / 2, CANVAS_H / 2);
+      ctx.fillText(`${label} — could not be rendered`, A4_W / 2, A4_H / 2);
     }
     return c;
   }
 
+  /** A page not yet redesigned at A4: Option C colours + bundled font, placed 1:1 on an A4 page. */
+  const legacy = (tone: "dark" | "light", build: () => HTMLCanvasElement): HTMLCanvasElement =>
+    renderLegacyPageA4(tone, build, bundledFont);
+
+  function chapterA4(
+    chapterNum: number, title: string, layerName: string, description: string, coachQuestion: string,
+    contents: readonly string[], accent: string, pageNum: number, totalPages: number,
+  ): HTMLCanvasElement {
+    return chapterPageA4({ chapterNum, title, layerName, description, coachQuestion, contents, accent, pageNum, totalPages });
+  }
+
   // ── p.1 — Match Summary (cover) ─────────────────────────────────────────────
 
-  const p1 = makeSummaryPage(events, report, homeTeamName, awayTeamName, venueName, TOTAL_PAGES, sport, input.scoreCrests);
-  addCanvasPage(p1, false, "Match Summary");
+  {
+    const validEvts = events.filter((e) => !e.id.includes("-instant-score-"));
+    const homeScore = fmtScore(scoreFromEvents(validEvts.filter((e) => e.teamSide === "FOR")));
+    const awayScore = fmtScore(scoreFromEvents(validEvts.filter((e) => e.teamSide === "OPP")));
+    const p1 = coverPageA4({
+      homeTeam: homeTeamName, awayTeam: awayTeamName, venueName, totalPages: TOTAL_PAGES,
+      homeHeader: truncTeam(homeTeamName, 22), awayHeader: truncTeam(awayTeamName, 22),
+      homeScore, awayScore,
+      homeSections: buildSummarySections(buildTeamSummaryBlock(report, "FOR"), sport),
+      awaySections: buildSummarySections(buildTeamSummaryBlock(report, "OPP"), sport),
+      validEventCount: validEvts.length,
+      drawCrests: (ctx, homeCX, awayCX) => {
+        // Crest positions are defined for the score header; the A4 header sits 82 px lower.
+        if (typeof ctx.translate !== "function") return;
+        ctx.save();
+        ctx.translate(0, 82);
+        drawPdfScoreCrests(ctx, input.scoreCrests, {
+          homeCX, awayCX,
+          home: [{ text: truncTeam(homeTeamName, 22), font: pdfFont(50, 700) }, { text: homeScore, font: pdfFont(92, 700) }],
+          away: [{ text: truncTeam(awayTeamName, 22), font: pdfFont(50, 700) }, { text: awayScore, font: pdfFont(92, 700) }],
+        });
+        ctx.restore();
+      },
+    });
+    addCanvasPage(p1, false, "Match Summary");
+  }
 
   // ── p.2 — Understanding PáircVision Analytics ────────────────────────────────
 
   addCanvasPage(
-    makeHowToReadPage(homeTeamName, awayTeamName, 2, TOTAL_PAGES, sport),
+    legacy("dark", () => makeHowToReadPage(homeTeamName, awayTeamName, 2, TOTAL_PAGES, sport)),
     true, "How to Read This Report",
   );
 
@@ -8295,7 +8373,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // ════════════════════════════════════════════════════════════════════════════
 
   addCanvasPage(
-    makeChapterDividerPage(
+    chapterA4(
       1, "PART 1 — MATCH FACTS", PART_QUESTIONS.MATCH_FACTS,
       "Raw match events and direct event-source classification exactly as they were recorded.",
       PART_QUESTIONS.MATCH_FACTS,
@@ -8309,9 +8387,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.4 — Scoring Breakdown
   try {
-    const c = makeScoringBreakdownPage(events, homeTeamName, awayTeamName, 4, TOTAL_PAGES);
-    stampLayerBadge(c, "STATISTICS", "inline");
-    addCanvasPage(c, true, "Scoring Breakdown");
+    addCanvasPage(scoringBreakdownPageA4(events, homeTeamName, awayTeamName, 4, TOTAL_PAGES), true, "Scoring Breakdown");
   } catch (err) {
     console.error("Scoring Breakdown page generation failed", err);
     addCanvasPage(fallbackCanvas("Scoring Breakdown"), true, "Scoring Breakdown");
@@ -8319,27 +8395,38 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.5 — Match Swing Timeline
   try {
-    const c = makeMatchSwingTimelinePage(events, report, homeTeamName, awayTeamName, 5, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "STATISTICS", "inline");
-    addCanvasPage(c, true, "Match Swing Timeline");
+    const { col1Items, col2Items } = deriveMatchSwingColumns(events, report, homeTeamName, awayTeamName, sport);
+    addCanvasPage(swingTimelinePageA4({
+      col1: col1Items, col2: col2Items, home: homeTeamName, away: awayTeamName, koLower: koLabelLC(sport),
+      eventsAnalysed: report.chain.totalEventsAnalysed, pageNum: 5, totalPages: TOTAL_PAGES,
+    }), true, "Match Swing Timeline");
   } catch (err) {
     console.error("Match Swing Timeline page generation failed", err);
     addCanvasPage(fallbackCanvas("Match Swing Timeline"), true, "Match Swing Timeline");
   }
 
   // p.6 — Segment Control
-  const p_seg = makeSegmentsPage(events, homeTeamName, awayTeamName, 6, TOTAL_PAGES, sport);
-  stampLayerBadge(p_seg, "STATISTICS", "inline");
+  const p_seg = legacy("light", () => {
+    const c0 = makeSegmentsPage(events, homeTeamName, awayTeamName, 6, TOTAL_PAGES, sport);
+    stampLayerBadge(c0, "STATISTICS", "inline");
+    return c0;
+  });
   addCanvasPage(p_seg, true, "Segment Control");
 
   // p.7…6+N — Player Breakdown
-  const playerCanvases = makePlayerPages(events, homeTeamName, awayTeamName, 7, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers, sport);
-  playerCanvases.forEach((c) => { stampLayerBadge(c, "STATISTICS", "inline"); addCanvasPage(c, true); });
+  // Each page is added as soon as it is drawn (one A4 canvas alive at a time).
+  for (const c of playerSectionPagesA4({
+    players: sectionPlayers, home: homeTeamName, away: awayTeamName, ko: koLabel(sport),
+    attributionNote: hasIncompletePlayerAttribution(events),
+  }, 7, TOTAL_PAGES)) addCanvasPage(c, true);
 
   // p.7+N — Player Contributions (Part 1 — Match Facts; factual only)
   try {
-    const c = makePlayerContributionsPage(events, report, homeTeamName, awayTeamName, 7 + playerPageCount, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers, sport);
-    stampLayerBadge(c, "STATISTICS", "inline");
+    const c = legacy("light", () => {
+      const c0 = makePlayerContributionsPage(events, report, homeTeamName, awayTeamName, 7 + playerPageCount, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers, sport);
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Player Contributions");
   } catch (err) {
     console.error("Player Contributions page generation failed", err);
@@ -8349,7 +8436,8 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // p.8+N — Shot Pitch Maps
   const p_shotBase = 8 + playerPageCount;
   try {
-    const c = makeQuadPitchMapPage(
+    const c = legacy("light", () => {
+      const c0 = makeQuadPitchMapPage(
       sport,
       [
         { title: `1H — ${homeTeamName} Shots`, events: selectPdfEvents(events, "H1", "FOR", "SHOTS"), accentColor: "#34d399" },
@@ -8360,7 +8448,9 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
       "Shot Pitch Maps",
       homeTeamName, awayTeamName, p_shotBase, TOTAL_PAGES,
     );
-    stampLayerBadge(c, "STATISTICS", "inline");
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Shot Pitch Maps");
   } catch (err) {
     console.error("Shot Pitch Maps page generation failed", err);
@@ -8369,8 +8459,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.7+N — Shot & Scoring Efficiency
   try {
-    const c = makeShotEfficiencyPage(events, report, homeTeamName, awayTeamName, p_shotBase + 1, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "STATISTICS", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeShotEfficiencyPage(events, report, homeTeamName, awayTeamName, p_shotBase + 1, TOTAL_PAGES, sport);
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Shot & Scoring Efficiency");
   } catch (err) {
     console.error("Shot & Scoring Efficiency page generation failed", err);
@@ -8379,8 +8472,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.8+N — Zone Analysis
   try {
-    const c = makeZoneAnalysisPage(events, sport, homeTeamName, awayTeamName, p_shotBase + 2, TOTAL_PAGES, homeAttackingDirection);
-    stampLayerBadge(c, "STATISTICS", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeZoneAnalysisPage(events, sport, homeTeamName, awayTeamName, p_shotBase + 2, TOTAL_PAGES, homeAttackingDirection);
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Zone Analysis");
   } catch (err) {
     console.error("Zone Analysis page generation failed", err);
@@ -8391,7 +8487,8 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   const p_arch = p_shotBase + 3;
   try {
     const h1AllEvents = selectPdfEvents(events, "H1", "ALL", "ALL");
-    const c = makeQuadPitchMapPage(
+    const c = legacy("light", () => {
+      const c0 = makeQuadPitchMapPage(
       sport,
       [
         { title: "1H — All Events",            events: h1AllEvents,                                    accentColor: "#94a3b8" },
@@ -8403,7 +8500,9 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
       homeTeamName, awayTeamName, p_arch, TOTAL_PAGES,
       h1AllEvents.length,
     );
-    stampLayerBadge(c, "STATISTICS", "inline");
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "1H Pitch Overview");
   } catch (err) {
     console.error("1H Pitch Overview page generation failed", err);
@@ -8413,7 +8512,8 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // p.10+N — 2H Pitch Overview
   try {
     const h2AllEvents = selectPdfEvents(events, "H2", "ALL", "ALL");
-    const c = makeQuadPitchMapPage(
+    const c = legacy("light", () => {
+      const c0 = makeQuadPitchMapPage(
       sport,
       [
         { title: "2H — All Events",            events: h2AllEvents,                                    accentColor: "#94a3b8" },
@@ -8425,7 +8525,9 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
       homeTeamName, awayTeamName, p_arch + 1, TOTAL_PAGES,
       h2AllEvents.length,
     );
-    stampLayerBadge(c, "STATISTICS", "inline");
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "2H Pitch Overview");
   } catch (err) {
     console.error("2H Pitch Overview page generation failed", err);
@@ -8438,7 +8540,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   const p_ch2div = p_arch + 2;  // p.13+N
   addCanvasPage(
-    makeChapterDividerPage(
+    chapterA4(
       2, "PART 2 — POSSESSION FACTS", PART_QUESTIONS.POSSESSION_FACTS,
       "Every restart, turnover and free is followed to its immediate outcome — what we won or lost, and where.",
       PART_QUESTIONS.POSSESSION_FACTS,
@@ -8450,8 +8552,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.14+N — Opposition Facts (match-fact + possession-fact only)
   try {
-    const c = makeOppositionFactsPage(events, report, homeTeamName, awayTeamName, p_ch2div + 1, TOTAL_PAGES, sport, homeAttackingDirection);
-    stampLayerBadge(c, "STATISTICS", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeOppositionFactsPage(events, report, homeTeamName, awayTeamName, p_ch2div + 1, TOTAL_PAGES, sport, homeAttackingDirection);
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Opposition Facts");
   } catch (err) {
     console.error("Opposition Facts page generation failed", err);
@@ -8460,8 +8565,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.15+N — Restart Analysis
   try {
-    const c = makeRestartVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 2, TOTAL_PAGES, halfCoverage);
-    stampLayerBadge(c, "POSSESSION", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeRestartVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 2, TOTAL_PAGES, halfCoverage);
+      stampLayerBadge(c0, "POSSESSION", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Restart Analysis");
   } catch (err) {
     console.error("Restart Analysis page generation failed", err);
@@ -8470,8 +8578,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.16+N — Turnover Analysis
   try {
-    const c = makeTurnoverVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 3, TOTAL_PAGES, halfCoverage);
-    stampLayerBadge(c, "POSSESSION", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeTurnoverVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 3, TOTAL_PAGES, halfCoverage);
+      stampLayerBadge(c0, "POSSESSION", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Turnover Analysis");
   } catch (err) {
     console.error("Turnover Analysis page generation failed", err);
@@ -8480,8 +8591,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.17+N — Free Kick Analysis
   try {
-    const c = makeFreeAnalysisPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 4, TOTAL_PAGES, halfCoverage);
-    stampLayerBadge(c, "POSSESSION", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeFreeAnalysisPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 4, TOTAL_PAGES, halfCoverage);
+      stampLayerBadge(c0, "POSSESSION", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, freeAnalysisTitle(sport));
   } catch (err) {
     console.error(`${freeAnalysisTitle(sport)} page generation failed`, err);
@@ -8498,7 +8612,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   const p_ch3div = p_ch2div + 5;  // p.18+N
   addCanvasPage(
-    makeChapterDividerPage(
+    chapterA4(
       3, "PART 3 — GAME ORIGIN / CHAIN ANALYSIS", PART_QUESTIONS.GAME_ORIGIN,
       "Traces the possession beyond the initial event — where scoring possessions began, followed forward.",
       PART_QUESTIONS.GAME_ORIGIN,
@@ -8513,8 +8627,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // p.19+N — Chain Intelligence
   // p.19+N — Scoring Possession Origins (prints GAME_ORIGIN_EXPLANATION first)
   try {
-    const c = makeScoringPossessionOriginsPage(report, homeTeamName, awayTeamName, p_ch3div + 1, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeScoringPossessionOriginsPage(report, homeTeamName, awayTeamName, p_ch3div + 1, TOTAL_PAGES, sport);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Scoring Possession Origins");
   } catch (err) {
     console.error("Scoring Possession Origins page generation failed", err);
@@ -8523,8 +8640,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.20+N — Player Chain Involvement
   try {
-    const c = makePlayerInfluencePage(events, report, homeTeamName, awayTeamName, p_ch3div + 2, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makePlayerInfluencePage(events, report, homeTeamName, awayTeamName, p_ch3div + 2, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Top Players by Net Influence");
   } catch (err) {
     console.error("Player Chain Involvement page generation failed", err);
@@ -8533,8 +8653,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.21+N — Opposition Origin & Chain Analysis
   try {
-    const c = makeOppositionOriginPage(events, report, homeTeamName, awayTeamName, p_ch3div + 3, TOTAL_PAGES, sport, homeSquadPlayers, awaySquadPlayers);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeOppositionOriginPage(events, report, homeTeamName, awayTeamName, p_ch3div + 3, TOTAL_PAGES, sport, homeSquadPlayers, awaySquadPlayers);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Opposition Origin & Chain Analysis");
   } catch (err) {
     console.error("Opposition Origin & Chain Analysis page generation failed", err);
@@ -8543,8 +8666,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.22+N — Intelligence Summary
   try {
-    const c = makeTacticalIntelligencePage(report, homeTeamName, awayTeamName, p_ch3div + 4, TOTAL_PAGES, sport, ladiesDiscipline);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeTacticalIntelligencePage(report, homeTeamName, awayTeamName, p_ch3div + 4, TOTAL_PAGES, sport, ladiesDiscipline);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Intelligence Summary");
   } catch (err) {
     console.error("Intelligence Summary page generation failed", err);
@@ -8553,8 +8679,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.23+N — Match Markers
   try {
-    const c = makeTacticalReviewGuidePage(report, homeTeamName, awayTeamName, p_ch3div + 5, TOTAL_PAGES, sport, halfCoverage);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeTacticalReviewGuidePage(report, homeTeamName, awayTeamName, p_ch3div + 5, TOTAL_PAGES, sport, halfCoverage);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Match Markers");
   } catch (err) {
     console.error("Match Markers page generation failed", err);
@@ -8563,8 +8692,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.24+N — Chain Intelligence
   try {
-    const c = makeChainSummaryPage(report, homeTeamName, awayTeamName, p_ch3div + 6, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeChainSummaryPage(report, homeTeamName, awayTeamName, p_ch3div + 6, TOTAL_PAGES, sport);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Chain Intelligence");
   } catch (err) {
     console.error("Chain Intelligence page generation failed", err);
@@ -8573,8 +8705,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.25+N — Restart Chain Analysis
   try {
-    const c = makeKickoutChainPage(report, homeTeamName, awayTeamName, p_ch3div + 7, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeKickoutChainPage(report, homeTeamName, awayTeamName, p_ch3div + 7, TOTAL_PAGES, sport);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Restart Chain Analysis");
   } catch (err) {
     console.error("Restart Chain Analysis page generation failed", err);
@@ -8583,8 +8718,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.26+N — Turnover Chain Analysis
   try {
-    const c = makeTurnoverPunishmentPage(report, homeTeamName, awayTeamName, p_ch3div + 8, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeTurnoverPunishmentPage(report, homeTeamName, awayTeamName, p_ch3div + 8, TOTAL_PAGES, sport);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Turnover Chain Analysis");
   } catch (err) {
     console.error("Turnover Chain Analysis page generation failed", err);
@@ -8593,8 +8731,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.27+N — Scoring Momentum
   try {
-    const c = makeMomentumRunsPage(report, homeTeamName, awayTeamName, p_ch3div + 9, TOTAL_PAGES);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeMomentumRunsPage(report, homeTeamName, awayTeamName, p_ch3div + 9, TOTAL_PAGES);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Scoring Momentum");
   } catch (err) {
     console.error("Scoring Momentum page generation failed", err);
@@ -8606,7 +8747,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
     const targetResults = computeTargetResults(targets, events, "FULL", sport);
     if (targetResults.length > 0) {
       const targetsPageNum = TOTAL_PAGES;
-      const tc = buildMatchTargetsCard(targetResults, homeTeamName, "REVIEW", targetsPageNum, TOTAL_PAGES);
+      const tc = legacy("light", () => buildMatchTargetsCard(targetResults, homeTeamName, "REVIEW", targetsPageNum, TOTAL_PAGES));
       addCanvasPage(tc, true, "Performance Against Targets");
     }
   }
@@ -13326,7 +13467,8 @@ export function buildScoringBreakdownRows(
   return breakdown.rows.map((row) => ({ label: row.label, provenance: "match-fact" as const }));
 }
 
-function makeScoringBreakdownPage(
+/** Pre-Phase-3 (16:9) layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function makeScoringBreakdownPage(
   events: readonly PdfExportEvent[],
   homeTeam: string,
   awayTeam: string,
