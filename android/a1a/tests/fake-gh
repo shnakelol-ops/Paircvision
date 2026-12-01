@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+# Test double for the GitHub CLI used by run-signing-tests.sh. It never contacts GitHub: it
+# answers the calls setup-test-signing.sh makes from a JSON state file ($FAKE_STATE) and logs
+# every call (arguments only, never stdin) to $FAKE_STATE.log.
+import json, os, sys
+
+S = os.environ["FAKE_STATE"]
+st = json.load(open(S))
+a = sys.argv[1:]
+open(S + ".log", "a").write(" ".join(a) + "\n")
+fail = st.get("fail", {})
+
+
+def save():
+    json.dump(st, open(S, "w"))
+
+
+def opt(name):
+    return a[a.index(name) + 1] if name in a else None
+
+
+def err(msg, code=1):
+    sys.stderr.write(msg + "\n")
+    sys.exit(code)
+
+
+if a[:2] == ["auth", "status"]:
+    sys.exit(0)
+if a[:2] == ["auth", "logout"]:
+    st["logged_out"] = True
+    save()
+    sys.exit(0)
+if a[:2] == ["secret", "set"]:
+    name = a[2]
+    if fail.get("secret_set_" + name):
+        err("HTTP 500")
+    st.setdefault("env_secrets", {})[name] = sys.stdin.read()
+    save()
+    sys.exit(0)
+if not a or a[0] != "api":
+    err("fake gh: unhandled " + " ".join(a), 98)
+
+method = opt("--method") or "GET"
+path = next(x for x in a[1:] if x.startswith("repos/") or x == "user")
+jq = opt("--jq")
+R = "repos/shnakelol-ops/Paircvision"
+E = R + "/environments/a1a-test-signing"
+P = E + "/deployment-branch-policies"
+
+
+def out(obj):
+    if jq is None:
+        print(json.dumps(obj))
+    elif jq == ".id":
+        print(obj["id"])
+    elif jq == ".current_user_can_bypass":
+        print(obj["current_user_can_bypass"])
+    elif jq.startswith(".secrets[]"):
+        for s in obj["secrets"]:
+            print(s["name"])
+    elif jq.startswith(".branch_policies[] |"):
+        for p in obj["branch_policies"]:
+            print("%s %s %s" % (p["id"], p.get("type", "branch"), p["name"]))
+    elif jq.startswith("[.branch_policies[]"):
+        print(",".join("%s %s" % (p.get("type", "branch"), p["name"]) for p in obj["branch_policies"]))
+    else:
+        err("fake gh: unhandled --jq " + jq, 97)
+    sys.exit(0)
+
+
+if path == "user":
+    out({"id": 4242})
+if path == R:
+    out({"permissions": {"admin": st.get("admin", True)}, "visibility": st.get("visibility", "public")})
+if path == R + "/actions/secrets":
+    if fail.get("repo_secrets"):
+        err("HTTP 403")
+    out({"secrets": [{"name": n} for n in st.get("repo_secrets", [])]})
+if path == R + "/rules/branches/android/a1a-twa-feasibility":
+    if fail.get("rules"):
+        err("HTTP 500")
+    out(st.get("rules", []))
+if path.startswith(R + "/rulesets/"):
+    rid = path.rsplit("/", 1)[1]
+    out({"current_user_can_bypass": st.get("rulesets", {}).get(rid, "never")})
+if path == E and method == "GET":
+    if fail.get("env_get"):
+        err("gh: Server Error (HTTP 500)")
+    if not st.get("env"):
+        err("gh: Not Found (HTTP 404)")
+    out(st["env"])
+if path == E and method == "PUT":
+    body = json.load(sys.stdin)
+    st["env"] = {
+        "can_admins_bypass": st.get("force_bypass", body["can_admins_bypass"]),
+        "deployment_branch_policy": body["deployment_branch_policy"],
+        "protection_rules": [{"type": "required_reviewers",
+                              "reviewers": [{"reviewer": {"id": r["id"]}} for r in body["reviewers"]]}],
+    }
+    st["put_body"] = body
+    save()
+    sys.exit(0)
+if path == E + "/secrets":
+    if fail.get("env_secrets_list"):
+        err("HTTP 403")
+    out({"secrets": [{"name": n} for n in st.get("env_secrets", {})]})
+if path == P and method == "GET":
+    out({"branch_policies": st.get("policies", [])})
+if path == P and method == "POST":
+    name = next(x.split("=", 1)[1] for x in a if x.startswith("name="))
+    pols = st.setdefault("policies", [])
+    pols.append({"id": 100 + len(pols), "type": "branch", "name": name})
+    save()
+    sys.exit(0)
+if path.startswith(P + "/") and method == "DELETE":
+    if fail.get("policy_delete"):
+        err("HTTP 500")
+    pid = int(path.rsplit("/", 1)[1])
+    st["policies"] = [p for p in st.get("policies", []) if p["id"] != pid]
+    save()
+    sys.exit(0)
+err("fake gh: unhandled " + " ".join(a), 98)
