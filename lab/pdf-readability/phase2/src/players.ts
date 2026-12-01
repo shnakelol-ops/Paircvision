@@ -78,7 +78,7 @@ export function v1Table(c: Ctx, name = "v1-table"): Page[] {
         while (gj < cols.length && cols[gj].g === g) { gx1 = xs[gj] + cols[gj].w; gj++; }
         if (!g) { gi = gj; continue; }
         pg.rect(xs[gi] + 6, gy, gx1 - xs[gi] - 12, 34, (gi % 2 ? C.band : C.band2));
-        pg.text(g, (xs[gi] + gx1) / 2, gy + 17, { px: 19, w: "bold", color: C.ink2, align: "center" });
+        pg.text(g, (xs[gi] + gx1) / 2, gy + 17, { px: 20, w: "bold", color: C.ink2, align: "center" });
         gi = gj;
       }
       y = gy + 50;
@@ -267,7 +267,7 @@ function card(pg: Page, c: Ctx, ps: PlayerStatsFull, side: Side, x: number, y: n
   pg.text(`${v.actions} action${ps.actions === 1 ? "" : "s"}`, x + w - pad, y + 50 * s, { px: Math.round(22 * s), w: "medium", color: C.ink2, align: "right" });
   pg.cov(ps.id, "actions", v.actions);
   // Score — the headline figure.
-  pg.text("SCORE", x + pad, y + 98 * s, { px: Math.round(19 * s), w: "bold", color: C.ink3 });
+  pg.text("SCORE", x + pad, y + 98 * s, { px: Math.round(20 * s), w: "bold", color: C.ink3 });
   pg.text(v.score, x + pad, y + 146 * s, { px: Math.round(48 * s), w: "bold", color: ps.scoreTotal > 0 ? C.ink : C.ink3 });
   pg.cov(ps.id, "score", v.score);
   const groups: { t: string; items: [string, StatKey][] }[] = [
@@ -282,7 +282,7 @@ function card(pg: Page, c: Ctx, ps: PlayerStatsFull, side: Side, x: number, y: n
   groups.forEach((g, k) => {
     const bx = gx + (k % 2) * gw; const by = gy + Math.floor(k / 2) * gh;
     pg.hline(bx, bx + gw - 16, by, C.rule, 2);
-    pg.text(g.t, bx, by + 24 * s, { px: Math.round(19 * s), w: "bold", color: C.ink3 });
+    pg.text(g.t, bx, by + 24 * s, { px: Math.round(20 * s), w: "bold", color: C.ink3 });
     const iw = (gw - 16) / 3;
     if (g.items.every(([, key]) => v[key] === "0" || v[key] === "+0")) {
       pg.text("None recorded", bx, by + 66 * s, { px: Math.round(24 * s), italic: true, color: C.ink3 });
@@ -343,11 +343,11 @@ function drawChart(pg: Page, ch: Chart, list: PlayerStatsFull[], side: Side, x: 
   const rh = 36, px = 22; const fit = Math.floor(avail / rh);
   const hidden = rows.length > fit ? rows.length - (fit - 1) : 0;
   if (hidden) { rows.splice(fit - 1); pg.text(`+ ${hidden} more players with smaller counts — see the table`, x, top + (fit - 1) * rh + rh / 2, { px: 21, italic: true, color: C.ink2 }); }
-  const labelW = 300; const valW = ch.kind === "diverging" ? 0 : 140;
+  const labelW = 330; const valW = ch.kind === "diverging" ? 0 : 140;
   const max = Math.max(1, ...rows.map((p) => Math.max(ch.a(p), ch.b ? ch.b(p) : 0)));
   rows.forEach((p, i) => {
     const mid = top + i * rh + rh / 2;
-    pg.text(`${numStr(p)} ${nameStr(p)}`, x, mid, { px, w: "medium", maxW: labelW - 10, fitMin: 18 });
+    pg.text(`${numStr(p)} ${nameStr(p)}`, x, mid, { px, w: "medium", maxW: labelW - 10, fitMin: 20 });
     const bh = Math.max(10, rh * 0.62);
     if (ch.kind === "single") {
       const span = w - labelW - valW; const len = (ch.a(p) / max) * span;
