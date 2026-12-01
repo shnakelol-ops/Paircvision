@@ -22,8 +22,8 @@ workflows, of which ~8 min is the export audit and font install); no secrets, no
 beyond the Ubuntu package mirror, read-only tokens. Running the export audit locally needs the
 Ubuntu package `fonts-roboto-unhinted`; without it the audit goes RED and names the missing font.
 
-Mandatory checks, the protection layers and their one limitation (an administrator can still
-deliberately change the protection) are in `docs/GUARDIAN-PROTECTION.md`.
+Mandatory checks, the protection layers, the owner-controlled maintenance window and the remaining
+limitation are in `docs/GUARDIAN-PROTECTION.md`.
 
 ## 2. Reading a failure
 
@@ -63,7 +63,8 @@ npx vitest run --config lab/event-stats/engine/vitest.lab.config.ts             
 ## 4. Adding a regression test
 
 1. Reproduce the defect in a unit test next to the code, then fix it. Unit tests are added to the
-   baseline automatically (new tests are accepted).
+   baseline automatically (new tests are accepted). A new test file under a protected pattern
+   (for example `src/stats/**/*.test.ts`) must also be added to the manifest; see step 6.
 2. If the defect is visible to a coach, add a laboratory check. Use the engine laboratory for a
    statistic; use the browser comparator or a constructed probe (`scripts/run-*-probe.mjs`) for
    something only the UI shows.
@@ -72,7 +73,9 @@ npx vitest run --config lab/event-stats/engine/vitest.lab.config.ts             
    defect, and confirm it is detected in its own sport only.
 5. Raise the relevant coverage minimum to the new check count.
 6. Register the new protected files in `.github/scripts/test-guard.mjs` and regenerate the
-   manifest.
+   manifest in the same pull request. A protected file missing from the manifest fails the guard.
+   The pull request then changes Guardian's protection and is merged through the owner-controlled
+   maintenance window (`docs/GUARDIAN-PROTECTION.md`). Batch where practical.
 
 ## 5. Introducing a new Golden Match
 

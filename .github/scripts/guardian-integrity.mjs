@@ -14,8 +14,8 @@
 //   in .github/scripts (this file and the test-integrity guard included), the guard's manifest and
 //   baseline, CODEOWNERS, or anything under lab/event-stats/ except docs/. Run by
 //   guardian-integrity.yml on pull_request_target, so the BASE branch's copy of this script judges
-//   the pull request and a pull request cannot rewrite its own judge. Such a change can only be
-//   merged by an administrator's deliberate bypass of branch protection (docs/GUARDIAN-PROTECTION.md).
+//   the pull request and a pull request cannot rewrite its own judge. Such a change is merged only
+//   through the owner-controlled maintenance window (docs/GUARDIAN-PROTECTION.md).
 
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";

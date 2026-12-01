@@ -2,8 +2,8 @@
 
 The guarantee: **a pull request cannot obtain a successful set of mandatory checks while the
 Export Consistency Audit is missing, skipped, partial, failing or allowed to continue after a
-failure, or while Guardian's own protection has been changed.** The one exception is the limitation
-at the end of this page.
+failure, or while Guardian's own protection has been changed.** Guardian's protection is changed
+only through the owner-controlled maintenance window described below.
 
 ## Mandatory checks (to be made required on `main` by the owner)
 
@@ -14,7 +14,7 @@ at the end of this page.
 | `TypeScript (known-errors baseline)` | CI | `tsc -b` against the known-errors baseline |
 | `Event Stats laboratory (engine)` | CI | Engine vs the independent ledgers, run verifier, reproducibility, lab types |
 | `Event Stats laboratory (browser)` | Event Stats browser lab (`browser-lab.yml`) | Browser laboratory, then the **Export Consistency Audit**, then **verification of the audit result** |
-| `Guardian protection integrity` | Guardian integrity (`guardian-integrity.yml`) | Fails any pull request that changes Guardian's protection system (runs once the workflow is on `main`, see below) |
+| `Guardian protection integrity` | Guardian integrity (`guardian-integrity.yml`) | Fails any pull request that changes Guardian's protection system (judged by `main`'s copy, see below) |
 
 The export audit is **not a separate status check**. It is a step of `Event Stats laboratory
 (browser)`, followed by a step that verifies its result. Either one failing fails that check.
@@ -50,7 +50,8 @@ The export audit is **not a separate status check**. It is a step of `Event Stat
    - both workflow files and the integrity workflow;
    - every script in `.github/scripts`, the guard included;
    - the export audit tools and the coverage minimums.
-   Changing any of these without a manifest update fails the guard. Changing the manifest or the
+   Changing any of these without a manifest update fails the guard, and so does a file matching a
+   protected pattern that is missing from the manifest. Changing the manifest or the
    baseline is listed under REVIEW REQUIRED.
 5. **Protection integrity** (`guardian-integrity.yml`, `pull_request_target`). The **base branch's**
    workflow and script compare the pull request with its base, so the pull request cannot rewrite
@@ -84,25 +85,55 @@ restored and the normal suite was re-run.
 
 ## Activation
 
-`pull_request_target` always runs the workflow as it exists on the base branch. So `Guardian
-protection integrity` starts judging pull requests **after this branch is merged to `main`**. It
-does not run on PR #411, which introduces it.
+`pull_request_target` always runs the workflow as it exists on the base branch, so `Guardian
+protection integrity` judges pull requests only once it is on `main`. It reached `main` with PR #411
+(`d8ff743`) and first reported on PRs #412 and #413.
 
-After the merge, the owner adds all six check names above as required status checks on `main`.
-Until then, branch protection is unchanged.
+The owner makes all six checks above required on `main` (ruleset `protect-main`), keeps "require
+branches to be up to date" on, and keeps the **bypass list empty**. With no bypass actors, nobody
+(the owner included) can merge past a failing required check.
+
+## Maintaining Guardian's protection (owner-controlled maintenance window)
+
+A legitimate change to Guardian's protection fails `Guardian protection integrity` by design. That
+includes purely additive ones: a new protected test, a new manifest entry, a new baseline test, a
+new Golden Match, a new export registration. An additive change is not safe merely because a count
+goes up, so there is no automatic exception and no approval flag. Development agents act on GitHub
+under the owner's account, so a review, label, comment or API call is not an authorisation. Only
+the owner's own ruleset edit and merge are. (The development agents' GitHub access is refused
+ruleset changes; this is a platform restriction, so the window never relies on an agent's restraint.)
+
+The window:
+
+1. **Audit.** Independently audit the exact maintenance pull request and its head commit. Check
+   that removals, changed expectations and new manifest entries are what was approved (the guard
+   lists them under REVIEW REQUIRED).
+2. **Other checks.** Confirm that every other required check passes on that exact commit.
+   `Guardian protection integrity` is the only expected failure.
+3. **Quiet repository.** Ensure no other merge, and no agent write to the repository (push, pull
+   request update, merge), happens until step 7.
+4. **Open.** The owner temporarily removes `Guardian protection integrity` from the required checks
+   of `protect-main`. Every other check stays required. In particular, **`Event Stats laboratory
+   (browser)` remains required throughout**.
+5. **Merge.** The owner personally merges the exact audited pull request through GitHub. Its head
+   must still be the audited commit.
+6. **Close.** The owner immediately restores `Guardian protection integrity` as a required check.
+7. **Verify.** Read the ruleset back: six required checks, up to date, empty bypass list. Confirm
+   that post-merge CI on `main` is green.
+
+**Batch protection changes where practical.** New tests run, and fail CI on a regression, from the
+day they merge; protection only stops their later deletion or editing. Waiting for one window for
+several protection changes costs little.
+
+**New protected files.** A file matching a protected pattern in `test-guard.mjs` (for example any
+new `src/stats/**/*.test.ts`) must be in the manifest. If it is missing, the test-integrity guard
+fails. So a pull request that adds one also adds its manifest entry (`test-guard.mjs update`), and
+that pull request is merged through a window. Place a test under a protected pattern only when it
+holds Event Stats expectations; ordinary tests elsewhere need no window.
 
 ## Remaining limitation
 
-**An authorised administrator can still deliberately modify the protection system.** They can:
-- merge a pull request despite failing required checks (administrator bypass);
-- push directly to `main` where branch protection allows it;
-- change or remove the required checks or branch protection;
-- edit the workflows or this integrity check on `main`.
-
-Guardian makes such changes visible — failing checks, REVIEW REQUIRED, the integrity failure —
-but cannot prevent them. That is the intended escape hatch for approved changes to Guardian itself.
-
-Recommended owner settings, when branch protection is next changed:
-- require the six checks;
-- "Do not allow bypassing the above settings" for everyone except the owner;
-- optionally a `CODEOWNERS` entry for `.github/` and `lab/` with "Require review from Code Owners".
+The repository owner can still change or remove the ruleset, the required checks, the workflows or
+this integrity check. Guardian makes such changes visible (failing checks, REVIEW REQUIRED, the
+integrity failure, the ruleset history) but cannot prevent them. The maintenance window above is
+the only approved way to change Guardian's protection.

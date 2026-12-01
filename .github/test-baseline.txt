@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3936 tests in 278 files. New tests are accepted; removing one needs this file updated
+# 3944 tests in 279 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -2214,6 +2214,15 @@
   Reset Match persistence (P0-1) a Reset on a match that was never saved (nothing in storage yet) is a safe no-op delete, not an error
   Reset Match persistence (P0-1) regression guard: explicit Saved Match deletion (ProTaggerSavedMatchesScreen's own path) is unaffected by this fix
   Reset Match persistence (P0-1) storage key sanity: the deleted record's raw bytes are actually removed from the underlying store
+@ src/pro-tagger/ProTaggerLiveScreen.restartOwnerReset.test.tsx
+  Kickout owner toggle starts on OUR K/O a restart captured without touching the toggle is stored as our own kickout
+  No extra capture step a restart needs exactly tile → player → pitch: no owner prompt or confirmation appears
+  Puckout wording, same reset (hurling and camogie) camogie: THEIR P/O for one capture, then OUR P/O again
+  Puckout wording, same reset (hurling and camogie) hurling: THEIR P/O for one capture, then OUR P/O again
+  THEIR K/O applies to one capture only, then the toggle returns to OUR K/O THEIR K/O is stored for the restart it was selected for; the next restart is ours again
+  THEIR K/O applies to one capture only, then the toggle returns to OUR K/O a THEIR K/O selection left unused at half time does not carry into the second half
+  THEIR K/O applies to one capture only, then the toggle returns to OUR K/O a cancelled capture also returns the toggle to OUR K/O
+  THEIR K/O applies to one capture only, then the toggle returns to OUR K/O repeated opposition kickouts never make THEIR K/O the default (no remembered or predicted owner)
 @ src/pro-tagger/ProTaggerLiveScreen.storageProtection.test.tsx
   Save Match and Save & Finish Save & Finish with an unreadable Match Stats archive: match saved, coach told, then the match ends
   Save Match and Save & Finish Save & Finish with unreadable Event Stats storage: blocked, the match is not ended, storage untouched
