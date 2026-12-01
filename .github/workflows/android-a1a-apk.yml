@@ -15,7 +15,7 @@ name: Android A1A APK
 
 on:
   push:
-    branches: ['android/**', 'devin/*-a1a-apk-delivery']
+    branches: ['android/**', 'devin/*-a1a-*']
     paths: ['android/a1a/**', '.github/workflows/android-a1a-apk.yml']
   workflow_dispatch:
 
