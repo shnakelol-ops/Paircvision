@@ -97,13 +97,16 @@ Each push to an `android/*` branch pauses the **Sign A1A APK** job until you
 approve it; GitHub emails you and shows **Review deployments** on the run page.
 Before tapping **Approve and deploy**:
 
-1. On the run page, check that the branch name starts with `android/`.
-2. Tap the workflow name's **Workflow file** link (or open
-   `https://github.com/shnakelol-ops/Paircvision/commits/<branch>/.github/workflows/android-a1a-apk.yml`).
-   The newest entry must be a commit from a pull request you have already
-   reviewed and approved. If the workflow file changed in a commit you do not
-   recognise, tap **Reject**.
+1. On the run page, check that the branch name starts with `android/`, and note
+   the commit shown under the run title (its first 7 characters).
+2. Open the branch history:
+   `https://github.com/shnakelol-ops/Paircvision/commits/<branch>`.
+   The run's commit must be the newest entry, and every entry since the last
+   build you approved must be a merge of a pull request you reviewed and
+   approved. The APK is built from that whole commit, so an unreviewed commit
+   to any file (app code, Gradle files or the workflow) means **Reject**.
+3. Open the workflow file history:
+   `https://github.com/shnakelol-ops/Paircvision/commits/<branch>/.github/workflows/android-a1a-apk.yml`.
+   Its newest entry must also come from a pull request you approved.
 
-Only the workflow file decides what the signing job does: the signing job does
-not check out or run any other repository code. Rejecting a run, or not
-answering within 30 days, leaves the key untouched.
+Rejecting a run, or not answering within 30 days, leaves the key untouched.
