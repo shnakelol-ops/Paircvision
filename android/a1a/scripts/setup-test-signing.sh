@@ -64,11 +64,16 @@ if [ "$DRY_RUN" = 0 ]; then
   gh api --method PUT "repos/$REPO/environments/$ENV_NAME" --silent --input - <<'JSON'
 {"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
 JSON
-  if ! gh api "repos/$REPO/environments/$ENV_NAME/deployment-branch-policies" \
-      --jq '.branch_policies[].name' | grep -qx 'android/\*\*'; then
-    gh api --method POST "repos/$REPO/environments/$ENV_NAME/deployment-branch-policies" \
-      --silent -f name='android/**' -f type=branch
-  fi
+  # Branch patterns use fnmatch with FNM_PATHNAME: android/* covers android/x, android/**/* covers
+  # deeper names such as android/a1a/fix, matching the workflow's android/** trigger.
+  existing="$(gh api "repos/$REPO/environments/$ENV_NAME/deployment-branch-policies" \
+    --jq '.branch_policies[].name')"
+  for pattern in 'android/*' 'android/**/*'; do
+    if ! grep -qxF "$pattern" <<<"$existing"; then
+      gh api --method POST "repos/$REPO/environments/$ENV_NAME/deployment-branch-policies" \
+        --silent -f name="$pattern" -f type=branch
+    fi
+  done
   base64 -w0 "$work/a1a-test.p12" | gh secret set A1A_KEYSTORE_BASE64 --env "$ENV_NAME" --repo "$REPO"
   gh secret set A1A_KEYSTORE_PASSWORD --env "$ENV_NAME" --repo "$REPO" < "$work/pw"
   echo "Stored the project test key in the $ENV_NAME environment (android/** branches only)."
