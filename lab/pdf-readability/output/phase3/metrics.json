@@ -250,26 +250,26 @@
      "min_pt": 5.3
     },
     "Player Contributions Dashboard": {
-     "texts": 213,
+     "texts": 215,
      "min_px": 20.0,
      "min_h_mm": 3.09,
      "median_h_mm": 3.4,
      "below_20px": 0,
      "narrowed": 0,
      "fonts": {
-      "PV Inter": 213
+      "PV Inter": 215
      },
      "min_pt": 8.8
     },
     "Player Breakdown": {
-     "texts": 422,
+     "texts": 443,
      "min_px": 20.0,
      "min_h_mm": 3.09,
      "median_h_mm": 4.18,
      "below_20px": 0,
-     "narrowed": 2,
+     "narrowed": 0,
      "fonts": {
-      "PV Inter": 422
+      "PV Inter": 443
      },
      "min_pt": 8.8
     },
@@ -977,7 +977,7 @@
    },
    "pdf_bytes": {
     "before": 5407720,
-    "after": 6859057
+    "after": 6854039
    },
    "images": [
     "compare/A-01-match-summary.jpg",
@@ -1244,26 +1244,26 @@
      "min_pt": 5.3
     },
     "Player Contributions Dashboard": {
-     "texts": 218,
+     "texts": 220,
      "min_px": 20.0,
      "min_h_mm": 3.09,
      "median_h_mm": 3.4,
      "below_20px": 0,
      "narrowed": 0,
      "fonts": {
-      "PV Inter": 218
+      "PV Inter": 220
      },
      "min_pt": 8.8
     },
     "Player Breakdown": {
-     "texts": 442,
+     "texts": 460,
      "min_px": 20.0,
      "min_h_mm": 3.09,
      "median_h_mm": 4.18,
      "below_20px": 0,
-     "narrowed": 2,
+     "narrowed": 0,
      "fonts": {
-      "PV Inter": 442
+      "PV Inter": 460
      },
      "min_pt": 8.8
     },
@@ -1971,7 +1971,7 @@
    },
    "pdf_bytes": {
     "before": 5280830,
-    "after": 6744521
+    "after": 6736032
    },
    "images": [
     "compare/C-01-match-summary.jpg",
@@ -2021,5 +2021,5 @@
    "median_ms": 1146
   }
  },
- "pitch_identity_note": "Turf-coloured pixels compared page by page between main and Phase 3 (legacy page band, 1:1). Remaining differences are green-tinted panel title strips above pitches (e.g. '1H \u2014 SCORES'), recoloured by Option C. Turf, pitch markings, zone labels and every event marker are pixel-identical; the Shot Pitch Maps turf box is 100.000% identical (max difference 0)."
+ "pitch_identity_note": "Turf-coloured pixels compared page by page between main and Phase 3 (legacy page band, 1:1). Remaining differences are green interface elements outside the pitch picked up by the colour mask (panel title strips such as '1H \u2014 SCORES', green values), which Option C recolours. Turf, pitch markings, zone labels and every event marker are pixel-identical; the Shot Pitch Maps turf box is 100.000% identical (max difference 0)."
 }

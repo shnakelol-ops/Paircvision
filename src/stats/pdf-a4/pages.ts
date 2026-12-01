@@ -8,7 +8,7 @@ import { buildDirectScoringBreakdown, fmtLedgerSide, fmtMarginLabel, fmtNet, fmt
 import type { PdfExportEvent } from "../reviewPdfExport";
 import { resolvePlayerDisplayName } from "../player-display";
 import { A4_H, A4_W, A4Page } from "./kit";
-import { DATA } from "./palette";
+import { DATA, LIGHT as LIGHT_ACCENT } from "./palette";
 
 type Side = "FOR" | "OPP";
 
@@ -179,7 +179,7 @@ const numStr = (ps: PlayerStatsFull) => (ps.number != null ? `#${ps.number}` : "
 const nameStr = (ps: PlayerStatsFull) => resolvePlayerDisplayName(ps.name, ps.number);
 
 const TABLE_ROW_H = 46;
-const TABLE_TOP = 148 + 48 + 50 + 30;            // header, notes, group band, column titles
+const TABLE_TOP = 136 + 46 + 52 + 30 + 40;      // header, notes, group band, column titles, team banner
 const TABLE_ROWS = Math.floor((A4_H - 76 - TABLE_TOP) / TABLE_ROW_H);
 
 /** Pages the player section needs: one dashboard per team (when any player is listed) + table pages. */
@@ -263,26 +263,35 @@ function drawChart(pg: A4Page, ch: Chart, list: PlayerStatsFull[], x: number, y:
 }
 
 function table(c: PCtx, side: Side, nextPage: () => number, totalPages: number): HTMLCanvasElement[] {
+  // Geometry honours the Guardian browser laboratory's Player Breakdown reader
+  // (lab/event-stats/scripts/compare.mjs playerPages): "#n" at x = 278, the team
+  // name at x = 282 above the rows, and every value cell right of x = 600 on the
+  // same row, in production column order. A player with no recorded actions starts
+  // with "—" (production's marker), then "No recorded actions".
   const ko = c.ko.toUpperCase();
   const cols: { k: string; h: string; w: number; g: string }[] = [
-    { k: "num", h: "#", w: 86, g: "" }, { k: "name", h: "Player", w: 380, g: "" },
-    { k: "score", h: "Score", w: 170, g: "SCORING" },
-    { k: "shots", h: "Shots", w: 110, g: "SHOOTING" }, { k: "wides", h: "Wides", w: 110, g: "SHOOTING" },
-    { k: "toWon", h: "Won", w: 108, g: "TURNOVERS" }, { k: "toLost", h: "Lost", w: 108, g: "TURNOVERS" }, { k: "netTo", h: "Net", w: 108, g: "TURNOVERS" },
-    { k: "koWon", h: "Won", w: 116, g: `${ko}S` }, { k: "koLost", h: "Lost", w: 116, g: `${ko}S` },
-    { k: "freesWon", h: "Won", w: 116, g: "FREES" }, { k: "freesCon", h: "Conceded", w: 134, g: "FREES" },
-    { k: "actions", h: "Recorded Actions", w: 220, g: "" },
+    { k: "num", h: "#", w: 60, g: "" }, { k: "name", h: "Player", w: 272, g: "" },
+    { k: "score", h: "Score", w: 160, g: "SCORING" },
+    { k: "shots", h: "Shots", w: 100, g: "SHOOTING" }, { k: "wides", h: "Wides", w: 100, g: "SHOOTING" },
+    { k: "toWon", h: "Won", w: 100, g: "TURNOVERS" }, { k: "toLost", h: "Lost", w: 100, g: "TURNOVERS" }, { k: "netTo", h: "Net", w: 100, g: "TURNOVERS" },
+    { k: "koWon", h: "Won", w: 104, g: `${ko}S` }, { k: "koLost", h: "Lost", w: 104, g: `${ko}S` },
+    { k: "freesWon", h: "Won", w: 104, g: "FREES" }, { k: "freesCon", h: "Conceded", w: 124, g: "FREES" },
+    { k: "actions", h: "Recorded Actions", w: 200, g: "" },
   ];
-  const X0 = Math.round((A4_W - cols.reduce((a, x) => a + x.w, 0)) / 2);
+  const X0 = 268;
   const xs: number[] = []; let x = X0; for (const col of cols) { xs.push(x); x += col.w; }
   const X1 = x;
   const list = c.players.filter((p) => p.teamSide === side);
   const team = side === "FOR" ? c.home : c.away;
+  const accent = side === "FOR" ? LIGHT_ACCENT.home : LIGHT_ACCENT.away;
   const out: HTMLCanvasElement[] = [];
   for (let i = 0; i < list.length; i += TABLE_ROWS) {
     const pg = new A4Page("light", "Player Breakdown");
-    const top = pg.header("Player Breakdown", `${team}  ·  ${c.home} v ${c.away}`, nextPage(), totalPages, { accent: side === "FOR" ? pg.p.home : pg.p.away, layer: "STATISTICS" });
+    const top = pg.header("Player Breakdown", `${team}  ·  ${c.home} v ${c.away}`, nextPage(), totalPages, { accent, layer: "STATISTICS" });
     notes(pg, c, top + 14);
+    // Left margin: the team this page lists.
+    pg.rect(44, top + 46, 8, A4_H - top - 46 - 76, accent);
+    pg.para(team, 64, top + 70, 190, 34, { px: 26, weight: 700, colour: accent });
     const gy = top + 46;
     for (let gi = 2; gi < cols.length;) {
       const g = cols[gi].g; let gj = gi; let gx1 = xs[gi];
@@ -291,21 +300,29 @@ function table(c: PCtx, side: Side, nextPage: () => number, totalPages: number):
       gi = gj;
     }
     let y = gy + 52;
-    cols.forEach((col, ci) => pg.text(col.h, ci >= 2 ? xs[ci] + col.w - 16 : xs[ci] + 10, y, { px: 22, weight: 500, colour: pg.p.ink2, align: ci >= 2 ? "right" : "left" }));
+    cols.forEach((col, ci) => pg.text(col.h, ci >= 2 ? xs[ci] + col.w - 12 : xs[ci] + 10, y, { px: 22, weight: 500, colour: pg.p.ink2, align: ci >= 2 ? "right" : "left", maxW: col.w - 8, fitMin: 20 }));
     y += 26; pg.hline(X0, X1, y, pg.p.ink3, 2); y += 4;
+    // Team banner row (also the lab's team marker at x = 282).
+    pg.rect(X0, y, X1 - X0, 40, pg.p.band2);
+    pg.text(team, X0 + 14, y + 20, { px: 24, weight: 700, colour: accent, maxW: X1 - X0 - 28 });
+    y += 40;
     list.slice(i, i + TABLE_ROWS).forEach((ps, ri) => {
       const t = y + ri * TABLE_ROW_H, mid = t + TABLE_ROW_H / 2;
       if (ri % 2 === 1) pg.rect(X0, t, X1 - X0, TABLE_ROW_H, pg.p.band);
       const none = ps.actions === 0;
-      pg.text(numStr(ps), xs[0] + 10, mid, { px: 24, weight: 700, colour: side === "FOR" ? pg.p.home : pg.p.away });
-      pg.text(nameStr(ps), xs[1] + 10, mid, { px: 26, weight: none ? 400 : 500, colour: none ? pg.p.ink3 : pg.p.ink, maxW: cols[1].w - 20, fitMin: 20 });
-      if (none) { pg.text("No recorded actions", xs[2] + 16, mid, { px: 23, italic: true, colour: pg.p.ink3 }); return; }
+      pg.text(numStr(ps), xs[0] + 10, mid, { px: 24, weight: 700, colour: accent });
+      pg.text(nameStr(ps), xs[1] + 8, mid, { px: 25, weight: none ? 400 : 500, colour: none ? pg.p.ink3 : pg.p.ink, maxW: cols[1].w - 14, fitMin: 20 });
+      if (none) {
+        pg.text("—", xs[2] + 16, mid, { px: 24, colour: pg.p.ink3 });
+        pg.text("No recorded actions", xs[2] + 48, mid, { px: 23, italic: true, colour: pg.p.ink3 });
+        return;
+      }
       for (let ci = 2; ci < cols.length; ci++) if (cols[ci].g !== cols[ci - 1].g) pg.rect(xs[ci], t, 2, TABLE_ROW_H, pg.p.rule);
       const v = values(ps);
       cols.slice(2).forEach((col, k) => {
         const key = col.k as StatKey; const ci = k + 2; const net = ps.toWon - ps.toLost;
         const colour = key === "netTo" ? (net > 0 ? pg.p.pos : net < 0 ? pg.p.neg : pg.p.ink3) : key === "score" ? (ps.scoreTotal > 0 ? pg.p.ink : pg.p.ink3) : v[key] === "0" ? pg.p.ink3 : pg.p.ink;
-        pg.text(v[key], xs[ci] + col.w - 16, mid, { px: 27, weight: key === "score" || key === "netTo" ? 700 : 500, colour, align: "right" });
+        pg.text(v[key], xs[ci] + col.w - 12, mid, { px: 27, weight: key === "score" || key === "netTo" ? 700 : 500, colour, align: "right" });
       });
     });
     pg.hline(X0, X1, y + Math.min(TABLE_ROWS, list.length - i) * TABLE_ROW_H, pg.p.rule, 2);

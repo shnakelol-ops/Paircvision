@@ -74,6 +74,7 @@ def player_rows_after(ledger):
         while i < len(T):
             if re.fullmatch(r"#\d+|—", T[i]) and i + 2 < len(T) and T[i] != "#" and T[i + 1] not in ("Player",):
                 if T[i + 2] == "No recorded actions": rows.append([T[i], T[i + 1]] + ["—"] * 11); i += 3; continue
+                if T[i + 2] == "—" and i + 3 < len(T) and T[i + 3] == "No recorded actions": rows.append([T[i], T[i + 1]] + ["—"] * 11); i += 4; continue
                 rows.append(T[i:i + 13]); i += 13; continue
             i += 1
     return rows

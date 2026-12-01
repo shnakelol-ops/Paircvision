@@ -95,30 +95,34 @@ export class A4Page {
     return y + lines.length * lineH;
   }
 
-  /** Brand bar, title, subtitle, page number, wordmark, optional layer chip. Returns content top. */
+  /**
+   * Brand bar, title, subtitle, page number, wordmark, optional layer chip. Returns content top.
+   * The title sits at y = 38, x < 100 — the position the Guardian browser laboratory
+   * (lab/event-stats/scripts/compare.mjs) uses to identify a page by its title.
+   */
   header(title: string, subtitle: string, pageNum: number, totalPages: number, opts: { accent?: string; layer?: string } = {}): number {
     const g = this.ctx.createLinearGradient(0, 0, A4_W, 0);
     g.addColorStop(0, "#7dd3fc"); g.addColorStop(1, "#a78bfa");
     this.ctx.fillStyle = g; this.ctx.fillRect(0, 0, A4_W, 8);
     const tx = opts.accent ? 66 : 44;
-    if (opts.accent) this.rect(44, 34, 8, 68, opts.accent);
-    this.text(title, tx, 54, { px: 46, weight: 700, maxW: 1240, fitMin: 34 });
-    this.text(subtitle, tx, 96, { px: 26, colour: this.p.ink2, maxW: 1240 });
-    this.text(`${pageNum} / ${totalPages}`, A4_W - 44, 54, { px: 26, weight: 500, colour: this.p.ink2, align: "right" });
+    if (opts.accent) this.rect(44, 18, 8, 84, opts.accent);
+    this.text(title, tx, 38, { px: 44, weight: 700, maxW: 1240, fitMin: 34 });
+    this.text(subtitle, tx, 84, { px: 26, colour: this.p.ink2, maxW: 1240 });
+    this.text(`${pageNum} / ${totalPages}`, A4_W - 44, 38, { px: 26, weight: 500, colour: this.p.ink2, align: "right" });
     let wx = A4_W - 44;
-    this.text("PáircVision", wx, 96, { px: 24, weight: 600, colour: this.p.ink3, align: "right" });
+    this.text("PáircVision", wx, 84, { px: 24, weight: 600, colour: this.p.ink3, align: "right" });
     if (opts.layer) {
       wx -= this.measure("PáircVision", 24, 600) + 22;
       const w = this.measure(opts.layer, 20, 700) + 24;
-      this.rect(wx - w, 80, w, 32, this.p.band2);
-      this.text(opts.layer, wx - w / 2, 96, { px: 20, weight: 700, colour: this.p.ink2, align: "center" });
+      this.rect(wx - w, 68, w, 32, this.p.band2);
+      this.text(opts.layer, wx - w / 2, 84, { px: 20, weight: 700, colour: this.p.ink2, align: "center" });
     }
-    this.hline(44, A4_W - 44, 128, this.p.rule, 2);
-    return 148;
+    this.hline(44, A4_W - 44, 116, this.p.rule, 2);
+    return 136;
   }
 
   footer(left: string, right?: string): void {
-    if (left) this.text(left, 44, A4_H - 34, { px: 21, colour: this.p.ink3, maxW: 1400 });
+    if (left) this.text(left, 44, A4_H - 34, { px: 21, colour: this.p.ink3, maxW: right ? 1500 : A4_W - 88 });
     if (right) this.text(right, A4_W - 44, A4_H - 34, { px: 21, colour: this.p.ink3, align: "right" });
   }
 }
