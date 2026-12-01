@@ -13,8 +13,13 @@ import { ProTaggerOptionsScreen } from "./ProTaggerOptionsScreen";
 import type { ProTaggerSavedMatch } from "./pro-tagger-storage";
 import { readProTaggerMatches, saveFailureText, saveProTaggerMatchFullResult, selectMostRecentInProgressMatch } from "./pro-tagger-storage";
 import { resolveDisciplineModel } from "./pro-tagger-discipline";
+import { ScoreKeeperHome } from "../score-keeper/ScoreKeeperHome";
+import { ScoreKeeperScreen } from "../score-keeper/ScoreKeeperScreen";
+import { newScoreKeeperMatch, type ScoreKeeperMatch } from "../score-keeper/score-keeper-storage";
 
-type AppPhase = "home" | "setup" | "squads" | "direction" | "live" | "saved-matches" | "review" | "options";
+type AppPhase = "home" | "setup" | "squads" | "direction" | "live" | "saved-matches" | "review" | "options"
+  // Score Keeper: its own landing/history, the simplified setup, and capture.
+  | "score-keeper" | "score-keeper-setup" | "score-keeper-live";
 
 // Exported only for ProTaggerPage.resumeTargets.test.ts's MatchTargets
 // round-trip coverage (P1-A); not part of this module's public API otherwise.
@@ -73,6 +78,7 @@ export default function ProTaggerPage() {
   const [savedCount, setSavedCount]     = useState(() => readProTaggerMatches().length);
   const [reviewMatch, setReviewMatch]   = useState<ProTaggerSavedMatch | null>(null);
   const [inProgressMatch, setInProgressMatch] = useState<ProTaggerSavedMatch | null>(() => findInProgressMatch());
+  const [scoreKeeperMatch, setScoreKeeperMatch] = useState<ScoreKeeperMatch | null>(null);
 
   function resumeMatch(match: ProTaggerSavedMatch) {
     setDraftSession(savedMatchToSession(match));
@@ -114,6 +120,12 @@ export default function ProTaggerPage() {
             </button>
             <button
               style={H.secondaryBtn}
+              onClick={() => setPhase("score-keeper")}
+            >
+              Score Keeper
+            </button>
+            <button
+              style={H.secondaryBtn}
               onClick={() => {
                 setSavedCount(readProTaggerMatches().length);
                 setInProgressMatch(findInProgressMatch());
@@ -134,6 +146,50 @@ export default function ProTaggerPage() {
           </div>
         </div>
       </div>
+    );
+  }
+
+  // ── Score Keeper ────────────────────────────────────────────────────────────
+  // Separate from Event Stats matches: its own store (score-keeper-storage.ts),
+  // no squads, targets or attacking direction.
+
+  if (phase === "score-keeper") {
+    return (
+      <ScoreKeeperHome
+        onBack={() => setPhase("home")}
+        onNew={() => setPhase("score-keeper-setup")}
+        onOpen={(match) => {
+          setScoreKeeperMatch(match);
+          setPhase("score-keeper-live");
+        }}
+      />
+    );
+  }
+
+  if (phase === "score-keeper-setup") {
+    return (
+      <ProTaggerSetupScreen
+        scoreKeeper={{
+          onBack: () => setPhase("score-keeper"),
+          onStart: (setup) => {
+            setScoreKeeperMatch(newScoreKeeperMatch(setup));
+            setPhase("score-keeper-live");
+          },
+        }}
+      />
+    );
+  }
+
+  if (phase === "score-keeper-live" && scoreKeeperMatch) {
+    return (
+      <ScoreKeeperScreen
+        key={scoreKeeperMatch.id}
+        match={scoreKeeperMatch}
+        onExit={() => {
+          setScoreKeeperMatch(null);
+          setPhase("score-keeper");
+        }}
+      />
     );
   }
 
