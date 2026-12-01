@@ -35,8 +35,8 @@ signs and uploads `paircvision-a1a.apk` for every push to an `android/**` branch
 and every pull request into one that touches `android/a1a/`. It does not run for
 `main`, deploys nothing and publishes no release.
 
-- Only runs of `android/a1a-twa-feasibility` (after a merge, or a manual run)
-  sign with the **project test key**. They wait for your approval first. If
+- Only runs of `android/a1a-twa-feasibility` (started by merging a pull request
+  that changes `android/a1a/`) sign with the **project test key**. They wait for your approval first. If
   either key secret is missing or unreadable, the run **fails** with
   "Project signing key missing" or "Project signing key unreadable". It never
   signs with a temporary key instead.
@@ -174,6 +174,11 @@ page. Before tapping **Approve and deploy**:
    request you approved. The ruleset enforces this, so anything else means
    **Reject**.
 
-Rejecting a run, or not answering within 30 days, leaves the key untouched. To
-sign again without a new merge, open **Actions → Android A1A APK → Run workflow**,
-choose `android/a1a-twa-feasibility`, and approve as above.
+Rejecting a run, or not answering within 30 days, leaves the key untouched.
+
+**Starting a signing build.** GitHub shows the **Run workflow** button only for
+workflows on `main`, and this one is not there. A signing build therefore starts
+when you merge an approved pull request that changes `android/a1a/` into
+`android/a1a-twa-feasibility`, for example a version bump. Do not use **Re-run**
+on a run that started before the key existed: GitHub may let a re-run skip
+approval rules that the first attempt passed.
