@@ -20,8 +20,8 @@
     "path": "./a1a-test.p12",
     "alias": "paircvision-a1a"
   },
-  "appVersionName": "0.1.1-a1a",
-  "appVersionCode": 2,
+  "appVersionName": "0.1.2-a1a",
+  "appVersionCode": 3,
   "shortcuts": [],
   "generatorApp": "bubblewrap",
   "webManifestUrl": "https://www.paircvision.com/manifest.webmanifest",
@@ -43,5 +43,5 @@
   "fileHandlers": [],
   "launchHandlerClientMode": "",
   "displayOverride": [],
-  "appVersion": "0.1.1-a1a"
+  "appVersion": "0.1.2-a1a"
 }
