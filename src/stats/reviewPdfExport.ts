@@ -89,7 +89,7 @@ import { eventSource, isFreeScore, isFreeMiss } from "./eventSource";
 import { ensurePdfFonts, pdfFont } from "./pdf-a4/fonts";
 import { A4_H, A4_W } from "./pdf-a4/kit";
 import { renderLegacyPageA4 } from "./pdf-a4/legacyFrame";
-import { chapterPageA4, coverPageA4, playerSectionPageCount, playerSectionPagesA4, scoringBreakdownPageA4, swingTimelinePageA4 } from "./pdf-a4/pages";
+import { chapterPageA4, coverPageA4, howToReadPageA4, oppositionFactsPageA4, playerSectionPageCount, playerSectionPagesA4, scoringBreakdownPageA4, swingTimelinePageA4 } from "./pdf-a4/pages";
 import type { ScoreSource } from "./eventSource";
 import { summariseDiscipline, type DisciplineModel } from "./discipline/disciplineInterpretation";
 import {
@@ -5188,6 +5188,54 @@ export function buildOppositionFactsRows(): ProvenanceRow[] {
   ];
 }
 
+/** Opposition Facts content as display strings — the same values and labels the page
+ *  has always printed, gathered once so the A4 page and the original page share them. */
+export type OppositionFactsContent = {
+  eventsAnalysed: number;
+  scoring: { title: string; empty: boolean; hero: string; heroLabel: string; rows: { label: string; value: string; muted?: boolean }[] };
+  restart: { title: string; empty: boolean; emptyText: string; hero: string; heroLabel: string; row: { label: string; value: string } };
+  turnovers: { title: string; empty: boolean; hero: string; heroLabel: string };
+};
+export function buildOppositionFactsContent(
+  events: readonly PdfExportEvent[],
+  report: MatchReport<PdfExportEvent>,
+  awayTeam: string,
+  sport: PitchSport = "gaelic",
+  homeAttackingDirection: AttackingDirection = "RIGHT",
+): OppositionFactsContent {
+  const analysis = report.chain;
+  const oppScore   = scoreFromEvents(events.filter((e) => e.teamSide === "OPP"));
+  const oppScore1H = scoreFromEvents(events.filter((e) => e.teamSide === "OPP" && e.period === "1H"));
+  const oppScore2H = scoreFromEvents(events.filter((e) => e.teamSide === "OPP" && e.period === "2H"));
+  const oppShotsAll = events.filter((e) => e.teamSide === "OPP" && PDF_KIND_SETS.SHOTS.has(e.kind)).length;
+  const oppScoreConversion = viewShootingConversionPct(report, "OPP");
+  const scoreZoneLabel = deriveOppositionScoreChannel(events, homeAttackingDirection);
+  const ko = analysis.kickouts;
+  const oppRestartShare = viewRestartShareOpposition(report);
+  const tvLost = analysis.turnovers.lost;
+  return {
+    eventsAnalysed: analysis.totalEventsAnalysed,
+    scoring: {
+      title: `${truncTeam(awayTeam, 20)} — Scoring Profile`, empty: oppScore.total === 0,
+      hero: fmtScore(oppScore), heroLabel: "Full match score line",
+      rows: [
+        { label: "1st Half", value: fmtScore(oppScore1H) },
+        { label: "2nd Half", value: fmtScore(oppScore2H) },
+        { label: "Goals", value: String(oppScore.goals) },
+        { label: sport === "camogie" ? "Points (incl. frees & sideline 2-pointers)" : isPuck(sport) ? "Points (incl. frees)" : "Points (incl. frees & 2-pointers)", value: String(oppScore.points) },
+        { label: "Score Conversion", value: oppShotsAll > 0 ? `${oppScoreConversion}%` : "—" },
+        { label: "Score zone (avg position)", value: scoreZoneLabel, muted: true },
+      ],
+    },
+    restart: {
+      title: `${koLabelPlural(sport)} — Restart Share`, empty: ko.total === 0, emptyText: `No ${koLabelLC(sport)} data recorded`,
+      hero: `${oppRestartShare.pct}%`, heroLabel: "OPP restart share",
+      row: { label: `${restartMetricLabel("restartShare", sport)} won by OPP`, value: `${oppRestartShare.num} of ${ko.total}` },
+    },
+    turnovers: { title: "Turnovers Gifted", empty: tvLost === 0, hero: String(tvLost), heroLabel: "Turnovers gifted to opposition" },
+  };
+}
+
 export function makeOppositionFactsPage(
   events: readonly PdfExportEvent[],
   report: MatchReport<PdfExportEvent>,
@@ -6858,7 +6906,41 @@ function stampLayerBadge(
 
 // ─── How To Read This Report page ────────────────────────────────────────────
 
-function makeHowToReadPage(
+/** "Understanding PáircVision Analytics" content (three report parts and the restart footnotes).
+ *  Extracted unchanged from makeHowToReadPage so the A4 page shows identical copy. */
+export type HowToReadLayer = { colour: string; title: string; subtitle: string; question: string; body: string; surfaces: string[] };
+export function buildHowToReadContent(sport: PitchSport = "gaelic"): { layers: HowToReadLayer[]; footnotes: string[] } {
+  const layers: HowToReadLayer[] = [
+    {
+      colour:   "#60a5fa",
+      title:    "PART 1 — MATCH FACTS",
+      subtitle: PART_QUESTIONS.MATCH_FACTS,
+      question: "Raw match events, exactly as they were recorded.",
+      body:     `Scores, shots, ${koLabelPluralLC(sport)}, turnovers and frees — the numbers you would record on a clipboard.`,
+      surfaces: ["Scoring Breakdown", "Match Swing Timeline", "Game Segments", "Player Breakdown", "Shot Pitch Maps", "Shot Efficiency", "Zone Analysis", "Pitch Overviews"],
+    },
+    {
+      colour:   "#34d399",
+      title:    "PART 2 — POSSESSION FACTS",
+      subtitle: PART_QUESTIONS.POSSESSION_FACTS,
+      question: "Every restart, turnover and free is followed to its immediate outcome.",
+      body:     "Each possession is tracked from its start to its immediate result — a score, a wide, or possession lost. This is the official source of truth for what we won or lost, and where.",
+      surfaces: ["Opposition Facts", "Restart Analysis", "Turnover Analysis", freeAnalysisTitle(sport)],
+    },
+    {
+      colour:   "#818cf8",
+      title:    "PART 3 — GAME ORIGIN / CHAIN ANALYSIS",
+      subtitle: PART_QUESTIONS.GAME_ORIGIN,
+      question: "Where did the possessions that eventually produced scores begin?",
+      body:     "A chain traces a full attack, even when it spans multiple possessions. A turnover → free won → score is one chain. This layer shows where scoring possessions began — it does not establish tactical causation. If a restart isn't logged live, the next score attributes to From General Play — origin chains only know what was captured.",
+      surfaces: ["Scoring Possession Origins", "Player Chain Involvement", "Opposition Origin & Chain Analysis", "Intelligence Summary", "Match Markers", "Chain Intelligence", "Restart Chain Analysis", "Turnover Chain Analysis", "Scoring Momentum"],
+    },
+  ];
+  return { layers, footnotes: [restartAttributionFootnote(sport), restartExplainerLine(sport)] };
+}
+
+/** Pre-light-theme layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function makeHowToReadPage(
   homeTeam: string,
   awayTeam: string,
   pageNum: number,
@@ -6886,32 +6968,7 @@ function makeHowToReadPage(
   const CARD_W = 520;
   const CARD_H = 780;
 
-  const layers: Array<{ colour: string; title: string; subtitle: string; question: string; body: string; surfaces: string[] }> = [
-    {
-      colour:   "#60a5fa",
-      title:    "PART 1 — MATCH FACTS",
-      subtitle: PART_QUESTIONS.MATCH_FACTS,
-      question: "Raw match events, exactly as they were recorded.",
-      body:     `Scores, shots, ${koLabelPluralLC(sport)}, turnovers and frees — the numbers you would record on a clipboard.`,
-      surfaces: ["Scoring Breakdown", "Match Swing Timeline", "Game Segments", "Player Breakdown", "Shot Pitch Maps", "Shot Efficiency", "Zone Analysis", "Pitch Overviews"],
-    },
-    {
-      colour:   "#34d399",
-      title:    "PART 2 — POSSESSION FACTS",
-      subtitle: PART_QUESTIONS.POSSESSION_FACTS,
-      question: "Every restart, turnover and free is followed to its immediate outcome.",
-      body:     "Each possession is tracked from its start to its immediate result — a score, a wide, or possession lost. This is the official source of truth for what we won or lost, and where.",
-      surfaces: ["Opposition Facts", "Restart Analysis", "Turnover Analysis", freeAnalysisTitle(sport)],
-    },
-    {
-      colour:   "#818cf8",
-      title:    "PART 3 — GAME ORIGIN / CHAIN ANALYSIS",
-      subtitle: PART_QUESTIONS.GAME_ORIGIN,
-      question: "Where did the possessions that eventually produced scores begin?",
-      body:     "A chain traces a full attack, even when it spans multiple possessions. A turnover → free won → score is one chain. This layer shows where scoring possessions began — it does not establish tactical causation. If a restart isn't logged live, the next score attributes to From General Play — origin chains only know what was captured.",
-      surfaces: ["Scoring Possession Origins", "Player Chain Involvement", "Opposition Origin & Chain Analysis", "Intelligence Summary", "Match Markers", "Chain Intelligence", "Restart Chain Analysis", "Turnover Chain Analysis", "Scoring Momentum"],
-    },
-  ];
+  const { layers } = buildHowToReadContent(sport);
 
   [COL, COL2, COL3].forEach((cx, i) => {
     const layer = layers[i];
@@ -8369,7 +8426,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // ── p.2 — Understanding PáircVision Analytics ────────────────────────────────
 
   addCanvasPage(
-    legacy("dark", () => makeHowToReadPage(homeTeamName, awayTeamName, 2, TOTAL_PAGES, sport)),
+    howToReadPageA4({ home: homeTeamName, away: awayTeamName, ...buildHowToReadContent(sport), pageNum: 2, totalPages: TOTAL_PAGES }),
     true, "How to Read This Report",
   );
 
@@ -8557,10 +8614,9 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.14+N — Opposition Facts (match-fact + possession-fact only)
   try {
-    const c = legacy("light", () => {
-      const c0 = makeOppositionFactsPage(events, report, homeTeamName, awayTeamName, p_ch2div + 1, TOTAL_PAGES, sport, homeAttackingDirection);
-      stampLayerBadge(c0, "STATISTICS", "inline");
-      return c0;
+    const c = oppositionFactsPageA4({
+      home: homeTeamName, away: awayTeamName, pageNum: p_ch2div + 1, totalPages: TOTAL_PAGES,
+      ...buildOppositionFactsContent(events, report, awayTeamName, sport, homeAttackingDirection),
     });
     addCanvasPage(c, true, "Opposition Facts");
   } catch (err) {
