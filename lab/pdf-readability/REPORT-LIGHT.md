@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `claude/pdf-visual-readability-experiment-kbo6qv` |
-| Commit | `60d7ba2` (all evidence and Guardian figures below are for this commit) |
+| Commit | `3839e05` code; evidence refreshed in `95a9d08` |
 | Recoverable Hybrid checkpoint | commit `c598816` (in the branch history). The tag `pdf-hybrid-checkpoint` exists locally; the remote refused tag pushes from this session. |
 | Changed | `src/stats/pdf-a4/pages.ts`, `src/stats/reviewPdfExport.ts` (Full Review only). Lab tooling under `lab/pdf-readability/`. |
 | Not changed | event capture, statistics, attribution, match data, intelligence logic, Guardian files or expectations, HT/FT snapshots. No new public feature. |
@@ -71,9 +71,25 @@ Three matches:
 | Pitch pixels (Shot Pitch Maps turf box) | 100% | 100% | 100% |
 | Text under 20 px on redesigned pages / narrowed | 0 / 0 | 0 / 0 | 0 / 0 |
 
-## Guardian (on `60d7ba2`)
+## Guardian
 
-GUARDIAN_TABLE
+Run on the code at `3839e05` (the Opposition Facts overlap fix); everything up to the build also ran
+on `60d7ba2` with the same results.
+
+| Check | Result |
+|---|---|
+| Unit tests | 3,944 / 3,944 pass |
+| Guardian self-tests, structure, test guard, TypeScript baseline (53) | pass |
+| Engine lab (reproduce, lab types, engine, verify) | GREEN, 6,490 / 6,490 |
+| Export consistency audit | GREEN, 1,626 / 1,626 |
+| Browser lab: values read from the PDFs (6 matches, live, reopened and offline) | 0 wrong, 0 missing |
+| Browser lab: Match D | 5 items, all the registered non-blocking finding BL-L1 (unchanged) |
+| Browser lab: overall | **FAIL only on page count**: 15 PDFs have 31 pages against the pinned 30 (needs your maintenance window) |
+
+**Found and fixed in this phase:** the first browser-lab run on `60d7ba2` flagged an overlap on the
+redesigned Opposition Facts page. Guardian sizes text boxes from the font size, so the 120 px figures
+overlapped their labels in all six matches. Fixed in `3839e05` (presentation only). The re-run shows no
+overlaps, including in the offline pass.
 
 ## Export performance and size (median of 3, desktop Chromium; Android timing needs your device)
 
@@ -87,7 +103,7 @@ Light pages with dense text compress a little less well as JPEG, so files are ab
 
 ## Preview
 
-* **Vercel preview** of `60d7ba2`: **https://paircvision-1kfhwfxni-shnakelol-pitchisde.vercel.app**
+* **Vercel preview** of `95a9d08`: **https://paircvision-ch73ymdv9-shnakelol-pitchisde.vercel.app**
   (GitHub deployment status: success).
 * **Not opened from here:** this session's network policy and permissions block `vercel.app`, so
   please verify it on your devices.
