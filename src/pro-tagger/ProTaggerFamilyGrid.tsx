@@ -199,10 +199,15 @@ function tileColumnCount(tiles: ReturnType<typeof getFamilyTiles>, sport: ProTag
 }
 
 // Ergonomic sizing (sideline use: cold hands, wet screens, one thumb).
-// Every event tile — home and opposition — is the same height.
-const TILE_HEIGHT = 60;
+// Every event tile — home and opposition, every family — is the same
+// height. V2: 50px (from 60px) balances thumb-sized targets against the
+// scrolling a full match needs.
+const TILE_HEIGHT = 50;
 const TILE_RADIUS = 12;
+// Horizontal spacing between neighbouring tiles (unchanged from V1).
 const TILE_GAP = 5;
+// Vertical spacing between wrapped tile rows (Turnover's 3 + 2 layout).
+const TILE_ROW_GAP = 4;
 
 const S: Record<string, CSSProperties> = {
   // Single column on phones; two columns of cards once there is room
@@ -211,21 +216,21 @@ const S: Record<string, CSSProperties> = {
     flex: 1,
     minHeight: 0,
     overflowY: "auto",
-    padding: "6px 6px 12px",
+    padding: "4px 6px 12px",
     display: "grid",
     gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))",
     alignContent: "start",
     alignItems: "start",
-    gap: 8,
+    gap: 6,
   },
   card: {
     background: "#161b22",
     border: "1px solid #21262d",
     borderRadius: 14,
-    padding: "6px 6px 8px",
+    padding: "5px 6px 6px",
     display: "flex",
     flexDirection: "column",
-    gap: 6,
+    gap: 4,
     minWidth: 0,
     // Tile labels size against the card width (cqi units).
     containerType: "inline-size",
@@ -236,10 +241,10 @@ const S: Record<string, CSSProperties> = {
     background: "#161b22",
     border: "1px dashed #30363d",
     borderRadius: 14,
-    padding: "6px 6px 8px",
+    padding: "5px 6px 6px",
     display: "flex",
     flexDirection: "column",
-    gap: 6,
+    gap: 4,
     minWidth: 0,
     // Tile labels size against the card width (cqi units).
     containerType: "inline-size",
@@ -250,7 +255,7 @@ const S: Record<string, CSSProperties> = {
     alignItems: "center",
     gap: 8,
     marginBottom: 0,
-    minHeight: 22,
+    minHeight: 18,
   },
   // The whole header row is the tap target for expanding Discipline.
   secondaryCardHeader: {
@@ -313,7 +318,7 @@ const S: Record<string, CSSProperties> = {
   oppGroup: {
     display: "flex",
     flexDirection: "column",
-    gap: 3,
+    gap: 2,
   },
   oppTeamLabel: {
     fontSize: 11,
@@ -330,7 +335,8 @@ const S: Record<string, CSSProperties> = {
   // set per family from tileColumnCount).
   tileRow: {
     display: "grid",
-    gap: TILE_GAP,
+    columnGap: TILE_GAP,
+    rowGap: TILE_ROW_GAP,
   },
   tile: {
     border: "2px solid transparent",

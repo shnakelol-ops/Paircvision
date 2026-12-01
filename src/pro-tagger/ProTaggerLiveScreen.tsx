@@ -2119,7 +2119,7 @@ const S: Record<string, CSSProperties> = {
   scoreboard: {
     display: "flex",
     alignItems: "center",
-    padding: "8px 14px 4px",
+    padding: "5px 14px 2px",
     gap: 6,
   },
   teamNameLeft: {
@@ -2168,7 +2168,7 @@ const S: Record<string, CSSProperties> = {
     display: "flex",
     alignItems: "center",
     gap: 6,
-    padding: "0 12px 8px",
+    padding: "2px 12px 4px",
     borderTop: "1px solid #21262d",
   },
   stateBadge: {
