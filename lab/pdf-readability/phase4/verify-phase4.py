@@ -228,7 +228,7 @@ def compare_images(fx):
              ("Player Contributions Dashboard", "Player Contributions Dashboard"), ("Opposition Facts", "Opposition Facts"), ("Player Breakdown", "Player Breakdown")]
     for k, (tb, ta) in enumerate(pairs):
         ib, ia = page_index(b["ledger"], tb), page_index(a["ledger"], ta)
-        img = side(labelled(render(b["pdf"], ib, 1500), f"Before (main): {tb}"), labelled(render(a["pdf"], ia, 1500), f"After (Phase 3): {ta}"))
+        img = side(labelled(render(b["pdf"], ib, 1500), f"Before (Hybrid checkpoint): {tb}"), labelled(render(a["pdf"], ia, 1500), f"After (light theme): {ta}"))
         p = os.path.join(OUT, "compare", f"{fx}-{k + 1:02d}-{re.sub(r'[^a-z0-9]+', '-', ta.lower()).strip('-')}.jpg")
         img.save(p, quality=86); made.append(os.path.relpath(p, OUT))
         if fx == "real-ballylanders-galbally" and ta in ("Match Summary", "Player Breakdown", "Player Contributions Dashboard", "Match Swing Timeline"):
