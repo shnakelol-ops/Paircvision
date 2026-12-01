@@ -1,21 +1,28 @@
 # PáircVision Android A1A — repeatable test APK build (delivery only).
 #
 # Builds android/a1a (Bubblewrap TWA launcher, com.paircvision.a1a), zipaligns and
-# signs it, and uploads the signed APK as an unzipped artifact so it can be downloaded
-# directly on an Android phone from the run page while signed in to GitHub.
+# signs it, and uploads the signed APK as an unzipped artifact (`archive: false`): the run
+# page's download is the .apk itself, not a ZIP, so it installs directly on an Android phone
+# (download requires being signed in to GitHub).
 #
 # Signing: uses the repository secrets A1A_KEYSTORE_BASE64 (PKCS12, base64) and
 # A1A_KEYSTORE_PASSWORD when both are set, so every run shares one certificate and
 # installs as an in-place update. Without them it signs with a throwaway key generated
-# in the runner and never stored, so each such APK has a different certificate.
+# in the runner and never stored, so each such APK has a different certificate. Secrets are
+# not passed to pull requests from forks, which therefore use the throwaway key.
 #
 # Builds nothing else: no web app changes, no deployment, no release, no Play upload.
 
 name: Android A1A APK
 
+# Runs only for android/** branches and pull requests into them. It never runs for main or
+# for pull requests into main, needs no secrets to build, and only reads the repository.
 on:
   push:
-    branches: ['android/**', 'devin/*-a1a-*']
+    branches: ['android/**']
+    paths: ['android/a1a/**', '.github/workflows/android-a1a-apk.yml']
+  pull_request:
+    branches: ['android/**']
     paths: ['android/a1a/**', '.github/workflows/android-a1a-apk.yml']
   workflow_dispatch:
 
