@@ -4143,10 +4143,10 @@ export default function TacticalPadLiteClean({
       : [];
   const withDiscardConfirm = (reason: "load" | "reset", action: () => void, hasPendingDraft = false) => {
     if (!shouldConfirmDiscard(reason, hasPendingDraft || hasUnsavedBoardChanges())) { action(); return; }
-    const message =
-      reason === "load"
-        ? "Load this board and discard unsaved changes on the current board?"
-        : "Reset this board? Everything on it will be cleared.";
+    const loadMessage = hasPendingDraft
+      ? "Load this board and discard the recovered draft?"
+      : "Load this board and discard unsaved changes on the current board?";
+    const message = reason === "load" ? loadMessage : "Reset this board? Everything on it will be cleared.";
     setConfirmSheet({
       message,
       confirmLabel: "Discard & Continue",

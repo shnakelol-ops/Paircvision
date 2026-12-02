@@ -102,7 +102,41 @@ describe("Tactical Slate PNG raster and sharing", () => {
           return { left, top, right: w - right - 1, bottom: h - bottom - 1 };
         }
 
+        // A 16 × 12 image is narrower than the unscaled word. Render the
+        // width-limited fit on a larger canvas and check the crop keeps every
+        // ink pixel, then compare the real PNG to that reference.
+        function tinyCanvasFit() {
+          const padding = 4;
+          const padded = document.createElement("canvas");
+          padded.width = w + padding * 2;
+          padded.height = h + padding * 2;
+          const reference = padded.getContext("2d", { alpha: false })!;
+          reference.fillStyle = options.boardBackground;
+          reference.fillRect(0, 0, padded.width, padded.height);
+          reference.font = ctx.font;
+          reference.textAlign = "left";
+          reference.textBaseline = "alphabetic";
+          const ink = reference.measureText("PáircVision");
+          const inkWidth = ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight;
+          const scale = (w * 0.92) / inkWidth;
+          const left = padding + w * 0.04;
+          const bottom = padding + h * 0.95;
+          reference.fillStyle = BOARD_PNG_WATERMARK_COLOR;
+          reference.translate(left, bottom);
+          reference.scale(scale, scale);
+          reference.fillText("PáircVision", ink.actualBoundingBoxLeft, -ink.actualBoundingBoxDescent);
+          const all = reference.getImageData(0, 0, padded.width, padded.height).data;
+          const crop = reference.getImageData(padding, padding, w, h).data;
+          const inkPixels = (data: Uint8ClampedArray) => data.filter((value, i) => i % 4 === 0 && value > 0).length;
+          return {
+            inkWidth,
+            fullWordFits: inkPixels(all) > 0 && inkPixels(all) === inkPixels(crop),
+            matchesReference: crop.every((byte, i) => byte === primary.data[i]),
+          };
+        }
+
         return {
+          tinyFit: w === 16 && h === 12 ? tinyCanvasFit() : null,
           dimensions: [primary.width, primary.height, fallback.width, fallback.height],
           after: bounds(primary.data),
           before: bounds(goal.data),
@@ -121,7 +155,11 @@ describe("Tactical Slate PNG raster and sharing", () => {
       for (const edge of ["top", "bottom"] as const) {
         expect(result.after[edge]).toBeGreaterThanOrEqual(Math.floor(h * 0.05) - 1);
       }
-      if (width > 16) {
+      if (result.tinyFit) {
+        expect(result.tinyFit.inkWidth).toBeGreaterThan(w);
+        expect(result.tinyFit.fullWordFits).toBe(true);
+        expect(result.tinyFit.matchesReference).toBe(true);
+      } else {
         expect(result.after.right).toBeGreaterThanOrEqual(result.before.right);
         expect(result.after.bottom).toBeGreaterThan(result.before.bottom);
       }
@@ -296,10 +334,18 @@ describe("Tactical Slate token persistence in Chromium", () => {
       expect(await tokenLabels(page)).not.toContain("7");
 
       await selectTokens(page, "Vision V3", "Mini");
-      expect((await getDraft(page)).boardState.playerTokenStyle).toBe("vision-v3");
+      const draft = await getDraft(page);
+      expect(draft.boardState.playerTokenStyle).toBe("vision-v3");
       await page.goto(`${origin}${trainingRoute}?boardId=missing`);
       await page.getByRole("dialog", { name: "Recovered board draft" }).waitFor();
       expect((await getDraft(page)).boardState.playerTokenStyle).toBe("vision-v3");
+      await page.goto(`${origin}${trainingRoute}?boardId=${bib.id}`);
+      const discardMessage = page.getByText("Load this board and discard the recovered draft?", { exact: true });
+      await discardMessage.waitFor();
+      await button(page, "Cancel").click();
+      await discardMessage.waitFor({ state: "hidden" });
+      await page.getByRole("dialog", { name: "Recovered board draft" }).waitFor();
+      expect(await getDraft(page)).toEqual(draft);
       await page.goto(`${origin}${trainingRoute}?boardId=${bib.id}`);
       await button(page, "Discard & Continue").click();
       await page.getByText(`Loaded: ${bib.name}`, { exact: true }).waitFor();

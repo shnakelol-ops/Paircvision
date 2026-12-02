@@ -370,6 +370,40 @@ describe("Tactical Slate Full View", () => {
   });
 });
 
+describe("Tactical Slate draft lifecycle", () => {
+  it.each([
+    { isPlaying: true, isPaused: false },
+    { isPlaying: false, isPaused: true },
+  ])("keeps the saved draft through hidden and exit events while playback is %j", async (playback) => {
+    await renderSlate();
+    const surface = engine.surface!;
+    const draftKey = "paircvision_board_active_draft_v1";
+    const boardState = { players: [{ id: "B7", number: 7, x: 25, y: 50 }], items: [], drawings: [], phases: [], movementPaths: [] };
+    const flush = (event: "visibilitychange" | "pagehide" | "beforeunload") => act(() => {
+      const target = event === "visibilitychange" ? document : window;
+      target.dispatchEvent(new Event(event, { cancelable: true }));
+    });
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    surface.exportBoardState.mockReturnValue(boardState);
+    flush("visibilitychange");
+    const savedDraft = window.localStorage.getItem(draftKey);
+    expect(JSON.parse(savedDraft!).boardState.players).toEqual(boardState.players);
+
+    const interpolatedPlayers = [{ ...boardState.players[0], x: 55, y: 60 }];
+    surface.exportBoardState.mockReturnValue({ ...boardState, players: interpolatedPlayers });
+    fire("onPlaybackStateChange", playback);
+    for (const event of ["visibilitychange", "pagehide", "beforeunload"] as const) {
+      flush(event);
+      expect(window.localStorage.getItem(draftKey)).toBe(savedDraft);
+    }
+
+    // The same exit event writes a distinct snapshot once playback is unlocked.
+    fire("onPlaybackStateChange", { isPlaying: false, isPaused: false });
+    flush("pagehide");
+    expect(JSON.parse(window.localStorage.getItem(draftKey)!).boardState.players).toEqual(interpolatedPlayers);
+  });
+});
+
 describe("Tactical Slate Full View — recording (existing recorder)", () => {
   it("blocks entering Full View while a recording is already running", async () => {
     recorder.initialPhase = "recording";

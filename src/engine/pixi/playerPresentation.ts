@@ -15,10 +15,10 @@ import type { PlayerTokenSize } from "./playerTokenSize";
  *  - `playerPresentation: "practice"` — Training's retired Practice
  *    presentation (a numberless Vision V3 token at the Compact scale). Opens
  *    as Bib Token at Compact: the same diameter, still numberless.
- *  - no `playerPresentation` — any board saved before token settings were
- *    stored. Opens with its surface's default (TokenSurfaceKind), which is
- *    exactly what it opened with before: Training boards opened as Practice
- *    (now Bib Token at Compact), every other surface as Vision V3 at Normal.
+ *  - missing or invalid `playerPresentation` — both settings come from the
+ *    surface default, even when the record contains a valid `playerTokenStyle`.
+ *    This covers boards saved before token settings existed. Training opens
+ *    as Bib Token at Compact and every other surface as Vision V3 at Normal.
  *  - a size without `playerTokenStyle` — Training boards saved before the
  *    style was stored. Opens as Vision V3 at that size, never as the style of
  *    whatever board was open before.
