@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-const [savedPath, ledgerPath, outDir, base = "http://localhost:5300"] = process.argv.slice(2);
+const [savedPath, ledgerPath, outDir, base = "http://localhost:5300", variantArg = "", pagesDir = ""] = process.argv.slice(2);
 const saved = JSON.parse(readFileSync(savedPath, "utf8"))[0];
 const ledger = JSON.parse(readFileSync(ledgerPath, "utf8"));
 const home = saved.homeTeamName, away = saved.awayTeamName;
@@ -69,10 +69,41 @@ BOUNDS = [960];
 const intel = pairs(inP, skip);
 const kpis = heroes.map((h, i) => ({ col: -1, x: heroCol(h.x), y: h.y, label: captions[i]?.t ?? "", value: h.t }));
 
+// Match Summary (production page 1): scores and every label/value row, both teams, as drawn.
+const msP = ledger[0];
+const msT = msP.texts.filter((t) => t.t.trim());
+const big = msT.filter((t) => px(t) >= 90).sort((a, b) => a.x - b.x);
+const heads = msT.filter((t) => px(t) >= 48 && px(t) <= 52).sort((a, b) => a.x - b.x);
+const secHeads = msT.filter((t) => px(t) === 21 && t.x < 960);
+const rowL = msT.filter((t) => px(t) >= 20 && px(t) <= 23 && t.align === "left" && t.y > 470);
+const valAt = (l, dx) => msT.find((t) => t.align === "right" && Math.abs(t.y - l.y) <= 3 && t.x > l.x + dx - 520 && t.x < l.x + dx + 520 && px(t) === 26 && (dx === 0 ? t.x < (l.x < 960 ? (l.x < 500 ? 480 : 940) : 1e9) : true));
+const sections = secHeads.sort((a, b) => a.x - b.x || a.y - b.y).map((h) => {
+  const col = rowL.filter((l) => l.x < 960 && Math.abs(l.x - (h.x - 4)) <= 4).sort((a, b) => a.y - b.y);
+  const next = secHeads.filter((o) => Math.abs(o.x - h.x) <= 4 && o.y > h.y).sort((a, b) => a.y - b.y)[0];
+  const rows = col.filter((l) => l.y > h.y && (!next || l.y < next.y)).map((l) => {
+    const a = msT.find((t) => t.align === "right" && Math.abs(t.y - l.y) <= 3 && t.x > l.x && t.x - l.x < 460);
+    const lb = msT.find((t) => t.align === "left" && t.t === l.t && Math.abs(t.y - l.y) <= 3 && t.x > 960 && Math.abs(t.x - (l.x + 940)) <= 6);
+    const b = lb && msT.find((t) => t.align === "right" && Math.abs(t.y - lb.y) <= 3 && t.x > lb.x && t.x - lb.x < 460);
+    return { label: l.t, a: a?.t ?? "—", b: b?.t ?? "—" };
+  });
+  return { label: h.t, rows };
+});
+void valAt;
+const msSummary = { home, away, homeHeader: heads[0]?.t ?? home, awayHeader: heads[1]?.t ?? away, homeScore: big[0]?.t ?? "", awayScore: big[1]?.t ?? "",
+  subtitle: msT.find((t) => t.y > 70 && t.y < 100 && t.x < 100)?.t ?? "", eventsNote: msT.find((t) => /total events/.test(t.t))?.t ?? "", sections };
+// Shot Pitch Maps (production page): panel titles/counts as drawn, and the rendered page itself.
+const spIdx = ledger.findIndex((p) => p.texts.some((t) => t.t === "Shot Pitch Maps" && t.y < 60));
+const spT = spIdx >= 0 ? ledger[spIdx].texts : [];
+const pTitles = spT.filter((t) => /SHOTS$/.test(t.t)).sort((a, b) => a.y - b.y || a.x - b.x)
+  .map((t) => ({ title: fullName(t.t.replace(/ SHOTS$/, "").replace(/^(1H|2H) — /, "$1 — ")), count: spT.find((c) => c.align === "right" && Math.abs(c.y - t.y) <= 3 && c.x > t.x)?.t ?? "" }));
+const pitchEvents = spT.find((t) => /events$/.test(t.t))?.t ?? "";
+const pitchPng = pagesDir && spIdx >= 0 ? "data:image/png;base64," + readFileSync(join(pagesDir, `p${String(spIdx + 1).padStart(2, "0")}.png`)).toString("base64") : undefined;
+
 const opts = {
   pairs: { turnover: [...to.list], restart: [...re.list], intel: [...kpis, ...intel.list] },
   insights, notes, sentences, compare, legend: legendT.map((t) => fullName(t.t)),
-  variants: ["cards-4", "cards-4-full", "cards-6", "timeline", "timeline-portrait", "turnover-chain", "restart-chain", "intelligence"],
+  variants: variantArg ? variantArg.split(",") : ["cards-4", "cards-4-full", "cards-6", "timeline", "timeline-portrait", "turnover-chain", "restart-chain", "intelligence"],
+  summary: msSummary, pitchPng, pitchTitles: pTitles, pitchEvents,
 };
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "source-pairs.json"), JSON.stringify({ turnover: to, restart: re, intel, kpis, insights, notes, sentences, compare, legend: opts.legend }, null, 1));
@@ -85,13 +116,13 @@ page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice
 await page.goto(`${base}/lab/pdf-readability/cp0/harness.html`);
 await page.waitForFunction(() => window.cp0ready === true, null, { timeout: 120000 });
 const res = await page.evaluate(([s, o]) => window.cp0.run(s, o), [saved, opts]);
-const summary = { errors, home: res.home, away: res.away, sport: res.sport, variants: {} };
+const summary = { errors, home: res.home, away: res.away, sport: res.sport, hiddenTags: res.hiddenTags, fractionalClocks: res.fracClocks, pitchRects: res.pitchRects, variants: {} };
 for (const o of res.outs) {
   const d = join(outDir, o.name); mkdirSync(d, { recursive: true });
   if (o.pdf) writeFileSync(join(d, `${o.name}.pdf`), Buffer.from(o.pdf, "base64"));
   o.pages.forEach((p, i) => writeFileSync(join(d, `p${String(i + 1).padStart(2, "0")}.png`), Buffer.from(p.png.split(",")[1], "base64")));
   writeFileSync(join(d, "texts.json"), JSON.stringify(o.pages.map((p) => ({ w: p.w, h: p.h, texts: p.texts, meta: p.meta }))));
-  summary.variants[o.name] = { pages: o.pages.length, buildMs: o.ms };
+  summary.variants[o.name] = { pages: o.pages.length, buildMs: o.ms, encodeMs: o.encMs, pdfBytes: o.pdfBytes };
 }
 writeFileSync(join(outDir, "players.json"), JSON.stringify(res.players, null, 1));
 writeFileSync(join(outDir, "timeline.json"), JSON.stringify(res.timeline, null, 1));

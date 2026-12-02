@@ -15,19 +15,27 @@ export const T = { title: 56, subtitle: 30, section: 34, hero: 120, heroLabel: 2
 
 export type Rec = { t: string; x: number; y: number; px: number; font: string; align: string; base: string; w: number; narrowed: boolean };
 
+/** Portrait A4 at 1.43×: 28 px layout text lands at 40 px on the 1358 px-wide portrait page, i.e. the same
+ *  on-screen size upright (× 0.287) as 28 px landscape text sideways (× 0.44). */
+export const PORTRAIT_K = 1358 / 950;
 export class PPage extends A4Page {
   rec: Rec[] = [];
   meta: Record<string, unknown>[] = [];
   W: number; H: number;
-  constructor(name: string, orient: "landscape" | "portrait" = "landscape") {
+  /** Drawing scale: 1, or PORTRAIT_K for "portraitXL" (portrait A4 canvas; layout units on a 950 × 1343 page). */
+  k = 1;
+  constructor(name: string, orient: "landscape" | "portrait" | "portraitXL" = "landscape") {
     super("light", name);
-    this.W = orient === "portrait" ? A4_H : A4_W; this.H = orient === "portrait" ? A4_W : A4_H;
-    if (orient === "portrait") { this.canvas.width = this.W; this.canvas.height = this.H; this.rect(0, 0, this.W, this.H, this.p.bg); }
+    const port = orient !== "landscape";
+    this.W = port ? A4_H : A4_W; this.H = port ? A4_W : A4_H;
+    if (port) { this.canvas.width = this.W; this.canvas.height = this.H; this.rect(0, 0, this.W, this.H, this.p.bg); }
+    if (orient === "portraitXL") { this.k = PORTRAIT_K; this.ctx.setTransform(this.k, 0, 0, this.k, 0, 0); this.W = A4_H / this.k; this.H = A4_W / this.k; }
     const c = this.ctx; const orig = c.fillText.bind(c);
     c.fillText = (t: string, x: number, y: number, mw?: number) => {
       const px = +(/(\d+(?:\.\d+)?)px/.exec(c.font)?.[1] ?? 0);
-      const nat = c.measureText(t).width;
-      this.rec.push({ t, x, y, px, font: c.font, align: c.textAlign, base: c.textBaseline, w: Math.min(nat, mw ?? Infinity), narrowed: mw !== undefined && nat > mw + 0.5 });
+      const nat = c.measureText(t).width; const k = this.k;
+      // Recorded in canvas pixels (what the PDF page holds), whatever the drawing scale.
+      this.rec.push({ t, x: x * k, y: y * k, px: px * k, font: c.font, align: c.textAlign, base: c.textBaseline, w: Math.min(nat, mw ?? Infinity) * k, narrowed: mw !== undefined && nat > mw + 0.5 });
       mw === undefined ? orig(t, x, y) : orig(t, x, y, mw);
     };
   }
@@ -37,15 +45,29 @@ export class PPage extends A4Page {
     this.ctx.fillStyle = g; this.ctx.fillRect(0, 0, this.W, 10);
     const tx = o.accent ? 70 : 44;
     if (o.accent) this.rect(44, 24, 10, 96, o.accent);
-    this.text(title, tx, 52, { px: T.title, weight: 700, maxW: this.W - 520 });
-    this.text(subtitle, tx, 104, { px: T.subtitle, colour: this.p.ink2, maxW: this.W - 520 });
+    // Title and subtitle wrap rather than narrow; the header grows when they need more lines.
+    const layerTxt = o.layer ? `${o.layer}  ·  PáircVision` : "PáircVision";
+    const rw = this.measure(layerTxt, 28, 600) + 40;
+    const wrapAt = (t: string, px: number, w: number, wt: 400 | 700) => { const out: string[] = []; let line = ""; for (const wd of t.split(" ")) { const c = line ? `${line} ${wd}` : wd; if (line && this.measure(c, px, wt) > w) { out.push(line); line = wd; } else line = c; } if (line) out.push(line); return out; };
+    const tl = wrapAt(title, T.title, this.W - 44 - 200 - tx, 700);
+    tl.forEach((l, i) => this.text(l, tx, 52 + i * 64, { px: T.title, weight: 700 }));
+    let sy = 104 + (tl.length - 1) * 64;
+    const sl = wrapAt(subtitle, T.subtitle, sy > 104 ? this.W - 44 - tx : this.W - 44 - rw - tx, 400);
+    sl.forEach((l, i) => this.text(l, tx, sy + i * 38, { px: T.subtitle, colour: this.p.ink2 }));
+    sy += (sl.length - 1) * 38;
     this.text(`${pageNum} / ${total}`, this.W - 44, 52, { px: 30, weight: 600, colour: this.p.ink2, align: "right" });
-    this.text(o.layer ? `${o.layer}  ·  PáircVision` : "PáircVision", this.W - 44, 104, { px: 28, weight: 600, colour: this.p.ink3, align: "right" });
-    this.hline(44, this.W - 44, 140, this.p.rule, 2);
-    return 164;
+    this.text(layerTxt, this.W - 44, 104, { px: 28, weight: 600, colour: this.p.ink3, align: "right" });
+    if (o.accent && sy > 104) this.rect(44, 24, 10, sy - 8, o.accent);
+    this.hline(44, this.W - 44, sy + 36, this.p.rule, 2);
+    return sy + 60;
   }
   foot(left: string, right?: string): void {
-    if (left) this.text(left, 44, this.H - 34, { px: T.note, colour: this.p.ink3, maxW: right ? this.W - 400 : this.W - 88 });
+    // A long left note takes two lines rather than being narrowed.
+    if (left) {
+      const lw = this.W - 88 - (right ? this.measure(right, T.note) + 40 : 0);
+      const lines = (() => { const out: string[] = []; let line = ""; for (const w of left.split(" ")) { const t = line ? `${line} ${w}` : w; if (line && this.measure(t, T.note) > lw) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; })();
+      lines.forEach((l, i) => this.text(l, 44, this.H - 34 - (lines.length - 1 - i) * 34, { px: T.note, colour: this.p.ink3 }));
+    }
     if (right) this.text(right, this.W - 44, this.H - 34, { px: T.note, colour: this.p.ink3, align: "right" });
   }
   card(x: number, y: number, w: number, h: number, accent?: string): void {
@@ -55,8 +77,8 @@ export class PPage extends A4Page {
 }
 
 const DEEP: Record<string, string> = { "#22d3ee": "#0e7490", "#fb7185": "#be123c", "#a78bfa": "#6d28d9", "#f97316": "#c2410c", "#4ade80": "#15803d", "#16a34a": "#166534", "#fbbf24": "#92400e", "#ef4444": "#b91c1c", "#94a3b8": "#475569" };
-const deep = (c: string) => DEEP[c] ?? c;
-const NAVY = "#0F172A";
+export const deep = (c: string) => DEEP[c] ?? c;
+export const NAVY = "#0F172A";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 1. Player Cards (4 or 6 per landscape page)
@@ -75,7 +97,7 @@ export function values(ps: PlayerStatsFull): Record<StatKey, string> {
 }
 export type CardCtx = { players: PlayerStatsFull[]; home: string; away: string; ko: string; attributionNote: boolean };
 
-export function playerCards(c: CardCtx, perPage: 4 | 6, compactNoAction: boolean): PPage[] {
+export function playerCards(c: CardCtx, perPage: 2 | 4 | 6, compactNoAction: boolean): PPage[] {
   const pages: PPage[] = [];
   const total = () => 0;
   for (const side of ["FOR", "OPP"] as const) {
@@ -85,34 +107,35 @@ export function playerCards(c: CardCtx, perPage: 4 | 6, compactNoAction: boolean
     const accent = side === "FOR" ? LIGHT.home : LIGHT.away;
     const active = compactNoAction ? list.filter((p) => p.actions > 0) : list;
     const idle = compactNoAction ? list.filter((p) => p.actions === 0) : [];
-    const cols = perPage === 4 ? 2 : 3, rows = 2, gap = 28;
+    const cols = perPage === 2 ? 1 : perPage === 4 ? 2 : 3, rows = 2, gap = 28;
+    const orient = perPage === 2 ? "portraitXL" as const : "landscape" as const;
     let i = 0;
     while (i < active.length || (i === 0 && idle.length)) {
-      const pg = new PPage(`Player Cards ${perPage}`);
+      const pg = new PPage(`Player Cards ${perPage}`, orient);
       const top = pg.head("Player Cards", `${team}  ·  ${c.home} v ${c.away}`, 0, 0, { accent, layer: "STATISTICS" });
       const slice = active.slice(i, i + perPage);
       const lastPage = i + perPage >= active.length;
       // Compact no-action panel takes the free slots on the team's last page (or its own page).
       const slots = slice.length;
-      const cw = (A4_W - 88 - gap * (cols - 1)) / cols, ch = (A4_H - top - 96 - gap) / rows;
+      const cw = (pg.W - 88 - gap * (cols - 1)) / cols, ch = (pg.H - top - 96 - gap) / rows;
       slice.forEach((ps, k) => {
         const x = 44 + (k % cols) * (cw + gap), y = top + Math.floor(k / cols) * (ch + gap);
-        drawCard(pg, ps, x, y, cw, ch, accent, c.ko, perPage);
+        drawCard(pg, ps, x, y, cw, ch, accent, c.ko, perPage === 6 ? 6 : 4);
       });
       // Compact panel: the empty slots of the last row on the team's last page, if every chip fits; otherwise its own page.
       let idleDone = false;
       if (lastPage && idle.length && slots < cols * rows) {
         const r = slots <= cols ? 1 : 1, k0 = slots <= cols ? 0 : slots - cols;
-        const ix = 44 + k0 * (cw + gap), iy = top + r * (ch + gap), iw = (cols - k0) * (cw + gap) - gap;
+        const ix = 44 + k0 * (cw + gap), iy = top + (cols === 1 ? slots : r) * (ch + gap), iw = (cols - k0) * (cw + gap) - gap;
         if (idleHeight(pg, idle, iw) <= ch) { drawIdle(pg, idle, ix, iy, iw, ch, accent); idleDone = true; }
       }
       pg.foot(c.attributionNote ? "Player figures include only events logged with a selected player  ·  team totals include every event" : "Player figures include only events logged with a selected player", `${team}`);
       pages.push(pg);
       i += perPage;
       if (i >= active.length && lastPage && idle.length && !idleDone) {
-        const pg2 = new PPage(`Player Cards ${perPage}`);
+        const pg2 = new PPage(`Player Cards ${perPage}`, orient);
         const t2 = pg2.head("Player Cards", `${team}  ·  ${c.home} v ${c.away}`, 0, 0, { accent, layer: "STATISTICS" });
-        drawIdle(pg2, idle, 44, t2, A4_W - 88, Math.max(idleHeight(pg2, idle, A4_W - 88), ch), accent);
+        drawIdle(pg2, idle, 44, t2, pg2.W - 88, Math.max(idleHeight(pg2, idle, pg2.W - 88), ch), accent);
         pg2.foot("Player figures include only events logged with a selected player", team);
         pages.push(pg2);
       }
@@ -123,10 +146,10 @@ export function playerCards(c: CardCtx, perPage: 4 | 6, compactNoAction: boolean
   return pages;
 }
 
-function drawCard(pg: PPage, ps: PlayerStatsFull, x: number, y: number, w: number, h: number, accent: string, ko: string, per: 4 | 6): void {
+export function drawCard(pg: PPage, ps: PlayerStatsFull, x: number, y: number, w: number, h: number, accent: string, ko: string, per: 4 | 6): void {
   const v = values(ps); const none = ps.actions === 0;
   pg.card(x, y, w, h, accent);
-  const S = per === 4 ? { num: 52, name: 38, tileLab: 28, val: 46, sub: 28, hero: 76 } : { num: 46, name: 32, tileLab: 28, val: 40, sub: 28, hero: 60 };
+  const S = per === 4 ? { num: 52, name: 38, tileLab: 28, val: 46, sub: 28, hero: 68 } : { num: 46, name: 32, tileLab: 28, val: 40, sub: 28, hero: 60 };
   const num = ps.number != null ? `#${ps.number}` : "—";
   const name = resolvePlayerDisplayName(ps.name, ps.number);
   let hx = x + 28;
@@ -166,8 +189,10 @@ function drawCard(pg: PPage, ps: PlayerStatsFull, x: number, y: number, w: numbe
     const col = ps.scoreTotal > 0 ? NAVY : pg.p.ink3;
     pg.text(main, sx, sy, { px: S.hero, weight: 700, colour: col, maxW });
     if (!tot) return;
-    if (paren === "below") pg.text(`${tot} total`, sx, sy + 56, { px: 32, weight: 600, colour: pg.p.ink2, maxW });
-    else { pg.ctx.font = `700 ${S.hero}px "PV Inter"`; const mw = pg.ctx.measureText(main).width; pg.text(tot, sx + mw + 14, sy + 6, { px: 32, weight: 600, colour: pg.p.ink2, maxW: maxW - mw - 14 }); }
+    // Approved notation: "2-03 (9 pts)" — the production total, with its unit.
+    const n = tot.slice(1, -1); const pts = `(${n} ${n === "1" ? "pt" : "pts"})`;
+    if (paren === "below") pg.text(pts, sx, sy + 62, { px: 32, weight: 600, colour: pg.p.ink2, maxW });
+    else { pg.ctx.font = `700 ${S.hero}px "PV Inter"`; const mw = pg.ctx.measureText(main).width; pg.text(pts, sx + mw + 14, sy + 6, { px: 32, weight: 600, colour: pg.p.ink2, maxW: maxW - mw - 14 }); }
   };
   const top = y + 122, th = (h - 122 - 24 - gy) / 2;
   if (per === 4) {
@@ -175,7 +200,7 @@ function drawCard(pg: PPage, ps: PlayerStatsFull, x: number, y: number, w: numbe
     const w1 = iw * 0.40, w2 = iw * 0.32, w3 = iw - w1 - w2 - 2 * gy;
     pg.rect(inner, top, w1, th, pg.p.band); pg.rect(inner, top, 6, th, DATA.score[0]);
     pg.text("SCORE", inner + 20, top + 30, { px: S.tileLab, weight: 700, colour: deep(DATA.score[0]) });
-    scoreHero(inner + 20, top + th - 70, w1 - 36, "below");
+    scoreHero(inner + 20, top + 96, w1 - 36, "below");   // anchored under the SCORE label
     tile(inner + w1 + gy, top, w2, th, "SHOOTING", DATA.neutral[1], [{ lab: "Shots", val: v.shots }, { lab: "Wides", val: v.wides }]);
     tile(inner + w1 + w2 + 2 * gy, top, w3, th, "RECORDED", DATA.neutral[1], [{ lab: "Actions", val: v.actions }]);
     // Row 2: Turnovers | Kickouts | Frees
@@ -212,11 +237,11 @@ function idleChips(pg: PPage, idle: PlayerStatsFull[], x: number, w: number, y0:
   return cy + 22;
 }
 /** Height the panel needs: heading, wrapped note, every chip (nothing is ever cut). */
-function idleHeight(pg: PPage, idle: PlayerStatsFull[], w: number): number {
+export function idleHeight(pg: PPage, idle: PlayerStatsFull[], w: number): number {
   const noteLines = wrap(pg, IDLE_NOTE, 28, w - 56).length;
   return idleChips(pg, idle, 0, w, 100 + noteLines * 38 + 34, false) + 28;
 }
-function drawIdle(pg: PPage, idle: PlayerStatsFull[], x: number, y: number, w: number, h: number, accent: string): void {
+export function drawIdle(pg: PPage, idle: PlayerStatsFull[], x: number, y: number, w: number, h: number, accent: string): void {
   pg.card(x, y, w, h, accent);
   pg.text("No recorded actions", x + 28, y + 52, { px: 34, weight: 700, colour: NAVY });
   const noteLines = wrap(pg, IDLE_NOTE, 28, w - 56);
@@ -231,10 +256,10 @@ export type TLRow =
   | { k: "event"; period: "1H" | "2H"; clock: string | null; team: string; side: "FOR" | "OPP"; type: string; colour: string; player: string; detail: string; id: string }
   | { k: "swing"; period: "1H" | "2H"; clock: string; text: string; tag: string; side: "FOR" | "OPP" | null };
 
-export function timeline(rows: TLRow[], o: { home: string; away: string; orient: "landscape" | "portrait"; footer: string }): PPage[] {
+export function timeline(rows: TLRow[], o: { home: string; away: string; orient: "landscape" | "portrait" | "portraitXL"; footer: string }): PPage[] {
   const pages: PPage[] = [];
-  const portrait = o.orient === "portrait";
-  const ROW = portrait ? 92 : 80;
+  const portrait = o.orient !== "landscape";
+  const ROW = o.orient === "portrait" ? 92 : 80;
   const cols = portrait ? 1 : 2;
   let pg: PPage | null = null; let col = 0; let y = 0; let top = 0; let curPeriod = ""; let colX = 0; let colW = 0;
   const newPage = () => {
@@ -251,7 +276,7 @@ export function timeline(rows: TLRow[], o: { home: string; away: string; orient:
     P.text(`${p === "1H" ? "FIRST HALF" : "SECOND HALF"}${cont ? " (continued)" : ""}`, colX + 18, y + 25, { px: 28, weight: 700, colour: "#FFFFFF" });
     y += 62;
   };
-  const room = () => (pg as PPage).H - 80 - y;
+  const room = () => (pg as PPage).H - (o.orient === "landscape" ? 80 : 120) - y;
   for (const r of rows) {
     if (!pg) newPage();
     const needHead = r.period !== curPeriod;
@@ -317,10 +342,10 @@ export class Pairs {
   peek(label: string, col?: number): string { return this.list.find((q) => q.label === label && (col == null || q.col === col))?.value ?? "—"; }
   rest(): Pair[] { return this.list.filter((p) => !this.used.has(p) && p.value != null); }
 }
-const leadNum = (s: string) => { const m = /^-?\d+/.exec(s); return m ? +m[0] : 0; };
-const pctIn = (s: string) => { const m = /\((\d+)%\)/.exec(s); return m ? m[1] + "%" : ""; };
+export const leadNum = (s: string) => { const m = /^-?\d+/.exec(s); return m ? +m[0] : 0; };
+export const pctIn = (s: string) => { const m = /\((\d+)%\)/.exec(s); return m ? m[1] + "%" : ""; };
 
-function hbar(pg: PPage, x: number, y: number, w: number, label: string, value: string, frac: number, colour: string, labW = 360): void {
+export function hbar(pg: PPage, x: number, y: number, w: number, label: string, value: string, frac: number, colour: string, labW = 360): void {
   pg.text(label, x, y, { px: T.label, colour: pg.p.ink, maxW: labW - 16 });
   const bx = x + labW, bw = w - labW - 190;
   pg.rect(bx, y - 16, bw, 32, pg.p.band2);
@@ -328,7 +353,7 @@ function hbar(pg: PPage, x: number, y: number, w: number, label: string, value: 
   pg.text(value, x + w, y, { px: 36, weight: 700, colour: NAVY, align: "right" });
 }
 
-function stacked(pg: PPage, x: number, y: number, w: number, parts: { n: number; pct: string; label: string; colour: string }[], total: number): number {
+export function stacked(pg: PPage, x: number, y: number, w: number, parts: { n: number; pct: string; label: string; colour: string }[], total: number): number {
   let bx = x; const H = 56;
   parts.forEach((p) => {
     const pw = total > 0 ? (w * p.n) / total : 0;
@@ -354,7 +379,7 @@ function observation(pg: PPage, x: number, y: number, w: number, text: string, a
 }
 
 /** Wrapped label lines at px within w (never narrowed). */
-function wrap(pg: PPage, s: string, px: number, w: number, weight: 400 | 500 | 600 | 700 = 400): string[] {
+export function wrap(pg: PPage, s: string, px: number, w: number, weight: 400 | 500 | 600 | 700 = 400): string[] {
   const out: string[] = []; let line = "";
   for (const word of s.split(/\s+/)) {
     const t = line ? `${line} ${word}` : word;
@@ -365,7 +390,7 @@ function wrap(pg: PPage, s: string, px: number, w: number, weight: 400 | 500 | 6
 }
 
 /** Production sections as cards in balanced columns; every row shown, labels wrap instead of shrinking. */
-function sectionCards(pg: PPage, secs: Section[], x: number, y0: number, w: number, nCols: number, home: string, away: string, accent: string): number {
+export function sectionCards(pg: PPage, secs: Section[], x: number, y0: number, w: number, nCols: number, home: string, away: string, accent: string): number {
   const gap = 28, cw = (w - gap * (nCols - 1)) / nCols;
   const colY = Array(nCols).fill(y0);
   const VW = 230;
@@ -374,9 +399,10 @@ function sectionCards(pg: PPage, secs: Section[], x: number, y0: number, w: numb
     const rows = s.rows.map((r) => {
       const share = r.label.startsWith(home) && (r.value ?? "").endsWith(away);
       const vw = pg.measure(r.value ?? "", 32, 700) + 16;
-      const own = vw > VW && vw > (cw - 60) / 2;          // long value: its own right-aligned line under the label
+      const own = vw > VW && vw > (cw - 60) / 2;          // long value: its own right-aligned line(s) under the label
+      const vlines = own ? wrap(pg, r.value ?? "", 32, cw - 60, 700) : [r.value ?? ""];
       const lines = share ? [] : wrap(pg, r.label || "(unlabelled figure)", T.anno, cw - 60 - (own ? 0 : Math.max(VW, vw)));
-      return { r, share, own, lines: own ? [...lines, ""] : lines };
+      return { r, share, own, vlines, lines: own ? [...lines, ...vlines.map(() => "")] : lines };
     });
     const tl = wrap(pg, s.title, 28, cw - 60, 700), th = 72 + (tl.length - 1) * 34;
     const h = th + rows.reduce((n, q) => n + (q.share ? 92 : Math.max(1, q.lines.length) * 36 + 16), 0) + 12;
@@ -397,7 +423,8 @@ function sectionCards(pg: PPage, secs: Section[], x: number, y0: number, w: numb
       const rh = Math.max(1, q.lines.length) * 36 + 16;
       if (i % 2 === 1) pg.rect(cx + 18, cy, cw - 36, rh, pg.p.band);
       q.lines.forEach((l, k) => pg.text(l, cx + 30, cy + 26 + k * 36, { px: T.anno, colour: pg.p.ink }));
-      pg.text(q.r.value ?? "", cx + cw - 30, cy + 26 + (q.own ? (q.lines.length - 1) * 36 : 0), { px: 32, weight: 700, colour: NAVY, align: "right" });
+      const v0 = q.own ? q.lines.length - q.vlines.length : 0;
+      q.vlines.forEach((vl, k) => pg.text(vl, cx + cw - 30, cy + 26 + (v0 + k) * 36, { px: 32, weight: 700, colour: NAVY, align: "right" }));
       cy += rh;
     });
     colY[c] = cy + 12 + gap;
@@ -405,48 +432,52 @@ function sectionCards(pg: PPage, secs: Section[], x: number, y0: number, w: numb
   return Math.max(...colY);
 }
 
+const tags = ["Tackle / Press", "Swarm / Intercept", "Opposition slack pass", "Opposition unforced error"];
+export function turnoverTeamPanel(pg: PPage, P: Pairs, col: number, team: string, x: number, top: number, W: number, H: number, accent: string, tight = false): { won: string; noShot: string } {
+  const won = P.get("Turnovers won / gained", col), score = P.get("→ Origin score", col), shotNo = P.get("→ Shot / wide, no score", col),
+    noShot = P.get("→ No shot attempt", col), lost = P.get("→ Attack immediately lost", col), avg = P.get("Avg time to outcome", col);
+  const nWon = leadNum(won);
+  pg.card(x, top, W, H, accent);
+  pg.text(`${team.toUpperCase()} — TURNOVERS WON`, x + 32, top + 46, { px: T.section, weight: 700, colour: accent, maxW: W - 64 });
+  // Hero row: won | led to score | no shot
+  const hy = top + (tight ? 132 : 150), hw = (W - 64) / 3;
+  let lab = 1;
+  [[won, "turnovers won"], [pctIn(score) || score, "led to a score"], [pctIn(noShot) || noShot, "no shot generated"]].forEach(([v, l], k) => {
+    pg.text(v, x + 32 + k * hw, hy, { px: tight ? 84 : 100, weight: 700, colour: k === 0 ? NAVY : k === 1 ? "#15803d" : pg.p.ink2, base: "alphabetic" });
+    const ls = wrap(pg, l.toUpperCase(), 28, hw - 12, 600); lab = Math.max(lab, ls.length);
+    ls.forEach((ln, j) => pg.text(ln, x + 32 + k * hw, hy + 44 + j * 32, { px: 28, weight: 600, colour: pg.p.ink2 }));
+  });
+  // Section starts below the tallest (possibly wrapped) hero label.
+  let y = hy + Math.max(100, 44 + lab * 32 + 16);
+  pg.text("What happened next", x + 32, y, { px: T.label, weight: 700, colour: NAVY }); y += 32;
+  y = stacked(pg, x + 32, y, W - 64, [
+    { n: leadNum(score), pct: pctIn(score), label: "Led to a score", colour: DATA.score[0] },
+    { n: leadNum(shotNo), pct: pctIn(shotNo), label: "Shot without scoring", colour: "#fbbf24" },
+    { n: leadNum(noShot), pct: pctIn(noShot), label: "No shot generated", colour: DATA.neutral[0] },
+  ], nWon);
+  pg.text(`Attack immediately lost: ${lost}`, x + 32, y + 4, { px: T.anno, colour: pg.p.ink2 }); y += 36;
+  pg.text(`(overlaps "No shot generated")`, x + 32, y + 4, { px: T.anno, colour: pg.p.ink3 }); y += 44;
+  pg.text(`Average time to outcome: ${avg}`, x + 32, y + 4, { px: T.anno, colour: pg.p.ink2 }); y += tight ? 48 : 56;
+  pg.text("How possession was won", x + 32, y, { px: T.label, weight: 700, colour: NAVY }); y += 46;
+  const tv = tags.map((t) => P.get(t, col));
+  const tmax = Math.max(1, ...tv.map(leadNum));
+  tags.forEach((t, k) => { hbar(pg, x + 32, y, W - 64, t, tv[k], leadNum(tv[k]) / tmax, DATA.toWon[0], 400); y += tight ? 40 : 44; });
+  y += 12;
+  pg.text("By half", x + 32, y, { px: T.label, weight: 700, colour: NAVY }); y += 42;
+  for (const h of ["1H", "2H"]) {
+    const w = P.get(`${h} — Turnovers won`, col), s = P.get(`${h} — Scored`, col);
+    pg.text(`${h === "1H" ? "First half" : "Second half"}: ${w} won  ·  ${s} led to a score`, x + 32, y, { px: T.label, colour: pg.p.ink }); y += 40;
+  }
+  return { won, noShot };
+}
+
 export function turnoverChain(P: Pairs, home: string, away: string, insights: string[]): PPage[] {
   const pages: PPage[] = [];
   const pg = new PPage("Turnover Chain Analysis");
   let top = pg.head("Turnover Chain Analysis", `${home} v ${away}`, 0, 0, { layer: "CHAIN" });
   const W = (A4_W - 88 - 40) / 2;
-  const tags = ["Tackle / Press", "Swarm / Intercept", "Opposition slack pass", "Opposition unforced error"];
-  const teamPanel = (col: number, team: string, x: number, accent: string) => {
-    const won = P.get("Turnovers won / gained", col), score = P.get("→ Origin score", col), shotNo = P.get("→ Shot / wide, no score", col),
-      noShot = P.get("→ No shot attempt", col), lost = P.get("→ Attack immediately lost", col), avg = P.get("Avg time to outcome", col);
-    const nWon = leadNum(won);
-    pg.card(x, top, W, A4_H - top - 96, accent);
-    pg.text(`${team.toUpperCase()} — TURNOVERS WON`, x + 32, top + 46, { px: T.section, weight: 700, colour: accent, maxW: W - 64 });
-    // Hero row: won | led to score | no shot
-    const hy = top + 150, hw = (W - 64) / 3;
-    [[won, "turnovers won"], [pctIn(score) || score, "led to a score"], [pctIn(noShot) || noShot, "no shot generated"]].forEach(([v, l], k) => {
-      pg.text(v, x + 32 + k * hw, hy, { px: 100, weight: 700, colour: k === 0 ? NAVY : k === 1 ? "#15803d" : pg.p.ink2, base: "alphabetic" });
-      pg.text(l.toUpperCase(), x + 32 + k * hw, hy + 44, { px: 28, weight: 600, colour: pg.p.ink2 });
-    });
-    let y = hy + 100;
-    pg.text("What happened next", x + 32, y, { px: T.label, weight: 700, colour: NAVY }); y += 36;
-    y = stacked(pg, x + 32, y, W - 64, [
-      { n: leadNum(score), pct: pctIn(score), label: "Led to a score", colour: DATA.score[0] },
-      { n: leadNum(shotNo), pct: pctIn(shotNo), label: "Shot without scoring", colour: "#fbbf24" },
-      { n: leadNum(noShot), pct: pctIn(noShot), label: "No shot generated", colour: DATA.neutral[0] },
-    ], nWon);
-    pg.text(`Attack immediately lost: ${lost}`, x + 32, y + 4, { px: T.anno, colour: pg.p.ink2 }); y += 36;
-    pg.text(`(overlaps "No shot generated")`, x + 32, y + 4, { px: T.anno, colour: pg.p.ink3 }); y += 44;
-    pg.text(`Average time to outcome: ${avg}`, x + 32, y + 4, { px: T.anno, colour: pg.p.ink2 }); y += 70;
-    pg.text("How possession was won", x + 32, y, { px: T.label, weight: 700, colour: NAVY }); y += 50;
-    const tv = tags.map((t) => P.get(t, col));
-    const tmax = Math.max(1, ...tv.map(leadNum));
-    tags.forEach((t, k) => { hbar(pg, x + 32, y, W - 64, t, tv[k], leadNum(tv[k]) / tmax, DATA.toWon[0], 400); y += 50; });
-    y += 20;
-    pg.text("By half", x + 32, y, { px: T.label, weight: 700, colour: NAVY }); y += 46;
-    for (const h of ["1H", "2H"]) {
-      const w = P.get(`${h} — Turnovers won`, col), s = P.get(`${h} — Scored`, col);
-      pg.text(`${h === "1H" ? "First half" : "Second half"}: ${w} won  ·  ${s} led to a score`, x + 32, y, { px: T.label, colour: pg.p.ink }); y += 44;
-    }
-    return { won, noShot };
-  };
-  const a = teamPanel(0, home, 44, LIGHT.home);
-  const b = teamPanel(1, away, 44 + W + 40, LIGHT.away);
+  const a = turnoverTeamPanel(pg, P, 0, home, 44, top, W, A4_H - top - 96, LIGHT.home);
+  const b = turnoverTeamPanel(pg, P, 1, away, 44 + W + 40, top, W, A4_H - top - 96, LIGHT.away);
   pg.text(`${home} won ${a.won} turnovers; ${leadNum(a.noShot)} did not lead to a shot.   ${away} won ${b.won}; ${leadNum(b.noShot)} did not lead to a shot.`, 44, A4_H - 40, { px: 32, weight: 700, colour: NAVY, maxW: A4_W - 88 });
   pages.push(pg);
   // Page 2: punishment summary + chain insights (all remaining production figures).
@@ -470,6 +501,22 @@ export function turnoverChain(P: Pairs, home: string, away: string, insights: st
   cur.foot("Rule matches and origin counts can overlap  ·  they are not unique possessions");
   pages.push(cur);
   return pages;
+}
+
+const RESTART_TYPES = [["Clean Won", "Break Won", "Foul Won"], ["Clean Lost", "Break Lost", "Foul Conceded", "Kicked Dead"]];
+/** One team's own-kickout card (520 high). Call home first, then away: values are taken in production order. */
+export function restartTeamCard(pg: PPage, P: Pairs, team: string, accent: string, x: number, y: number, cw: number, ko: string): void {
+  const types = RESTART_TYPES;
+  pg.card(x, y, cw, 520, accent);
+  pg.text(`${team.toUpperCase()} — OWN ${ko.toUpperCase()}S`, x + 30, y + 44, { px: T.section, weight: 700, colour: accent, maxW: cw - 60 });
+  let yy = y + 100;
+  const vals = types.flat().map((t) => P.get(t, 1));
+  const mx = Math.max(1, ...vals.map(leadNum));
+  types.forEach((grp, gi) => {
+    pg.text(gi === 0 ? "Retained" : "Conceded", x + 30, yy, { px: 28, weight: 700, colour: gi === 0 ? deep(DATA.koWon[0]) : deep(DATA.koLost[0]) }); yy += 44;
+    grp.forEach((t) => { const v = vals[types.flat().indexOf(t)]; hbar(pg, x + 30, yy, cw - 60, t, v, leadNum(v) / mx, gi === 0 ? DATA.koWon[0] : DATA.koLost[0], 300); yy += 46; });
+    yy += 10;
+  });
 }
 
 export function restartChain(P: Pairs, home: string, away: string, ko: string, notes: string[]): PPage[] {
@@ -498,21 +545,8 @@ export function restartChain(P: Pairs, home: string, away: string, ko: string, n
   void nA;
   // Kickout types per team
   let y = top + 300;
-  const types = [["Clean Won", "Break Won", "Foul Won"], ["Clean Lost", "Break Lost", "Foul Conceded", "Kicked Dead"]];
   const cw = (W - 40) / 2;
-  [[home, LIGHT.home], [away, LIGHT.away]].forEach(([team, accent], k) => {
-    const x = 44 + k * (cw + 40);
-    pg.card(x, y, cw, 520, accent);
-    pg.text(`${team.toUpperCase()} — OWN ${ko.toUpperCase()}S`, x + 30, y + 44, { px: T.section, weight: 700, colour: accent, maxW: cw - 60 });
-    let yy = y + 100;
-    const vals = types.flat().map((t) => P.get(t, 1));
-    const mx = Math.max(1, ...vals.map(leadNum));
-    types.forEach((grp, gi) => {
-      pg.text(gi === 0 ? "Retained" : "Conceded", x + 30, yy, { px: 28, weight: 700, colour: gi === 0 ? deep(DATA.koWon[0]) : deep(DATA.koLost[0]) }); yy += 44;
-      grp.forEach((t) => { const v = vals[types.flat().indexOf(t)]; hbar(pg, x + 30, yy, cw - 60, t, v, leadNum(v) / mx, gi === 0 ? DATA.koWon[0] : DATA.koLost[0], 300); yy += 46; });
-      yy += 10;
-    });
-  });
+  [[home, LIGHT.home], [away, LIGHT.away]].forEach(([team, accent], k) => restartTeamCard(pg, P, team, accent, 44 + k * (cw + 40), y, cw, ko));
   y += 540;
   // By half
   pg.text("By half", 44, y + 10, { px: T.section, weight: 700, colour: NAVY });

@@ -43,9 +43,9 @@ def card_texts(pages, hero_px):
     cards, idle = {}, {}
     for pg in pages:
         T = pg["texts"]
-        sub = next((x["t"] for x in T if 90 < x["y"] < 120 and x["x"] < 100), "")
+        sub = next((x["t"] for x in T if 90 < x["y"] < 160 and x["x"] < 160 and "  ·  " in x["t"]), "")
         team = sub.split("  ·  ")[0]
-        heads = [x for x in T if x["px"] == hero_px and re.fullmatch(r"#\d+|—", x["t"])]
+        heads = [x for x in T if abs(x["px"] - hero_px) < 0.6 and re.fullmatch(r"#\d+|—", x["t"])]
         for h in heads:
             # same column (x within the card), below the header, above the next header in that column
             below = [o for o in heads if abs(o["x"] - h["x"]) < 5 and o["y"] > h["y"]]
@@ -55,17 +55,19 @@ def card_texts(pages, hero_px):
             cards[(team, h["t"])] = [x["t"] for x in T if h["x"] - 10 <= x["x"] < xmax and h["y"] - 10 <= x["y"] < ymax]
         # idle panel chips (30 px, weight 500): "#n" or "#n Name"
         for x in T:
-            if x["px"] == 30 and "500" in x["font"] and re.match(r"#\d+", x["t"]):
+            if (abs(x["px"] - 30) < 0.6 or abs(x["px"] - 30 * PK) < 0.6) and "500" in x["font"] and re.match(r"#\d+", x["t"]):
                 idle[(team, x["t"].split(" ")[0])] = True
     return cards, idle
 
+PK = 1358 / 950
 def score_ok(prod_score, toks):
-    m = re.fullmatch(r"(.*?)\s*(\(.*\))", prod_score)
+    # "2-03 (9)" is shown as "2-03" plus "(9 pts)" (approved notation)
+    m = re.fullmatch(r"(.*?)\s*\((\d+)\)", prod_score)
     if not m:
         return prod_score in toks
-    return (prod_score in toks) or (m.group(1) in toks and any(t.startswith(m.group(2)) for t in toks))
+    return (prod_score in toks) or (m.group(1) in toks and any(re.fullmatch(r"\(%s pts?\)" % m.group(2), t) for t in toks))
 
-for v, hero in (("cards-4", 52), ("cards-6", 46), ("cards-4-full", 52)):
+for v, hero in (("cards-4", 52), ("cards-6", 46), ("cards-4-full", 52), ("p-cards", 52 * PK)):
     if not os.path.isdir(os.path.join(out, v)):
         continue
     cards, idle = card_texts(load(v), hero)
@@ -100,7 +102,7 @@ tlsrc = json.load(open(os.path.join(out, "timeline.json")))
 def mmss(c):
     m = re.fullmatch(r"(\d+):(\d\d)", c or "")
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
-for v in ("timeline", "timeline-portrait"):
+for v in ("timeline", "timeline-portrait", "p-timeline"):
     if not os.path.isdir(os.path.join(out, v)):
         continue
     meta = [m for pg in load(v) for m in (pg.get("meta") or [])]
@@ -134,12 +136,16 @@ def nums(texts):
         for n in NUM.findall(t):
             c[n.lstrip("+")] += 1
     return c
-for v, title in (("turnover-chain", "Turnover Chain Analysis"), ("restart-chain", "Restart Chain Analysis"), ("intelligence", "Intelligence Summary")):
+for v, title in (("turnover-chain", "Turnover Chain Analysis"), ("restart-chain", "Restart Chain Analysis"), ("intelligence", "Intelligence Summary"),
+                 ("p-turnover", "Turnover Chain Analysis"), ("p-restart", "Restart Chain Analysis"), ("p-summary", "Match Summary"), ("p-pitch", "Shot Pitch Maps"), ("l-pitch", "Shot Pitch Maps")):
     p = next((p for p in L if title_of(p) == title), None)
     if not p or not os.path.isdir(os.path.join(out, v)):
         continue
-    src = nums([x["t"] for x in p["texts"] if 90 < x["y"] < 1040 and not x.get("nested")])
-    got = nums([x["t"] for pg in load(v) for x in pg["texts"] if x["y"] > 140])
+    srcT = [x for x in p["texts"] if 90 < x["y"] < 1040 and not x.get("nested")]
+    if v == "p-summary":   # the comparison table names each row once for both teams: check values, not row labels
+        srcT = [x for x in srcT if x["align"] in ("right", "center")]
+    src = nums([x["t"] for x in srcT])
+    got = nums([x["t"] for pg in load(v) for x in pg["texts"] if x["y"] > 140 * (PK if pg["w"] < pg["h"] else 1)])
     short = {k: n - got[k] for k, n in src.items() if got[k] < n}
     res[v] = {"sourceNumbers": sum(src.values()), "missingNumbers": short}
 
