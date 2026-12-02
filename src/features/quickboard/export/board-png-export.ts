@@ -119,7 +119,7 @@ export async function exportBoardSetupAsPng(
   ctx.fillStyle = options.watermarkColor ?? BOARD_PNG_WATERMARK_COLOR;
   const watermark = "PáircVision";
   if (options.topDown) {
-    const insetX = width * 0.04;
+    const insetX = width * 0.07;
     const insetY = height * 0.05;
     const { actualBoundingBoxLeft, actualBoundingBoxRight, actualBoundingBoxAscent, actualBoundingBoxDescent } =
       ctx.measureText(watermark);

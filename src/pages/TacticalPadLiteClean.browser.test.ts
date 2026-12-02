@@ -118,8 +118,8 @@ describe("Tactical Slate PNG raster and sharing", () => {
           reference.textBaseline = "alphabetic";
           const ink = reference.measureText("PáircVision");
           const inkWidth = ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight;
-          const scale = (w * 0.92) / inkWidth;
-          const left = padding + w * 0.04;
+          const scale = (w * 0.86) / inkWidth;
+          const left = padding + w * 0.07;
           const bottom = padding + h * 0.95;
           reference.fillStyle = BOARD_PNG_WATERMARK_COLOR;
           reference.translate(left, bottom);
@@ -150,8 +150,10 @@ describe("Tactical Slate PNG raster and sharing", () => {
       expect(result.after.left + result.after.right).toBeLessThan(w);
       expect(result.after.top + result.after.bottom).toBeLessThan(h);
       for (const edge of ["left", "right"] as const) {
-        expect(result.after[edge]).toBeGreaterThanOrEqual(Math.floor(w * 0.04) - 1);
+        expect(result.after[edge]).toBeGreaterThanOrEqual(Math.floor(w * 0.07) - 1);
       }
+      // The glyph bounds sit on the 7% right-hand inset, not further in.
+      expect(result.after.right).toBeLessThanOrEqual(Math.ceil(w * 0.07) + 1);
       for (const edge of ["top", "bottom"] as const) {
         expect(result.after[edge]).toBeGreaterThanOrEqual(Math.floor(h * 0.05) - 1);
       }
