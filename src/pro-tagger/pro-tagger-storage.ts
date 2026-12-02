@@ -43,7 +43,7 @@ function isQuotaError(err: unknown): boolean {
   return err.name === "QuotaExceededError" || err.name === "NS_ERROR_DOM_QUOTA_REACHED" || err.code === 22 || err.code === 1014;
 }
 
-function safeWriteResult(key: string, value: string): ProTaggerSaveResult {
+export function safeWriteResult(key: string, value: string): ProTaggerSaveResult {
   try {
     window.localStorage.setItem(key, value);
     return SAVED;
@@ -56,9 +56,9 @@ function safeWriteResult(key: string, value: string): ProTaggerSaveResult {
  * A stored JSON array, read without dropping anything. "unreadable" means the
  * key holds something that is not a JSON array — callers must not write over it.
  */
-type StoredArray = { status: "empty" } | { status: "ok"; records: unknown[] } | { status: "unreadable" };
+export type StoredArray = { status: "empty" } | { status: "ok"; records: unknown[] } | { status: "unreadable" };
 
-function readStoredArray(key: string): StoredArray {
+export function readStoredArray(key: string): StoredArray {
   const raw = safeRead(key);
   if (raw == null || raw === "") return { status: "empty" };
   try {

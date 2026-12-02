@@ -9,6 +9,7 @@ import { BACKUP_DOMAINS, findBackupDomain } from "./backup-domains";
 import { SAVED_MATCHES_STORAGE_KEY, SAVED_SQUADS_STORAGE_KEY } from "../core/stats/saved-match";
 import { PRO_TAGGER_MATCHES_STORAGE_KEY } from "../pro-tagger/pro-tagger-storage";
 import { RAPID_CAPTURE_MATCHES_STORAGE_KEY } from "../rapid-capture/rapid-capture-storage";
+import { SCORE_KEEPER_MATCHES_STORAGE_KEY, newScoreKeeperMatch, saveScoreKeeperMatch } from "../score-keeper/score-keeper-storage";
 import { QUICKBOARD_STORAGE_KEY } from "../features/quickboard/storage/quickboard-types";
 import { saveBoard, loadAllBoards } from "../features/quickboard/storage/quickboard-storage";
 import { resolveBoardStorageNamespace } from "../pages/tacticalSlateSurface";
@@ -65,6 +66,7 @@ describe("registered storage keys match their real owning module (exported const
     ["savedSquadTemplates", SAVED_SQUADS_STORAGE_KEY],
     ["proTaggerMatches", PRO_TAGGER_MATCHES_STORAGE_KEY],
     ["rapidCaptureMatches", RAPID_CAPTURE_MATCHES_STORAGE_KEY],
+    ["scoreKeeperMatches", SCORE_KEEPER_MATCHES_STORAGE_KEY],
     ["quickboardBoards", QUICKBOARD_STORAGE_KEY],
   ])("%s", (domainId, realKey) => {
     expect(findBackupDomain(domainId)!.storageKey).toBe(realKey);
@@ -90,6 +92,16 @@ describe("registered storage keys match their real owning module (round-tripped 
     saveBoard({ name: "Board", boardState }, resolveBoardStorageNamespace("gaelic", "pitch"));
     const domain = findBackupDomain("quickboardBoards")!;
     expect(domain.storageKey).toBe(QUICKBOARD_STORAGE_KEY);
+    expect(JSON.parse(window.localStorage.getItem(domain.storageKey)!)).toHaveLength(1);
+  });
+
+  it("scoreKeeperMatches: saveScoreKeeperMatch writes to the registered key", () => {
+    const match = newScoreKeeperMatch({
+      sport: "gaelic", venue: "", matchType: "league", halfDurationMinutes: 30,
+      home: { name: "Ballylanders" }, away: { name: "Galbally" },
+    });
+    expect(saveScoreKeeperMatch(match).ok).toBe(true);
+    const domain = findBackupDomain("scoreKeeperMatches")!;
     expect(JSON.parse(window.localStorage.getItem(domain.storageKey)!)).toHaveLength(1);
   });
 
