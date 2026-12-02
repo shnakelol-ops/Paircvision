@@ -75,6 +75,14 @@ export const BACKUP_DOMAINS: readonly BackupDomainDescriptor[] = [
     kind: "json-array",
     noun: ["match", "matches"],
   },
+  // score-keeper/score-keeper-storage.ts — SCORE_KEEPER_MATCHES_STORAGE_KEY
+  {
+    id: "scoreKeeperMatches",
+    label: "Score Keeper matches",
+    storageKey: "paircvision_score_keeper_matches_v1",
+    kind: "json-array",
+    noun: ["match", "matches"],
+  },
   // features/quickboard/storage/quickboard-types.ts — QUICKBOARD_STORAGE_KEY
   {
     id: "quickboardBoards",

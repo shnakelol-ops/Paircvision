@@ -194,7 +194,7 @@ export function fittedLine(
 
 // ─── Sections ─────────────────────────────────────────────────────────────────
 
-function drawBackground(ctx: CanvasRenderingContext2D, view: HtFtDashboardView): void {
+export function drawBackground(ctx: CanvasRenderingContext2D, view: HtFtDashboardView): void {
   ctx.fillStyle = DASHBOARD_BG;
   ctx.fillRect(0, 0, DASHBOARD_WIDTH, DASHBOARD_HEIGHT);
   const glow = ctx.createLinearGradient(0, 0, 0, DASHBOARD_HEIGHT);
@@ -279,7 +279,7 @@ function drawTeamColumn(ctx: CanvasRenderingContext2D, team: DashboardTeamView, 
   text(ctx, team.totalText, cx, 566, { weight: 600, size: 38, color: MUTED, align: "center" });
 }
 
-function drawScoreBlock(ctx: CanvasRenderingContext2D, view: HtFtDashboardView, crests: MatchCrests | undefined): void {
+export function drawScoreBlock(ctx: CanvasRenderingContext2D, view: HtFtDashboardView, crests: MatchCrests | undefined): void {
   panel(ctx, 140, 450);
   drawTeamColumn(ctx, view.home, HOME_X, crests?.home ?? null);
   drawTeamColumn(ctx, view.away, AWAY_X, crests?.away ?? null);
@@ -329,7 +329,7 @@ function drawRateBar(ctx: CanvasRenderingContext2D, team: DashboardTeamView, sta
   }
 }
 
-function drawStatPanel(
+export function drawStatPanel(
   ctx: CanvasRenderingContext2D,
   view: HtFtDashboardView,
   y: number,

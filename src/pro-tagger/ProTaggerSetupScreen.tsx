@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import VisionStadiumBackground from "../components/VisionStadiumBackground";
 import type {
@@ -8,10 +8,33 @@ import type {
 } from "./pro-tagger-session";
 import { newSessionId, buildDefaultSquad } from "./pro-tagger-session";
 import type { MatchTarget, MatchTargetDirection } from "../stats/matchTargets";
+import { loadSavedTeams } from "./pro-tagger-team-storage";
+import { DEFAULT_COLOURS } from "./dashboard/htFtDashboardView";
+import { ScoreKeeperTeamRow, type TeamIdentity } from "../score-keeper/ScoreKeeperTeamRow";
+import type { ScoreKeeperTeam } from "../score-keeper/score-keeper-storage";
 
-interface Props {
-  onContinue: (session: ProTaggerSession) => void;
-}
+/** What Score Keeper needs from setup — no squads, targets or attacking direction. */
+export type ScoreKeeperSetup = {
+  sport: ProTaggerSport;
+  venue: string;
+  matchType: ProTaggerMatchType;
+  halfDurationMinutes: number;
+  home: ScoreKeeperTeam;
+  away: ScoreKeeperTeam;
+};
+
+/**
+ * Event Stats: `onContinue` only — the screen is exactly as before.
+ * Score Keeper: the same screen simplified — Match Targets hidden, shorter
+ * juvenile half durations, a team colours / saved club row per team, and
+ * Start goes straight to the Score Keeper capture screen.
+ */
+type Props =
+  | { onContinue: (session: ProTaggerSession) => void; scoreKeeper?: undefined }
+  | { onContinue?: undefined; scoreKeeper: { onBack: () => void; onStart: (setup: ScoreKeeperSetup) => void } };
+
+const HALF_DURATIONS = [25, 30, 35, 40];
+const SCORE_KEEPER_HALF_DURATIONS = [10, 15, 20, 25, 30, 35, 40];
 
 const SPORT_LABELS: Record<ProTaggerSport, string> = {
   gaelic:          "Gaelic Football",
@@ -52,13 +75,23 @@ const TARGET_ROWS: readonly TargetRow[] = [
   { metric: "kickoutsConceded",     label: (s) => (s === "hurling" || s === "camogie" ? "Puckouts Conceded" : "Kickouts Conceded"), unit: "", defaultValue: 8 },
 ];
 
-export function ProTaggerSetupScreen({ onContinue }: Props) {
+export function ProTaggerSetupScreen({ onContinue, scoreKeeper }: Props) {
   const [sport, setSport]             = useState<ProTaggerSport>("gaelic");
   const [homeTeam, setHomeTeam]       = useState("");
   const [awayTeam, setAwayTeam]       = useState("");
   const [venue, setVenue]             = useState("");
   const [matchType, setMatchType]     = useState<ProTaggerMatchType>("league");
   const [halfMins, setHalfMins]       = useState(35);
+
+  // Score Keeper only: team colours and an optional Saved Team (crest).
+  const isScoreKeeper = scoreKeeper !== undefined;
+  const savedTeams = useMemo(() => (isScoreKeeper ? loadSavedTeams() : []), [isScoreKeeper]);
+  const [homeIdentity, setHomeIdentity] = useState<TeamIdentity>({
+    primaryColour: DEFAULT_COLOURS.home.primary, secondaryColour: DEFAULT_COLOURS.home.secondary,
+  });
+  const [awayIdentity, setAwayIdentity] = useState<TeamIdentity>({
+    primaryColour: DEFAULT_COLOURS.away.primary, secondaryColour: DEFAULT_COLOURS.away.secondary,
+  });
 
   // Match Targets state
   const [targetsExpanded, setTargetsExpanded] = useState(false);
@@ -72,6 +105,18 @@ export function ProTaggerSetupScreen({ onContinue }: Props) {
   const enabledCount = targetEnabled.filter(Boolean).length;
 
   function handleStart() {
+    if (scoreKeeper) {
+      scoreKeeper.onStart({
+        sport,
+        venue:               venue.trim(),
+        matchType,
+        halfDurationMinutes: halfMins,
+        home: { name: homeTeam.trim(), ...homeIdentity },
+        away: { name: awayTeam.trim(), ...awayIdentity },
+      });
+      return;
+    }
+    if (!onContinue) return;
     const targets = enabledCount > 0
       ? {
           targets: TARGET_ROWS.map((row, i) => ({
@@ -122,7 +167,10 @@ export function ProTaggerSetupScreen({ onContinue }: Props) {
       <VisionStadiumBackground variant="training" />
       <div style={S.contentWrap}>
       <div style={S.header}>
-        <span style={S.title}>Event Stats</span>
+        {scoreKeeper && (
+          <button onClick={scoreKeeper.onBack} style={S.backBtn}>‹ Back</button>
+        )}
+        <span style={S.title}>{scoreKeeper ? "Score Keeper" : "Event Stats"}</span>
         <span style={S.badge}>Setup</span>
       </div>
 
@@ -151,6 +199,15 @@ export function ProTaggerSetupScreen({ onContinue }: Props) {
           autoCapitalize="words"
           style={S.input}
         />
+        {scoreKeeper && (
+          <ScoreKeeperTeamRow
+            side="Home"
+            value={homeIdentity}
+            savedTeams={savedTeams}
+            onChange={setHomeIdentity}
+            onPickTeam={(t) => setHomeTeam(t.teamName)}
+          />
+        )}
 
         <span style={S.label}>Away Team</span>
         <input
@@ -161,6 +218,15 @@ export function ProTaggerSetupScreen({ onContinue }: Props) {
           autoCapitalize="words"
           style={S.input}
         />
+        {scoreKeeper && (
+          <ScoreKeeperTeamRow
+            side="Away"
+            value={awayIdentity}
+            savedTeams={savedTeams}
+            onChange={setAwayIdentity}
+            onPickTeam={(t) => setAwayTeam(t.teamName)}
+          />
+        )}
 
         {/* Venue */}
         <span style={S.label}>
@@ -191,7 +257,7 @@ export function ProTaggerSetupScreen({ onContinue }: Props) {
         {/* Half duration */}
         <span style={S.label}>Half Duration</span>
         <div style={S.chips}>
-          {[25, 30, 35, 40].map((d) => (
+          {(scoreKeeper ? SCORE_KEEPER_HALF_DURATIONS : HALF_DURATIONS).map((d) => (
             <button
               key={d}
               onClick={() => setHalfMins(d)}
@@ -202,7 +268,8 @@ export function ProTaggerSetupScreen({ onContinue }: Props) {
           ))}
         </div>
 
-        {/* Match Targets — collapsible */}
+        {/* Match Targets — collapsible (Event Stats only) */}
+        {!scoreKeeper && (<>
         <button
           onClick={() => setTargetsExpanded((v) => !v)}
           style={S.targetsToggle}
@@ -303,9 +370,10 @@ export function ProTaggerSetupScreen({ onContinue }: Props) {
             })}
           </div>
         )}
+        </>)}
 
         <button onClick={handleStart} style={S.startBtn}>
-          Continue → Squads
+          {scoreKeeper ? "Start Score Keeper" : "Continue → Squads"}
         </button>
       </div>
       </div>
@@ -529,6 +597,15 @@ const S: Record<string, CSSProperties> = {
     fontSize: 13,
     color: "#7a95ad",
     minWidth: 14,
+  },
+  backBtn: {
+    background: "transparent",
+    border: "none",
+    color: "#79c0ff",
+    fontSize: 14,
+    fontWeight: 600,
+    padding: "4px 6px 4px 0",
+    cursor: "pointer",
   },
   startBtn: {
     background: "#238636",
