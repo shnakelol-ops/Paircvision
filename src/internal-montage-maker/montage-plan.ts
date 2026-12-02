@@ -188,6 +188,20 @@ export function musicWindow(music: MusicTrack, montageSeconds: number): MusicWin
   return { remaining, playSeconds: music.loop ? montageSeconds : Math.min(montageSeconds, remaining) };
 }
 
+/** Pieces of the track that play, as [montageAt, trackFrom, seconds]: the chosen start, then (if looping) from the track's beginning. */
+export function musicPasses(music: MusicTrack, montageSeconds: number): [number, number, number][] {
+  const win = musicWindow(music, montageSeconds);
+  if (win.playSeconds <= 0) return [];
+  const passes: [number, number, number][] = [[0, music.duration - win.remaining, Math.min(win.remaining, win.playSeconds)]];
+  let at = passes[0][2];
+  while (music.loop && at < win.playSeconds - 1e-3 && music.duration > 0.25) {
+    const len = Math.min(music.duration, win.playSeconds - at);
+    passes.push([at, 0, len]);
+    at += len;
+  }
+  return passes;
+}
+
 /** Gain automation points (time, gain) for the music: optional fade in at 0 and fade out at the end of what plays. */
 export function musicGainPoints(volume: number, playSeconds: number, fadeIn: boolean, fadeOut: boolean): [number, number][] {
   if (playSeconds <= 0) return [];

@@ -29,6 +29,7 @@ function engine(over: Partial<MakerEngine> = {}): MakerEngine & { requests: Rend
         checks: [{ name: "H.264 video", pass: true, detail: "avc1" }],
       } satisfies RenderResult;
     },
+    playMusic: async () => ({ stop: () => undefined, ended: new Promise<void>(() => undefined) }),
     cleanup: async () => 0,
     takeInterruptedRun: () => null,
     ...over,
@@ -95,6 +96,63 @@ describe("MontageMakerScreen", () => {
     expect(req.project.audio.musicVolume).toBeCloseTo(0.4);
     expect(req.project.items[0]).toMatchObject({ kind: "video", keepAudio: false });
     expect(screen.getByRole("button", { name: "Save MP4" })).toBeTruthy();
+  });
+
+  it("previews the music from the chosen start and stops on change, removal and Create", async () => {
+    const calls: { start: number; volume: number; seconds: number }[] = [];
+    let stops = 0;
+    const e = engine({
+      playMusic: async (music, audio, seconds) => {
+        calls.push({ start: music.start, volume: audio.musicVolume, seconds });
+        return { stop: () => { stops++; }, ended: new Promise<void>(() => undefined) };
+      },
+    });
+    render(<MontageMakerScreen engine={e} />);
+    await addMedia([f("a.jpg", "image/jpeg")]);
+    fireEvent.change(screen.getByLabelText("Add music"), { target: { files: [f("song.mp3", "audio/mpeg")] } });
+    await screen.findByText(/song\.mp3/);
+    fireEvent.change(screen.getByLabelText("Music start"), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText("Music volume"), { target: { value: "40" } });
+    fireEvent.click(screen.getByRole("button", { name: "▶ Play preview" }));
+    await screen.findByRole("button", { name: "■ Stop preview" });
+    expect(calls[0].start).toBe(30);
+    expect(calls[0].volume).toBeCloseTo(0.4);
+    expect(Number(screen.getByTestId("total").textContent?.match(/(\d+):(\d+\.\d)/)?.slice(1).reduce((m, x, k) => (k ? m + Number(x) : Number(x) * 60), 0))).toBeCloseTo(calls[0].seconds);
+    expect(screen.getByRole("status").textContent).toContain("Playing from 0:30");
+
+    fireEvent.change(screen.getByLabelText("Music start"), { target: { value: "40" } });
+    expect(stops).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "▶ Play preview" }));
+    await screen.findByRole("button", { name: "■ Stop preview" });
+    expect(calls[1].start).toBe(40);
+    fireEvent.click(screen.getByRole("button", { name: "■ Stop preview" }));
+    expect(stops).toBe(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "▶ Play preview" }));
+    await screen.findByRole("button", { name: "■ Stop preview" });
+    fireEvent.click(screen.getByRole("button", { name: "Create MP4" }));
+    expect(stops).toBe(3);
+    await screen.findByText(/Finished MP4 — checked/);
+
+    fireEvent.click(screen.getByRole("button", { name: "▶ Play preview" }));
+    await screen.findByRole("button", { name: "■ Stop preview" });
+    fireEvent.click(screen.getByLabelText("Remove music"));
+    expect(stops).toBe(4);
+    expect(screen.queryByRole("button", { name: /preview$/ })).toBeNull();
+  });
+
+  it("stops the music preview when the screen closes", async () => {
+    let stops = 0;
+    const e = engine({ playMusic: async () => ({ stop: () => { stops++; }, ended: new Promise<void>(() => undefined) }) });
+    const view = render(<MontageMakerScreen engine={e} />);
+    await addMedia([f("a.jpg", "image/jpeg")]);
+    fireEvent.change(screen.getByLabelText("Add music"), { target: { files: [f("song.mp3", "audio/mpeg")] } });
+    await screen.findByText(/song\.mp3/);
+    await waitFor(() => expect((screen.getByRole("button", { name: "▶ Play preview" }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button", { name: "▶ Play preview" }));
+    await screen.findByRole("button", { name: "■ Stop preview" });
+    view.unmount();
+    expect(stops).toBe(1);
   });
 
   it("blocks Create until problems are fixed and shows them", async () => {

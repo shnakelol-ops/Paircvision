@@ -13,6 +13,7 @@ import {
   evaluateOutput,
   formatClock,
   musicGainPoints,
+  musicPasses,
   musicWindow,
   planTimeline,
   type ImageItem,
@@ -79,6 +80,13 @@ describe("music", () => {
     expect(musicWindow(track, 20)).toEqual({ remaining: 30, playSeconds: 20 });
     expect(musicWindow(track, 45)).toEqual({ remaining: 30, playSeconds: 30 });
     expect(musicWindow({ ...track, loop: true }, 45)).toEqual({ remaining: 30, playSeconds: 45 });
+  });
+
+  it("plays from the chosen start, then loops from the track's beginning, trimmed to the montage", () => {
+    expect(musicPasses(track, 20)).toEqual([[0, 10, 20]]);
+    expect(musicPasses(track, 45)).toEqual([[0, 10, 30]]);
+    expect(musicPasses({ ...track, loop: true }, 95)).toEqual([[0, 10, 30], [30, 0, 40], [70, 0, 25]]);
+    expect(musicPasses(track, 0)).toEqual([]);
   });
 
   it("fades in from silence and out to silence at the end of what plays", () => {

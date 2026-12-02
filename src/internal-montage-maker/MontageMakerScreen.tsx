@@ -25,15 +25,19 @@ import {
   formatSeconds,
   hasCrop,
   itemSeconds,
+  musicWindow,
   planTimeline,
+  type AudioSettings,
   type Crop,
   type MediaItem,
   type MontageProject,
+  type MusicTrack,
   type OutputFormat,
   type TitleCard,
   type VideoItem,
 } from "./montage-plan";
 import { takeInterruptedRun } from "./montage-storage";
+import { forgetMusicPreview, playMusicPreview, type MusicPlayback } from "./music-preview";
 import type { Capabilities, ProbedImage, ProbedMusic, ProbedVideo, RenderProgress, RenderRequest, RenderResult } from "./montage-render";
 
 export interface MakerEngine {
@@ -43,6 +47,7 @@ export interface MakerEngine {
   probeMusic(file: File): Promise<ProbedMusic>;
   previewFrame(project: MontageProject, segIndex: number): Promise<Blob | null>;
   render(req: RenderRequest, onProgress: (p: RenderProgress) => void, signal: AbortSignal): Promise<RenderResult>;
+  playMusic(music: MusicTrack, audio: AudioSettings, montageSeconds: number): Promise<MusicPlayback>;
   cleanup(): Promise<unknown>;
   takeInterruptedRun(): number | null;
 }
@@ -55,6 +60,7 @@ const realEngine: MakerEngine = {
   probeMusic: async (f) => (await lib()).probeMusic(f),
   previewFrame: async (p, i) => (await lib()).previewFrame(p, i),
   render: async (req, onProgress, signal) => (await lib()).renderMontage(req, onProgress, signal),
+  playMusic: playMusicPreview,
   cleanup: async () => (await lib()).cleanupExports(),
   takeInterruptedRun,
 };
@@ -143,6 +149,9 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const [copied, setCopied] = useState(false);
   const [interrupted, setInterrupted] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const [musicPreview, setMusicPreview] = useState<"off" | "loading" | "playing">("off");
+  const [musicError, setMusicError] = useState<string | null>(null);
+  const playbackRef = useRef<{ playback: MusicPlayback | null } | null>(null);
   const thumbsRef = useRef(thumbs);
   thumbsRef.current = thumbs;
   const busy = progress !== null;
@@ -249,6 +258,41 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   };
   const segIndexOf = (key: string) => timeline.segments.findIndex((s) => (s.kind === "title" ? s.which === key : s.itemId === key));
 
+  const stopMusic = useCallback(() => {
+    playbackRef.current?.playback?.stop();
+    playbackRef.current = null;
+    setMusicPreview("off");
+  }, []);
+
+  const playMusic = async (track: MusicTrack) => {
+    stopMusic();
+    const run: { playback: MusicPlayback | null } = { playback: null };
+    playbackRef.current = run;
+    setMusicError(null);
+    setMusicPreview("loading");
+    try {
+      const playback = await engine.playMusic(track, project.audio, timeline.seconds);
+      if (playbackRef.current !== run) { playback.stop(); return; }
+      run.playback = playback;
+      setMusicPreview("playing");
+      void playback.ended.then(() => { if (playbackRef.current === run) stopMusic(); });
+    } catch (e) {
+      if (playbackRef.current === run) { stopMusic(); setMusicError(String((e as Error)?.message ?? e)); }
+    }
+  };
+
+  useEffect(() => {
+    const hide = () => { if (document.visibilityState === "hidden") stopMusic(); };
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", stopMusic);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", stopMusic);
+      stopMusic();
+      forgetMusicPreview();
+    };
+  }, [stopMusic]);
+
   const pickMusic = async (file: File | null) => {
     if (!file) return;
     setAdding(file.name);
@@ -265,6 +309,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
 
   const create = useCallback(async () => {
     if (!layout) return;
+    stopMusic();
     const controller = new AbortController();
     abortRef.current = controller;
     setResult(null);
@@ -287,7 +332,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
       abortRef.current = null;
       await lock?.release().catch(() => undefined);
     }
-  }, [engine, project, layout, withAudio]);
+  }, [engine, project, layout, withAudio, stopMusic]);
 
   const share = async () => {
     if (!shareFile) return;
@@ -304,6 +349,8 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const music = a.music;
   const lock = busy || !!adding;
   const overLimit = timeline.seconds > MAX_MONTAGE_SECONDS;
+  // Any change to what the music would sound like (or the montage length) stops the preview; tap Play again to hear it.
+  useEffect(() => stopMusic, [a.music, a.musicVolume, a.fadeIn, a.fadeOut, timeline.seconds, stopMusic]);
 
   return (
     <main style={S.page}>
@@ -414,7 +461,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
                   <div style={S.itemName}>♪ {music.file.name}</div>
                   <div style={S.mutedInline}>{formatClock(music.duration)} · {formatBytes(music.file.size)}</div>
                 </div>
-                <button type="button" style={S.icon} aria-label="Remove music" disabled={lock} onClick={() => setAudio({ music: null })}>✕</button>
+                <button type="button" style={S.icon} aria-label="Remove music" disabled={lock} onClick={() => { stopMusic(); forgetMusicPreview(); setAudio({ music: null }); }}>✕</button>
               </div>
               <label style={S.field}>Start music at {formatClock(music.start)}
                 <input type="range" min={0} max={Math.max(0, Math.floor((music.duration - 1) * 2) / 2)} step={0.5} value={music.start} aria-label="Music start" onChange={(e) => setAudio({ music: { ...music, start: Number(e.target.value) } })} />
@@ -425,6 +472,13 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
               <label style={S.check}><input type="checkbox" checked={music.loop} onChange={(e) => setAudio({ music: { ...music, loop: e.target.checked } })} /> Loop if the music is shorter than the montage</label>
               <label style={S.check}><input type="checkbox" checked={a.fadeIn} onChange={(e) => setAudio({ fadeIn: e.target.checked })} /> Fade music in</label>
               <label style={S.check}><input type="checkbox" checked={a.fadeOut} onChange={(e) => setAudio({ fadeOut: e.target.checked })} /> Fade music out</label>
+              {musicPreview === "off" ? (
+                <button type="button" style={S.secondary} disabled={lock || timeline.seconds < 0.5} onClick={() => void playMusic(music)}>▶ Play preview</button>
+              ) : (
+                <button type="button" style={S.secondary} onClick={stopMusic}>{musicPreview === "loading" ? "Loading… (tap to stop)" : "■ Stop preview"}</button>
+              )}
+              {musicPreview === "playing" && <p style={S.muted} role="status">Playing from {formatClock(music.start)} for {formatClock(musicWindow(music, timeline.seconds).playSeconds)}, as it will sound in the MP4 (music only).</p>}
+              {musicError && <p style={S.warn}>{musicError}</p>}
               <p style={S.muted}>
                 {music.loop || music.duration - music.start >= timeline.seconds
                   ? `Music plays under the whole montage and stops at ${formatClock(timeline.seconds)}.`
