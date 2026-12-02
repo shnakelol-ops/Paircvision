@@ -42,8 +42,9 @@ const INTERNAL_MATCH_CLIPPER_PATH = "/internal/match-clipper";
 const MatchClipperScreen = lazy(() => import("./internal-match-clipper/MatchClipperScreen"));
 // Montage Maker MM0.5 Samsung feasibility harness — device testing only; not
 // linked from the internal launcher or the public app.
+const INTERNAL_MONTAGE_MAKER_PATH = "/internal/montage-maker";
 const INTERNAL_MONTAGE_MAKER_LAB_PATH = "/internal/montage-maker-lab";
-const MontageMakerLabScreen = lazy(() => import("./internal-montage-maker/MontageMakerLabScreen"));
+const MontageMakerScreen = lazy(() => import("./internal-montage-maker/MontageMakerScreen"));
 // Goal View prototype — internal testing only (the experimental branch
 // preview, or a dev build with ?goalview). The internal-tools gate is a literal
 // false in production builds, so the route and its lazy chunk are compiled out
@@ -200,10 +201,10 @@ function pickRootComponent() {
       </Suspense>
     );
   }
-  if (normalizedPath === INTERNAL_MONTAGE_MAKER_LAB_PATH) {
+  if (normalizedPath === INTERNAL_MONTAGE_MAKER_PATH || normalizedPath === INTERNAL_MONTAGE_MAKER_LAB_PATH) {
     return () => (
       <Suspense fallback={null}>
-        <MontageMakerLabScreen />
+        <MontageMakerScreen />
       </Suspense>
     );
   }
