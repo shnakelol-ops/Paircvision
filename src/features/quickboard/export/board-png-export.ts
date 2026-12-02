@@ -8,6 +8,8 @@ type BoardPngExportOptions = {
   textAnnotations?: SlateTextAnnotation[];
   /** Watermark colour. Defaults to the standard light watermark; Whiteboard passes black. */
   watermarkColor?: string;
+  /** Keep the watermark inside a share-safe inset on Top-Down Slate images. */
+  topDown?: boolean;
 };
 
 export const BOARD_PNG_WATERMARK_COLOR = "rgba(255, 255, 255, 0.42)";
@@ -115,8 +117,26 @@ export async function exportBoardSetupAsPng(
   ctx.textAlign = "right";
   ctx.textBaseline = "bottom";
   ctx.fillStyle = options.watermarkColor ?? BOARD_PNG_WATERMARK_COLOR;
-  const pad = Math.round(height * 0.016);
-  ctx.fillText("PáircVision", width - pad, height - pad);
+  const watermark = "PáircVision";
+  if (options.topDown) {
+    const insetX = width * 0.04;
+    const insetY = height * 0.05;
+    const { actualBoundingBoxLeft, actualBoundingBoxRight, actualBoundingBoxAscent, actualBoundingBoxDescent } =
+      ctx.measureText(watermark);
+    // Keep the glyph bounds inside the inset, including any overhang. Only
+    // unusually small canvases need to scale the text to fit the safe area.
+    const scale = Math.min(
+      1,
+      (width - 2 * insetX) / (actualBoundingBoxLeft + actualBoundingBoxRight),
+      (height - 2 * insetY) / (actualBoundingBoxAscent + actualBoundingBoxDescent),
+    );
+    ctx.translate(width - insetX, height - insetY);
+    ctx.scale(scale, scale);
+    ctx.fillText(watermark, -actualBoundingBoxRight, -actualBoundingBoxDescent);
+  } else {
+    const pad = Math.round(height * 0.016);
+    ctx.fillText(watermark, width - pad, height - pad);
+  }
   ctx.restore();
 
   // Primary path: toBlob
