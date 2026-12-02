@@ -17,7 +17,13 @@ const body = (p) => p.texts.filter((t) => !t.nested && t.t.trim() && t.y > 90 &&
 let BOUNDS = [600, 1250];
 const colOf = (x) => BOUNDS.filter((b) => x >= b).length;
 // "Ballyland…" (production truncation) → the full team name.
-const fullName = (s) => s.replace(/([A-Za-zÀ-ÿ'’-]+)…/g, (m, stem) => (home.startsWith(stem) ? home : away.startsWith(stem) ? away : m));
+const fullName = (s) => {
+  // Longest prefix of a team name (whole words, may contain spaces) immediately followed by "…".
+  for (const team of [home, away].sort((a, b) => b.length - a.length)) {
+    for (let k = team.length - 1; k >= 3; k--) { const stem = team.slice(0, k).trimEnd(); if (s.includes(stem + "…")) { s = s.split(stem + "…").join(team); break; } }
+  }
+  return s;
+};
 
 function pairs(p, skip = new Set()) {
   const T = body(p).filter((t) => !skip.has(t));
@@ -65,7 +71,7 @@ const kpis = heroes.map((h, i) => ({ col: -1, x: heroCol(h.x), y: h.y, label: ca
 
 const opts = {
   pairs: { turnover: [...to.list], restart: [...re.list], intel: [...kpis, ...intel.list] },
-  insights, notes, sentences, compare, legend: legendT.map((t) => t.t),
+  insights, notes, sentences, compare, legend: legendT.map((t) => fullName(t.t)),
   variants: ["cards-4", "cards-4-full", "cards-6", "timeline", "timeline-portrait", "turnover-chain", "restart-chain", "intelligence"],
 };
 mkdirSync(outDir, { recursive: true });

@@ -99,20 +99,20 @@ export function playerCards(c: CardCtx, perPage: 4 | 6, compactNoAction: boolean
         const x = 44 + (k % cols) * (cw + gap), y = top + Math.floor(k / cols) * (ch + gap);
         drawCard(pg, ps, x, y, cw, ch, accent, c.ko, perPage);
       });
-      if (lastPage && idle.length) {
-        const k = slots; const cx = 44 + (k % cols) * (cw + gap), cy = top + Math.floor(k / cols) * (ch + gap);
-        const spanW = slots % cols === 0 && slots < cols * rows ? A4_W - 88 : cw;
-        const spanH = slots >= cols * rows ? 0 : (slots < cols ? ch * 2 + gap : ch);
-        if (spanH > 0) drawIdle(pg, idle, cx, cy, spanW, spanH, accent);
-        else { /* page full: idle panel goes on its own page below */ }
+      // Compact panel: the empty slots of the last row on the team's last page, if every chip fits; otherwise its own page.
+      let idleDone = false;
+      if (lastPage && idle.length && slots < cols * rows) {
+        const r = slots <= cols ? 1 : 1, k0 = slots <= cols ? 0 : slots - cols;
+        const ix = 44 + k0 * (cw + gap), iy = top + r * (ch + gap), iw = (cols - k0) * (cw + gap) - gap;
+        if (idleHeight(pg, idle, iw) <= ch) { drawIdle(pg, idle, ix, iy, iw, ch, accent); idleDone = true; }
       }
       pg.foot(c.attributionNote ? "Player figures include only events logged with a selected player  ·  team totals include every event" : "Player figures include only events logged with a selected player", `${team}`);
       pages.push(pg);
       i += perPage;
-      if (i >= active.length && lastPage && idle.length && slots >= cols * rows) {
+      if (i >= active.length && lastPage && idle.length && !idleDone) {
         const pg2 = new PPage(`Player Cards ${perPage}`);
         const t2 = pg2.head("Player Cards", `${team}  ·  ${c.home} v ${c.away}`, 0, 0, { accent, layer: "STATISTICS" });
-        drawIdle(pg2, idle, 44, t2, A4_W - 88, ch, accent);
+        drawIdle(pg2, idle, 44, t2, A4_W - 88, Math.max(idleHeight(pg2, idle, A4_W - 88), ch), accent);
         pg2.foot("Player figures include only events logged with a selected player", team);
         pages.push(pg2);
       }
@@ -131,7 +131,7 @@ function drawCard(pg: PPage, ps: PlayerStatsFull, x: number, y: number, w: numbe
   const name = resolvePlayerDisplayName(ps.name, ps.number);
   let hx = x + 28;
   hx += pg.text(num, hx, y + 58, { px: S.num, weight: 700, colour: accent }) + 20;
-  if (name === num) pg.text("Name not recorded", hx, y + 60, { px: S.name - 6, italic: true, colour: pg.p.ink3, maxW: w - (hx - x) - 28 });
+  if (name === num) pg.text("Name not recorded", hx, y + 60, { px: Math.max(28, S.name - 6), italic: true, colour: pg.p.ink3, maxW: w - (hx - x) - 28 });
   else pg.text(name, hx, y + 60, { px: S.name, weight: 700, colour: NAVY, maxW: w - (hx - x) - 28, fitMin: S.name });
   pg.hline(x + 24, x + w - 24, y + 104, pg.p.rule, 2);
   if (none) {
@@ -197,22 +197,31 @@ function drawCard(pg: PPage, ps: PlayerStatsFull, x: number, y: number, w: numbe
   }
 }
 
-function drawIdle(pg: PPage, idle: PlayerStatsFull[], x: number, y: number, w: number, h: number, accent: string): void {
-  pg.card(x, y, w, h, accent);
-  pg.text("No recorded actions", x + 28, y + 52, { px: 34, weight: 700, colour: NAVY });
-  pg.para("No events were logged with these players selected. This does not mean they were not involved. Every figure for them is “—”.", x + 28, y + 100, w - 56, 38, { px: 28, colour: pg.p.ink2 });
-  let cx = x + 28, cy = y + 210;
+const IDLE_NOTE = "No events were logged with these players selected. This does not mean they were not involved. Every figure for them is “—”.";
+function idleChips(pg: PPage, idle: PlayerStatsFull[], x: number, w: number, y0: number, draw: boolean): number {
+  let cx = x + 28, cy = y0;
   for (const ps of idle) {
     const num = ps.number != null ? `#${ps.number}` : "—";
     const name = resolvePlayerDisplayName(ps.name, ps.number);
     const label = name === num ? num : `${num} ${name}`;
     const lw = pg.measure(label, 30, 500) + 44;
-    if (cx + lw > x + w - 28) { cx = x + 28; cy += 54; }
-    if (cy > y + h - 30) { pg.text("…", cx, cy, { px: 30 }); break; }
-    pg.rect(cx, cy - 22, lw - 12, 44, pg.p.band2);
-    pg.text(label, cx + 16, cy, { px: 30, weight: 500, colour: pg.p.ink2 });
+    if (cx + lw > x + w - 28 && cx > x + 28) { cx = x + 28; cy += 54; }
+    if (draw) { pg.rect(cx, cy - 22, lw - 12, 44, pg.p.band2); pg.text(label, cx + 16, cy, { px: 30, weight: 500, colour: pg.p.ink2 }); }
     cx += lw;
   }
+  return cy + 22;
+}
+/** Height the panel needs: heading, wrapped note, every chip (nothing is ever cut). */
+function idleHeight(pg: PPage, idle: PlayerStatsFull[], w: number): number {
+  const noteLines = wrap(pg, IDLE_NOTE, 28, w - 56).length;
+  return idleChips(pg, idle, 0, w, 100 + noteLines * 38 + 34, false) + 28;
+}
+function drawIdle(pg: PPage, idle: PlayerStatsFull[], x: number, y: number, w: number, h: number, accent: string): void {
+  pg.card(x, y, w, h, accent);
+  pg.text("No recorded actions", x + 28, y + 52, { px: 34, weight: 700, colour: NAVY });
+  const noteLines = wrap(pg, IDLE_NOTE, 28, w - 56);
+  noteLines.forEach((l, k) => pg.text(l, x + 28, y + 100 + k * 38, { px: 28, colour: pg.p.ink2 }));
+  idleChips(pg, idle, x, w, y + 100 + noteLines.length * 38 + 34, true);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -364,13 +373,17 @@ function sectionCards(pg: PPage, secs: Section[], x: number, y0: number, w: numb
     // measure
     const rows = s.rows.map((r) => {
       const share = r.label.startsWith(home) && (r.value ?? "").endsWith(away);
-      return { r, share, lines: share ? [] : wrap(pg, r.label || "(unlabelled figure)", T.anno, cw - 60 - VW) };
+      const vw = pg.measure(r.value ?? "", 32, 700) + 16;
+      const own = vw > VW && vw > (cw - 60) / 2;          // long value: its own right-aligned line under the label
+      const lines = share ? [] : wrap(pg, r.label || "(unlabelled figure)", T.anno, cw - 60 - (own ? 0 : Math.max(VW, vw)));
+      return { r, share, own, lines: own ? [...lines, ""] : lines };
     });
-    const h = 72 + rows.reduce((n, q) => n + (q.share ? 92 : Math.max(1, q.lines.length) * 36 + 16), 0) + 12;
+    const tl = wrap(pg, s.title, 28, cw - 60, 700), th = 72 + (tl.length - 1) * 34;
+    const h = th + rows.reduce((n, q) => n + (q.share ? 92 : Math.max(1, q.lines.length) * 36 + 16), 0) + 12;
     const c = colY.indexOf(Math.min(...colY)); const cx = x + c * (cw + gap); let cy = colY[c];
     pg.card(cx, cy, cw, h); pg.rect(cx, cy, 8, h, accent);
-    pg.text(s.title, cx + 30, cy + 40, { px: 28, weight: 700, colour: deep(accent), maxW: cw - 60 });
-    cy += 72;
+    tl.forEach((l, k) => pg.text(l, cx + 30, cy + 40 + k * 34, { px: 28, weight: 700, colour: deep(accent) }));
+    cy += th;
     rows.forEach((q, i) => {
       if (q.share) {
         const lp = q.r.label.slice(home.length).trim(), rp = (q.r.value ?? "").slice(0, -away.length).trim();
@@ -384,7 +397,7 @@ function sectionCards(pg: PPage, secs: Section[], x: number, y0: number, w: numb
       const rh = Math.max(1, q.lines.length) * 36 + 16;
       if (i % 2 === 1) pg.rect(cx + 18, cy, cw - 36, rh, pg.p.band);
       q.lines.forEach((l, k) => pg.text(l, cx + 30, cy + 26 + k * 36, { px: T.anno, colour: pg.p.ink }));
-      pg.text(q.r.value ?? "", cx + cw - 30, cy + 26, { px: 32, weight: 700, colour: NAVY, align: "right", maxW: VW - 10 });
+      pg.text(q.r.value ?? "", cx + cw - 30, cy + 26 + (q.own ? (q.lines.length - 1) * 36 : 0), { px: 32, weight: 700, colour: NAVY, align: "right" });
       cy += rh;
     });
     colY[c] = cy + 12 + gap;
@@ -417,12 +430,13 @@ export function turnoverChain(P: Pairs, home: string, away: string, insights: st
       { n: leadNum(shotNo), pct: pctIn(shotNo), label: "Shot without scoring", colour: "#fbbf24" },
       { n: leadNum(noShot), pct: pctIn(noShot), label: "No shot generated", colour: DATA.neutral[0] },
     ], nWon);
-    pg.text(`Attack immediately lost: ${lost}  ·  overlaps "No shot generated"`, x + 32, y + 4, { px: T.anno, colour: pg.p.ink2, maxW: W - 64 }); y += 44;
+    pg.text(`Attack immediately lost: ${lost}`, x + 32, y + 4, { px: T.anno, colour: pg.p.ink2 }); y += 36;
+    pg.text(`(overlaps "No shot generated")`, x + 32, y + 4, { px: T.anno, colour: pg.p.ink3 }); y += 44;
     pg.text(`Average time to outcome: ${avg}`, x + 32, y + 4, { px: T.anno, colour: pg.p.ink2 }); y += 70;
     pg.text("How possession was won", x + 32, y, { px: T.label, weight: 700, colour: NAVY }); y += 50;
     const tv = tags.map((t) => P.get(t, col));
     const tmax = Math.max(1, ...tv.map(leadNum));
-    tags.forEach((t, k) => { hbar(pg, x + 32, y, W - 64, t, tv[k], leadNum(tv[k]) / tmax, DATA.toWon[0], 380); y += 50; });
+    tags.forEach((t, k) => { hbar(pg, x + 32, y, W - 64, t, tv[k], leadNum(tv[k]) / tmax, DATA.toWon[0], 400); y += 50; });
     y += 20;
     pg.text("By half", x + 32, y, { px: T.label, weight: 700, colour: NAVY }); y += 46;
     for (const h of ["1H", "2H"]) {
@@ -441,10 +455,20 @@ export function turnoverChain(P: Pairs, home: string, away: string, insights: st
   let y = top;
   // Headers already shown on page 1 are not repeated as empty sections.
   y = sectionCards(pg2, P.sections(), 44, y, A4_W - 88, 3, home, away, "#7c3aed");
-  pg2.text("Possession chain insights", 44, y + 18, { px: T.section, weight: 700, colour: NAVY }); y += 66;
-  for (const s of insights) { pg2.rect(52, y - 6, 10, 10, NAVY); y = pg2.para(s.replace(/^•\s*/, ""), 80, y, A4_W - 170, 40, { px: T.label, colour: pg2.p.ink }) + 12; }
-  pg2.foot("Rule matches and origin counts can overlap  ·  they are not unique possessions");
-  pages.push(pg2);
+  let cur = pg2;
+  cur.text("Possession chain insights", 44, y + 18, { px: T.section, weight: 700, colour: NAVY }); y += 66;
+  for (const s of insights) {
+    const txt = s.replace(/^•\s*/, ""), need = wrap(cur, txt, T.label, A4_W - 170).length * 40;
+    if (y + need > A4_H - 96) {   // continue on a new page rather than run into the footer
+      cur.foot("Rule matches and origin counts can overlap  ·  they are not unique possessions"); pages.push(cur);
+      cur = new PPage("Turnover Chain Analysis");
+      y = cur.head("Turnover Chain Analysis — both teams (continued)", `${home} v ${away}`, 0, 0, { layer: "CHAIN" });
+      cur.text("Possession chain insights (continued)", 44, y + 18, { px: T.section, weight: 700, colour: NAVY }); y += 66;
+    }
+    cur.rect(52, y - 6, 10, 10, NAVY); y = cur.para(txt, 80, y, A4_W - 170, 40, { px: T.label, colour: cur.p.ink }) + 12;
+  }
+  cur.foot("Rule matches and origin counts can overlap  ·  they are not unique possessions");
+  pages.push(cur);
   return pages;
 }
 
@@ -469,7 +493,8 @@ export function restartChain(P: Pairs, home: string, away: string, ko: string, n
   pg.rect(bx, top + 92, bw * fh, 56, DATA.koWon[0]); pg.rect(bx + bw * fh, top + 92, bw * (1 - fh), 56, DATA.koLost[0]);
   pg.text(hPct, bx + 18, top + 120, { px: 34, weight: 700, colour: NAVY });
   pg.text(aPct, bx + bw - 18, top + 120, { px: 34, weight: 700, colour: NAVY, align: "right" });
-  pg.text(`${home} won → origin score: ${P.get("Won → Score (origin)", 0)}   ·   ${home} lost → origin score against: ${P.get("Lost → Score Against (origin)", 0)}`, bx, top + 200, { px: T.label, colour: pg.p.ink, maxW: bw });
+  pg.text(`${home} won → origin score: ${P.get("Won → Score (origin)", 0)}`, bx, top + 186, { px: T.label, colour: pg.p.ink });
+  pg.text(`${home} lost → origin score against: ${P.get("Lost → Score Against (origin)", 0)}`, bx, top + 228, { px: T.label, colour: pg.p.ink });
   void nA;
   // Kickout types per team
   let y = top + 300;
@@ -544,8 +569,10 @@ export function intelligence(P: Pairs, home: string, away: string, sentences: st
   const tc = heads.find((q) => q.label === "TEAM COMPARISON"); if (tc) P.used.add(tc);
   const cw = 1200, cx = 44 + (W - cw) / 2;
   pg2.card(cx, t2, cw, 140 + compare.length * 64);
-  pg2.text(home, cx + cw - 300, t2 + 60, { px: 32, weight: 700, colour: LIGHT.home, align: "right", maxW: 260 });
-  pg2.text(away, cx + cw - 40, t2 + 60, { px: 32, weight: 700, colour: LIGHT.away, align: "right", maxW: 260 });
+  [[home, cx + cw - 300, LIGHT.home], [away, cx + cw - 40, LIGHT.away]].forEach(([n, x, col]) => {
+    const ls = wrap(pg2, n as string, 32, 240, 700);
+    ls.forEach((l, k) => pg2.text(l, x as number, t2 + 74 - (ls.length - 1 - k) * 38, { px: 32, weight: 700, colour: col as string, align: "right" }));
+  });
   let ry = t2 + 130;
   compare.forEach((c, i) => {
     if (i % 2 === 0) pg2.rect(cx + 16, ry - 30, cw - 32, 60, pg2.p.band);
@@ -557,7 +584,7 @@ export function intelligence(P: Pairs, home: string, away: string, sentences: st
   let y2 = ry + 30;
   const left = P.sections().filter((s) => s.rows.length);
   if (left.length) y2 = sectionCards(pg2, left, 44, y2, W, 2, home, away, "#818cf8");
-  if (legend.length) pg2.text(`Threshold markers used on this page in the current report: ${legend.join("  ·  ")}`, 44, y2 + 20, { px: T.note, colour: pg2.p.ink2, maxW: W });
+  if (legend.length) wrap(pg2, `Threshold markers used on this page in the current report: ${legend.join("  ·  ")}`, T.note, W).forEach((l, k) => pg2.text(l, 44, y2 + 20 + k * 36, { px: T.note, colour: pg2.p.ink2 }));
   pg2.foot("Chain rule matches overlap  ·  they are not unique possessions");
   return [pg, pg2];
 }

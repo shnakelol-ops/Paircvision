@@ -71,7 +71,9 @@ for v, hero in (("cards-4", 52), ("cards-6", 46), ("cards-4-full", 52)):
     cards, idle = card_texts(load(v), hero)
     missing, bad, idle_ok, idle_bad, absent = [], [], 0, [], []
     for key, vals in prod.items():
-        if key in cards:
+        if key in cards and all(x == "—" for x in vals) and "No recorded actions" in cards[key]:
+            idle_ok += 1   # full variant: the card itself states "No recorded actions" (production: "—" in every cell)
+        elif key in cards:
             toks = cards[key]
             rest = Counter(toks)
             for name, val in zip(COLS, vals):
@@ -84,7 +86,7 @@ for v, hero in (("cards-4", 52), ("cards-6", 46), ("cards-4-full", 52)):
                 else:
                     bad.append((key, name, val))
         elif key in idle:
-            if vals[-1] == "0" and all(x in ("0", "+0", "0-00 (0)") for x in vals):
+            if all(x in ("—", "0", "+0", "0-00 (0)") for x in vals):   # production prints "—" for no-action rows
                 idle_ok += 1
             else:
                 idle_bad.append((key, vals))
@@ -125,7 +127,7 @@ for v in ("timeline", "timeline-portrait"):
               "swingItems": sum(sw_src.values()), "swingRendered": sum(sw_out.values()), "swingMismatch": sw_src != sw_out}
 
 # ── 3. Chain and intelligence pages: number-token containment ────────────
-NUM = re.compile(r"[-+]?\d+(?:\.\d+)?%?")
+NUM = re.compile(r"(?<![\w.])[-+]?\d+(?:\.\d+)?%?(?![\dA-Za-z])")   # "1H"/"2H" are period names, not figures
 def nums(texts):
     c = Counter()
     for t in texts:

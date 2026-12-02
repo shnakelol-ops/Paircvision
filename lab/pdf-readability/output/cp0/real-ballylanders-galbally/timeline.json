@@ -1,0 +1,1014 @@
+{
+ "events": [
+  {
+   "id": "bvg-000",
+   "period": "1H",
+   "clock": "00:14",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-001",
+   "period": "1H",
+   "clock": "00:37",
+   "type": "Wide",
+   "team": "Ballylanders",
+   "player": "#15"
+  },
+  {
+   "id": "bvg-002",
+   "period": "1H",
+   "clock": "00:47",
+   "type": "Kickout Won",
+   "team": "Galbally",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-003",
+   "period": "1H",
+   "clock": "01:07",
+   "type": "Point",
+   "team": "Galbally",
+   "player": "#14"
+  },
+  {
+   "id": "bvg-004",
+   "period": "1H",
+   "clock": "01:53",
+   "type": "Kickout Won",
+   "team": "Ballylanders",
+   "player": "#6"
+  },
+  {
+   "id": "bvg-005",
+   "period": "1H",
+   "clock": "02:02",
+   "type": "Turnover Lost",
+   "team": "Ballylanders",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-006",
+   "period": "1H",
+   "clock": "02:07",
+   "type": "Turnover Won",
+   "team": "Ballylanders",
+   "player": "#10"
+  },
+  {
+   "id": "bvg-007",
+   "period": "1H",
+   "clock": "02:17",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#13"
+  },
+  {
+   "id": "bvg-008",
+   "period": "1H",
+   "clock": "02:31",
+   "type": "Two Pointer",
+   "team": "Ballylanders",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-009",
+   "period": "1H",
+   "clock": "02:46",
+   "type": "Kickout Won",
+   "team": "Galbally",
+   "player": "#7"
+  },
+  {
+   "id": "bvg-010",
+   "period": "1H",
+   "clock": "02:56",
+   "type": "Sideline Won",
+   "team": "Galbally",
+   "player": "#12"
+  },
+  {
+   "id": "bvg-011",
+   "period": "1H",
+   "clock": "03:09",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#4"
+  },
+  {
+   "id": "bvg-012",
+   "period": "1H",
+   "clock": "03:17",
+   "type": "Point",
+   "team": "Galbally",
+   "player": "#13"
+  },
+  {
+   "id": "bvg-013",
+   "period": "1H",
+   "clock": "03:23",
+   "type": "Kickout Won",
+   "team": "Ballylanders",
+   "player": "#6"
+  },
+  {
+   "id": "bvg-014",
+   "period": "1H",
+   "clock": "03:47",
+   "type": "Kickout Won",
+   "team": "Galbally",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-015",
+   "period": "1H",
+   "clock": "03:56",
+   "type": "Turnover Won",
+   "team": "Ballylanders",
+   "player": "No player recorded"
+  },
+  {
+   "id": "bvg-016",
+   "period": "1H",
+   "clock": "04:31",
+   "type": "Wide",
+   "team": "Ballylanders",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-017",
+   "period": "1H",
+   "clock": "05:27",
+   "type": "Kickout Lost",
+   "team": "Galbally",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-018",
+   "period": "1H",
+   "clock": "05:37",
+   "type": "Goal",
+   "team": "Ballylanders",
+   "player": "#13"
+  },
+  {
+   "id": "bvg-019",
+   "period": "1H",
+   "clock": "06:02",
+   "type": "Kickout Won",
+   "team": "Galbally",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-020",
+   "period": "1H",
+   "clock": "06:10",
+   "type": "Turnover Won",
+   "team": "Ballylanders",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-021",
+   "period": "1H",
+   "clock": "06:24",
+   "type": "Turnover Lost",
+   "team": "Ballylanders",
+   "player": "No player recorded"
+  },
+  {
+   "id": "bvg-022",
+   "period": "1H",
+   "clock": "06:40",
+   "type": "Wide",
+   "team": "Galbally",
+   "player": "#12"
+  },
+  {
+   "id": "bvg-023",
+   "period": "1H",
+   "clock": "06:48",
+   "type": "Kickout Won",
+   "team": "Ballylanders",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-024",
+   "period": "1H",
+   "clock": "07:08",
+   "type": "Point",
+   "team": "Ballylanders",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-025",
+   "period": "1H",
+   "clock": "07:20",
+   "type": "Kickout Won",
+   "team": "Galbally",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-026",
+   "period": "1H",
+   "clock": "07:29",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#7"
+  },
+  {
+   "id": "bvg-027",
+   "period": "1H",
+   "clock": "07:35",
+   "type": "Yellow Card",
+   "team": "Ballylanders",
+   "player": "#7"
+  },
+  {
+   "id": "bvg-028",
+   "period": "1H",
+   "clock": "07:59",
+   "type": "Two Pointer",
+   "team": "Galbally",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-029",
+   "period": "1H",
+   "clock": "08:07",
+   "type": "Kickout Won",
+   "team": "Ballylanders",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-030",
+   "period": "2H",
+   "clock": "00:14",
+   "type": "Sideline Won",
+   "team": "Galbally",
+   "player": "No player recorded"
+  },
+  {
+   "id": "bvg-031",
+   "period": "2H",
+   "clock": "00:36",
+   "type": "Turnover Won",
+   "team": "Ballylanders",
+   "player": "#5"
+  },
+  {
+   "id": "bvg-032",
+   "period": "2H",
+   "clock": "00:45",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#12"
+  },
+  {
+   "id": "bvg-033",
+   "period": "2H",
+   "clock": "00:56",
+   "type": "Turnover Lost",
+   "team": "Ballylanders",
+   "player": "#3"
+  },
+  {
+   "id": "bvg-034",
+   "period": "2H",
+   "clock": "01:22",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#4"
+  },
+  {
+   "id": "bvg-035",
+   "period": "2H",
+   "clock": "01:29",
+   "type": "Point",
+   "team": "Galbally",
+   "player": "#10"
+  },
+  {
+   "id": "bvg-036",
+   "period": "2H",
+   "clock": "01:43",
+   "type": "Kickout Won",
+   "team": "Ballylanders",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-037",
+   "period": "2H",
+   "clock": "01:55",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#12"
+  },
+  {
+   "id": "bvg-038",
+   "period": "2H",
+   "clock": "02:03",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#13"
+  },
+  {
+   "id": "bvg-039",
+   "period": "2H",
+   "clock": "02:14",
+   "type": "Point",
+   "team": "Ballylanders",
+   "player": "#13"
+  },
+  {
+   "id": "bvg-040",
+   "period": "2H",
+   "clock": "02:36",
+   "type": "Kickout Won",
+   "team": "Galbally",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-041",
+   "period": "2H",
+   "clock": "02:43",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-042",
+   "period": "2H",
+   "clock": "03:12",
+   "type": "45 Won",
+   "team": "Ballylanders",
+   "player": "#14"
+  },
+  {
+   "id": "bvg-043",
+   "period": "2H",
+   "clock": "03:26",
+   "type": "Two Pointer",
+   "team": "Ballylanders",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-044",
+   "period": "2H",
+   "clock": "03:40",
+   "type": "Kickout Lost",
+   "team": "Galbally",
+   "player": "#10"
+  },
+  {
+   "id": "bvg-045",
+   "period": "2H",
+   "clock": "03:59",
+   "type": "Turnover Lost",
+   "team": "Ballylanders",
+   "player": "#7"
+  },
+  {
+   "id": "bvg-046",
+   "period": "2H",
+   "clock": "04:14",
+   "type": "Turnover Won",
+   "team": "Ballylanders",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-047",
+   "period": "2H",
+   "clock": "04:20",
+   "type": "Turnover Lost",
+   "team": "Ballylanders",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-048",
+   "period": "2H",
+   "clock": "04:26",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-049",
+   "period": "2H",
+   "clock": "04:35",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#3"
+  },
+  {
+   "id": "bvg-050",
+   "period": "2H",
+   "clock": "04:44",
+   "type": "Point",
+   "team": "Galbally",
+   "player": "#12"
+  },
+  {
+   "id": "bvg-051",
+   "period": "2H",
+   "clock": "04:56",
+   "type": "Kickout Lost",
+   "team": "Ballylanders",
+   "player": "#6"
+  },
+  {
+   "id": "bvg-052",
+   "period": "2H",
+   "clock": "05:10",
+   "type": "Point",
+   "team": "Galbally",
+   "player": "#14"
+  },
+  {
+   "id": "bvg-053",
+   "period": "2H",
+   "clock": "05:20",
+   "type": "Kickout Won",
+   "team": "Ballylanders",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-054",
+   "period": "2H",
+   "clock": "05:53",
+   "type": "Sideline Won",
+   "team": "Galbally",
+   "player": "No player recorded"
+  },
+  {
+   "id": "bvg-055",
+   "period": "2H",
+   "clock": "06:01",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#2"
+  },
+  {
+   "id": "bvg-056",
+   "period": "2H",
+   "clock": "06:09",
+   "type": "Wide",
+   "team": "Galbally",
+   "player": "#15"
+  },
+  {
+   "id": "bvg-057",
+   "period": "2H",
+   "clock": "06:20",
+   "type": "Kickout Won",
+   "team": "Ballylanders",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-058",
+   "period": "2H",
+   "clock": "06:27",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-059",
+   "period": "2H",
+   "clock": "06:39",
+   "type": "Shot",
+   "team": "Ballylanders",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-060",
+   "period": "2H",
+   "clock": "06:46",
+   "type": "Turnover Won",
+   "team": "Ballylanders",
+   "player": "#14"
+  },
+  {
+   "id": "bvg-061",
+   "period": "2H",
+   "clock": "06:59",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#14"
+  },
+  {
+   "id": "bvg-062",
+   "period": "2H",
+   "clock": "07:20",
+   "type": "Goal",
+   "team": "Ballylanders",
+   "player": "#13"
+  },
+  {
+   "id": "bvg-063",
+   "period": "2H",
+   "clock": "07:30",
+   "type": "Kickout Lost",
+   "team": "Galbally",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-064",
+   "period": "2H",
+   "clock": "07:44",
+   "type": "Turnover Lost",
+   "team": "Ballylanders",
+   "player": "#3"
+  },
+  {
+   "id": "bvg-065",
+   "period": "2H",
+   "clock": "08:10",
+   "type": "Turnover Won",
+   "team": "Ballylanders",
+   "player": "#3"
+  },
+  {
+   "id": "bvg-066",
+   "period": "2H",
+   "clock": "08:14",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#3"
+  },
+  {
+   "id": "bvg-067",
+   "period": "2H",
+   "clock": "08:29",
+   "type": "Turnover Lost",
+   "team": "Ballylanders",
+   "player": "No player recorded"
+  },
+  {
+   "id": "bvg-068",
+   "period": "2H",
+   "clock": "08:36",
+   "type": "Point",
+   "team": "Galbally",
+   "player": "#15"
+  },
+  {
+   "id": "bvg-069",
+   "period": "2H",
+   "clock": "08:46",
+   "type": "Kickout Lost",
+   "team": "Ballylanders",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-070",
+   "period": "2H",
+   "clock": "08:52",
+   "type": "Two Pointer",
+   "team": "Galbally",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-071",
+   "period": "2H",
+   "clock": "09:07",
+   "type": "Kickout Won",
+   "team": "Ballylanders",
+   "player": "#2"
+  },
+  {
+   "id": "bvg-072",
+   "period": "2H",
+   "clock": "09:16",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-073",
+   "period": "2H",
+   "clock": "09:28",
+   "type": "Yellow Card",
+   "team": "Galbally",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-074",
+   "period": "2H",
+   "clock": "09:40",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#13"
+  },
+  {
+   "id": "bvg-075",
+   "period": "2H",
+   "clock": "09:46",
+   "type": "Point",
+   "team": "Ballylanders",
+   "player": "#13"
+  },
+  {
+   "id": "bvg-076",
+   "period": "2H",
+   "clock": "09:58",
+   "type": "Kickout Won",
+   "team": "Galbally",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-077",
+   "period": "2H",
+   "clock": "10:20",
+   "type": "Wide",
+   "team": "Galbally",
+   "player": "#14"
+  },
+  {
+   "id": "bvg-078",
+   "period": "2H",
+   "clock": "10:31",
+   "type": "Kickout Won",
+   "team": "Ballylanders",
+   "player": "#12"
+  },
+  {
+   "id": "bvg-079",
+   "period": "2H",
+   "clock": "10:37",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#16"
+  },
+  {
+   "id": "bvg-080",
+   "period": "2H",
+   "clock": "10:52",
+   "type": "Turnover Won",
+   "team": "Ballylanders",
+   "player": "#7"
+  },
+  {
+   "id": "bvg-081",
+   "period": "2H",
+   "clock": "11:01",
+   "type": "Sideline Won",
+   "team": "Ballylanders",
+   "player": "#7"
+  },
+  {
+   "id": "bvg-082",
+   "period": "2H",
+   "clock": "11:20",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#16"
+  },
+  {
+   "id": "bvg-083",
+   "period": "2H",
+   "clock": "11:26",
+   "type": "Yellow Card",
+   "team": "Galbally",
+   "player": "#2"
+  },
+  {
+   "id": "bvg-084",
+   "period": "2H",
+   "clock": "11:37",
+   "type": "Point",
+   "team": "Ballylanders",
+   "player": "#13"
+  },
+  {
+   "id": "bvg-085",
+   "period": "2H",
+   "clock": "12:05",
+   "type": "Kickout Lost",
+   "team": "Galbally",
+   "player": "#6"
+  },
+  {
+   "id": "bvg-086",
+   "period": "2H",
+   "clock": "12:09",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#6"
+  },
+  {
+   "id": "bvg-087",
+   "period": "2H",
+   "clock": "12:23",
+   "type": "Turnover Lost",
+   "team": "Ballylanders",
+   "player": "No player recorded"
+  },
+  {
+   "id": "bvg-088",
+   "period": "2H",
+   "clock": "12:39",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#4"
+  },
+  {
+   "id": "bvg-089",
+   "period": "2H",
+   "clock": "12:52",
+   "type": "Wide",
+   "team": "Galbally",
+   "player": "#14"
+  },
+  {
+   "id": "bvg-090",
+   "period": "2H",
+   "clock": "13:07",
+   "type": "Kickout Won",
+   "team": "Ballylanders",
+   "player": "#7"
+  },
+  {
+   "id": "bvg-091",
+   "period": "2H",
+   "clock": "13:25",
+   "type": "Turnover Lost",
+   "team": "Ballylanders",
+   "player": "#3"
+  },
+  {
+   "id": "bvg-092",
+   "period": "2H",
+   "clock": "13:31",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#14"
+  },
+  {
+   "id": "bvg-093",
+   "period": "2H",
+   "clock": "13:50",
+   "type": "Turnover Won",
+   "team": "Ballylanders",
+   "player": "#9"
+  },
+  {
+   "id": "bvg-094",
+   "period": "2H",
+   "clock": "13:56",
+   "type": "Turnover Lost",
+   "team": "Ballylanders",
+   "player": "#8"
+  },
+  {
+   "id": "bvg-095",
+   "period": "2H",
+   "clock": "14:08",
+   "type": "Free Conceded",
+   "team": "Ballylanders",
+   "player": "#3"
+  },
+  {
+   "id": "bvg-096",
+   "period": "2H",
+   "clock": "14:17",
+   "type": "Free Won",
+   "team": "Ballylanders",
+   "player": "#1"
+  },
+  {
+   "id": "bvg-097",
+   "period": "2H",
+   "clock": "15:04",
+   "type": "Wide",
+   "team": "Ballylanders",
+   "player": "#11"
+  },
+  {
+   "id": "bvg-098",
+   "period": "2H",
+   "clock": "15:12",
+   "type": "Kickout Won",
+   "team": "Galbally",
+   "player": "#7"
+  },
+  {
+   "id": "bvg-099",
+   "period": "2H",
+   "clock": "15:29",
+   "type": "Turnover Won",
+   "team": "Ballylanders",
+   "player": "#5"
+  }
+ ],
+ "validEvents": 100,
+ "validIds": [
+  "bvg-000",
+  "bvg-001",
+  "bvg-002",
+  "bvg-003",
+  "bvg-004",
+  "bvg-005",
+  "bvg-006",
+  "bvg-007",
+  "bvg-008",
+  "bvg-009",
+  "bvg-010",
+  "bvg-011",
+  "bvg-012",
+  "bvg-013",
+  "bvg-014",
+  "bvg-015",
+  "bvg-016",
+  "bvg-017",
+  "bvg-018",
+  "bvg-019",
+  "bvg-020",
+  "bvg-021",
+  "bvg-022",
+  "bvg-023",
+  "bvg-024",
+  "bvg-025",
+  "bvg-026",
+  "bvg-027",
+  "bvg-028",
+  "bvg-029",
+  "bvg-030",
+  "bvg-031",
+  "bvg-032",
+  "bvg-033",
+  "bvg-034",
+  "bvg-035",
+  "bvg-036",
+  "bvg-037",
+  "bvg-038",
+  "bvg-039",
+  "bvg-040",
+  "bvg-041",
+  "bvg-042",
+  "bvg-043",
+  "bvg-044",
+  "bvg-045",
+  "bvg-046",
+  "bvg-047",
+  "bvg-048",
+  "bvg-049",
+  "bvg-050",
+  "bvg-051",
+  "bvg-052",
+  "bvg-053",
+  "bvg-054",
+  "bvg-055",
+  "bvg-056",
+  "bvg-057",
+  "bvg-058",
+  "bvg-059",
+  "bvg-060",
+  "bvg-061",
+  "bvg-062",
+  "bvg-063",
+  "bvg-064",
+  "bvg-065",
+  "bvg-066",
+  "bvg-067",
+  "bvg-068",
+  "bvg-069",
+  "bvg-070",
+  "bvg-071",
+  "bvg-072",
+  "bvg-073",
+  "bvg-074",
+  "bvg-075",
+  "bvg-076",
+  "bvg-077",
+  "bvg-078",
+  "bvg-079",
+  "bvg-080",
+  "bvg-081",
+  "bvg-082",
+  "bvg-083",
+  "bvg-084",
+  "bvg-085",
+  "bvg-086",
+  "bvg-087",
+  "bvg-088",
+  "bvg-089",
+  "bvg-090",
+  "bvg-091",
+  "bvg-092",
+  "bvg-093",
+  "bvg-094",
+  "bvg-095",
+  "bvg-096",
+  "bvg-097",
+  "bvg-098",
+  "bvg-099"
+ ],
+ "swing": [
+  {
+   "clock": "1H 0'",
+   "text": "Galbally converted 2 kickouts into scores",
+   "tag": "KICKOUT"
+  },
+  {
+   "clock": "1H 1'",
+   "text": "Galbally took the lead — 0-00 v 0-01",
+   "tag": "LEAD CHANGE"
+  },
+  {
+   "clock": "1H 2'",
+   "text": "Ballylanders turnover led to score",
+   "tag": "TURNOVER"
+  },
+  {
+   "clock": "1H 2'",
+   "text": "Ballylanders took the lead — 0-02 v 0-01",
+   "tag": "LEAD CHANGE"
+  },
+  {
+   "clock": "1H 3'",
+   "text": "Scores level — 0-02 v 0-02",
+   "tag": "EQUALISED"
+  },
+  {
+   "clock": "1H 5'",
+   "text": "Ballylanders converted 2 kickouts into scores",
+   "tag": "KICKOUT"
+  },
+  {
+   "clock": "1H 5'–7'",
+   "text": "Ballylanders scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "1H 5'",
+   "text": "Ballylanders took the lead — 1-02 v 0-02",
+   "tag": "LEAD CHANGE"
+  },
+  {
+   "clock": "1H 7'",
+   "text": "Galbally converted 1 kickout into score",
+   "tag": "KICKOUT"
+  },
+  {
+   "clock": "1H 7'–2H 1'",
+   "text": "Galbally scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 0'",
+   "text": "Galbally turnovers led to scores",
+   "tag": "TURNOVER"
+  },
+  {
+   "clock": "2H 1'",
+   "text": "Ballylanders converted 1 kickout into score",
+   "tag": "KICKOUT"
+  },
+  {
+   "clock": "2H 2'–3'",
+   "text": "Ballylanders scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 4'–5'",
+   "text": "Galbally scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 4'",
+   "text": "Galbally converted 2 kickouts into scores",
+   "tag": "KICKOUT"
+  },
+  {
+   "clock": "2H 6'",
+   "text": "Ballylanders turnover led to score",
+   "tag": "TURNOVER"
+  },
+  {
+   "clock": "2H 8'",
+   "text": "Galbally turnover led to score",
+   "tag": "TURNOVER"
+  },
+  {
+   "clock": "2H 8'",
+   "text": "Galbally scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 9'",
+   "text": "Ballylanders converted 1 kickout into score",
+   "tag": "KICKOUT"
+  },
+  {
+   "clock": "2H 9'–11'",
+   "text": "Ballylanders scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 10'",
+   "text": "Ballylanders turnover led to score",
+   "tag": "TURNOVER"
+  }
+ ]
+}
