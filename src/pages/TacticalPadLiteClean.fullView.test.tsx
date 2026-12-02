@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 // A live Pixi surface cannot be constructed under jsdom (no WebGL), so the
 // engine is replaced by a recording fake. Everything else is the real page.
@@ -376,6 +376,7 @@ describe("Tactical Slate draft lifecycle", () => {
     { isPlaying: false, isPaused: true },
   ])("keeps the saved draft through hidden and exit events while playback is %j", async (playback) => {
     await renderSlate();
+    await waitFor(() => expect(engine.surface).not.toBeNull());
     const surface = engine.surface!;
     const draftKey = "paircvision_board_active_draft_v1";
     const boardState = { players: [{ id: "B7", number: 7, x: 25, y: 50 }], items: [], drawings: [], phases: [], movementPaths: [] };
