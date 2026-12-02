@@ -393,7 +393,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         <p style={S.muted}>{FORMATS[project.format].width}×{FORMATS[project.format].height}, 30 fps, H.264. Every picture is shown whole; spare space gets the background.</p>
         {caps && !layout && <p style={S.bad}>This phone cannot encode {FORMATS[project.format].label}. Choose another shape.</p>}
         <label style={S.check}><input type="checkbox" checked={project.background === "brand"} onChange={(e) => edit((p) => ({ ...p, background: e.target.checked ? "brand" : "black" }))} /> PáircVision navy background (off = black)</label>
-        <label style={S.check}><input type="checkbox" checked={project.branding} onChange={(e) => edit((p) => ({ ...p, branding: e.target.checked }))} /> PáircVision logo (corner watermark and on titles)</label>
+        <label style={S.check}><input type="checkbox" checked={project.branding} onChange={(e) => edit((p) => ({ ...p, branding: e.target.checked }))} /> PáircVision watermark in the corner</label>
       </Card>
 
       <Card title="Sound">

@@ -1,5 +1,5 @@
 // Montage Maker — frame drawing: branded background, contained (optionally
-// cropped) media, caption band, title cards and the PáircVision logo. Layout
+// cropped) media, caption band, title cards and the PáircVision wordmark. Layout
 // maths is pure (exported for tests); drawing works on any 2D context.
 // Text fitting and the bundled Barlow fonts are reused from Matchday Cover.
 
@@ -9,7 +9,8 @@ import { containRect, cropSourceRect, NO_CROP, type Background, type Crop, type 
 
 export type Ctx2D = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
-export const BRAND = { navy: "#0b1428", deep: "#050a16", green: "#16a34a", text: "#f8fafc", muted: "#cbd5e1" } as const;
+// wordPairc / wordVision are the Analysis Card wordmark colours (htFtDashboardRenderer TEXT / ACCENT); a test keeps them identical.
+export const BRAND = { navy: "#0b1428", deep: "#050a16", green: "#16a34a", text: "#f8fafc", muted: "#cbd5e1", wordPairc: "#f8fafc", wordVision: "#22c55e" } as const;
 
 export const captionFont = (size: number) => `600 ${size}px ${COVER_TEXT_STACK}`;
 export const titleFont = (size: number) => `italic 800 ${size}px ${COVER_DISPLAY_STACK}`;
@@ -40,9 +41,9 @@ export function captionLayout(measure: MeasureText, text: string, W: number, H: 
   return { fitted, band, lineHeight, firstBaseline: band.y + padY + Math.round(lineHeight * 0.8) };
 }
 
-export interface TitleLayout { title: FittedText; subtitle: FittedText | null; titleY: number; subtitleY: number; accent: Rect; logo: Rect | null }
+export interface TitleLayout { title: FittedText; subtitle: FittedText | null; titleY: number; subtitleY: number; accent: Rect }
 
-export function titleLayout(measureTitle: MeasureText, measureSub: MeasureText, title: string, subtitle: string, W: number, H: number, withLogo: boolean, logoAspect: number): TitleLayout {
+export function titleLayout(measureTitle: MeasureText, measureSub: MeasureText, title: string, subtitle: string, W: number, H: number): TitleLayout {
   const unit = Math.min(W, H);
   const maxWidth = W * 0.84;
   const t = fitText(measureTitle, title.toUpperCase(), { maxWidth, maxSize: Math.round(unit * 0.14), minSize: Math.round(unit * 0.06), maxLines: 2, wrapBelow: Math.round(unit * 0.1) });
@@ -50,27 +51,64 @@ export function titleLayout(measureTitle: MeasureText, measureSub: MeasureText, 
   const titleLine = Math.round(t.size * 1.02);
   const subLine = s ? Math.round(s.size * 1.25) : 0;
   const gap = Math.round(unit * 0.04);
-  const logoW = withLogo ? Math.round(unit * 0.3) : 0;
-  const logoH = withLogo ? Math.round(logoW / logoAspect) : 0;
-  const blockH = (withLogo ? logoH + gap * 1.5 : 0) + titleLine * t.lines.length + gap + Math.round(unit * 0.012) + (s ? gap + subLine * s.lines.length : 0);
+  const blockH = titleLine * t.lines.length + gap + Math.round(unit * 0.012) + (s ? gap + subLine * s.lines.length : 0);
   let y = Math.round((H - blockH) / 2);
-  const logo = withLogo ? { x: Math.round((W - logoW) / 2), y, width: logoW, height: logoH } : null;
-  if (withLogo) y += logoH + Math.round(gap * 1.5);
   const titleY = y + Math.round(titleLine * 0.82);
   y += titleLine * t.lines.length + gap;
   const accentW = Math.round(unit * 0.16);
   const accent = { x: Math.round((W - accentW) / 2), y, width: accentW, height: Math.round(unit * 0.012) };
   y += accent.height + gap;
-  return { title: t, subtitle: s, titleY, subtitleY: y + Math.round(subLine * 0.8), accent, logo };
+  return { title: t, subtitle: s, titleY, subtitleY: y + Math.round(subLine * 0.8), accent };
 }
 
-/** Small corner watermark. */
-export function logoRect(W: number, H: number, aspect: number): Rect {
+export interface TextRun { text: string; color: string | null }
+
+/** Splits a line so every "PáircVision" (any case, with or without the fada) reads as white Páirc + green Vision. */
+export function brandRuns(line: string): TextRun[] {
+  const runs: TextRun[] = [];
+  const re = /(p[áa]irc)(vision)/giu;
+  let last = 0;
+  for (const m of line.matchAll(re)) {
+    const i = m.index ?? 0;
+    if (i > last) runs.push({ text: line.slice(last, i), color: null });
+    runs.push({ text: m[1], color: BRAND.wordPairc }, { text: m[2], color: BRAND.wordVision });
+    last = i + m[0].length;
+  }
+  if (last < line.length || runs.length === 0) runs.push({ text: line.slice(last), color: null });
+  return runs;
+}
+
+/** Draws a line centred on `cx`, colouring any PáircVision wordmark; other text uses the current fillStyle. */
+function fillBranded(ctx: Ctx2D, line: string, cx: number, y: number): void {
+  const runs = brandRuns(line);
+  if (runs.length === 1 && runs[0].color === null) {
+    ctx.textAlign = "center";
+    ctx.fillText(line, cx, y);
+    return;
+  }
+  const base = ctx.fillStyle;
+  const widths = runs.map((r) => ctx.measureText(r.text).width);
+  let x = cx - widths.reduce((a, b) => a + b, 0) / 2;
+  ctx.textAlign = "left";
+  runs.forEach((r, i) => {
+    ctx.fillStyle = r.color ?? base;
+    ctx.fillText(r.text, x, y);
+    x += widths[i];
+  });
+  ctx.fillStyle = base;
+  ctx.textAlign = "center";
+}
+
+export const wordmarkFont = (size: number) => `800 ${size}px ${COVER_DISPLAY_STACK}`;
+
+export interface WatermarkLayout { size: number; right: number; baseline: number; margin: number }
+
+/** Corner wordmark: top-right, inset from both edges by at least 5% of the short side. */
+export function watermarkLayout(W: number, H: number): WatermarkLayout {
   const unit = Math.min(W, H);
-  const width = Math.round(unit * 0.17);
-  const height = Math.round(width / aspect);
-  const m = Math.round(unit * 0.04);
-  return { x: W - m - width, y: m, width, height };
+  const size = Math.round(unit * 0.042);
+  const margin = Math.round(unit * 0.05);
+  return { size, right: W - margin, baseline: margin + Math.round(size * 0.8), margin };
 }
 
 export function drawBackground(ctx: Ctx2D, W: number, H: number, bg: Background): void {
@@ -114,48 +152,45 @@ export function drawCaption(ctx: Ctx2D, text: string, W: number, H: number): voi
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   ctx.font = captionFont(layout.fitted.size);
-  layout.fitted.lines.forEach((line, i) => ctx.fillText(line, W / 2, layout.firstBaseline + i * layout.lineHeight));
+  layout.fitted.lines.forEach((line, i) => fillBranded(ctx, line, W / 2, layout.firstBaseline + i * layout.lineHeight));
 }
 
-export function drawLogo(ctx: Ctx2D, logo: ImageBitmap | null, W: number, H: number): void {
-  if (!logo) return;
-  const r = logoRect(W, H, logo.width / logo.height);
-  ctx.globalAlpha = 0.9;
-  ctx.drawImage(logo, r.x, r.y, r.width, r.height);
-  ctx.globalAlpha = 1;
+/** Subtle "PáircVision" wordmark (white Páirc, green Vision) with a soft shadow so it reads over bright video. */
+export function drawWatermark(ctx: Ctx2D, W: number, H: number): void {
+  const L = watermarkLayout(W, H);
+  ctx.save();
+  ctx.font = wordmarkFont(L.size);
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  const pw = ctx.measureText("Páirc").width;
+  const vw = ctx.measureText("Vision").width;
+  const x = L.right - pw - vw;
+  ctx.globalAlpha = 0.85;
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = Math.round(L.size * 0.25);
+  ctx.shadowOffsetY = Math.max(1, Math.round(L.size * 0.04));
+  ctx.fillStyle = BRAND.wordPairc;
+  ctx.fillText("Páirc", x, L.baseline);
+  ctx.fillStyle = BRAND.wordVision;
+  ctx.fillText("Vision", x + pw, L.baseline);
+  ctx.restore();
 }
 
-export function drawTitleCard(ctx: Ctx2D, title: string, subtitle: string, W: number, H: number, bg: Background, logo: ImageBitmap | null): void {
+export function drawTitleCard(ctx: Ctx2D, title: string, subtitle: string, W: number, H: number, bg: Background): void {
   drawBackground(ctx, W, H, bg);
-  const L = titleLayout(measureWith(ctx, titleFont), measureWith(ctx, subtitleFont), title, subtitle, W, H, !!logo, logo ? logo.width / logo.height : 1);
-  if (logo && L.logo) ctx.drawImage(logo, L.logo.x, L.logo.y, L.logo.width, L.logo.height);
+  const L = titleLayout(measureWith(ctx, titleFont), measureWith(ctx, subtitleFont), title, subtitle, W, H);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = BRAND.text;
   ctx.font = titleFont(L.title.size);
   const titleLine = Math.round(L.title.size * 1.02);
-  L.title.lines.forEach((line, i) => ctx.fillText(line, W / 2, L.titleY + i * titleLine));
+  L.title.lines.forEach((line, i) => fillBranded(ctx, line, W / 2, L.titleY + i * titleLine));
   ctx.fillStyle = BRAND.green;
   ctx.fillRect(L.accent.x, L.accent.y, L.accent.width, L.accent.height);
   if (L.subtitle) {
     ctx.fillStyle = BRAND.muted;
     ctx.font = subtitleFont(L.subtitle.size);
     const subLine = Math.round(L.subtitle.size * 1.25);
-    L.subtitle.lines.forEach((line, i) => ctx.fillText(line, W / 2, L.subtitleY + i * subLine));
-  }
-}
-
-/** Loads the PáircVision primary logo (public/pv-logo-primary.svg) as a bitmap; null if unavailable. */
-export async function loadLogo(url = "/pv-logo-primary.svg", width = 880): Promise<ImageBitmap | null> {
-  try {
-    if (typeof Image === "undefined") return null;
-    const img = new Image();
-    img.decoding = "async";
-    img.src = url;
-    await img.decode();
-    const height = Math.round(width * (img.naturalHeight / img.naturalWidth || 300 / 880));
-    return await createImageBitmap(img, { resizeWidth: width, resizeHeight: height, resizeQuality: "high" });
-  } catch {
-    return null;
+    L.subtitle.lines.forEach((line, i) => fillBranded(ctx, line, W / 2, L.subtitleY + i * subLine));
   }
 }

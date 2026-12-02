@@ -9,7 +9,7 @@
 // interleaved second by second, so neither track has to be buffered whole.
 
 import { loadCoverFonts } from "../internal-matchday-pack/matchday-cover-fonts";
-import { drawBackground, drawCaption, drawContained, drawLogo, drawTitleCard, loadLogo, type Ctx2D } from "./montage-compose";
+import { drawBackground, drawCaption, drawContained, drawTitleCard, drawWatermark, type Ctx2D } from "./montage-compose";
 import {
   AUDIO_BITRATE,
   AUDIO_CHANNELS,
@@ -209,27 +209,27 @@ function makeCanvas(width: number, height: number, alpha = false): { canvas: Off
 }
 
 /** Caption + watermark drawn once per item onto a transparent layer, then stamped on every frame. */
-function overlayFor(caption: string, logo: ImageBitmap | null, W: number, H: number) {
-  if (!caption.trim() && !logo) return null;
+function overlayFor(caption: string, branding: boolean, W: number, H: number) {
+  if (!caption.trim() && !branding) return null;
   const o = makeCanvas(W, H, true);
   o.ctx.clearRect(0, 0, W, H);
-  drawLogo(o.ctx, logo, W, H);
+  if (branding) drawWatermark(o.ctx, W, H);
   drawCaption(o.ctx, caption, W, H);
   return o.canvas;
 }
 
 /** Draws one still (image or title) frame — shared by the renderer and the on-screen frame preview. */
-function drawStill(ctx: Ctx2D, W: number, H: number, project: MontageProject, seg: PlannedSegment, bitmap: ImageBitmap | null, logo: ImageBitmap | null): void {
+function drawStill(ctx: Ctx2D, W: number, H: number, project: MontageProject, seg: PlannedSegment, bitmap: ImageBitmap | null): void {
   if (seg.kind === "title") {
     const card = seg.which === "opening" ? project.opening : project.closing;
-    drawTitleCard(ctx, card.text, card.subtitle, W, H, project.background, project.branding ? logo : null);
+    drawTitleCard(ctx, card.text, card.subtitle, W, H, project.background);
     return;
   }
   const item = project.items.find((i) => i.id === seg.itemId);
   drawBackground(ctx, W, H, project.background);
   if (bitmap && item) drawContained(ctx, bitmap, bitmap.width, bitmap.height, W, H, item.kind === "image" ? item.crop : NO_CROP);
   if (item) {
-    drawLogo(ctx, project.branding ? logo : null, W, H);
+    if (project.branding) drawWatermark(ctx, W, H);
     drawCaption(ctx, item.caption, W, H);
   }
 }
@@ -242,7 +242,6 @@ export async function previewFrame(project: MontageProject, segIndex: number, wi
   const f = FORMATS[project.format];
   const W = width, H = Math.round((width * f.height) / f.width);
   await loadCoverFonts();
-  const logo = project.branding ? await loadLogo() : null;
   const { canvas, ctx } = makeCanvas(W, H);
   let bitmap: ImageBitmap | null = null;
   try {
@@ -262,11 +261,10 @@ export async function previewFrame(project: MontageProject, segIndex: number, wi
         input.dispose();
       }
     }
-    drawStill(ctx, W, H, project, seg, bitmap, logo);
+    drawStill(ctx, W, H, project, seg, bitmap);
     return await canvasToBlob(canvas);
   } finally {
     bitmap?.close();
-    logo?.close();
   }
 }
 
@@ -335,11 +333,9 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
   let handle: FileSystemFileHandle | null = null;
   let output: InstanceType<Mediabunny["Output"]> | null = null;
   let finished = false;
-  let logo: ImageBitmap | null = null;
   markRunStarted();
   try {
     await loadCoverFonts();
-    if (project.branding) logo = await loadLogo();
     if (useOpfs) await cleanMakerFiles();
     checkAbort(phase);
 
@@ -428,7 +424,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
           if (!track) throw new MontageRenderError(`${item.file.name}: no video track.`, "video");
           const fit = containRect(track.displayWidth, track.displayHeight, W, H);
           const sink = new mb.CanvasSink(track, { width: fit.width, height: fit.height, fit: "fill", poolSize: 2 });
-          const overlay = overlayFor(item.caption, project.branding ? logo : null, W, H);
+          const overlay = overlayFor(item.caption, project.branding, W, H);
           const grid = Array.from({ length: seg.frames }, (_, i) => seg.sourceStart + i / OUTPUT_FPS);
           drawBackground(comp.ctx, W, H, project.background);
           let i = 0;
@@ -458,7 +454,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
               throw new MontageRenderError(`${item.file.name}: ${describe(err)}. If the file was moved or deleted, add it again.`, "video");
             });
           }
-          drawStill(comp.ctx, W, H, project, seg, bitmap, logo);
+          drawStill(comp.ctx, W, H, project, seg, bitmap);
         } finally {
           bitmap?.close();
         }
@@ -516,7 +512,6 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
     if (signal.aborted) throw new MontageRenderError("Cancelled.", phase, true);
     throw new MontageRenderError(describe(err), phase);
   } finally {
-    logo?.close();
     markRunEnded();
   }
 }
