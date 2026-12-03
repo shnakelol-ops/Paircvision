@@ -46,6 +46,7 @@ import StatsModeSurface from "../StatsModeSurface";
 import OrientationGate, { usePortraitOrientation } from "../components/OrientationGate";
 import { PitchWatermark } from "../components/PitchWatermark";
 import { useCanvasRecorder, type RecordPhase } from "../features/shared/useCanvasRecorder";
+import { RecordingFinaliseWarning, RecordingFinalisingPill } from "../features/shared/RecordingFinaliseStatus";
 import { captureQuickBoardSnapshot, restoreQuickBoardSnapshot } from "../features/quickboard/storage/quickboard-snapshot";
 import { generateQuickBoardThumbnail } from "../features/quickboard/storage/quickboard-thumbnail";
 import {
@@ -2849,6 +2850,7 @@ export default function TacticalPadLiteClean({
     recordHasAudio: slateRecordHasAudio,
     recordMimeType: slateRecordMimeType,
     micStatus: slateMicStatus,
+    recordFinaliseWarning: slateRecordFinaliseWarning,
     isSharing: slateIsSharing,
     canRecord: slateCanRecord,
     startCountdown: slateStartCountdown,
@@ -7096,6 +7098,7 @@ export default function TacticalPadLiteClean({
                     </div>
                   );
                 })()}
+                {slateRecordFinaliseWarning ? <RecordingFinaliseWarning message={slateRecordFinaliseWarning} /> : null}
                 {/* Diagnostics panel — visible only when ?diag is in the URL */}
                 {IS_DIAG_PREVIEW ? (
                   <div style={{ fontFamily: "'SF Mono', 'Roboto Mono', 'Courier New', monospace", fontSize: "8.5px", color: "rgba(180, 255, 180, 0.85)", background: "rgba(0, 20, 0, 0.70)", borderRadius: "5px", padding: "5px 6px", display: "grid", gap: "2px", lineHeight: 1.5, border: "1px solid rgba(100, 200, 100, 0.20)" }}>
@@ -7183,6 +7186,7 @@ export default function TacticalPadLiteClean({
             </div>
           );
         })() : null}
+        {!isWhiteboardMode && slateRecordPhase === "finalising" ? <RecordingFinalisingPill /> : null}
         {!isFullViewActive ? (<>
         {!isWhiteboardMode && shareTipMessage ? (
           <div style={SHARE_TIP_TOAST_STYLE} role="status" aria-live="polite">

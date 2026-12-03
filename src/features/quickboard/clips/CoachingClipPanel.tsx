@@ -2,6 +2,7 @@ import { type CSSProperties, type RefObject } from "react";
 
 import type { TacticalPadLiteSurface } from "../../../engine/pixi/createTacticalPadLiteSurface";
 import type { SlateTextAnnotation } from "../annotations/slateTextAnnotation";
+import { RecordingFinaliseWarning } from "../../shared/RecordingFinaliseStatus";
 import {
   MAX_COACHING_SLIDES,
   SLIDE_DURATION_OPTIONS_SECONDS,
@@ -431,7 +432,7 @@ export default function CoachingClipPanel({
         ) : null}
         {isRendering ? (
           <>
-            <p style={EMPTY_TEXT_STYLE}>Rendering slideshow…</p>
+            <p style={EMPTY_TEXT_STYLE}>{clip.exportFinalising ? "Finalising video…" : "Rendering slideshow…"}</p>
             <div style={PROGRESS_TRACK_STYLE}>
               <div
                 style={{
@@ -447,6 +448,7 @@ export default function CoachingClipPanel({
         {clip.exportPhase === "done" && clip.exportUrl ? (
           <div style={{ display: "grid", gap: "6px" }}>
             <video src={clip.exportUrl} controls playsInline style={PREVIEW_VIDEO_STYLE} />
+            {clip.exportWarning ? <RecordingFinaliseWarning message={clip.exportWarning} /> : null}
             <div style={ROW_STYLE}>
               <button type="button" className="control-button" style={BUTTON_STYLE} onClick={clip.saveClip}>
                 💾 Save

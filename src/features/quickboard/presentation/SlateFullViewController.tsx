@@ -123,6 +123,7 @@ export default function SlateFullViewController({
   const view = resolveFullViewPhaseView(phaseCursor, phaseCount);
   const isRecording = recordPhase === "recording";
   const isCountingDown = recordPhase === "countdown";
+  const isFinalising = recordPhase === "finalising";
 
   const goPrevious = () => {
     const surface = getSurface();
@@ -175,6 +176,10 @@ export default function SlateFullViewController({
       {isRecording ? (
         <button type="button" style={BUTTON_STYLE} aria-label="Stop recording" onClick={onStopRecording}>
           <span style={STOP_SQUARE_STYLE} />
+        </button>
+      ) : isFinalising ? (
+        <button type="button" style={DISABLED_BUTTON_STYLE} aria-label="Finalising video" disabled>
+          …
         </button>
       ) : isCountingDown ? (
         <button type="button" style={DISABLED_BUTTON_STYLE} aria-label="Recording starts soon" disabled>
