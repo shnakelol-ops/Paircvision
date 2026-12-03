@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 3944 tests in 279 files. New tests are accepted; removing one needs this file updated
+# 4012 tests in 286 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -63,6 +63,7 @@
   registered storage keys match their real owning module (exported constants) quickboardBoards
   registered storage keys match their real owning module (exported constants) rapidCaptureMatches
   registered storage keys match their real owning module (exported constants) savedSquadTemplates
+  registered storage keys match their real owning module (exported constants) scoreKeeperMatches
   registered storage keys match their real owning module (round-tripped through the real save function) coachNotes: saveCoachNotes writes to the registered key
   registered storage keys match their real owning module (round-tripped through the real save function) playerPerformanceSeason: saveSeasonTable writes to the registered key
   registered storage keys match their real owning module (round-tripped through the real save function) playerPerformanceSquads: saveSavedSquads writes to the registered key
@@ -70,6 +71,7 @@
   registered storage keys match their real owning module (round-tripped through the real save function) quickboardTacticalBoardBoards: saveBoard in the Slate's own namespace writes to the registered key
   registered storage keys match their real owning module (round-tripped through the real save function) quickboardTrainingBoards: saveBoard in the Slate's own namespace writes to the registered key
   registered storage keys match their real owning module (round-tripped through the real save function) quickboardWhiteboardBoards: saveBoard in the Slate's own namespace writes to the registered key
+  registered storage keys match their real owning module (round-tripped through the real save function) scoreKeeperMatches: saveScoreKeeperMatch writes to the registered key
   registered storage keys match their real owning module (round-tripped through the real save function) tacticalPlayScenarios: saveScenario writes to the registered key
   registered storage keys match their real owning module (round-tripped through the real save function) the public GAA board library is still covered by the original quickboardBoards key
   registered storage keys match their real owning module (round-tripped through the real save function) trainingSavedSquads: upsertTrainingHubSquad writes to the registered key
@@ -3433,6 +3435,70 @@
   Rapid Review Zones — data parity with Match Stats Review Zones half=H2 team=OPP category=TURNOVERS — identical filtered set and zone model on both surfaces
   Rapid Review Zones — data parity with Match Stats Review Zones homeAttackingDirection does not perturb the shared zone model — the live overlay engine is direction-agnostic by design
   Rapid Review Zones — data parity with Match Stats Review Zones selectZoneOverlayModel is deterministic and shared — same events in, same model out, for both callers
+@ src/score-keeper/ScoreKeeperScreen.test.tsx
+  Score Keeper capture Match Timeline is offered at full-time too
+  Score Keeper capture Match Timeline opens at half-time, reflects Undo, and filters to scores
+  Score Keeper capture cancelling half-time leaves the match in play
+  Score Keeper capture flushes the latest clock when the page is hidden
+  Score Keeper capture full-time is stored and the shooting answer is asked for the whole match
+  Score Keeper capture half-time: confirm, answer the shooting question, then the second half restarts the clock
+  Score Keeper capture hurling has no 2-Pointer; football, ladies football and camogie do
+  Score Keeper capture labels the live shooting line as based on recorded shots
+  Score Keeper capture never writes outside its own store
+  Score Keeper capture offers five one-tap buttons per team; capture is disabled until the match starts
+  Score Keeper capture records each tap once, updates the score and saves immediately
+  Score Keeper capture recovers a saved match mid-half with the clock paused at the saved time
+  Score Keeper capture shows a failed save immediately and asks before leaving unsaved changes
+  Score Keeper capture undo removes the last event and the removal is saved
+@ src/score-keeper/score-keeper-stats.test.ts
+  Score Keeper team stats (canonical definitions) HT uses first-half events only; FT uses the whole match
+  Score Keeper team stats (canonical definitions) attributes every event to its own team only
+  Score Keeper team stats (canonical definitions) counts each tap once: a score is one successful shot, never a second shot
+  Score Keeper team stats (canonical definitions) matches Event Stats' viewShootingConversion for the same outcomes
+  Score Keeper team stats (canonical definitions) scores the approved example as 1-05 (8), 5 of 8 shots, 63%
+  Score Keeper team stats (canonical definitions) zero shots is an empty fraction, never a percentage
+  margin wording names the team (CLAUDE.md attribution rule) full-time
+  margin wording names the team (CLAUDE.md attribution rule) live / half-time
+@ src/score-keeper/score-keeper-storage.test.ts
+  Score Keeper matches stay separate from Event Stats is rejected by Event Stats' own match validation (import, saved list)
+  Score Keeper matches stay separate from Event Stats never writes the Event Stats or Match Stats stores
+  Score Keeper storage delete reports not-found for an unknown id
+  Score Keeper storage keeps malformed records in place when saving or deleting
+  Score Keeper storage never overwrites an unreadable store
+  Score Keeper storage rejects events that are not one of the five Score Keeper outcomes
+  Score Keeper storage reports a full device as 'full' and leaves storage as it was
+  Score Keeper storage round-trips every field it stores
+  Score Keeper storage selects the most recently touched match that has not reached full time
+  Score Keeper storage stores no pitch location, player or scoring method
+  Score Keeper storage upserts by id and stamps updatedAt — saving twice never duplicates
+@ src/score-keeper/score-keeper-timeline.test.ts
+  Match Timeline Scores Only keeps scoring events and their running scores
+  Match Timeline at half-time the second half is not shown yet; in the second half its score is 'so far'
+  Match Timeline during a half: no second-half section yet and 'Score so far' instead of a half-time summary
+  Match Timeline formats the match clock the way the capture screen does
+  Match Timeline half-time and full-time summaries use the validated score
+  Match Timeline lists every event by half, in stored order, with its stored match clock
+  Match Timeline reflects Undo: the timeline is rebuilt from what is stored
+  Match Timeline shows the running score after each event, carried across the halves
+@ src/score-keeper/scoreKeeperEntry.test.tsx
+  Event Stats home New Match still opens the unchanged Event Stats setup
+  Event Stats home Score Keeper → New → simplified setup → straight to capture, saved separately
+  Event Stats home lists New Match, Score Keeper, Saved Matches, Options — New Match text unchanged
+  saved Score Keeper match history each saved match opens its Match Timeline
+  simplified setup — saved club picking a saved club fills its name, colours and crest link
+@ src/score-keeper/scoreKeeperGraphic.test.ts
+  Score Keeper share graphic a team with no shots shows 'No shots', never 0%
+  Score Keeper share graphic half-time uses first-half events only and says who leads
+  Score Keeper share graphic names the file after the teams and period
+  Score Keeper share graphic omits the 2-pointer count for hurling unless one was recorded
+  Score Keeper share graphic renders a 1080 × 1350 PNG
+  Score Keeper share graphic shows venue, match type and date when the match has them
+  Score Keeper share graphic with shooting confirmed: score, result, accuracy, total shots and wides
+  Score Keeper share graphic without confirmation it is score-only: no shooting figures at all
+  club flag fallback HT and FT graphics use the flags (no initials) when no crest exists
+  club flag fallback draws a rectangular two-colour flag, primary left and secondary right, with no letters
+  club flag fallback keeps a real club crest and uses the flag only for the side without one
+  club flag fallback the rest of the graphic is unchanged: the same text with or without flags
 @ src/stats/IntelligencePackPreview.test.ts
   IntelligencePackPreview — Phase 1 unified Share fix does not render the ShareSheet's rows until it is opened
   IntelligencePackPreview — Phase 1 unified Share fix never renders the old ambiguous 'Share Intelligence Pack' action
@@ -3598,6 +3664,15 @@
 @ src/stats/matchIntelligenceSummary.test.ts
   buildMatchIntelligenceSummary — kickout wording names whose kickouts never states the possession-frees family as 'placed balls'
   buildMatchIntelligenceSummary — kickout wording names whose kickouts with the restartOwner split, the figures are about the home team's own kickouts and say so
+@ src/stats/pdf-a4/checkpoint1Pages.test.ts
+  Match Event Timeline golden: every counted event exactly once, ordered by half then clock, every swing item present
+  Match Event Timeline real: every counted event exactly once, ordered by half then clock, every swing item present
+  Match Event Timeline shows the match clock at its recorded precision
+  Player Breakdown cards golden: every player with recorded actions has a card with all 11 production values; others are in the panel
+  Player Breakdown cards real: every player with recorded actions has a card with all 11 production values; others are in the panel
+  Player Breakdown cards score notation: production total shown as (N pts), (1 pt) for one point
+  Readable minimum on the Checkpoint 1 pages golden: no text below 28 px and none narrowed on card and timeline pages
+  Readable minimum on the Checkpoint 1 pages real: no text below 28 px and none narrowed on card and timeline pages
 @ src/stats/player-display.test.ts
   player identity keying — mixed playerId / number-only tagging falls back to the raw number key when no playerId is ever seen for that number
   player identity keying — mixed playerId / number-only tagging keeps distinct players on distinct teams with the same number separate
