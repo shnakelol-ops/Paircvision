@@ -60,6 +60,7 @@ import {
   RESTART_ORIGIN_HEADING,
   isOwnRestartRetained,
   resolveRestartOwner,
+  restartWinningSide,
   restartOriginExplanation,
 } from "./restarts/restartMetrics";
 import {
@@ -86,6 +87,14 @@ import {
 import type { AttackingDirection, ZoneLabelPerspective } from "./zones/zone-orientation";
 import type { ZoneCount } from "./zones/zone-types";
 import { eventSource, isFreeScore, isFreeMiss } from "./eventSource";
+import { ensurePdfFonts, pdfFont } from "./pdf-a4/fonts";
+import { A4_H, A4_W } from "./pdf-a4/kit";
+import { renderLegacyPageA4 } from "./pdf-a4/legacyFrame";
+import { chapterPageA4, coverPageA4, howToReadPageA4, oppositionFactsPageA4, playerSectionPageCount, playerSectionPagesA4, scoringBreakdownPageA4 } from "./pdf-a4/pages";
+import { buildTimelineRows, isTimelineEvent, timelinePageCount, timelinePagesA4 } from "./pdf-a4/eventTimeline";
+import { TURNOVER_HOW_WON_ROWS, countTurnoverHowWon, type TurnoverHowWonKey } from "./reporting/turnoverHowWon";
+import { buildHalfMapModel, notPlottedNote, type HalfMapBlock, type HalfMapModel } from "./pdf-a4/halfMaps";
+import { chainPageCount, chainPagesA4, type ChainBlock, type ChainPageModel } from "./pdf-a4/chainPages";
 import type { ScoreSource } from "./eventSource";
 import { summariseDiscipline, type DisciplineModel } from "./discipline/disciplineInterpretation";
 import {
@@ -700,10 +709,6 @@ type ReadablePanelScale = {
 const PANEL_SCALE_STANDARD: ReadablePanelScale = {
   rowH: 40, wrapRowH: 56, labelPx: 22, labelMinPx: 18, valuePx: 24, subH: 30, subPx: 20,
 };
-/** Denser readable scale for panels whose row count cannot fit 40px rows. */
-const PANEL_SCALE_DENSE: ReadablePanelScale = {
-  rowH: 28, wrapRowH: 44, labelPx: 19, labelMinPx: 16, valuePx: 21, subH: 24, subPx: 17,
-};
 
 function makeReadablePanelKit(
   ctx: CanvasRenderingContext2D,
@@ -1012,16 +1017,19 @@ function renderEventMarkers(
     if (ex == null || ey == null || !isFinite(ex) || !isFinite(ey)) {
       continue;
     }
-    const cx = inner.x + ex * inner.w;
-    const cy = inner.y + ey * inner.h;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = EVENT_COLORS[event.kind] ?? "#ffffff";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(0,0,0,0.65)";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    drawEventMarkerDot(ctx, inner.x + ex * inner.w, inner.y + ey * inner.h, r, EVENT_COLORS[event.kind] ?? "#ffffff");
   }
+}
+
+/** One event marker: the same filled circle and thin dark outline on every map. */
+function drawEventMarkerDot(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, colour: string): void {
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = colour;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,0.65)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 }
 
 
@@ -1038,6 +1046,90 @@ function renderEventMarkers(
  * Geometry: two 408px sub-columns per team, rowH=36, secH=28 → block height 796px.
  * With default blockY=244: bottom y=1040 — clear of the footer text at y=1060.
  */
+/** Match Summary rows per team (Scoring, Shot Detail, Kickouts/Puckouts, Turnovers,
+ *  Frees). Extracted unchanged from drawSummaryStatsTable so the A4 Match Overview
+ *  and the original page share one definition of what is shown. */
+export type SummarySection = { label: string; accent: string; bg: string; rows: { label: string; value: string; vColor?: string }[] };
+export function buildSummarySections(
+  st: ReturnType<typeof buildTeamSummaryBlock<PdfExportEvent>>,
+  sport: PitchSport = "gaelic",
+): SummarySection[] {
+  const showTwoPointers = !isPuck(sport);
+
+  const netStr   = st.netTo >= 0 ? `+${st.netTo}` : String(st.netTo);
+  const netColor = st.netTo > 0  ? "#4ade80" : st.netTo < 0 ? "#fb7185" : "#94a3b8";
+  return [
+    {
+      label: "SCORING", accent: "#7dd3fc", bg: "rgba(125,211,252,0.08)",
+      rows: [
+        { label: "Goals",          value: String(st.goals) },
+        { label: "Points",         value: String(st.points) },
+        ...(showTwoPointers ? [{ label: "2-Pointers", value: String(st.twoPointers) }] : []),
+        // Camogie's only two-point score is the direct sideline puck (Part 2
+        // Rule 15.4) — always shown, at zero too (finding CF-2).
+        ...(sport === "camogie" ? [{ label: "Sideline 2-pointers", value: String(st.twoPointers) }] : []),
+        { label: "Total Score",    value: String(st.scoreTotal) },
+        { label: "Shots",          value: String(st.shots) },
+        { label: "Wides",          value: String(st.wides) },
+        { label: "Conversion",     value: st.conv },
+      ],
+    },
+    {
+      label: "SHOT DETAIL", accent: "#fbbf24", bg: "rgba(251,191,36,0.06)",
+      rows: [
+        { label: "Short",          value: String(st.shotShort) },
+        { label: "Post",           value: String(st.shotPost) },
+        { label: fortyFiveLabel(sport), value: String(st.shot45) },
+        { label: "Block / Save",   value: String(st.shotBlock) },
+      ],
+    },
+    {
+      label: koLabelPluralUC(sport), accent: "#22d3ee", bg: "rgba(34,211,238,0.06)",
+      rows: [
+        { label: "Restart Share Won",      value: String(st.restartShareWon) },
+        { label: "Restart Share Conceded", value: String(st.restartShareConceded) },
+        { label: "Restart Share", value: st.koPct },
+        // Method rows count ALL restarts this team won / lost (the Restart
+        // Share population), so they are named as such: the own-kickout
+        // panels (Restart Analysis, Restart Chain) use "Clean Won" etc. for
+        // own kickouts retained / conceded only.
+        { label: "Restart Share — Clean Won",     value: String(st.koCleanWon) },
+        { label: "Restart Share — Break Won",     value: String(st.koBreakWon) },
+        { label: "Restart Share — Foul Won",      value: String(st.koFoulWon) },
+        { label: "Dead Ball Won",  value: String(st.koDeadWon) },
+        { label: "Restart Share — Clean Lost",    value: String(st.koCleanLost) },
+        { label: "Restart Share — Break Lost",    value: String(st.koBreakLost) },
+        { label: "Restart Share — Foul Conceded", value: String(st.koFoulCon) },
+        { label: restartDeadLabel(sport), value: String(st.koKickedDead) },
+      ],
+    },
+    {
+      label: "TURNOVERS", accent: "#a78bfa", bg: "rgba(167,139,250,0.08)",
+      rows: [
+        { label: "T/O Won",        value: String(st.toWon) },
+        { label: "T/O Lost",       value: String(st.toLost) },
+        { label: "Net T/O",        value: netStr, vColor: netColor },
+        { label: "Tackle / Press", value: String(st.toTacklePress) },
+        { label: "Swarm / Int.",   value: String(st.toSwarmInt) },
+        { label: "Unforced",       value: String(st.toUnforced) },
+        { label: "Slack KP / HP",  value: String(st.toSlackKpHp) },
+        { label: "OC / Stripped",  value: String(st.toOcStripped) },
+      ],
+    },
+    {
+      label: "FREES", accent: "#34d399", bg: "rgba(52,211,153,0.08)",
+      rows: [
+        { label: "Frees Won",      value: String(st.freesWon) },
+        { label: "Frees Conceded", value: String(st.freesCon) },
+        { label: "Placed Attempts", value: String(st.placedAttempts) },
+        { label: "Placed Scores",   value: String(st.placedScores) },
+        { label: "Placed Points",   value: String(st.placedPoints) },
+        { label: "Placed Misses",   value: String(st.placedMisses) },
+      ],
+    },
+  ];
+}
+
 function drawSummaryStatsTable(
   ctx: CanvasRenderingContext2D,
   report: MatchReport<PdfExportEvent>,
@@ -1074,87 +1166,15 @@ function drawSummaryStatsTable(
   const LABEL_PX = 22;
   const LABEL_MIN_PX = 17;
   const VALUE_PX = 24;
-  // Hurling / camogie have no two-point score, so the 2-Pointers row is not
-  // drawn there (the left sub-column is one row shorter; the block is sized
-  // by the taller right sub-column either way).
-  const showTwoPointers = !isPuck(sport);
+  // Hurling / camogie have no two-point score: buildSummarySections() leaves the
+  // 2-Pointers row out there (the left sub-column is one row shorter; the block
+  // is sized by the taller right sub-column either way).
 
   type SRow = { label: string; value: string; vColor?: string };
   type Section = { label: string; accent: string; bg: string; rows: SRow[] };
 
   function makeSections(st: BlockStats): Section[] {
-    const netStr   = st.netTo >= 0 ? `+${st.netTo}` : String(st.netTo);
-    const netColor = st.netTo > 0  ? "#4ade80" : st.netTo < 0 ? "#fb7185" : "#94a3b8";
-    return [
-      {
-        label: "SCORING", accent: "#7dd3fc", bg: "rgba(125,211,252,0.08)",
-        rows: [
-          { label: "Goals",          value: String(st.goals) },
-          { label: "Points",         value: String(st.points) },
-          ...(showTwoPointers ? [{ label: "2-Pointers", value: String(st.twoPointers) }] : []),
-          // Camogie's only two-point score is the direct sideline puck (Part 2
-          // Rule 15.4) — always shown, at zero too (finding CF-2).
-          ...(sport === "camogie" ? [{ label: "Sideline 2-pointers", value: String(st.twoPointers) }] : []),
-          { label: "Total Score",    value: String(st.scoreTotal) },
-          { label: "Shots",          value: String(st.shots) },
-          { label: "Wides",          value: String(st.wides) },
-          { label: "Conversion",     value: st.conv },
-        ],
-      },
-      {
-        label: "SHOT DETAIL", accent: "#fbbf24", bg: "rgba(251,191,36,0.06)",
-        rows: [
-          { label: "Short",          value: String(st.shotShort) },
-          { label: "Post",           value: String(st.shotPost) },
-          { label: fortyFiveLabel(sport), value: String(st.shot45) },
-          { label: "Block / Save",   value: String(st.shotBlock) },
-        ],
-      },
-      {
-        label: koLabelPluralUC(sport), accent: "#22d3ee", bg: "rgba(34,211,238,0.06)",
-        rows: [
-          { label: "Restart Share Won",      value: String(st.restartShareWon) },
-          { label: "Restart Share Conceded", value: String(st.restartShareConceded) },
-          { label: "Restart Share", value: st.koPct },
-          // Method rows count ALL restarts this team won / lost (the Restart
-          // Share population), so they are named as such: the own-kickout
-          // panels (Restart Analysis, Restart Chain) use "Clean Won" etc. for
-          // own kickouts retained / conceded only.
-          { label: "Restart Share — Clean Won",     value: String(st.koCleanWon) },
-          { label: "Restart Share — Break Won",     value: String(st.koBreakWon) },
-          { label: "Restart Share — Foul Won",      value: String(st.koFoulWon) },
-          { label: "Dead Ball Won",  value: String(st.koDeadWon) },
-          { label: "Restart Share — Clean Lost",    value: String(st.koCleanLost) },
-          { label: "Restart Share — Break Lost",    value: String(st.koBreakLost) },
-          { label: "Restart Share — Foul Conceded", value: String(st.koFoulCon) },
-          { label: restartDeadLabel(sport), value: String(st.koKickedDead) },
-        ],
-      },
-      {
-        label: "TURNOVERS", accent: "#a78bfa", bg: "rgba(167,139,250,0.08)",
-        rows: [
-          { label: "T/O Won",        value: String(st.toWon) },
-          { label: "T/O Lost",       value: String(st.toLost) },
-          { label: "Net T/O",        value: netStr, vColor: netColor },
-          { label: "Tackle / Press", value: String(st.toTacklePress) },
-          { label: "Swarm / Int.",   value: String(st.toSwarmInt) },
-          { label: "Unforced",       value: String(st.toUnforced) },
-          { label: "Slack KP / HP",  value: String(st.toSlackKpHp) },
-          { label: "OC / Stripped",  value: String(st.toOcStripped) },
-        ],
-      },
-      {
-        label: "FREES", accent: "#34d399", bg: "rgba(52,211,153,0.08)",
-        rows: [
-          { label: "Frees Won",      value: String(st.freesWon) },
-          { label: "Frees Conceded", value: String(st.freesCon) },
-          { label: "Placed Attempts", value: String(st.placedAttempts) },
-          { label: "Placed Scores",   value: String(st.placedScores) },
-          { label: "Placed Points",   value: String(st.placedPoints) },
-          { label: "Placed Misses",   value: String(st.placedMisses) },
-        ],
-      },
-    ];
+    return buildSummarySections(st, sport);
   }
 
   function sectionsHeight(secs: readonly Section[]): number {
@@ -1916,7 +1936,8 @@ export function rankFreesConcededByPlayer(
  * Pre-computes how many player breakdown pages will be needed.
  * Mirrors the exact page-break logic in makePlayerPages — must stay in sync.
  */
-function calcPlayerPageCount(
+/** Pre-Phase-3 (16:9) layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function calcPlayerPageCount(
   events: readonly PdfExportEvent[],
   homeSquad?: readonly PdfSquadPlayer[],
   awaySquad?: readonly PdfSquadPlayer[],
@@ -1970,7 +1991,8 @@ function hasIncompletePlayerAttribution(events: readonly PdfExportEvent[]): bool
  * Returns an array — one canvas per page. No players are ever silently dropped.
  * Grouped by team (FOR first, then OPP), sorted by playerNumber within group.
  */
-function makePlayerPages(
+/** Pre-Phase-3 (16:9) layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function makePlayerPages(
   events: readonly PdfExportEvent[],
   homeTeam: string,
   awayTeam: string,
@@ -3119,111 +3141,22 @@ export function makeChainSummaryPage(
  * Layout mirrors makeChainSummaryPage (3 × 606 px columns, 24 px gaps).
  * All ctx.fillRect() — ctx.roundRect() is intentionally absent (Safari < 15.4).
  */
-export function makeKickoutChainPage(
+export function kickoutChainModel(
   report: MatchReport<PdfExportEvent>,
   homeTeam: string,
   awayTeam: string,
-  pageNum: number,
-  totalPages: number,
   sport: PitchSport = "gaelic",
-): HTMLCanvasElement {
+): ChainPageModel {
   const analysis = report.chain;
-  const canvas = document.createElement("canvas");
-  canvas.width  = CANVAS_W;
-  canvas.height = CANVAS_H;
-  const ctx2d = canvas.getContext("2d");
-  if (!ctx2d) return canvas;
-  const ctx: CanvasRenderingContext2D = ctx2d;
-
-  fillDarkBg(ctx);
-  drawTopAccentBar(ctx);
-  drawPageHeader(ctx, "Restart Chain Analysis", `${homeTeam} v ${awayTeam}`, pageNum, totalPages);
-  drawEventCountFooter(ctx, analysis.totalEventsAnalysed);
-
-  const CONTENT_TOP = 86;
-  const CONTENT_BOT = CANVAS_H - 36;
-  const CONTENT_H   = CONTENT_BOT - CONTENT_TOP;
-  const COL_W       = 606;
-  const COL_GAP     = 24;
-  const COL1_X      = 24;
-  const COL2_X      = COL1_X + COL_W + COL_GAP;
-  const COL3_X      = COL2_X + COL_W + COL_GAP;
-
   const ko       = analysis.kickouts;
   const outcomes = ko.outcomes;
 
-  // ── Local helpers (same style as makeChainSummaryPage) ──────────────────────
-
-  function drawPanelBg(x: number, y: number, w: number, h: number, accentColor: string): void {
-    ctx.save();
-    ctx.fillStyle = "rgba(255,255,255,0.022)";
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = accentColor;
-    ctx.fillRect(x, y, 3, h);
-    ctx.restore();
+  /** Caption pair exactly as the production possession bar drew it. */
+  function possessionCaptions(forCount: number, oppCount: number, forLabel: string, oppLabel: string): [string, string] {
+    const [forPct, oppPct] = splitPercentages([forCount, oppCount]) ?? [0, 0];
+    return [`${forLabel} ${forPct}%`, `${oppPct}% ${oppLabel}`];
   }
-
-  // Phone readability: shared readable chain-panel type scale (see makeReadablePanelKit).
-  const kit = makeReadablePanelKit(ctx, COL_W);
-  function drawPanelTitle(x: number, y: number, label: string, accentColor: string): number {
-    return kit.title(x, y, label, accentColor);
-  }
-
-  function drawStatRow(
-    x: number, cy: number, w: number,
-    label: string, value: string, valueColor: string,
-    isAlt: boolean,
-  ): number {
-    return kit.statRow(x, cy, w, label, value, valueColor, isAlt);
-  }
-
-  function drawSubHeader(x: number, cy: number, w: number, label: string, accentColor: string): number {
-    return kit.subHeader(x, cy, w, label, accentColor);
-  }
-
-
-  /** Draws a two-segment possession bar (FOR left, OPP right) with percentage labels. */
-  function drawPossessionBar(
-    x: number, cy: number, w: number,
-    forCount: number, oppCount: number,
-    forLabel: string, oppLabel: string,
-  ): number {
-    const barH    = 18;
-    const barX    = x + 12;
-    const barW    = w - 24;
-    const total   = forCount + oppCount;
-    const forFrac = total > 0 ? forCount / total : 0.5;
-    ctx.save();
-    ctx.fillStyle = "rgba(255,255,255,0.06)";
-    ctx.fillRect(barX, cy, barW, barH);
-    if (total > 0) {
-      ctx.fillStyle = "#22d3ee";
-      ctx.fillRect(barX, cy, Math.max(4, Math.floor(barW * forFrac)), barH);
-      if (forFrac < 1) {
-        const oppW = Math.max(4, barW - Math.floor(barW * forFrac));
-        ctx.fillStyle = "#fb7185";
-        ctx.fillRect(barX + barW - oppW, cy, oppW, barH);
-      }
-      ctx.font = "bold 20px sans-serif";
-      ctx.textBaseline = "middle";
-      const labelY = cy + barH + 18;
-      ctx.fillStyle = "#22d3ee";
-      ctx.textAlign = "left";
-      const [forPct, oppPct] = splitPercentages([forCount, oppCount]) ?? [0, 0];
-      ctx.fillText(`${forLabel} ${forPct}%`, barX, labelY);
-      ctx.fillStyle = "#fb7185";
-      ctx.textAlign = "right";
-      ctx.fillText(`${oppPct}% ${oppLabel}`, barX + barW, labelY);
-    } else {
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "20px sans-serif";
-      ctx.textBaseline = "middle";
-      ctx.textAlign = "center";
-      ctx.fillText(`No ${koLabelLC(sport)} data`, barX + barW / 2, cy + barH + 18);
-    }
-    ctx.restore();
-    return cy + barH + 38;
-  }
+  const share = (n: number, d: number): number | null => (d > 0 ? n / d : null);
 
   // ── Derived data ─────────────────────────────────────────────────────────────
 
@@ -3296,169 +3229,121 @@ export function makeKickoutChainPage(
   const koToScoreChains   = analysis.byRule["KICKOUT_TO_SCORE"]               ?? [];
   const koLostScoreChains = analysis.byRule["KICKOUT_LOST_TO_SCORE_AGAINST"]  ?? [];
 
-  // ── COL 1: Overall Restart Possession ────────────────────────────────────────
+  const blocks: ChainBlock[] = [];
+
+  // ── Panel 1: Restart Possession Overview ────────────────────────────────────
   {
-    drawPanelBg(COL1_X, CONTENT_TOP, COL_W, CONTENT_H, "#22d3ee");
-    let cy = drawPanelTitle(COL1_X, CONTENT_TOP, `${koLabel(sport)} Possession Overview`, "#22d3ee");
-
+    const title = `${koLabel(sport)} Possession Overview`;
     if (ko.total === 0) {
-      kit.emptyText(`No ${koLabelLC(sport)} events recorded`, COL1_X + COL_W / 2, CONTENT_TOP + CONTENT_H / 2);
+      blocks.push({ title, accent: "#22d3ee", rows: [], empty: `No ${koLabelLC(sport)} events recorded` });
     } else {
-      // Possession bar
-      cy += 6;
-      cy = drawPossessionBar(COL1_X, cy, COL_W, ko.won, ko.lost, truncTeam(homeTeam, 12), truncTeam(awayTeam, 12));
-      cy += 4;
-
-      // Summary
-      cy = drawStatRow(COL1_X, cy, COL_W, `Total ${koLabelLC(sport)} events`, String(ko.total), "#e2e8f0", false);
-      cy = drawStatRow(COL1_X, cy, COL_W, `${truncTeam(homeTeam, 16)} won`, String(ko.won),            "#22d3ee", true);
-      cy = drawStatRow(COL1_X, cy, COL_W, `${truncTeam(awayTeam, 16)} won`, String(ko.lost),           "#fb7185", false);
-      cy += 8;
-
+      const [capA, capB] = possessionCaptions(ko.won, ko.lost, truncTeam(homeTeam, 12), truncTeam(awayTeam, 12));
       const restartToScore = viewRestartWinsToScore(report);
       const restartLossPunish = viewRestartLossPunishment(report);
       const wonPctStr  = restartToScore.den > 0 ? `${restartToScore.num} (${restartToScore.pct}%)` : "0 (—)";
       const lostPctStr = restartLossPunish.den > 0 ? `${restartLossPunish.num} (${restartLossPunish.pct}%)` : "0 (—)";
-      cy = drawStatRow(COL1_X, cy, COL_W, "Won → Score (origin)",          wonPctStr,  "#4ade80", true);
-      cy = drawStatRow(COL1_X, cy, COL_W, "Lost → Score Against (origin)", lostPctStr, "#f97316", false);
-      cy += 8;
-
-      // Half split sub-header
-      cy = drawSubHeader(COL1_X, cy, COL_W, "BY HALF", "#22d3ee");
-
-      const h1Share = viewRestartShareHalf(report, "1H");
-      const h2Share = viewRestartShareHalf(report, "2H");
-      const h1WonPct = pctLabel(h1Share);
-      const h2WonPct = pctLabel(h2Share);
-
-      cy = drawStatRow(COL1_X, cy, COL_W, "1H — Won / Lost",    `${h1Won} / ${h1Lost}`, "#e2e8f0", false);
-      cy = drawStatRow(COL1_X, cy, COL_W, "1H — Restart Share", h1WonPct,               "#22d3ee", true);
-      cy = drawStatRow(COL1_X, cy, COL_W, "1H — Won → Score (origin)",   String(h1WonToScore),   "#4ade80", false);
-      cy = drawStatRow(COL1_X, cy, COL_W, "2H — Won / Lost",    `${h2Won} / ${h2Lost}`, "#e2e8f0", true);
-      cy = drawStatRow(COL1_X, cy, COL_W, "2H — Restart Share", h2WonPct,               "#22d3ee", false);
-      cy = drawStatRow(COL1_X, cy, COL_W, "2H — Won → Score (origin)",   String(h2WonToScore),   "#4ade80", true);
-      cy += 8;
-
+      const h1WonPct = pctLabel(viewRestartShareHalf(report, "1H"));
+      const h2WonPct = pctLabel(viewRestartShareHalf(report, "2H"));
       const avgStr = avgSecsToScore !== null ? `${avgSecsToScore}s` : "—";
-      cy = drawStatRow(COL1_X, cy, COL_W, `Avg secs to score (won ${koLabel(sport)})`, avgStr, "#fbbf24", false);
-
-      // Origin ↔ ledger bridge footnote (Bug 2) — same wording as the ledger.
-      cy += 8;
-      kit.footnote(
-        COL1_X, cy, COL_W,
-        xRestartStr(restartOriginBridgeNote(countPlacedRestartOriginScores(ko.outcomes), homeTeam, awayTeam), sport),
-      );
+      blocks.push({ title, accent: "#22d3ee", rows: [
+        { split: { a: ko.won, b: ko.lost, colourA: "#22d3ee", colourB: "#fb7185", captionA: capA, captionB: capB, empty: `No ${koLabelLC(sport)} data` } },
+        { label: `Total ${koLabelLC(sport)} events`, value: String(ko.total), colour: "#e2e8f0" },
+        { label: `${truncTeam(homeTeam, 16)} won`, value: String(ko.won), colour: "#22d3ee" },
+        { label: `${truncTeam(awayTeam, 16)} won`, value: String(ko.lost), colour: "#fb7185" },
+        { label: "Won → Score (origin)", value: wonPctStr, colour: "#4ade80", frac: share(restartToScore.num, restartToScore.den) },
+        { label: "Lost → Score Against (origin)", value: lostPctStr, colour: "#f97316", frac: share(restartLossPunish.num, restartLossPunish.den) },
+        { heading: "BY HALF", colour: "#22d3ee" },
+        { label: "1H — Won / Lost",    value: `${h1Won} / ${h1Lost}`, colour: "#e2e8f0" },
+        { label: "1H — Restart Share", value: h1WonPct, colour: "#22d3ee" },
+        { label: "1H — Won → Score (origin)", value: String(h1WonToScore), colour: "#4ade80" },
+        { label: "2H — Won / Lost",    value: `${h2Won} / ${h2Lost}`, colour: "#e2e8f0" },
+        { label: "2H — Restart Share", value: h2WonPct, colour: "#22d3ee" },
+        { label: "2H — Won → Score (origin)", value: String(h2WonToScore), colour: "#4ade80" },
+        { label: `Avg secs to score (won ${koLabel(sport)})`, value: avgStr, colour: "#fbbf24" },
+      ], notes: [xRestartStr(restartOriginBridgeNote(countPlacedRestartOriginScores(ko.outcomes), homeTeam, awayTeam), sport)] });
     }
   }
 
-  // ── COL 2: Kickout Type Breakdown (FOR top, OPP bottom) ──────────────────────
+  // ── Panels 2–3: each team's own restarts ─────────────────────────────────────
+  const typeRows = (
+    retained: string, conceded: string,
+    cleanWon: number, breakWon: number, foulWon: number, cleanLost: number, breakLost: number, foulCon: number, dead: number,
+  ): ChainBlock["rows"] => {
+    const mx = Math.max(1, cleanWon, breakWon, foulWon, cleanLost, breakLost, foulCon, dead);
+    return [
+      { heading: `OWN ${koLabelUC(sport)}S RETAINED`, colour: retained },
+      { label: "Clean Won",     value: String(cleanWon),  colour: "#4ade80", frac: cleanWon / mx },
+      { label: "Break Won",     value: String(breakWon),  colour: "#22d3ee", frac: breakWon / mx },
+      { label: "Foul Won",      value: String(foulWon),   colour: "#fbbf24", frac: foulWon / mx },
+      { heading: `OWN ${koLabelUC(sport)}S CONCEDED`, colour: conceded },
+      { label: "Clean Lost",    value: String(cleanLost), colour: "#fb7185", frac: cleanLost / mx },
+      { label: "Break Lost",    value: String(breakLost), colour: "#fb7185", frac: breakLost / mx },
+      { label: "Foul Conceded", value: String(foulCon),   colour: "#f97316", frac: foulCon / mx },
+      { label: restartDeadLabel(sport), value: String(dead), colour: "#94a3b8", frac: dead / mx },
+    ];
+  };
   {
-    const HALF_H   = Math.floor(CONTENT_H / 2) - 8;
-    const PANEL_Y1 = CONTENT_TOP;
-    const PANEL_Y2 = CONTENT_TOP + HALF_H + 16;
-
-    // FOR team panel
-    drawPanelBg(COL2_X, PANEL_Y1, COL_W, HALF_H, "#7dd3fc");
-    let cy = drawPanelTitle(COL2_X, PANEL_Y1, `${truncTeam(homeTeam, 18)} — ${koLabel(sport)} Types`, "#7dd3fc");
-
-    if (forKoWonOut.length + forKoConOut.length === 0) {
-      kit.emptyText(noOwnKickoutsLine, COL2_X + COL_W / 2, PANEL_Y1 + HALF_H / 2);
-    } else {
-      cy = drawSubHeader(COL2_X, cy, COL_W, `OWN ${koLabelUC(sport)}S RETAINED`, "#7dd3fc");
-      cy = drawStatRow(COL2_X, cy, COL_W, "Clean Won",     String(forCleanWon),  "#4ade80", false);
-      cy = drawStatRow(COL2_X, cy, COL_W, "Break Won",     String(forBreakWon),  "#e2e8f0", true);
-      cy = drawStatRow(COL2_X, cy, COL_W, "Foul Won",      String(forFoulWon),   "#fbbf24", false);
-      cy += 8;
-
-      cy = drawSubHeader(COL2_X, cy, COL_W, `OWN ${koLabelUC(sport)}S CONCEDED`, "#fb7185");
-      cy = drawStatRow(COL2_X, cy, COL_W, "Clean Lost",    String(forCleanLost),   "#fb7185", false);
-      cy = drawStatRow(COL2_X, cy, COL_W, "Break Lost",    String(forBreakLost),   "#e2e8f0", true);
-      cy = drawStatRow(COL2_X, cy, COL_W, "Foul Conceded", String(forFoulCon),     "#f97316", false);
-      drawStatRow(COL2_X, cy, COL_W,      restartDeadLabel(sport), String(forKickedDead),  "#94a3b8", true);
-    }
-
-    // OPP team panel
-    drawPanelBg(COL2_X, PANEL_Y2, COL_W, HALF_H, "#fb7185");
-    cy = drawPanelTitle(COL2_X, PANEL_Y2, `${truncTeam(awayTeam, 18)} — ${koLabel(sport)} Types`, "#fb7185");
-
-    if (oppKoWonOut.length + oppKoConOut.length === 0) {
-      kit.emptyText(noOwnKickoutsLine, COL2_X + COL_W / 2, PANEL_Y2 + HALF_H / 2);
-    } else {
-      cy = drawSubHeader(COL2_X, cy, COL_W, `OWN ${koLabelUC(sport)}S RETAINED`, "#fb7185");
-      cy = drawStatRow(COL2_X, cy, COL_W, "Clean Won",     String(oppCleanWon),  "#4ade80", false);
-      cy = drawStatRow(COL2_X, cy, COL_W, "Break Won",     String(oppBreakWon),  "#e2e8f0", true);
-      cy = drawStatRow(COL2_X, cy, COL_W, "Foul Won",      String(oppFoulWon),   "#fbbf24", false);
-      cy += 8;
-
-      cy = drawSubHeader(COL2_X, cy, COL_W, `OWN ${koLabelUC(sport)}S CONCEDED`, "#22d3ee");
-      cy = drawStatRow(COL2_X, cy, COL_W, "Clean Lost",    String(oppCleanLost),   "#fb7185", false);
-      cy = drawStatRow(COL2_X, cy, COL_W, "Break Lost",    String(oppBreakLost),   "#e2e8f0", true);
-      cy = drawStatRow(COL2_X, cy, COL_W, "Foul Conceded", String(oppFoulCon),     "#f97316", false);
-      drawStatRow(COL2_X, cy, COL_W,      restartDeadLabel(sport), String(oppKickedDead),  "#94a3b8", true);
-    }
+    const title = `${truncTeam(homeTeam, 18)} — ${koLabel(sport)} Types`;
+    blocks.push(forKoWonOut.length + forKoConOut.length === 0
+      ? { title, accent: "#7dd3fc", rows: [], empty: noOwnKickoutsLine }
+      : { title, accent: "#7dd3fc", rows: typeRows("#7dd3fc", "#fb7185", forCleanWon, forBreakWon, forFoulWon, forCleanLost, forBreakLost, forFoulCon, forKickedDead) });
+  }
+  {
+    const title = `${truncTeam(awayTeam, 18)} — ${koLabel(sport)} Types`;
+    blocks.push(oppKoWonOut.length + oppKoConOut.length === 0
+      ? { title, accent: "#fb7185", rows: [], empty: noOwnKickoutsLine }
+      : { title, accent: "#fb7185", rows: typeRows("#fb7185", "#22d3ee", oppCleanWon, oppBreakWon, oppFoulWon, oppCleanLost, oppBreakLost, oppFoulCon, oppKickedDead) });
   }
 
-  // ── COL 3: Chain Outcomes ─────────────────────────────────────────────────────
+  // ── Panel 4: Chain Outcomes ──────────────────────────────────────────────────
   {
-    drawPanelBg(COL3_X, CONTENT_TOP, COL_W, CONTENT_H, "#fbbf24");
-    let cy = drawPanelTitle(COL3_X, CONTENT_TOP, `${koLabel(sport)} Chain Outcomes`, "#fbbf24");
-
-    // Chain rule match counts
-    cy = drawSubHeader(COL3_X, cy, COL_W, "CHAIN RULE MATCHES", "#fbbf24");
-
     const koToScoreFor = koToScoreChains.filter((c) => c.teamSide === "FOR").length;
     const koToScoreOpp = koToScoreChains.filter((c) => c.teamSide === "OPP").length;
     const koLostFor    = koLostScoreChains.filter((c) => c.teamSide === "FOR").length;
     const koLostOpp    = koLostScoreChains.filter((c) => c.teamSide === "OPP").length;
-
-    cy = drawStatRow(COL3_X, cy, COL_W, `Won → Score (rule match) — ${truncTeam(homeTeam, 10)}`,      String(koToScoreFor), "#7dd3fc", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, `Won → Score (rule match) — ${truncTeam(awayTeam, 10)}`,      String(koToScoreOpp), "#fb7185", true);
-    // Named team = the team that scored after the OTHER team lost a kickout.
-    cy = drawStatRow(COL3_X, cy, COL_W, `Other team lost → Score (rule match) — ${truncTeam(homeTeam, 8)}`, String(koLostFor), "#f97316", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, `Other team lost → Score (rule match) — ${truncTeam(awayTeam, 8)}`, String(koLostOpp), "#f97316", true);
-    cy += 12;
-
-    // Restart Origin — scoring from kickout/puckout possession chains
-    cy = drawSubHeader(COL3_X, cy, COL_W, RESTART_ORIGIN_HEADING.toUpperCase(), "#4ade80");
-    cy = kit.footnote(COL3_X, cy + 2, COL_W, restartOriginExplanation(sport)) + 4;
-
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(homeTeam, 16)} — Restart Origin`, forRestartOriginFmt,  "#4ade80", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(homeTeam, 16)} — Shots from ${koLabel(sport)}`,  String(forShotFromKo),    "#7dd3fc", true);
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(awayTeam, 16)} — Restart Origin`, oppRestartOriginFmt,  "#fb7185", false);
-    cy += 12;
-
-    // FOR possession outcome breakdown
-    cy = drawSubHeader(COL3_X, cy, COL_W, `${truncTeam(homeTeam, 16)} POSSESSION OUTCOMES`, "#22d3ee");
-
     const forNoShot    = Math.max(0, forWonTotal - forShotFromKo);
     const forShotPct   = forWonTotal > 0 ? `${Math.round((forShotFromKo   / forWonTotal) * 100)}%` : "—";
     const forScorePct  = forWonTotal > 0 ? `${Math.round((forScoredFromKo / forWonTotal) * 100)}%` : "—";
-
-    cy = drawStatRow(COL3_X, cy, COL_W, `Won ${koLabelPluralLC(sport)} total`, String(forWonTotal), "#e2e8f0", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, "→ Generated a shot",   `${forShotFromKo} (${forShotPct})`,              "#22d3ee", true);
-    cy = drawStatRow(COL3_X, cy, COL_W, "→ Restart Origin", `${forRestartOriginFmt} (${forScorePct} of wins)`,           "#4ade80", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, "→ No shot attempt",    String(forNoShot),                               "#f97316", true);
-    cy += 8;
-
     const avgStr = avgSecsToScore !== null ? `${avgSecsToScore}s avg` : "—";
-    cy = drawStatRow(COL3_X, cy, COL_W, `Avg time to score (${koLabel(sport)})`, avgStr, "#fbbf24", false);
-
-    // Possession rate summary bar
-    if (ko.won + ko.lost > 0) {
-      cy += 16;
-      ctx.save();
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "bold 18px sans-serif";
-      ctx.textBaseline = "middle";
-      ctx.textAlign = "left";
-      ctx.fillText("OVERALL POSSESSION RATE", COL3_X + 14, cy);
-      ctx.restore();
-      cy += 18;
-      drawPossessionBar(COL3_X, cy, COL_W, ko.won, ko.lost, truncTeam(homeTeam, 10), truncTeam(awayTeam, 10));
-    }
+    blocks.push({ title: `${koLabel(sport)} Chain Outcomes`, accent: "#fbbf24", rows: [
+      { heading: "CHAIN RULE MATCHES", colour: "#fbbf24" },
+      { label: `Won → Score (rule match) — ${truncTeam(homeTeam, 10)}`, value: String(koToScoreFor), colour: "#7dd3fc" },
+      { label: `Won → Score (rule match) — ${truncTeam(awayTeam, 10)}`, value: String(koToScoreOpp), colour: "#fb7185" },
+      // Named team = the team that scored after the OTHER team lost a kickout.
+      { label: `Other team lost → Score (rule match) — ${truncTeam(homeTeam, 8)}`, value: String(koLostFor), colour: "#f97316" },
+      { label: `Other team lost → Score (rule match) — ${truncTeam(awayTeam, 8)}`, value: String(koLostOpp), colour: "#f97316" },
+      { heading: RESTART_ORIGIN_HEADING.toUpperCase(), colour: "#4ade80" },
+      { note: restartOriginExplanation(sport) },
+      { label: `${truncTeam(homeTeam, 16)} — Restart Origin`, value: forRestartOriginFmt, colour: "#4ade80" },
+      { label: `${truncTeam(homeTeam, 16)} — Shots from ${koLabel(sport)}`, value: String(forShotFromKo), colour: "#7dd3fc" },
+      { label: `${truncTeam(awayTeam, 16)} — Restart Origin`, value: oppRestartOriginFmt, colour: "#fb7185" },
+      { heading: `${truncTeam(homeTeam, 16)} POSSESSION OUTCOMES`, colour: "#22d3ee" },
+      { label: `Won ${koLabelPluralLC(sport)} total`, value: String(forWonTotal), colour: "#e2e8f0" },
+      { label: "→ Generated a shot", value: `${forShotFromKo} (${forShotPct})`, colour: "#22d3ee", frac: share(forShotFromKo, forWonTotal) },
+      { label: "→ Restart Origin", value: `${forRestartOriginFmt} (${forScorePct} of wins)`, colour: "#4ade80", frac: share(forScoredFromKo, forWonTotal) },
+      { label: "→ No shot attempt", value: String(forNoShot), colour: "#f97316", frac: share(forNoShot, forWonTotal) },
+      { label: `Avg time to score (${koLabel(sport)})`, value: avgStr, colour: "#fbbf24" },
+    ] });
   }
 
-  return canvas;
+  return {
+    title: "Restart Chain Analysis", subtitle: `${homeTeam} v ${awayTeam}`, layer: "CHAIN",
+    footer: "",
+    footerRight: `${analysis.totalEventsAnalysed} event${analysis.totalEventsAnalysed !== 1 ? "s" : ""}`,
+    blocks,
+  };
+}
+
+/** First page of the Restart Chain Analysis (the export draws every page with `chainPagesA4`). */
+export function makeKickoutChainPage(
+  report: MatchReport<PdfExportEvent>,
+  homeTeam: string,
+  awayTeam: string,
+  pageNum: number,
+  totalPages: number,
+  sport: PitchSport = "gaelic",
+): HTMLCanvasElement {
+  return chainPagesA4(kickoutChainModel(report, homeTeam, awayTeam, sport), pageNum, totalPages)[0];
 }
 
 // ─── Turnover Punishment Analysis page ───────────────────────────────────────
@@ -3477,118 +3362,16 @@ export function makeKickoutChainPage(
  * Important: wonToShot in the dataset INCLUDES scores. "Shot but no score"
  * must be computed as wonToShot - wonToScore, never as raw wonToShot.
  */
-export function makeTurnoverPunishmentPage(
+export function turnoverChainModel(
   report: MatchReport<PdfExportEvent>,
   homeTeam: string,
   awayTeam: string,
-  pageNum: number,
-  totalPages: number,
   sport: PitchSport = "gaelic",
-): HTMLCanvasElement {
+): ChainPageModel {
   const analysis = report.chain;
-  const canvas = document.createElement("canvas");
-  canvas.width  = CANVAS_W;
-  canvas.height = CANVAS_H;
-  const ctx2d = canvas.getContext("2d");
-  if (!ctx2d) return canvas;
-  const ctx: CanvasRenderingContext2D = ctx2d;
-
-  fillDarkBg(ctx);
-  drawTopAccentBar(ctx);
-  drawPageHeader(ctx, "Turnover Chain Analysis", `${homeTeam} v ${awayTeam}`, pageNum, totalPages);
-  drawEventCountFooter(ctx, analysis.totalEventsAnalysed);
-
-  const CONTENT_TOP = 86;
-  const CONTENT_BOT = CANVAS_H - 36;
-  const CONTENT_H   = CONTENT_BOT - CONTENT_TOP;
-  const COL_W       = 606;
-  const COL_GAP     = 24;
-  const COL1_X      = 24;
-  const COL2_X      = COL1_X + COL_W + COL_GAP;
-  const COL3_X      = COL2_X + COL_W + COL_GAP;
-
   const to       = analysis.turnovers;
   const outcomes = to.outcomes;
-
-  // ── Local helpers (same style as makeKickoutChainPage) ───────────────────────
-
-  function drawPanelBg(x: number, y: number, w: number, h: number, accentColor: string): void {
-    ctx.save();
-    ctx.fillStyle = "rgba(255,255,255,0.022)";
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = accentColor;
-    ctx.fillRect(x, y, 3, h);
-    ctx.restore();
-  }
-
-  // Phone readability: shared readable chain-panel type scale. Columns 1–2 use
-  // the standard scale; column 3 (19 rows + 5 sub-headers + insights) uses the
-  // denser readable scale so it still fits the page height.
-  const kit = makeReadablePanelKit(ctx, COL_W);
-  const denseKit = makeReadablePanelKit(ctx, COL_W, PANEL_SCALE_DENSE);
-  const kitFor = (x: number): ReadablePanelKit => (x === COL3_X ? denseKit : kit);
-  function drawPanelTitle(x: number, y: number, label: string, accentColor: string): number {
-    return kit.title(x, y, label, accentColor);
-  }
-
-  function drawStatRow(
-    x: number, cy: number, w: number,
-    label: string, value: string, valueColor: string,
-    isAlt: boolean,
-  ): number {
-    return kitFor(x).statRow(x, cy, w, label, value, valueColor, isAlt);
-  }
-
-  function drawSubHeader(x: number, cy: number, w: number, label: string, accentColor: string): number {
-    return kitFor(x).subHeader(x, cy, w, label, accentColor);
-  }
-
-
-
-  /** Two-segment bar: left = FOR side (accentFor), right = OPP side (accentOpp) */
-  function drawComparisonBar(
-    x: number, cy: number, w: number,
-    forVal: number, oppVal: number,
-    forLabel: string, oppLabel: string,
-    accentFor: string, accentOpp: string,
-  ): number {
-    const barH  = 16;
-    const barX  = x + 12;
-    const barW  = w - 24;
-    const total = forVal + oppVal;
-    const forFrac = total > 0 ? forVal / total : 0.5;
-    ctx.save();
-    ctx.fillStyle = "rgba(255,255,255,0.06)";
-    ctx.fillRect(barX, cy, barW, barH);
-    if (total > 0) {
-      ctx.fillStyle = accentFor;
-      ctx.fillRect(barX, cy, Math.max(4, Math.floor(barW * forFrac)), barH);
-      if (forFrac < 1) {
-        const oppW = Math.max(4, barW - Math.floor(barW * forFrac));
-        ctx.fillStyle = accentOpp;
-        ctx.fillRect(barX + barW - oppW, cy, oppW, barH);
-      }
-      const labelY = cy + barH + 15;
-      ctx.font = "bold 18px sans-serif";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = accentFor;
-      ctx.textAlign = "left";
-      const [forPct, oppPct] = splitPercentages([forVal, oppVal]) ?? [0, 0];
-      ctx.fillText(`${forLabel} ${forPct}%`, barX, labelY);
-      ctx.fillStyle = accentOpp;
-      ctx.textAlign = "right";
-      ctx.fillText(`${oppPct}% ${oppLabel}`, barX + barW, labelY);
-    } else {
-      const labelY = cy + barH + 15;
-      ctx.font = "18px sans-serif";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#94a3b8";
-      ctx.textAlign = "center";
-      ctx.fillText("No turnover data", barX + barW / 2, labelY);
-    }
-    ctx.restore();
-    return cy + barH + 32;
-  }
+  const share = (n: number, d: number): number | null => (d > 0 ? n / d : null);
 
   // ── Derive acting side — who gained possession from this turnover event ───────
   // Engine logic: TURNOVER_WON → recording side gained ball;
@@ -3676,106 +3459,73 @@ export function makeTurnoverPunishmentPage(
     return den > 0 ? `${num} (${pctStr(num, den)})` : String(num);
   }
 
-  // ── COL 1: homeTeam — Attacking from Turnovers ───────────────────────────────
+  const blocks: ChainBlock[] = [];
+
+  // ── Panels 1–2: each team attacking from turnovers ───────────────────────────
+  const attackBlocks = (team: string, accent: string, s: {
+    total: number; toScore: number; shotOnly: number; noShot: number; broken: number; avgSecs: number | null;
+    h1: typeof outcomes; h2: typeof outcomes; tacklePress: number; swarmInt: number; unforced: number; slack: number;
+  }): ChainBlock[] => {
+    const title = `${truncTeam(team, 18)} — Turnover Attack`;
+    if (s.total === 0) return [{ title, accent, rows: [], empty: "No attacking turnovers recorded" }];
+    const avgStr = s.avgSecs !== null ? `${s.avgSecs}s` : "—";
+    const tagMax = Math.max(1, s.tacklePress, s.swarmInt, s.unforced, s.slack);
+    return [{ title, accent, rows: [
+      { label: "Turnovers won / gained",    value: String(s.total), colour: "#e2e8f0" },
+      { label: "→ Origin score",            value: withPct(s.toScore, s.total),  colour: "#4ade80", frac: share(s.toScore, s.total) },
+      { label: "→ Shot / wide, no score",   value: withPct(s.shotOnly, s.total), colour: "#fbbf24", frac: share(s.shotOnly, s.total) },
+      { label: "→ No shot attempt",         value: withPct(s.noShot, s.total),   colour: "#f97316", frac: share(s.noShot, s.total) },
+      { label: "→ Attack immediately lost", value: withPct(s.broken, s.total),   colour: "#94a3b8", frac: share(s.broken, s.total) },
+      { label: "Avg time to outcome",       value: avgStr, colour: "#e2e8f0" },
+      { heading: "BY HALF", colour: accent },
+      { label: "1H — Turnovers won", value: String(s.h1.length), colour: "#e2e8f0" },
+      { label: "1H — Scored",        value: withPct(s.h1.filter((o) => o.resultedInScore).length, s.h1.length), colour: "#4ade80" },
+      { label: "2H — Turnovers won", value: String(s.h2.length), colour: "#e2e8f0" },
+      { label: "2H — Scored",        value: withPct(s.h2.filter((o) => o.resultedInScore).length, s.h2.length), colour: "#4ade80" },
+      { heading: "HOW TURNOVERS WERE WON / GAINED", colour: accent },
+      { label: "Tackle / Press",            value: String(s.tacklePress), colour: "#a78bfa", frac: s.tacklePress / tagMax },
+      { label: "Swarm / Intercept",         value: String(s.swarmInt),    colour: "#a78bfa", frac: s.swarmInt / tagMax },
+      { label: "Opposition unforced error", value: String(s.unforced),    colour: "#fbbf24", frac: s.unforced / tagMax },
+      { label: "Opposition slack pass",     value: String(s.slack),       colour: "#fbbf24", frac: s.slack / tagMax },
+    ] }];
+  };
+  blocks.push(...attackBlocks(homeTeam, "#a78bfa", {
+    total: forWonTotal, toScore: forWonToScore, shotOnly: forWonToShotOnly, noShot: forWonNoShot, broken: forBrokenAttacks, avgSecs: forAvgSecs,
+    h1: forH1, h2: forH2, tacklePress: forTagTacklePress, swarmInt: forTagSwarmInt, unforced: forTagUnforced, slack: forTagSlack,
+  }));
+  blocks.push(...attackBlocks(awayTeam, "#fb7185", {
+    total: oppWonTotal, toScore: oppWonToScore, shotOnly: oppWonToShotOnly, noShot: oppWonNoShot, broken: oppBrokenAttacks, avgSecs: oppAvgSecs,
+    h1: oppH1, h2: oppH2, tacklePress: oppTagTacklePress, swarmInt: oppTagSwarmInt, unforced: oppTagUnforced, slack: oppTagSlack,
+  }));
+
+  // ── Panel 3: Turnover Punishment Summary ─────────────────────────────────────
   {
-    drawPanelBg(COL1_X, CONTENT_TOP, COL_W, CONTENT_H, "#a78bfa");
-    let cy = drawPanelTitle(COL1_X, CONTENT_TOP, `${truncTeam(homeTeam, 18)} — Turnover Attack`, "#a78bfa");
-
-    if (forWonTotal === 0) {
-      kit.emptyText("No attacking turnovers recorded", COL1_X + COL_W / 2, CONTENT_TOP + CONTENT_H / 2);
-    } else {
-      // Consequence summary
-      cy = drawStatRow(COL1_X, cy, COL_W, "Turnovers won / gained",  String(forWonTotal),                    "#e2e8f0", false);
-      cy = drawStatRow(COL1_X, cy, COL_W, "→ Origin score",    withPct(forWonToScore,   forWonTotal),  "#4ade80", true);
-      cy = drawStatRow(COL1_X, cy, COL_W, "→ Shot / wide, no score", withPct(forWonToShotOnly, forWonTotal), "#fbbf24", false);
-      cy = drawStatRow(COL1_X, cy, COL_W, "→ No shot attempt",       withPct(forWonNoShot,    forWonTotal),  "#f97316", true);
-      cy = drawStatRow(COL1_X, cy, COL_W, "→ Attack immediately lost", withPct(forBrokenAttacks, forWonTotal), "#94a3b8", false);
-      const avgStr = forAvgSecs !== null ? `${forAvgSecs}s` : "—";
-      cy = drawStatRow(COL1_X, cy, COL_W, "Avg time to outcome",     avgStr,                                "#e2e8f0", true);
-      cy += 8;
-
-      // Half split
-      cy = drawSubHeader(COL1_X, cy, COL_W, "BY HALF", "#a78bfa");
-      cy = drawStatRow(COL1_X, cy, COL_W, "1H — Turnovers won",   String(forH1.length),                                         "#e2e8f0", false);
-      cy = drawStatRow(COL1_X, cy, COL_W, "1H — Scored",          withPct(forH1.filter((o) => o.resultedInScore).length, forH1.length), "#4ade80", true);
-      cy = drawStatRow(COL1_X, cy, COL_W, "2H — Turnovers won",   String(forH2.length),                                         "#e2e8f0", false);
-      cy = drawStatRow(COL1_X, cy, COL_W, "2H — Scored",          withPct(forH2.filter((o) => o.resultedInScore).length, forH2.length), "#4ade80", true);
-      cy += 8;
-
-      // How turnovers were won (pressure tags)
-      cy = drawSubHeader(COL1_X, cy, COL_W, "HOW TURNOVERS WERE WON / GAINED", "#a78bfa");
-      cy = drawStatRow(COL1_X, cy, COL_W, "Tackle / Press",     String(forTagTacklePress), "#22d3ee", false);
-      cy = drawStatRow(COL1_X, cy, COL_W, "Swarm / Intercept",  String(forTagSwarmInt),    "#22d3ee", true);
-      cy = drawStatRow(COL1_X, cy, COL_W, "Opposition unforced error", String(forTagUnforced),    "#fbbf24", false);
-      drawStatRow(COL1_X, cy, COL_W,      "Opposition slack pass",     String(forTagSlack),       "#fbbf24", true);
-    }
-  }
-
-  // ── COL 2: awayTeam — Attacking from Turnovers ───────────────────────────────
-  {
-    drawPanelBg(COL2_X, CONTENT_TOP, COL_W, CONTENT_H, "#fb7185");
-    let cy = drawPanelTitle(COL2_X, CONTENT_TOP, `${truncTeam(awayTeam, 18)} — Turnover Attack`, "#fb7185");
-
-    if (oppWonTotal === 0) {
-      kit.emptyText("No attacking turnovers recorded", COL2_X + COL_W / 2, CONTENT_TOP + CONTENT_H / 2);
-    } else {
-      cy = drawStatRow(COL2_X, cy, COL_W, "Turnovers won / gained",  String(oppWonTotal),                    "#e2e8f0", false);
-      cy = drawStatRow(COL2_X, cy, COL_W, "→ Origin score",    withPct(oppWonToScore,   oppWonTotal),  "#4ade80", true);
-      cy = drawStatRow(COL2_X, cy, COL_W, "→ Shot / wide, no score", withPct(oppWonToShotOnly, oppWonTotal), "#fbbf24", false);
-      cy = drawStatRow(COL2_X, cy, COL_W, "→ No shot attempt",       withPct(oppWonNoShot,    oppWonTotal),  "#f97316", true);
-      cy = drawStatRow(COL2_X, cy, COL_W, "→ Attack immediately lost", withPct(oppBrokenAttacks, oppWonTotal), "#94a3b8", false);
-      const avgStr = oppAvgSecs !== null ? `${oppAvgSecs}s` : "—";
-      cy = drawStatRow(COL2_X, cy, COL_W, "Avg time to outcome",     avgStr,                                "#e2e8f0", true);
-      cy += 8;
-
-      cy = drawSubHeader(COL2_X, cy, COL_W, "BY HALF", "#fb7185");
-      cy = drawStatRow(COL2_X, cy, COL_W, "1H — Turnovers won",   String(oppH1.length),                                         "#e2e8f0", false);
-      cy = drawStatRow(COL2_X, cy, COL_W, "1H — Scored",          withPct(oppH1.filter((o) => o.resultedInScore).length, oppH1.length), "#4ade80", true);
-      cy = drawStatRow(COL2_X, cy, COL_W, "2H — Turnovers won",   String(oppH2.length),                                         "#e2e8f0", false);
-      cy = drawStatRow(COL2_X, cy, COL_W, "2H — Scored",          withPct(oppH2.filter((o) => o.resultedInScore).length, oppH2.length), "#4ade80", true);
-      cy += 8;
-
-      cy = drawSubHeader(COL2_X, cy, COL_W, "HOW TURNOVERS WERE WON / GAINED", "#fb7185");
-      cy = drawStatRow(COL2_X, cy, COL_W, "Tackle / Press",     String(oppTagTacklePress), "#22d3ee", false);
-      cy = drawStatRow(COL2_X, cy, COL_W, "Swarm / Intercept",  String(oppTagSwarmInt),    "#22d3ee", true);
-      cy = drawStatRow(COL2_X, cy, COL_W, "Opposition unforced error", String(oppTagUnforced),    "#fbbf24", false);
-      drawStatRow(COL2_X, cy, COL_W,      "Opposition slack pass",     String(oppTagSlack),       "#fbbf24", true);
-    }
-  }
-
-  // ── COL 3: Comparative + Chain Outcomes + Damage Conceded ────────────────────
-  {
-    drawPanelBg(COL3_X, CONTENT_TOP, COL_W, CONTENT_H, "#fbbf24");
-    let cy = drawPanelTitle(COL3_X, CONTENT_TOP, "Turnover Punishment Summary", "#fbbf24");
-
-    // Turnover share comparison bar
-    cy = drawSubHeader(COL3_X, cy, COL_W, "ORIGIN SCORES FROM WON TURNOVERS", "#fbbf24");
-    cy = drawComparisonBar(
-      COL3_X, cy, COL_W,
-      forWonToScore, oppWonToScore,
-      truncTeam(homeTeam, 10), truncTeam(awayTeam, 10),
-      "#a78bfa", "#fb7185",
-    );
-    cy += 4;
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(homeTeam, 16)} — Won → Origin score %`, pctStr(forWonToScore, forWonTotal),  "#a78bfa", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(awayTeam, 16)} — Won → Origin score %`, pctStr(oppWonToScore, oppWonTotal),  "#fb7185", true);
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(homeTeam, 16)} — Won → Shot %`,  pctStr(forWonToShotAny, forWonTotal), "#a78bfa", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(awayTeam, 16)} — Won → Shot %`,  pctStr(oppWonToShotAny, oppWonTotal), "#fb7185", true);
-    cy += 10;
+    const [forPct, oppPct] = splitPercentages([forWonToScore, oppWonToScore]) ?? [0, 0];
+    const summary: ChainBlock["rows"] = [
+      { heading: "ORIGIN SCORES FROM WON TURNOVERS", colour: "#fbbf24" },
+      { split: {
+        a: forWonToScore, b: oppWonToScore, colourA: "#a78bfa", colourB: "#fb7185",
+        captionA: `${truncTeam(homeTeam, 10)} ${forPct}%`, captionB: `${oppPct}% ${truncTeam(awayTeam, 10)}`,
+        empty: "No turnover data",
+      } },
+      { label: `${truncTeam(homeTeam, 16)} — Won → Origin score %`, value: pctStr(forWonToScore, forWonTotal),  colour: "#a78bfa", frac: share(forWonToScore, forWonTotal) },
+      { label: `${truncTeam(awayTeam, 16)} — Won → Origin score %`, value: pctStr(oppWonToScore, oppWonTotal),  colour: "#fb7185", frac: share(oppWonToScore, oppWonTotal) },
+      { label: `${truncTeam(homeTeam, 16)} — Won → Shot %`,  value: pctStr(forWonToShotAny, forWonTotal), colour: "#a78bfa", frac: share(forWonToShotAny, forWonTotal) },
+      { label: `${truncTeam(awayTeam, 16)} — Won → Shot %`,  value: pctStr(oppWonToShotAny, oppWonTotal), colour: "#fb7185", frac: share(oppWonToShotAny, oppWonTotal) },
+    ];
 
     // Chain rule matches — "—" when a side's turnover wins were logged as the
     // other team's loss (the rules cannot see them; a count would read 0).
     const forTvMeasurable = turnoverRulesMeasurable(analysis, "FOR");
     const oppTvMeasurable = turnoverRulesMeasurable(analysis, "OPP");
-    cy = drawSubHeader(COL3_X, cy, COL_W, "CHAIN RULE MATCHES", "#fbbf24");
-    cy = drawStatRow(COL3_X, cy, COL_W, `T/O Won → Score (rule match) — ${truncTeam(homeTeam, 10)}`,  forTvMeasurable ? String(toToScoreFor) : "—",  "#a78bfa", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, `T/O Won → Score (rule match) — ${truncTeam(awayTeam, 10)}`,  oppTvMeasurable ? String(toToScoreOpp) : "—",  "#fb7185", true);
-    cy = drawStatRow(COL3_X, cy, COL_W, `T/O Won → Shot   (${truncTeam(homeTeam, 10)})`,  forTvMeasurable ? String(toToShotFor) : "—",   "#a78bfa", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, `T/O Won → Shot   (${truncTeam(awayTeam, 10)})`,  oppTvMeasurable ? String(toToShotOpp) : "—",   "#fb7185", true);
-    cy += 10;
+    summary.push({ heading: "CHAIN RULE MATCHES", colour: "#fbbf24" },
+      { label: `T/O Won → Score (rule match) — ${truncTeam(homeTeam, 10)}`, value: forTvMeasurable ? String(toToScoreFor) : "—", colour: "#a78bfa" },
+      { label: `T/O Won → Score (rule match) — ${truncTeam(awayTeam, 10)}`, value: oppTvMeasurable ? String(toToScoreOpp) : "—", colour: "#fb7185" },
+      { label: `T/O Won → Shot   (${truncTeam(homeTeam, 10)})`, value: forTvMeasurable ? String(toToShotFor) : "—", colour: "#a78bfa" },
+      { label: `T/O Won → Shot   (${truncTeam(awayTeam, 10)})`, value: oppTvMeasurable ? String(toToShotOpp) : "—", colour: "#fb7185" },
+    );
 
     // Damage conceded
-    cy = drawSubHeader(COL3_X, cy, COL_W, "DAMAGE CONCEDED FROM TURNOVERS LOST", "#f97316");
     // FOR lost TOs → OPP scored / shot (= oppAttacking outcomes where source was a FOR-lost TO)
     const forLostToOppScore = oppAttacking.filter((o) => o.turnoverEvent.teamSide === "FOR" && o.resultedInScore).length;
     const forLostToOppShot  = oppAttacking.filter((o) => o.turnoverEvent.teamSide === "FOR" && o.resultedInShot).length;
@@ -3784,87 +3534,73 @@ export function makeTurnoverPunishmentPage(
     const oppLostToForScore = forAttacking.filter((o) => o.turnoverEvent.teamSide === "OPP" && o.resultedInScore).length;
     const oppLostToForShot  = forAttacking.filter((o) => o.turnoverEvent.teamSide === "OPP" && o.resultedInShot).length;
     const oppLostTotal      = outcomes.filter((o) => o.turnoverEvent.kind === "TURNOVER_LOST" && o.turnoverEvent.teamSide === "OPP").length;
-
     // These rows count only turnovers logged as that team's own loss. When a
     // team lost turnovers that were all logged as the other team's win, the
     // row has no events to count and shows "—" rather than a false 0.
     const forLossesUnlogged = forLostTotal === 0 && oppWonTotal > 0;
     const oppLossesUnlogged = oppLostTotal === 0 && forWonTotal > 0;
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(homeTeam, 14)} lost → OPP scored`, forLossesUnlogged ? "—" : withPct(forLostToOppScore, forLostTotal), "#f97316", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(homeTeam, 14)} lost → OPP shot`,   forLossesUnlogged ? "—" : withPct(forLostToOppShot,  forLostTotal), "#fbbf24", true);
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(awayTeam, 14)} lost → FOR scored`, oppLossesUnlogged ? "—" : withPct(oppLostToForScore, oppLostTotal), "#f97316", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, `${truncTeam(awayTeam, 14)} lost → FOR shot`,   oppLossesUnlogged ? "—" : withPct(oppLostToForShot,  oppLostTotal), "#fbbf24", true);
-    cy += 10;
+    summary.push({ heading: "DAMAGE CONCEDED FROM TURNOVERS LOST", colour: "#f97316" },
+      { label: `${truncTeam(homeTeam, 14)} lost → OPP scored`, value: forLossesUnlogged ? "—" : withPct(forLostToOppScore, forLostTotal), colour: "#f97316", frac: forLossesUnlogged ? null : share(forLostToOppScore, forLostTotal) },
+      { label: `${truncTeam(homeTeam, 14)} lost → OPP shot`,   value: forLossesUnlogged ? "—" : withPct(forLostToOppShot,  forLostTotal), colour: "#fbbf24", frac: forLossesUnlogged ? null : share(forLostToOppShot, forLostTotal) },
+      { label: `${truncTeam(awayTeam, 14)} lost → FOR scored`, value: oppLossesUnlogged ? "—" : withPct(oppLostToForScore, oppLostTotal), colour: "#f97316", frac: oppLossesUnlogged ? null : share(oppLostToForScore, oppLostTotal) },
+      { label: `${truncTeam(awayTeam, 14)} lost → FOR shot`,   value: oppLossesUnlogged ? "—" : withPct(oppLostToForShot,  oppLostTotal), colour: "#fbbf24", frac: oppLossesUnlogged ? null : share(oppLostToForShot, oppLostTotal) },
+    );
 
     // Net turnover pressure
-    cy = drawSubHeader(COL3_X, cy, COL_W, "NET TURNOVER PRESSURE", "#4ade80");
     const netScore = forWonToScore - oppWonToScore;
     const netStr   = netScore > 0 ? `+${netScore} ${truncTeam(homeTeam, 10)}` :
                      netScore < 0 ? `${netScore} ${truncTeam(awayTeam, 10)}` : "Level";
     const netColor = netScore > 0 ? "#4ade80" : netScore < 0 ? "#fb7185" : "#94a3b8";
-    cy = drawStatRow(COL3_X, cy, COL_W, "Score differential from T/Os", netStr, netColor, false);
-
     const netShot = forWonToShotAny - oppWonToShotAny;
     const netShotStr = netShot > 0 ? `+${netShot} ${truncTeam(homeTeam, 10)}` :
                        netShot < 0 ? `${netShot} ${truncTeam(awayTeam, 10)}` : "Level";
     const netShotColor = netShot > 0 ? "#4ade80" : netShot < 0 ? "#fb7185" : "#94a3b8";
-    cy = drawStatRow(COL3_X, cy, COL_W, "Shot differential from T/Os",  netShotStr, netShotColor, true);
-    cy += 10;
+    summary.push({ heading: "NET TURNOVER PRESSURE", colour: "#4ade80" },
+      { label: "Score differential from T/Os", value: netStr, colour: netColor },
+      { label: "Shot differential from T/Os",  value: netShotStr, colour: netShotColor },
+    );
 
     // Turnover outcomes summary
-    cy = drawSubHeader(COL3_X, cy, COL_W, "TURNOVER OUTCOMES (BOTH TEAMS)", "#94a3b8");
     const bothTotal       = forWonTotal + oppWonTotal;
     const bothScored      = forWonToScore + oppWonToScore;
     const bothShotOnly    = forWonToShotOnly + oppWonToShotOnly;
     const bothBroken      = forBrokenAttacks + oppBrokenAttacks;
     const bothNoShot      = forWonNoShot + oppWonNoShot;
-    cy = drawStatRow(COL3_X, cy, COL_W, "Total turnovers gained",   String(bothTotal),                 "#e2e8f0", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, "Led to score",             withPct(bothScored, bothTotal),    "#4ade80", true);
-    cy = drawStatRow(COL3_X, cy, COL_W, "Led to shot (no score)",   withPct(bothShotOnly, bothTotal),  "#fbbf24", false);
-    cy = drawStatRow(COL3_X, cy, COL_W, "Attack immediately lost",  withPct(bothBroken, bothTotal),    "#94a3b8", true);
-    drawStatRow(COL3_X, cy, COL_W,      "No shot generated",        withPct(bothNoShot, bothTotal),    "#f97316", false);
+    summary.push({ heading: "TURNOVER OUTCOMES (BOTH TEAMS)", colour: "#94a3b8" },
+      { label: "Total turnovers gained",  value: String(bothTotal), colour: "#e2e8f0" },
+      { label: "Led to score",            value: withPct(bothScored, bothTotal),   colour: "#4ade80", frac: share(bothScored, bothTotal) },
+      { label: "Led to shot (no score)",  value: withPct(bothShotOnly, bothTotal), colour: "#fbbf24", frac: share(bothShotOnly, bothTotal) },
+      { label: "Attack immediately lost", value: withPct(bothBroken, bothTotal),   colour: "#94a3b8", frac: share(bothBroken, bothTotal) },
+      { label: "No shot generated",       value: withPct(bothNoShot, bothTotal),   colour: "#f97316", frac: share(bothNoShot, bothTotal) },
+    );
+    blocks.push({ title: "Turnover Punishment Summary", accent: "#fbbf24", rows: summary });
 
-    // ── Possession Chain V1 observations ─────────────────────────────────────
-    // Placed at bottom of COL3 when space allows; renders nothing below threshold.
-    {
-      const chainObs = derivePossessionChainObservations(report, sport);
-      if (chainObs.length > 0) {
-        let chainCy = cy + denseKit.rowH + 12;  // advance past last row + spacing
-        chainCy = drawSubHeader(COL3_X, chainCy, COL_W, "POSSESSION CHAIN INSIGHTS", "#60a5fa");
-        // Wrapped to the column width (these lines previously ran off the
-        // right edge of the page). The largest size from 17px down to 12px
-        // whose wrapped lines fit above the panel bottom is used.
-        ctx.save();
-        ctx.fillStyle    = "#94a3b8";
-        ctx.textBaseline = "middle";
-        ctx.textAlign    = "left";
-        const obsMaxW = COL_W - 28;
-        const availH  = CONTENT_BOT - 6 - chainCy;
-        let obsPx = 17;
-        let obsLines: string[][] = [];
-        for (; obsPx >= 12; obsPx--) {
-          ctx.font = `${obsPx}px sans-serif`;
-          obsLines = chainObs.map((ob) => wrapText(ctx, `• ${ob}`, obsMaxW));
-          const lineCount = obsLines.reduce((n, l) => n + l.length, 0);
-          if (lineCount * (obsPx + 5) + (chainObs.length - 1) * 4 <= availH) break;
-        }
-        obsPx = Math.max(obsPx, 12);
-        ctx.font = `${obsPx}px sans-serif`;
-        const obsLineH = obsPx + 5;
-        for (const lines of obsLines) {
-          for (const line of lines) {
-            if (chainCy + obsLineH > CONTENT_BOT) break;   // safety net only
-            ctx.fillText(line, COL3_X + 14, chainCy + obsLineH / 2);
-            chainCy += obsLineH;
-          }
-          chainCy += 4;
-        }
-        ctx.restore();
-      }
+    // Possession Chain V1 observations — renders nothing below threshold. Every
+    // observation is shown in full (the page continues rather than dropping lines).
+    const chainObs = derivePossessionChainObservations(report, sport);
+    if (chainObs.length > 0) {
+      blocks.push({ title: "Possession chain insights", accent: "#60a5fa", rows: [], notes: chainObs.map((ob) => `• ${ob}`) });
     }
   }
 
-  return canvas;
+  return {
+    title: "Turnover Chain Analysis", subtitle: `${homeTeam} v ${awayTeam}`, layer: "CHAIN",
+    footer: "",
+    footerRight: `${analysis.totalEventsAnalysed} event${analysis.totalEventsAnalysed !== 1 ? "s" : ""}`,
+    blocks,
+  };
+}
+
+/** First page of the Turnover Chain Analysis (the export draws every page with `chainPagesA4`). */
+export function makeTurnoverPunishmentPage(
+  report: MatchReport<PdfExportEvent>,
+  homeTeam: string,
+  awayTeam: string,
+  pageNum: number,
+  totalPages: number,
+  sport: PitchSport = "gaelic",
+): HTMLCanvasElement {
+  return chainPagesA4(turnoverChainModel(report, homeTeam, awayTeam, sport), pageNum, totalPages)[0];
 }
 
 // ─── Momentum & Scoring Runs page ────────────────────────────────────────────
@@ -5170,6 +4906,54 @@ export function buildOppositionFactsRows(): ProvenanceRow[] {
   ];
 }
 
+/** Opposition Facts content as display strings — the same values and labels the page
+ *  has always printed, gathered once so the A4 page and the original page share them. */
+export type OppositionFactsContent = {
+  eventsAnalysed: number;
+  scoring: { title: string; empty: boolean; hero: string; heroLabel: string; rows: { label: string; value: string; muted?: boolean }[] };
+  restart: { title: string; empty: boolean; emptyText: string; hero: string; heroLabel: string; row: { label: string; value: string } };
+  turnovers: { title: string; empty: boolean; hero: string; heroLabel: string };
+};
+export function buildOppositionFactsContent(
+  events: readonly PdfExportEvent[],
+  report: MatchReport<PdfExportEvent>,
+  awayTeam: string,
+  sport: PitchSport = "gaelic",
+  homeAttackingDirection: AttackingDirection = "RIGHT",
+): OppositionFactsContent {
+  const analysis = report.chain;
+  const oppScore   = scoreFromEvents(events.filter((e) => e.teamSide === "OPP"));
+  const oppScore1H = scoreFromEvents(events.filter((e) => e.teamSide === "OPP" && e.period === "1H"));
+  const oppScore2H = scoreFromEvents(events.filter((e) => e.teamSide === "OPP" && e.period === "2H"));
+  const oppShotsAll = events.filter((e) => e.teamSide === "OPP" && PDF_KIND_SETS.SHOTS.has(e.kind)).length;
+  const oppScoreConversion = viewShootingConversionPct(report, "OPP");
+  const scoreZoneLabel = deriveOppositionScoreChannel(events, homeAttackingDirection);
+  const ko = analysis.kickouts;
+  const oppRestartShare = viewRestartShareOpposition(report);
+  const tvLost = analysis.turnovers.lost;
+  return {
+    eventsAnalysed: analysis.totalEventsAnalysed,
+    scoring: {
+      title: `${truncTeam(awayTeam, 20)} — Scoring Profile`, empty: oppScore.total === 0,
+      hero: fmtScore(oppScore), heroLabel: "Full match score line",
+      rows: [
+        { label: "1st Half", value: fmtScore(oppScore1H) },
+        { label: "2nd Half", value: fmtScore(oppScore2H) },
+        { label: "Goals", value: String(oppScore.goals) },
+        { label: sport === "camogie" ? "Points (incl. frees & sideline 2-pointers)" : isPuck(sport) ? "Points (incl. frees)" : "Points (incl. frees & 2-pointers)", value: String(oppScore.points) },
+        { label: "Score Conversion", value: oppShotsAll > 0 ? `${oppScoreConversion}%` : "—" },
+        { label: "Score zone (avg position)", value: scoreZoneLabel, muted: true },
+      ],
+    },
+    restart: {
+      title: `${koLabelPlural(sport)} — Restart Share`, empty: ko.total === 0, emptyText: `No ${koLabelLC(sport)} data recorded`,
+      hero: `${oppRestartShare.pct}%`, heroLabel: "OPP restart share",
+      row: { label: `${restartMetricLabel("restartShare", sport)} won by OPP`, value: `${oppRestartShare.num} of ${ko.total}` },
+    },
+    turnovers: { title: "Turnovers Gifted", empty: tvLost === 0, hero: String(tvLost), heroLabel: "Turnovers gifted to opposition" },
+  };
+}
+
 export function makeOppositionFactsPage(
   events: readonly PdfExportEvent[],
   report: MatchReport<PdfExportEvent>,
@@ -5878,69 +5662,36 @@ export function makeZoneAnalysisPage(
  * value within the half; resolveRawClock() adds SECOND_HALF_OFFSET for 2H and falls back to
  * segment midpoint when matchClockSeconds is absent.
  */
-function makeMatchSwingTimelinePage(
+type SwingKind =
+  | "SCORE_RUN"
+  | "KICKOUT_CLUSTER"
+  | "TURNOVER_CLUSTER"
+  | "LEAD_CHANGE"
+  | "SCORE_EQUALISED";
+
+type SwingEvent = {
+  kind:       SwingKind;
+  teamSide:   "FOR" | "OPP" | null;
+  clockOrder: number;    // sort key; 2H = raw + 3600 (SECOND_HALF_OFFSET)
+  period:     "1H" | "2H";
+  label:      string;    // primary description line
+  sublabel:   string;    // clock / time range — shown left of dot
+  count:      number;    // run length / cluster size — drives priority cap
+};
+
+/** Match Swing Timeline items, both halves, each capped at 13 by priority and
+ *  kept in chronological order. Extracted unchanged from makeMatchSwingTimelinePage
+ *  so the A4 page and the original page share one derivation. */
+export type MatchSwingItem = SwingEvent;
+export function deriveMatchSwingColumns(
   events: readonly PdfExportEvent[],
   report: MatchReport<PdfExportEvent>,
   homeTeam: string,
   awayTeam: string,
-  pageNum: number,
-  totalPages: number,
   sport: PitchSport = "gaelic",
-): HTMLCanvasElement {
+): { col1Items: SwingEvent[]; col2Items: SwingEvent[] } {
   const analysis = report.chain;
-  const canvas = document.createElement("canvas");
-  canvas.width  = CANVAS_W;
-  canvas.height = CANVAS_H;
-  const ctx2d = canvas.getContext("2d");
-  if (!ctx2d) return canvas;
-  const ctx: CanvasRenderingContext2D = ctx2d;
-
-  fillDarkBg(ctx);
-  drawTopAccentBar(ctx);
-  drawPageHeader(ctx, "Match Swing Timeline", `${homeTeam} v ${awayTeam}`, pageNum, totalPages);
-  drawEventCountFooter(ctx, analysis.totalEventsAnalysed);
-
-  // ── Layout constants ──────────────────────────────────────────────────────────
-  const CONTENT_TOP  = 86;
-  const CONTENT_BOT  = CANVAS_H - 36;     // 1044
-  const L_COL_X      = 24;
-  const L_COL_W      = 928;
-  const R_COL_X      = 968;
-  const COL_HDR_H    = 40;
-  const ITEMS_TOP    = CONTENT_TOP + COL_HDR_H;    // 126
-  const ITEM_H       = 65;
-  const MAX_ITEMS    = 13;
-  // Phone readability: wider clock gutter so 18px clock labels fit.
-  const DOT_OFFSET_X = 140;   // px from column left to dot centre
-  const CLOCK_MAX_X  = DOT_OFFSET_X - 14;   // 126 — right edge of clock label area (col-relative)
-  const DESC_OFFSET  = DOT_OFFSET_X + 18;   // 158 — left edge of description text (col-relative)
-  const DOT_HALF     = 4;                   // half-size of filled-square dot → 8×8 px
-  const RING_HALF    = DOT_HALF + 5;        // 9 — strokeRect halo half-size
-  // Description text available width (same for both columns since L_COL_W === R_COL_W)
-  const DESC_MAX_W   = L_COL_W - DESC_OFFSET - 16;   // 804
-
-  // Team accent colours
-  const FOR_COLOR    = "#4ade80";
-  const OPP_COLOR    = "#f87171";
-  const STRUCT_COLOR = "#fbbf24";
-
-  // ── Internal swing event type ─────────────────────────────────────────────────
-  type SwingKind =
-    | "SCORE_RUN"
-    | "KICKOUT_CLUSTER"
-    | "TURNOVER_CLUSTER"
-    | "LEAD_CHANGE"
-    | "SCORE_EQUALISED";
-
-  type SwingEvent = {
-    kind:       SwingKind;
-    teamSide:   "FOR" | "OPP" | null;
-    clockOrder: number;    // sort key; 2H = raw + 3600 (SECOND_HALF_OFFSET)
-    period:     "1H" | "2H";
-    label:      string;    // primary description line
-    sublabel:   string;    // clock / time range — shown left of dot
-    count:      number;    // run length / cluster size — drives priority cap
-  };
+  const MAX_ITEMS = 13;
 
   // ── Clock helpers ─────────────────────────────────────────────────────────────
   function clockToMin(clockSecs: number, period: "1H" | "2H"): number {
@@ -6181,6 +5932,57 @@ function makeMatchSwingTimelinePage(
 
   const col1Items = capItems(h1Raw);
   const col2Items = capItems(h2Raw);
+  return { col1Items, col2Items };
+}
+
+/** Pre-Phase-3 (16:9) layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function makeMatchSwingTimelinePage(
+  events: readonly PdfExportEvent[],
+  report: MatchReport<PdfExportEvent>,
+  homeTeam: string,
+  awayTeam: string,
+  pageNum: number,
+  totalPages: number,
+  sport: PitchSport = "gaelic",
+): HTMLCanvasElement {
+  const analysis = report.chain;
+  const canvas = document.createElement("canvas");
+  canvas.width  = CANVAS_W;
+  canvas.height = CANVAS_H;
+  const ctx2d = canvas.getContext("2d");
+  if (!ctx2d) return canvas;
+  const ctx: CanvasRenderingContext2D = ctx2d;
+
+  fillDarkBg(ctx);
+  drawTopAccentBar(ctx);
+  drawPageHeader(ctx, "Match Swing Timeline", `${homeTeam} v ${awayTeam}`, pageNum, totalPages);
+  drawEventCountFooter(ctx, analysis.totalEventsAnalysed);
+
+  // ── Layout constants ──────────────────────────────────────────────────────────
+  const CONTENT_TOP  = 86;
+  const CONTENT_BOT  = CANVAS_H - 36;     // 1044
+  const L_COL_X      = 24;
+  const L_COL_W      = 928;
+  const R_COL_X      = 968;
+  const COL_HDR_H    = 40;
+  const ITEMS_TOP    = CONTENT_TOP + COL_HDR_H;    // 126
+  const ITEM_H       = 65;
+  // Phone readability: wider clock gutter so 18px clock labels fit.
+  const DOT_OFFSET_X = 140;   // px from column left to dot centre
+  const CLOCK_MAX_X  = DOT_OFFSET_X - 14;   // 126 — right edge of clock label area (col-relative)
+  const DESC_OFFSET  = DOT_OFFSET_X + 18;   // 158 — left edge of description text (col-relative)
+  const DOT_HALF     = 4;                   // half-size of filled-square dot → 8×8 px
+  const RING_HALF    = DOT_HALF + 5;        // 9 — strokeRect halo half-size
+  // Description text available width (same for both columns since L_COL_W === R_COL_W)
+  const DESC_MAX_W   = L_COL_W - DESC_OFFSET - 16;   // 804
+
+  // Team accent colours
+  const FOR_COLOR    = "#4ade80";
+  const OPP_COLOR    = "#f87171";
+  const STRUCT_COLOR = "#fbbf24";
+
+  // ── Internal swing event type ─────────────────────────────────────────────────
+  const { col1Items, col2Items } = deriveMatchSwingColumns(events, report, homeTeam, awayTeam, sport);
 
   // ── Rendering ─────────────────────────────────────────────────────────────────
 
@@ -6822,7 +6624,41 @@ function stampLayerBadge(
 
 // ─── How To Read This Report page ────────────────────────────────────────────
 
-function makeHowToReadPage(
+/** "Understanding PáircVision Analytics" content (three report parts and the restart footnotes).
+ *  Extracted unchanged from makeHowToReadPage so the A4 page shows identical copy. */
+export type HowToReadLayer = { colour: string; title: string; subtitle: string; question: string; body: string; surfaces: string[] };
+export function buildHowToReadContent(sport: PitchSport = "gaelic"): { layers: HowToReadLayer[]; footnotes: string[] } {
+  const layers: HowToReadLayer[] = [
+    {
+      colour:   "#60a5fa",
+      title:    "PART 1 — MATCH FACTS",
+      subtitle: PART_QUESTIONS.MATCH_FACTS,
+      question: "Raw match events, exactly as they were recorded.",
+      body:     `Scores, shots, ${koLabelPluralLC(sport)}, turnovers and frees — the numbers you would record on a clipboard.`,
+      surfaces: ["Scoring Breakdown", "Match Event Timeline", "Game Segments", "Player Breakdown", "Shot Pitch Maps", "Shot Efficiency", "Zone Analysis", "Pitch Overviews"],
+    },
+    {
+      colour:   "#34d399",
+      title:    "PART 2 — POSSESSION FACTS",
+      subtitle: PART_QUESTIONS.POSSESSION_FACTS,
+      question: "Every restart, turnover and free is followed to its immediate outcome.",
+      body:     "Each possession is tracked from its start to its immediate result — a score, a wide, or possession lost. This is the official source of truth for what we won or lost, and where.",
+      surfaces: ["Opposition Facts", "Restart Analysis", "Turnover Analysis", freeAnalysisTitle(sport)],
+    },
+    {
+      colour:   "#818cf8",
+      title:    "PART 3 — GAME ORIGIN / CHAIN ANALYSIS",
+      subtitle: PART_QUESTIONS.GAME_ORIGIN,
+      question: "Where did the possessions that eventually produced scores begin?",
+      body:     "A chain traces a full attack, even when it spans multiple possessions. A turnover → free won → score is one chain. This layer shows where scoring possessions began — it does not establish tactical causation. If a restart isn't logged live, the next score attributes to From General Play — origin chains only know what was captured.",
+      surfaces: ["Scoring Possession Origins", "Player Chain Involvement", "Opposition Origin & Chain Analysis", "Intelligence Summary", "Match Markers", "Chain Intelligence", "Restart Chain Analysis", "Turnover Chain Analysis", "Scoring Momentum"],
+    },
+  ];
+  return { layers, footnotes: [restartAttributionFootnote(sport), restartExplainerLine(sport)] };
+}
+
+/** Pre-light-theme layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function makeHowToReadPage(
   homeTeam: string,
   awayTeam: string,
   pageNum: number,
@@ -6850,32 +6686,7 @@ function makeHowToReadPage(
   const CARD_W = 520;
   const CARD_H = 780;
 
-  const layers: Array<{ colour: string; title: string; subtitle: string; question: string; body: string; surfaces: string[] }> = [
-    {
-      colour:   "#60a5fa",
-      title:    "PART 1 — MATCH FACTS",
-      subtitle: PART_QUESTIONS.MATCH_FACTS,
-      question: "Raw match events, exactly as they were recorded.",
-      body:     `Scores, shots, ${koLabelPluralLC(sport)}, turnovers and frees — the numbers you would record on a clipboard.`,
-      surfaces: ["Scoring Breakdown", "Match Swing Timeline", "Game Segments", "Player Breakdown", "Shot Pitch Maps", "Shot Efficiency", "Zone Analysis", "Pitch Overviews"],
-    },
-    {
-      colour:   "#34d399",
-      title:    "PART 2 — POSSESSION FACTS",
-      subtitle: PART_QUESTIONS.POSSESSION_FACTS,
-      question: "Every restart, turnover and free is followed to its immediate outcome.",
-      body:     "Each possession is tracked from its start to its immediate result — a score, a wide, or possession lost. This is the official source of truth for what we won or lost, and where.",
-      surfaces: ["Opposition Facts", "Restart Analysis", "Turnover Analysis", freeAnalysisTitle(sport)],
-    },
-    {
-      colour:   "#818cf8",
-      title:    "PART 3 — GAME ORIGIN / CHAIN ANALYSIS",
-      subtitle: PART_QUESTIONS.GAME_ORIGIN,
-      question: "Where did the possessions that eventually produced scores begin?",
-      body:     "A chain traces a full attack, even when it spans multiple possessions. A turnover → free won → score is one chain. This layer shows where scoring possessions began — it does not establish tactical causation. If a restart isn't logged live, the next score attributes to From General Play — origin chains only know what was captured.",
-      surfaces: ["Scoring Possession Origins", "Player Chain Involvement", "Opposition Origin & Chain Analysis", "Intelligence Summary", "Match Markers", "Chain Intelligence", "Restart Chain Analysis", "Turnover Chain Analysis", "Scoring Momentum"],
-    },
-  ];
+  const { layers } = buildHowToReadContent(sport);
 
   [COL, COL2, COL3].forEach((cx, i) => {
     const layer = layers[i];
@@ -6960,7 +6771,8 @@ function makeHowToReadPage(
 
 // ─── Chapter divider page ─────────────────────────────────────────────────────
 
-function makeChapterDividerPage(
+/** Pre-Phase-3 (16:9) layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function makeChapterDividerPage(
   chapterNum: number,
   title: string,
   layerName: string,
@@ -7090,6 +6902,123 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
   if (current) lines.push(current);
   return lines;
 }
+
+
+// ─── Half-by-half pitch maps (Restart, Turnover, Free Kick Analysis) ────────
+//
+// Each column: title, callout, colour legend, then a FIRST HALF and a SECOND
+// HALF pitch. Every event is turned to the home team's view (home attacks
+// left → right on both halves) by halfMaps.ts, which also counts any event
+// that cannot be plotted (no half recorded / no location) so the page can say so.
+// The column uses the bottom of the A4 canvas that legacy pages leave empty;
+// the strip panels below are moved down by the same amount (halfMapShift).
+
+type HalfMapLegend = { colour: string; label: string };
+
+/** Extra height the A4 frame adds below the 1080 px legacy layout (0 outside the A4 pipeline). */
+function halfMapShift(canvas: HTMLCanvasElement): number {
+  const h = canvas?.height;
+  return typeof h === "number" && h > CANVAS_H ? h - CANVAS_H : 0;
+}
+
+function drawHalfMapColumn<E extends PdfExportEvent>(
+  ctx: CanvasRenderingContext2D, sport: PitchSport,
+  x: number, y: number, w: number, h: number,
+  opts: {
+    title: string; accent: string; count: number;
+    headline: string; bullets: [string, string];
+    legend: HalfMapLegend[];
+    model: HalfMapModel<E>;
+    summary: (block: HalfMapBlock<E>) => string;
+    homeTeam: string; awayTeam: string;
+  },
+): void {
+  const { model } = opts;
+  dpPitchTitle(ctx, x, y, w, opts.title, opts.count, opts.accent);
+  dpPitchCallout(ctx, x, y + DP_TITLE_H, w, 106 - DP_TITLE_H, opts.headline, opts.bullets[0], opts.bullets[1], opts.accent);
+  // Legend row.
+  let ly = y + 106 + 4;
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.30)"; ctx.fillRect(x, ly, w, 34);
+  ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  const legendText = opts.legend.reduce((sum, l) => sum + 48 + (ctx.font = "17px sans-serif", ctx.measureText(l.label).width), 0);
+  const legendPx = legendText > w - 20 ? Math.max(13, Math.floor(17 * (w - 20) / legendText)) : 17;
+  ctx.font = `${legendPx}px sans-serif`;
+  let lx = x + 14;
+  for (const l of opts.legend) {
+    // Legend swatch: a square key, so it is never mistaken for (or counted as) a plotted marker.
+    ctx.fillStyle = l.colour; ctx.fillRect(lx + 1, ly + 10, 14, 14);
+    ctx.strokeStyle = "rgba(0,0,0,0.65)"; ctx.lineWidth = 1.5; ctx.strokeRect(lx + 1, ly + 10, 14, 14);
+    ctx.fillStyle = "#e2e8f0"; ctx.fillText(l.label, lx + 22, ly + 17);
+    lx += 22 + ctx.measureText(l.label).width + 26;
+  }
+  ctx.restore();
+  ly += 34 + 6;
+  const note = notPlottedNote(model);
+  const NOTE_H = note ? 30 : 0;
+  const blockH = (y + h - ly - NOTE_H) / model.halves.length;
+  const homeGoal = truncTeam(opts.homeTeam, 12), awayGoal = truncTeam(opts.awayTeam, 12);
+  model.halves.forEach((b, i) => {
+    const by = ly + i * blockH;
+    const BAND = 34;
+    // Band: half label · this half's counts · attacking direction.
+    ctx.save();
+    ctx.fillStyle = opts.accent + "26"; ctx.fillRect(x, by, w, BAND);
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 19px sans-serif"; ctx.fillStyle = "#f1f5f9"; ctx.textAlign = "left";
+    ctx.fillText(b.label, x + 12, by + BAND / 2);
+    const lw = ctx.measureText(b.label).width;
+    const arrow = `${truncTeam(opts.homeTeam, 16)} attack →`;
+    ctx.font = "bold 18px sans-serif";
+    const aw = ctx.measureText(arrow).width;
+    const summary = opts.summary(b);
+    setFittedFont(ctx, summary, w - 12 - lw - 18 - aw - 24, 18, 14);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText(summary, x + 12 + lw + 18, by + BAND / 2);
+    ctx.textAlign = "right"; ctx.font = "bold 18px sans-serif"; ctx.fillStyle = "#4ade80";
+    ctx.fillText(arrow, x + w - 12, by + BAND / 2);
+    ctx.restore();
+    // Pitch in the existing drawn proportions (938 × 538), centred, goal labels beside each end.
+    const avail = blockH - BAND - 10;
+    const pw = Math.min(w - 2 * 112, avail * (938 / 538));
+    const ph = pw / (938 / 538);
+    const px = x + (w - pw) / 2, py = by + BAND + 4 + (avail - ph) / 2;
+    const inner = renderPitch(ctx, sport, { x: px, y: py, w: pw, h: ph });
+    // Thirds (the zone map's length thirds), from the home team's view.
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+    for (const f of [1 / 3, 2 / 3]) { ctx.beginPath(); ctx.moveTo(inner.x + inner.w * f, inner.y); ctx.lineTo(inner.x + inner.w * f, inner.y + inner.h); ctx.stroke(); }
+    ctx.setLineDash([]);
+    ctx.font = "bold 15px sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ["DEFENSIVE THIRD", "MIDDLE THIRD", "ATTACKING THIRD"].forEach((t, k) => ctx.fillText(t, inner.x + inner.w * (k + 0.5) / 3, inner.y + 6));
+    ctx.restore();
+    ctx.save();
+    ctx.textBaseline = "middle"; ctx.font = "bold 17px sans-serif"; ctx.fillStyle = "#e2e8f0";
+    const mid = py + ph / 2;
+    ctx.textAlign = "right";
+    ctx.fillText(homeGoal, px - 10, mid - 12); ctx.fillText("goal ◀", px - 10, mid + 12);
+    ctx.textAlign = "left";
+    ctx.fillText(awayGoal, px + pw + 10, mid - 12); ctx.fillText("▶ goal", px + pw + 10, mid + 12);
+    ctx.restore();
+    const r = Math.max(7, inner.w * 0.006);   // renderEventMarkers' radius
+    for (const pt of b.points) drawEventMarkerDot(ctx, inner.x + pt.px * inner.w, inner.y + pt.py * inner.h, r, pt.colour);
+  });
+  if (note) {
+    ctx.save();
+    ctx.font = "italic 17px sans-serif"; ctx.fillStyle = "#fbbf24"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    ctx.fillText(note, x + 12, y + h - NOTE_H / 2, w - 24);
+    ctx.restore();
+  }
+}
+
+// Placed-ball attempts on the free maps keep the canonical shot-outcome colours.
+const PLACED_LEGEND: readonly { colour: string; label: string }[] = [
+  { colour: EVENT_COLORS.GOAL, label: "Placed goal" },
+  { colour: EVENT_COLORS.FREE_SCORED, label: "Placed Scored" },
+  { colour: EVENT_COLORS.TWO_POINTER, label: "Placed two-pointer" },
+  { colour: EVENT_COLORS.FREE_MISSED, label: "Placed Missed" },
+  { colour: EVENT_COLORS.SHOT, label: "Placed blocked / saved" },
+];
 
 // ─── Dual-pitch visual analysis pages ────────────────────────────────────────
 //
@@ -7536,6 +7465,7 @@ export function makeRestartVisualPage(
   pageNum: number,
   totalPages: number,
   halfCoverage: HalfCoverage | null = null,
+  homeDir: AttackingDirection = "RIGHT",
 ): HTMLCanvasElement {
   const analysis = report.chain;
   const canvas = document.createElement("canvas");
@@ -7593,28 +7523,31 @@ export function makeRestartVisualPage(
   const prompts = deriveReviewPrompts(analysis, homeTeam, awayTeam, sport, halfCoverage);
 
   // ── Pitches ───────────────────────────────────────────────────────────────
-  const CALLOUT_H = 120;
-  const INNER_H   = DP_PITCH_H - CALLOUT_H;
-
-  dpPitchTitle(ctx, DP_LEFT_X,  DP_PITCH_Y, DP_PITCH_W, `Restart Possession — ${homeTeam}`,  forOwnedEvts.length, "#22d3ee");
-  dpPitchCallout(ctx, DP_LEFT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `${homeTeam} won ${ko.won} of ${totalKO} restart${totalKO !== 1 ? "s" : ""}`,
-    `${homeTeam}: ${forRestartOriginFmt}`,
-    `H1: ${h1For}–${h1Opp} / H2: ${h2For}–${h2Opp}`,
-    "#22d3ee",
-  );
-  const leftInner  = renderPitch(ctx, sport, { x: DP_LEFT_X,  y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, forOwnedEvts, leftInner);
-
-  dpPitchTitle(ctx, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, `Restart Possession — ${awayTeam}`, oppOwnedEvts.length, "#fb7185");
-  dpPitchCallout(ctx, DP_RIGHT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `${awayTeam} won ${ko.lost} of ${totalKO} restart${totalKO !== 1 ? "s" : ""}`,
-    `${awayTeam}: ${oppRestartOriginFmt}`,
-    `H1: ${h1Opp}–${h1For} / H2: ${h2Opp}–${h2For}`,
-    "#fb7185",
-  );
-  const rightInner = renderPitch(ctx, sport, { x: DP_RIGHT_X, y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, oppOwnedEvts, rightInner);
+  // Each column holds the restarts one team TOOK, split by half. Cyan = the
+  // taking team kept possession, pink = the other team won it (restartWinningSide).
+  const shift = halfMapShift(canvas);
+  const home14 = truncTeam(homeTeam, 14), away14 = truncTeam(awayTeam, 14);
+  const restartModel = (evts: readonly PdfExportEvent[], taker: "FOR" | "OPP") =>
+    buildHalfMapModel(evts, homeDir, (e) => (restartWinningSide(e) === taker ? EVENT_COLORS.KICKOUT_WON : EVENT_COLORS.KICKOUT_CONCEDED));
+  const restartSummary = (taker: "FOR" | "OPP", takerName: string, otherName: string) => (b: HalfMapBlock<PdfExportEvent>) => {
+    const kept = b.points.filter((pt) => restartWinningSide(pt.source) === taker).length;
+    return `${takerName} took ${b.points.length} · retained ${kept} · ${b.points.length - kept} won by ${otherName}`;
+  };
+  drawHalfMapColumn(ctx, sport, DP_LEFT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+    title: `Restarts taken — ${homeTeam}`, accent: "#22d3ee", count: forOwnedEvts.length,
+    headline: `${homeTeam} won ${ko.won} of ${totalKO} restart${totalKO !== 1 ? "s" : ""}`,
+    bullets: [`${homeTeam}: ${forRestartOriginFmt}`, `H1: ${h1For}–${h1Opp} / H2: ${h2For}–${h2Opp}`],
+    legend: [{ colour: EVENT_COLORS.KICKOUT_WON, label: `Retained by ${home14} (taking team)` }, { colour: EVENT_COLORS.KICKOUT_CONCEDED, label: `Won by ${away14} (opposition)` }],
+    model: restartModel(forOwnedEvts, "FOR"), summary: restartSummary("FOR", home14, away14), homeTeam, awayTeam,
+  });
+  drawHalfMapColumn(ctx, sport, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+    title: `Restarts taken — ${awayTeam}`, accent: "#fb7185", count: oppOwnedEvts.length,
+    headline: `${awayTeam} won ${ko.lost} of ${totalKO} restart${totalKO !== 1 ? "s" : ""}`,
+    bullets: [`${awayTeam}: ${oppRestartOriginFmt}`, `H1: ${h1Opp}–${h1For} / H2: ${h2Opp}–${h2For}`],
+    legend: [{ colour: EVENT_COLORS.KICKOUT_WON, label: `Retained by ${away14} (taking team)` }, { colour: EVENT_COLORS.KICKOUT_CONCEDED, label: `Won by ${home14} (opposition)` }],
+    model: restartModel(oppOwnedEvts, "OPP"), summary: restartSummary("OPP", away14, home14), homeTeam, awayTeam,
+  });
+  ctx.save(); if (shift) ctx.translate(0, shift);
 
   // ── Panel 1: Restart Summary ──────────────────────────────────────────────
   {
@@ -7708,6 +7641,7 @@ export function makeRestartVisualPage(
   }
 
   drawEventCountFooter(ctx, forOwnedEvts.length + oppOwnedEvts.length);
+  ctx.restore();
   return canvas;
 }
 
@@ -7722,7 +7656,7 @@ export function makeRestartVisualPage(
  *
  * The Turnover Punishment Analysis detail page (p.8) is retained as a companion.
  */
-function makeTurnoverVisualPage(
+export function makeTurnoverVisualPage(
   events: readonly PdfExportEvent[],
   sport: PitchSport,
   report: MatchReport<PdfExportEvent>,
@@ -7731,6 +7665,7 @@ function makeTurnoverVisualPage(
   pageNum: number,
   totalPages: number,
   halfCoverage: HalfCoverage | null = null,
+  homeDir: AttackingDirection = "RIGHT",
 ): HTMLCanvasElement {
   const analysis = report.chain;
   const canvas = document.createElement("canvas");
@@ -7781,13 +7716,8 @@ function makeTurnoverVisualPage(
     return den > 0 ? `${num} (${pct(num, den)})` : String(num);
   }
 
-  function countToTag(slice: typeof outcomes, ...tags: string[]): number {
-    return slice.filter((o) => tags.some((t) => o.turnoverEvent.tags?.includes(t))).length;
-  }
-  const tagTackle  = countToTag(forAttacking, "TACKLE", "PRESS");
-  const tagSwarm   = countToTag(forAttacking, "SWARM", "INTERCEPT");
-  const tagUnforce = countToTag(forAttacking, "UNFORCED");
-  const tagSlack   = countToTag(forAttacking, "SLACK_KICK_PASS", "SLACK_HAND_PASS");
+  // HOW WON (PDF-D1): every turnover won in exactly one method row, so the rows add up to forWonTotal.
+  const howWon = countTurnoverHowWon(forAttacking.map((o) => o.turnoverEvent.tags));
 
   const forLostTotal      = outcomes.filter((o) => o.turnoverEvent.kind === "TURNOVER_LOST" && o.turnoverEvent.teamSide === "FOR").length;
   const forLostToOppScore = oppAttacking.filter((o) => o.turnoverEvent.teamSide === "FOR" && o.resultedInScore).length;
@@ -7796,32 +7726,34 @@ function makeTurnoverVisualPage(
   const prompts = deriveReviewPrompts(analysis, homeTeam, awayTeam, sport, halfCoverage);
 
   // ── Pitches ───────────────────────────────────────────────────────────────
-  const CALLOUT_H = 120;
-  const INNER_H   = DP_PITCH_H - CALLOUT_H;
-
-  dpPitchTitle(ctx, DP_LEFT_X,  DP_PITCH_Y, DP_PITCH_W, `Turnovers Won — ${homeTeam}`, wonEvts.length,  "#a78bfa");
-  dpPitchCallout(ctx, DP_LEFT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `Won ${forWonTotal} turnover${forWonTotal !== 1 ? "s" : ""}`,
-    `${forWonToScore} led to score${forWonToScore !== 1 ? "s" : ""}`,
-    `${forWonToShot} led to shots`,
-    "#a78bfa",
-  );
-  const leftInner  = renderPitch(ctx, sport, { x: DP_LEFT_X,  y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, wonEvts, leftInner);
-
-  dpPitchTitle(ctx, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, `Turnovers Lost — ${homeTeam}`, lostEvts.length, "#f97316");
-  dpPitchCallout(ctx, DP_RIGHT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `Opposition won ${oppWonTotal} turnover${oppWonTotal !== 1 ? "s" : ""}`,
-    `${oppWonToScore} score${oppWonToScore !== 1 ? "s" : ""} conceded`,
-    `${oppWonToShot} shot${oppWonToShot !== 1 ? "s" : ""} against`,
-    "#f97316",
-  );
-  const rightInner = renderPitch(ctx, sport, { x: DP_RIGHT_X, y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, lostEvts, rightInner);
+  // Colour follows the map, not the stored kind: a legacy opposition
+  // TURNOVER_LOST is a turnover the home team WON, so it is purple here.
+  const shift = halfMapShift(canvas);
+  // The full HOW WON breakdown (8 rows) needs 3 more rows than the strip holds:
+  // the maps give up that height on this page.
+  const howWonExtra = shift >= 78 ? 78 : 0;
+  const homeT = truncTeam(homeTeam, 14);
+  drawHalfMapColumn(ctx, sport, DP_LEFT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift - howWonExtra, {
+    title: `Turnovers Won — ${homeTeam}`, accent: "#a78bfa", count: wonEvts.length,
+    headline: `Won ${forWonTotal} turnover${forWonTotal !== 1 ? "s" : ""}`,
+    bullets: [`${forWonToScore} led to score${forWonToScore !== 1 ? "s" : ""}`, `${forWonToShot} led to shots`],
+    legend: [{ colour: EVENT_COLORS.TURNOVER_WON, label: `${homeT} won possession (turnover won)` }],
+    model: buildHalfMapModel(wonEvts, homeDir, () => EVENT_COLORS.TURNOVER_WON),
+    summary: (b) => `${homeT} won ${b.points.length}`, homeTeam, awayTeam,
+  });
+  drawHalfMapColumn(ctx, sport, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift - howWonExtra, {
+    title: `Turnovers Lost — ${homeTeam}`, accent: "#f97316", count: lostEvts.length,
+    headline: `Opposition won ${oppWonTotal} turnover${oppWonTotal !== 1 ? "s" : ""}`,
+    bullets: [`${oppWonToScore} score${oppWonToScore !== 1 ? "s" : ""} conceded`, `${oppWonToShot} shot${oppWonToShot !== 1 ? "s" : ""} against`],
+    legend: [{ colour: EVENT_COLORS.TURNOVER_LOST, label: `${homeT} lost possession (turnover lost)` }],
+    model: buildHalfMapModel(lostEvts, homeDir, () => EVENT_COLORS.TURNOVER_LOST),
+    summary: (b) => `${homeT} lost ${b.points.length}`, homeTeam, awayTeam,
+  });
+  ctx.save(); if (shift) ctx.translate(0, shift - howWonExtra);
 
   // ── Panel 1: Turnover Summary ─────────────────────────────────────────────
   {
-    let cy = dpPanelStart(ctx, DP_P1_X, DP_STRIP_Y, DP_PANEL_W, DP_STRIP_H, "Turnover Summary", "#a78bfa");
+    let cy = dpPanelStart(ctx, DP_P1_X, DP_STRIP_Y, DP_PANEL_W, DP_STRIP_H + howWonExtra, "Turnover Summary", "#a78bfa");
     cy += 2;
     cy = dpPossessionBar(ctx, DP_P1_X, cy, DP_PANEL_W,
       forWonTotal, oppWonTotal,
@@ -7833,16 +7765,20 @@ function makeTurnoverVisualPage(
     cy = dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, `${truncTeam(awayTeam, 14)} Won`, String(oppWonTotal), totalTO > 0 ? oppWonTotal / totalTO : 0, "#fb7185", "#fb7185", true);
     cy = dpStatRow(ctx, DP_P1_X, cy, DP_PANEL_W, "Net Turnover", netStr, netColor, false);
     cy += 2;
-    cy = dpSubHeader(ctx, DP_P1_X, cy, DP_PANEL_W, "HOW WON", "#a78bfa");
-    cy = dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, "Tackle / Press",    String(tagTackle),  forWonTotal > 0 ? tagTackle  / forWonTotal : 0, "#22d3ee", "#22d3ee", false);
-    cy = dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, "Swarm / Intercept", String(tagSwarm),   forWonTotal > 0 ? tagSwarm   / forWonTotal : 0, "#22d3ee", "#22d3ee", true);
-    cy = dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, "Unforced error",    String(tagUnforce), forWonTotal > 0 ? tagUnforce / forWonTotal : 0, "#fbbf24", "#fbbf24", false);
-        dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, "Slack pass",        String(tagSlack),   forWonTotal > 0 ? tagSlack   / forWonTotal : 0, "#fbbf24", "#fbbf24", true);
+    cy = dpSubHeader(ctx, DP_P1_X, cy, DP_PANEL_W, `HOW WON — ${truncTeam(homeTeam, 14).toUpperCase()} (${forWonTotal})`, "#a78bfa");
+    const HOW_WON_COLOUR: Record<TurnoverHowWonKey, string> = {
+      TACKLE_PRESS: "#22d3ee", SWARM_INTERCEPT: "#22d3ee", UNFORCED: "#fbbf24", SLACK: "#fbbf24",
+      OVERCARRIED_STRIPPED: "#fbbf24", OPP_ERROR: "#fbbf24", FORCED: "#22d3ee", NOT_SPECIFIED: "#94a3b8",
+    };
+    TURNOVER_HOW_WON_ROWS.forEach((row, k) => {
+      const n = howWon[row.key];
+      cy = dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, row.label, String(n), forWonTotal > 0 ? n / forWonTotal : 0, HOW_WON_COLOUR[row.key], HOW_WON_COLOUR[row.key], k % 2 === 1);
+    });
   }
 
   // ── Panel 2: Consequences ─────────────────────────────────────────────────
   {
-    let cy = dpPanelStart(ctx, DP_P2_X, DP_STRIP_Y, DP_PANEL_W, DP_STRIP_H, "Consequences", "#fbbf24");
+    let cy = dpPanelStart(ctx, DP_P2_X, DP_STRIP_Y, DP_PANEL_W, DP_STRIP_H + howWonExtra, "Consequences", "#fbbf24");
     cy += 2;
     cy = dpSubHeader(ctx, DP_P2_X, cy, DP_PANEL_W, `${truncTeam(homeTeam, 14)} ATTACKED`, "#a78bfa");
     cy = dpMiniBarRow(ctx, DP_P2_X, cy, DP_PANEL_W, "Won → Score (origin)",        withPct(forWonToScore, forWonTotal), forWonTotal > 0 ? forWonToScore / forWonTotal : 0, "#4ade80", "#4ade80", false);
@@ -7860,11 +7796,14 @@ function makeTurnoverVisualPage(
 
   // ── Panel 3: Turnover Intelligence ───────────────────────────────────────
   {
-    const panelY = dpPanelStart(ctx, DP_P3_X, DP_STRIP_Y, DP_P3_W, DP_STRIP_H, "Turnover Intelligence", "#a78bfa");
-    dpIntelligencePanel(ctx, prompts, "TURNOVER", DP_P3_X, panelY, DP_P3_W, DP_STRIP_Y + DP_STRIP_H - 8, "#a78bfa");
+    const panelY = dpPanelStart(ctx, DP_P3_X, DP_STRIP_Y, DP_P3_W, DP_STRIP_H + howWonExtra, "Turnover Intelligence", "#a78bfa");
+    dpIntelligencePanel(ctx, prompts, "TURNOVER", DP_P3_X, panelY, DP_P3_W, DP_STRIP_Y + DP_STRIP_H + howWonExtra - 8, "#a78bfa");
   }
 
+  ctx.restore();
+  ctx.save(); if (shift) ctx.translate(0, shift);   // footer stays at the page bottom
   drawEventCountFooter(ctx, wonEvts.length + lostEvts.length);
+  ctx.restore();
   return canvas;
 }
 
@@ -7896,7 +7835,7 @@ function makeTurnoverVisualPage(
  *                                          whether a FREE_WON event preceded
  *                                          the attempt within any window.
  */
-function makeFreeAnalysisPage(
+export function makeFreeAnalysisPage(
   events: readonly PdfExportEvent[],
   sport: PitchSport,
   report: MatchReport<PdfExportEvent>,
@@ -7905,6 +7844,7 @@ function makeFreeAnalysisPage(
   pageNum: number,
   totalPages: number,
   halfCoverage: HalfCoverage | null = null,
+  homeDir: AttackingDirection = "RIGHT",
 ): HTMLCanvasElement {
   const analysis = report.chain;
   const canvas = document.createElement("canvas");
@@ -7975,28 +7915,37 @@ function makeFreeAnalysisPage(
       : "Free-won → goal chains (rule match): —";
 
   // ── Pitches ───────────────────────────────────────────────────────────────
-  const CALLOUT_H = 120;
-  const INNER_H   = DP_PITCH_H - CALLOUT_H;
-
-  dpPitchTitle(ctx, DP_LEFT_X,  DP_PITCH_Y, DP_PITCH_W, `Our Frees — ${homeTeam}`,        forFreeEvts.length, "#818cf8");
-  dpPitchCallout(ctx, DP_LEFT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `Won ${forFreesWon} possession free${forFreesWon !== 1 ? "s" : ""}`,
-    freeChainLine(forFreeScoringChains, "FOR"),
-    forFreeAttempts > 0 ? `Direct placed-ball scoring: ${forFreeScored}/${forFreeAttempts} scored` : "No placed balls attempted",
-    "#818cf8",
-  );
-  const leftInner  = renderPitch(ctx, sport, { x: DP_LEFT_X,  y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, forFreeEvts, leftInner);
-
-  dpPitchTitle(ctx, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, `Opposition Frees — ${awayTeam}`, oppFreeEvts.length, "#f472b6");
-  dpPitchCallout(ctx, DP_RIGHT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `Opposition won ${oppFreesWon} possession free${oppFreesWon !== 1 ? "s" : ""}`,
-    freeChainLine(oppFreeScoringChains, "OPP"),
-    oppFreeAttempts > 0 ? `Direct placed-ball scoring: ${oppFreeScored}/${oppFreeAttempts} scored` : "No placed balls attempted",
-    "#f472b6",
-  );
-  const rightInner = renderPitch(ctx, sport, { x: DP_RIGHT_X, y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, oppFreeEvts, rightInner);
+  // Free awards take the column team's colour (a free won by that team,
+  // whether logged as its FREE_WON or the other side's FREE_CONCEDED).
+  // Placed-ball attempts keep the canonical shot-outcome colours.
+  const shift = halfMapShift(canvas);
+  const freeColour = (award: string) => (e: PdfExportEvent) => (isPlacedAttempt(e) ? (EVENT_COLORS[e.kind] ?? "#ffffff") : award);
+  const freeLegend = (model: HalfMapModel<PdfExportEvent>, award: string, awardLabel: string): HalfMapLegend[] => {
+    const colours = new Set(model.halves.flatMap((b) => b.points.map((pt) => pt.colour)));
+    return [{ colour: award, label: awardLabel }, ...PLACED_LEGEND.filter((l) => colours.has(l.colour))];
+  };
+  const forFreeModel = buildHalfMapModel(forFreeEvts, homeDir, freeColour(EVENT_COLORS.FREE_WON));
+  const oppFreeModel = buildHalfMapModel(oppFreeEvts, homeDir, freeColour(EVENT_COLORS.FREE_CONCEDED));
+  const freeSummary = (team: string) => (b: HalfMapBlock<PdfExportEvent>) => {
+    const placed = b.points.filter((pt) => isPlacedAttempt(pt.source)).length;
+    const won = b.points.length - placed;
+    return `${truncTeam(team, 14)} won ${won} free${won !== 1 ? "s" : ""} · ${placed} placed ball${placed !== 1 ? "s" : ""}`;
+  };
+  drawHalfMapColumn(ctx, sport, DP_LEFT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+    title: `Our Frees — ${homeTeam}`, accent: "#818cf8", count: forFreeEvts.length,
+    headline: `Won ${forFreesWon} possession free${forFreesWon !== 1 ? "s" : ""}`,
+    bullets: [freeChainLine(forFreeScoringChains, "FOR"), forFreeAttempts > 0 ? `Direct placed-ball scoring: ${forFreeScored}/${forFreeAttempts} scored` : "No placed balls attempted"],
+    legend: freeLegend(forFreeModel, EVENT_COLORS.FREE_WON, `Free won by ${truncTeam(homeTeam, 14)}`),
+    model: forFreeModel, summary: freeSummary(homeTeam), homeTeam, awayTeam,
+  });
+  drawHalfMapColumn(ctx, sport, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+    title: `Opposition Frees — ${awayTeam}`, accent: "#f472b6", count: oppFreeEvts.length,
+    headline: `Opposition won ${oppFreesWon} possession free${oppFreesWon !== 1 ? "s" : ""}`,
+    bullets: [freeChainLine(oppFreeScoringChains, "OPP"), oppFreeAttempts > 0 ? `Direct placed-ball scoring: ${oppFreeScored}/${oppFreeAttempts} scored` : "No placed balls attempted"],
+    legend: freeLegend(oppFreeModel, EVENT_COLORS.FREE_CONCEDED, `Free won by ${truncTeam(awayTeam, 14)}`),
+    model: oppFreeModel, summary: freeSummary(awayTeam), homeTeam, awayTeam,
+  });
+  ctx.save(); if (shift) ctx.translate(0, shift);
 
   // ── Panel 1: Free Summary ─────────────────────────────────────────────────
   {
@@ -8044,6 +7993,7 @@ function makeFreeAnalysisPage(
   }
 
   drawEventCountFooter(ctx, forFreeEvts.length + oppFreeEvts.length);
+  ctx.restore();
   return canvas;
 }
 
@@ -8208,7 +8158,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   //   p.2  Understanding PáircVision Analytics (intro)
   //   p.3  Part 1 divider — Match Facts
   //   p.4  Scoring Breakdown
-  //   p.5  Match Swing Timeline
+  //   p.5…4+T  Match Event Timeline (T = timeline pages; later pages shift by T − 1)
   //   p.6  Segment Control
   //   p.7…6+N  Player Breakdown (N = playerPageCount)
   //   p.7+N  Player Contributions
@@ -8234,8 +8184,16 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   //   p.27+N  Scoring Momentum
   //   p.28+N  Performance Against Targets (optional — only when targets are set)
   //   Total fixed: 27 + N (+ 1 when targets set)
-  const playerPageCount = calcPlayerPageCount(events, homeSquadPlayers, awaySquadPlayers);
-  const TOTAL_PAGES = 27 + playerPageCount + (hasTargets ? 1 : 0);
+  // Phase 3 (owner-approved): bundled Inter, A4-proportioned pages, Option C colours.
+  await ensurePdfFonts();   // bundled Inter for the redesigned pages (offline, never throws)
+  const sectionPlayers = collectPlayerStats(events, homeSquadPlayers, awaySquadPlayers);
+  const playerCtx = {
+    players: sectionPlayers, home: homeTeamName, away: awayTeamName, ko: koLabel(sport),
+    attributionNote: hasIncompletePlayerAttribution(events),
+  };
+  const playerSection = playerSectionPageCount(playerCtx);
+  // Player section = one Player Contributions Dashboard per team + the Player Breakdown table pages.
+  const playerPageCount = playerSection.dashboards + playerSection.table;
 
   // Chain analysis — computed once via canonical MatchReport; shared by all page builders.
   const report = buildMatchReport({
@@ -8243,6 +8201,26 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
     homeTeam: homeTeamName,
     awayTeam: awayTeamName,
   });
+
+  // Match Event Timeline (p.5…4+T): every counted event once, with the production
+  // Match Swing items interleaved. T varies with the number of events.
+  const timelineCtx = (() => {
+    const { col1Items, col2Items } = deriveMatchSwingColumns(events, report, homeTeamName, awayTeamName, sport);
+    const rows = buildTimelineRows({
+      events, players: sectionPlayers, swing: [...col1Items, ...col2Items], home: homeTeamName, away: awayTeamName,
+      ko: koLabel(sport), placed: fortyFiveLabel(sport), dead: restartDeadLabel(sport),
+    });
+    return { rows, home: homeTeamName, away: awayTeamName, eventCount: events.filter(isTimelineEvent).length };
+  })();
+  const timelinePages = timelinePageCount(timelineCtx);
+  // Pages after the timeline shift by (timelinePages − 1) from the fixed layout below.
+  const TL = timelinePages - 1;
+  // Restart and Turnover Chain Analysis: one page each unless their panels need a continuation page.
+  const restartChainModel  = kickoutChainModel(report, homeTeamName, awayTeamName, sport);
+  const turnoverChainModel_ = turnoverChainModel(report, homeTeamName, awayTeamName, sport);
+  const RC = chainPageCount(restartChainModel) - 1;
+  const TC = chainPageCount(turnoverChainModel_) - 1;
+  const TOTAL_PAGES = 27 + TL + playerPageCount + RC + TC + (hasTargets ? 1 : 0);
   // Read-only logging-coverage measurement for the half-comparison gate.
   const halfCoverage = measureHalfCoverage(report.events, halfDurationMinutes);
 
@@ -8267,26 +8245,67 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   function fallbackCanvas(label: string): HTMLCanvasElement {
     const c = document.createElement("canvas");
-    c.width = CANVAS_W; c.height = CANVAS_H;
+    c.width = A4_W; c.height = A4_H;
     const ctx = c.getContext("2d");
     if (ctx) {
-      ctx.fillStyle = "#0d1117"; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-      ctx.fillStyle = "#94a3b8"; ctx.font = "27px sans-serif";
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, A4_W, A4_H);
+      ctx.fillStyle = "#334155"; ctx.font = pdfFont(30);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(`${label} — could not be rendered`, CANVAS_W / 2, CANVAS_H / 2);
+      ctx.fillText(`${label} — could not be rendered`, A4_W / 2, A4_H / 2);
     }
     return c;
   }
 
+  /**
+   * A page not yet redesigned at A4: Option C colours, placed 1:1 on an A4 page.
+   * It keeps the device sans-serif its layout was fitted to: with Inter its own
+   * fitting and wrapping produced different line breaks and up to 26% wider strings
+   * (Phase 3 measurement), so the bundled font is applied page by page as each is
+   * redesigned rather than swapped in underneath a fixed layout.
+   */
+  const legacy = (tone: "dark" | "light", build: () => HTMLCanvasElement): HTMLCanvasElement =>
+    renderLegacyPageA4(tone, build, false);
+
+  function chapterA4(
+    chapterNum: number, title: string, layerName: string, description: string, coachQuestion: string,
+    contents: readonly string[], accent: string, pageNum: number, totalPages: number,
+  ): HTMLCanvasElement {
+    return chapterPageA4({ chapterNum, title, layerName, description, coachQuestion, contents, accent, pageNum, totalPages });
+  }
+
   // ── p.1 — Match Summary (cover) ─────────────────────────────────────────────
 
-  const p1 = makeSummaryPage(events, report, homeTeamName, awayTeamName, venueName, TOTAL_PAGES, sport, input.scoreCrests);
-  addCanvasPage(p1, false, "Match Summary");
+  {
+    const validEvts = events.filter((e) => !e.id.includes("-instant-score-"));
+    const homeScore = fmtScore(scoreFromEvents(validEvts.filter((e) => e.teamSide === "FOR")));
+    const awayScore = fmtScore(scoreFromEvents(validEvts.filter((e) => e.teamSide === "OPP")));
+    const p1 = coverPageA4({
+      homeTeam: homeTeamName, awayTeam: awayTeamName, venueName, totalPages: TOTAL_PAGES,
+      homeHeader: truncTeam(homeTeamName, 22), awayHeader: truncTeam(awayTeamName, 22),
+      homeScore, awayScore,
+      homeSections: buildSummarySections(buildTeamSummaryBlock(report, "FOR"), sport),
+      awaySections: buildSummarySections(buildTeamSummaryBlock(report, "OPP"), sport),
+      validEventCount: validEvts.length,
+      drawCrests: (ctx, homeCX, awayCX) => {
+        // Crest positions are defined for the score header; the A4 header sits 82 px lower.
+        if (typeof ctx.translate !== "function") return;
+        ctx.save();
+        ctx.translate(0, 82);
+        drawPdfScoreCrests(ctx, input.scoreCrests, {
+          homeCX, awayCX,
+          home: [{ text: truncTeam(homeTeamName, 22), font: pdfFont(50, 700) }, { text: homeScore, font: pdfFont(92, 700) }],
+          away: [{ text: truncTeam(awayTeamName, 22), font: pdfFont(50, 700) }, { text: awayScore, font: pdfFont(92, 700) }],
+        });
+        ctx.restore();
+      },
+    });
+    addCanvasPage(p1, false, "Match Summary");
+  }
 
   // ── p.2 — Understanding PáircVision Analytics ────────────────────────────────
 
   addCanvasPage(
-    makeHowToReadPage(homeTeamName, awayTeamName, 2, TOTAL_PAGES, sport),
+    howToReadPageA4({ home: homeTeamName, away: awayTeamName, ...buildHowToReadContent(sport), pageNum: 2, totalPages: TOTAL_PAGES }),
     true, "How to Read This Report",
   );
 
@@ -8295,11 +8314,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // ════════════════════════════════════════════════════════════════════════════
 
   addCanvasPage(
-    makeChapterDividerPage(
+    chapterA4(
       1, "PART 1 — MATCH FACTS", PART_QUESTIONS.MATCH_FACTS,
       "Raw match events and direct event-source classification exactly as they were recorded.",
       PART_QUESTIONS.MATCH_FACTS,
-      ["Scoring Breakdown", "Match Swing Timeline", "Game Segments", "Player Breakdown",
+      ["Scoring Breakdown", "Match Event Timeline", "Game Segments", "Player Breakdown",
        "Player Contributions", "Shot Pitch Maps", "Shot & Scoring Efficiency",
        "Zone Analysis", "1H & 2H Pitch Overviews"],
       "#60a5fa", 3, TOTAL_PAGES,
@@ -8309,37 +8328,39 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.4 — Scoring Breakdown
   try {
-    const c = makeScoringBreakdownPage(events, homeTeamName, awayTeamName, 4, TOTAL_PAGES);
-    stampLayerBadge(c, "STATISTICS", "inline");
-    addCanvasPage(c, true, "Scoring Breakdown");
+    addCanvasPage(scoringBreakdownPageA4(events, homeTeamName, awayTeamName, 4, TOTAL_PAGES), true, "Scoring Breakdown");
   } catch (err) {
     console.error("Scoring Breakdown page generation failed", err);
     addCanvasPage(fallbackCanvas("Scoring Breakdown"), true, "Scoring Breakdown");
   }
 
-  // p.5 — Match Swing Timeline
+  // p.5…4+T — Match Event Timeline
   try {
-    const c = makeMatchSwingTimelinePage(events, report, homeTeamName, awayTeamName, 5, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "STATISTICS", "inline");
-    addCanvasPage(c, true, "Match Swing Timeline");
+    for (const c of timelinePagesA4(timelineCtx, 5, TOTAL_PAGES)) addCanvasPage(c, true, "Match Event Timeline");
   } catch (err) {
-    console.error("Match Swing Timeline page generation failed", err);
-    addCanvasPage(fallbackCanvas("Match Swing Timeline"), true, "Match Swing Timeline");
+    console.error("Match Event Timeline page generation failed", err);
+    for (let k = 0; k < timelinePages; k++) addCanvasPage(fallbackCanvas("Match Event Timeline"), true, "Match Event Timeline");
   }
 
   // p.6 — Segment Control
-  const p_seg = makeSegmentsPage(events, homeTeamName, awayTeamName, 6, TOTAL_PAGES, sport);
-  stampLayerBadge(p_seg, "STATISTICS", "inline");
+  const p_seg = legacy("light", () => {
+    const c0 = makeSegmentsPage(events, homeTeamName, awayTeamName, 6 + TL, TOTAL_PAGES, sport);
+    stampLayerBadge(c0, "STATISTICS", "inline");
+    return c0;
+  });
   addCanvasPage(p_seg, true, "Segment Control");
 
   // p.7…6+N — Player Breakdown
-  const playerCanvases = makePlayerPages(events, homeTeamName, awayTeamName, 7, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers, sport);
-  playerCanvases.forEach((c) => { stampLayerBadge(c, "STATISTICS", "inline"); addCanvasPage(c, true); });
+  // Each page is added as soon as it is drawn (one A4 canvas alive at a time).
+  for (const c of playerSectionPagesA4(playerCtx, 7 + TL, TOTAL_PAGES)) addCanvasPage(c, true);
 
   // p.7+N — Player Contributions (Part 1 — Match Facts; factual only)
   try {
-    const c = makePlayerContributionsPage(events, report, homeTeamName, awayTeamName, 7 + playerPageCount, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers, sport);
-    stampLayerBadge(c, "STATISTICS", "inline");
+    const c = legacy("light", () => {
+      const c0 = makePlayerContributionsPage(events, report, homeTeamName, awayTeamName, 7 + TL + playerPageCount, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers, sport);
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Player Contributions");
   } catch (err) {
     console.error("Player Contributions page generation failed", err);
@@ -8347,9 +8368,10 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   }
 
   // p.8+N — Shot Pitch Maps
-  const p_shotBase = 8 + playerPageCount;
+  const p_shotBase = 8 + TL + playerPageCount;
   try {
-    const c = makeQuadPitchMapPage(
+    const c = legacy("light", () => {
+      const c0 = makeQuadPitchMapPage(
       sport,
       [
         { title: `1H — ${homeTeamName} Shots`, events: selectPdfEvents(events, "H1", "FOR", "SHOTS"), accentColor: "#34d399" },
@@ -8360,7 +8382,9 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
       "Shot Pitch Maps",
       homeTeamName, awayTeamName, p_shotBase, TOTAL_PAGES,
     );
-    stampLayerBadge(c, "STATISTICS", "inline");
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Shot Pitch Maps");
   } catch (err) {
     console.error("Shot Pitch Maps page generation failed", err);
@@ -8369,8 +8393,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.7+N — Shot & Scoring Efficiency
   try {
-    const c = makeShotEfficiencyPage(events, report, homeTeamName, awayTeamName, p_shotBase + 1, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "STATISTICS", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeShotEfficiencyPage(events, report, homeTeamName, awayTeamName, p_shotBase + 1, TOTAL_PAGES, sport);
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Shot & Scoring Efficiency");
   } catch (err) {
     console.error("Shot & Scoring Efficiency page generation failed", err);
@@ -8379,8 +8406,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.8+N — Zone Analysis
   try {
-    const c = makeZoneAnalysisPage(events, sport, homeTeamName, awayTeamName, p_shotBase + 2, TOTAL_PAGES, homeAttackingDirection);
-    stampLayerBadge(c, "STATISTICS", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeZoneAnalysisPage(events, sport, homeTeamName, awayTeamName, p_shotBase + 2, TOTAL_PAGES, homeAttackingDirection);
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Zone Analysis");
   } catch (err) {
     console.error("Zone Analysis page generation failed", err);
@@ -8391,7 +8421,8 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   const p_arch = p_shotBase + 3;
   try {
     const h1AllEvents = selectPdfEvents(events, "H1", "ALL", "ALL");
-    const c = makeQuadPitchMapPage(
+    const c = legacy("light", () => {
+      const c0 = makeQuadPitchMapPage(
       sport,
       [
         { title: "1H — All Events",            events: h1AllEvents,                                    accentColor: "#94a3b8" },
@@ -8403,7 +8434,9 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
       homeTeamName, awayTeamName, p_arch, TOTAL_PAGES,
       h1AllEvents.length,
     );
-    stampLayerBadge(c, "STATISTICS", "inline");
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "1H Pitch Overview");
   } catch (err) {
     console.error("1H Pitch Overview page generation failed", err);
@@ -8413,7 +8446,8 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // p.10+N — 2H Pitch Overview
   try {
     const h2AllEvents = selectPdfEvents(events, "H2", "ALL", "ALL");
-    const c = makeQuadPitchMapPage(
+    const c = legacy("light", () => {
+      const c0 = makeQuadPitchMapPage(
       sport,
       [
         { title: "2H — All Events",            events: h2AllEvents,                                    accentColor: "#94a3b8" },
@@ -8425,7 +8459,9 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
       homeTeamName, awayTeamName, p_arch + 1, TOTAL_PAGES,
       h2AllEvents.length,
     );
-    stampLayerBadge(c, "STATISTICS", "inline");
+      stampLayerBadge(c0, "STATISTICS", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "2H Pitch Overview");
   } catch (err) {
     console.error("2H Pitch Overview page generation failed", err);
@@ -8438,7 +8474,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   const p_ch2div = p_arch + 2;  // p.13+N
   addCanvasPage(
-    makeChapterDividerPage(
+    chapterA4(
       2, "PART 2 — POSSESSION FACTS", PART_QUESTIONS.POSSESSION_FACTS,
       "Every restart, turnover and free is followed to its immediate outcome — what we won or lost, and where.",
       PART_QUESTIONS.POSSESSION_FACTS,
@@ -8450,8 +8486,10 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.14+N — Opposition Facts (match-fact + possession-fact only)
   try {
-    const c = makeOppositionFactsPage(events, report, homeTeamName, awayTeamName, p_ch2div + 1, TOTAL_PAGES, sport, homeAttackingDirection);
-    stampLayerBadge(c, "STATISTICS", "inline");
+    const c = oppositionFactsPageA4({
+      home: homeTeamName, away: awayTeamName, pageNum: p_ch2div + 1, totalPages: TOTAL_PAGES,
+      ...buildOppositionFactsContent(events, report, awayTeamName, sport, homeAttackingDirection),
+    });
     addCanvasPage(c, true, "Opposition Facts");
   } catch (err) {
     console.error("Opposition Facts page generation failed", err);
@@ -8460,8 +8498,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.15+N — Restart Analysis
   try {
-    const c = makeRestartVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 2, TOTAL_PAGES, halfCoverage);
-    stampLayerBadge(c, "POSSESSION", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeRestartVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 2, TOTAL_PAGES, halfCoverage, homeAttackingDirection);
+      stampLayerBadge(c0, "POSSESSION", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Restart Analysis");
   } catch (err) {
     console.error("Restart Analysis page generation failed", err);
@@ -8470,8 +8511,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.16+N — Turnover Analysis
   try {
-    const c = makeTurnoverVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 3, TOTAL_PAGES, halfCoverage);
-    stampLayerBadge(c, "POSSESSION", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeTurnoverVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 3, TOTAL_PAGES, halfCoverage, homeAttackingDirection);
+      stampLayerBadge(c0, "POSSESSION", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Turnover Analysis");
   } catch (err) {
     console.error("Turnover Analysis page generation failed", err);
@@ -8480,8 +8524,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.17+N — Free Kick Analysis
   try {
-    const c = makeFreeAnalysisPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 4, TOTAL_PAGES, halfCoverage);
-    stampLayerBadge(c, "POSSESSION", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeFreeAnalysisPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 4, TOTAL_PAGES, halfCoverage, homeAttackingDirection);
+      stampLayerBadge(c0, "POSSESSION", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, freeAnalysisTitle(sport));
   } catch (err) {
     console.error(`${freeAnalysisTitle(sport)} page generation failed`, err);
@@ -8498,7 +8545,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   const p_ch3div = p_ch2div + 5;  // p.18+N
   addCanvasPage(
-    makeChapterDividerPage(
+    chapterA4(
       3, "PART 3 — GAME ORIGIN / CHAIN ANALYSIS", PART_QUESTIONS.GAME_ORIGIN,
       "Traces the possession beyond the initial event — where scoring possessions began, followed forward.",
       PART_QUESTIONS.GAME_ORIGIN,
@@ -8513,8 +8560,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // p.19+N — Chain Intelligence
   // p.19+N — Scoring Possession Origins (prints GAME_ORIGIN_EXPLANATION first)
   try {
-    const c = makeScoringPossessionOriginsPage(report, homeTeamName, awayTeamName, p_ch3div + 1, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeScoringPossessionOriginsPage(report, homeTeamName, awayTeamName, p_ch3div + 1, TOTAL_PAGES, sport);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Scoring Possession Origins");
   } catch (err) {
     console.error("Scoring Possession Origins page generation failed", err);
@@ -8523,8 +8573,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.20+N — Player Chain Involvement
   try {
-    const c = makePlayerInfluencePage(events, report, homeTeamName, awayTeamName, p_ch3div + 2, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makePlayerInfluencePage(events, report, homeTeamName, awayTeamName, p_ch3div + 2, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Top Players by Net Influence");
   } catch (err) {
     console.error("Player Chain Involvement page generation failed", err);
@@ -8533,8 +8586,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.21+N — Opposition Origin & Chain Analysis
   try {
-    const c = makeOppositionOriginPage(events, report, homeTeamName, awayTeamName, p_ch3div + 3, TOTAL_PAGES, sport, homeSquadPlayers, awaySquadPlayers);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeOppositionOriginPage(events, report, homeTeamName, awayTeamName, p_ch3div + 3, TOTAL_PAGES, sport, homeSquadPlayers, awaySquadPlayers);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Opposition Origin & Chain Analysis");
   } catch (err) {
     console.error("Opposition Origin & Chain Analysis page generation failed", err);
@@ -8543,8 +8599,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.22+N — Intelligence Summary
   try {
-    const c = makeTacticalIntelligencePage(report, homeTeamName, awayTeamName, p_ch3div + 4, TOTAL_PAGES, sport, ladiesDiscipline);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeTacticalIntelligencePage(report, homeTeamName, awayTeamName, p_ch3div + 4, TOTAL_PAGES, sport, ladiesDiscipline);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Intelligence Summary");
   } catch (err) {
     console.error("Intelligence Summary page generation failed", err);
@@ -8553,8 +8612,11 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.23+N — Match Markers
   try {
-    const c = makeTacticalReviewGuidePage(report, homeTeamName, awayTeamName, p_ch3div + 5, TOTAL_PAGES, sport, halfCoverage);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeTacticalReviewGuidePage(report, homeTeamName, awayTeamName, p_ch3div + 5, TOTAL_PAGES, sport, halfCoverage);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Match Markers");
   } catch (err) {
     console.error("Match Markers page generation failed", err);
@@ -8563,38 +8625,40 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.24+N — Chain Intelligence
   try {
-    const c = makeChainSummaryPage(report, homeTeamName, awayTeamName, p_ch3div + 6, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeChainSummaryPage(report, homeTeamName, awayTeamName, p_ch3div + 6, TOTAL_PAGES, sport);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Chain Intelligence");
   } catch (err) {
     console.error("Chain Intelligence page generation failed", err);
     addCanvasPage(fallbackCanvas("Chain Intelligence"), true, "Chain Intelligence");
   }
 
-  // p.25+N — Restart Chain Analysis
+  // p.25+N — Restart Chain Analysis (1 + RC pages)
   try {
-    const c = makeKickoutChainPage(report, homeTeamName, awayTeamName, p_ch3div + 7, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "CHAIN", "inline");
-    addCanvasPage(c, true, "Restart Chain Analysis");
+    for (const c of chainPagesA4(restartChainModel, p_ch3div + 7, TOTAL_PAGES)) addCanvasPage(c, true, "Restart Chain Analysis");
   } catch (err) {
     console.error("Restart Chain Analysis page generation failed", err);
-    addCanvasPage(fallbackCanvas("Restart Chain Analysis"), true, "Restart Chain Analysis");
+    for (let k = 0; k <= RC; k++) addCanvasPage(fallbackCanvas("Restart Chain Analysis"), true, "Restart Chain Analysis");
   }
 
-  // p.26+N — Turnover Chain Analysis
+  // p.26+N+RC — Turnover Chain Analysis (1 + TC pages)
   try {
-    const c = makeTurnoverPunishmentPage(report, homeTeamName, awayTeamName, p_ch3div + 8, TOTAL_PAGES, sport);
-    stampLayerBadge(c, "CHAIN", "inline");
-    addCanvasPage(c, true, "Turnover Chain Analysis");
+    for (const c of chainPagesA4(turnoverChainModel_, p_ch3div + 8 + RC, TOTAL_PAGES)) addCanvasPage(c, true, "Turnover Chain Analysis");
   } catch (err) {
     console.error("Turnover Chain Analysis page generation failed", err);
-    addCanvasPage(fallbackCanvas("Turnover Chain Analysis"), true, "Turnover Chain Analysis");
+    for (let k = 0; k <= TC; k++) addCanvasPage(fallbackCanvas("Turnover Chain Analysis"), true, "Turnover Chain Analysis");
   }
 
   // p.27+N — Scoring Momentum
   try {
-    const c = makeMomentumRunsPage(report, homeTeamName, awayTeamName, p_ch3div + 9, TOTAL_PAGES);
-    stampLayerBadge(c, "CHAIN", "inline");
+    const c = legacy("light", () => {
+      const c0 = makeMomentumRunsPage(report, homeTeamName, awayTeamName, p_ch3div + 9 + RC + TC, TOTAL_PAGES);
+      stampLayerBadge(c0, "CHAIN", "inline");
+      return c0;
+    });
     addCanvasPage(c, true, "Scoring Momentum");
   } catch (err) {
     console.error("Scoring Momentum page generation failed", err);
@@ -8606,7 +8670,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
     const targetResults = computeTargetResults(targets, events, "FULL", sport);
     if (targetResults.length > 0) {
       const targetsPageNum = TOTAL_PAGES;
-      const tc = buildMatchTargetsCard(targetResults, homeTeamName, "REVIEW", targetsPageNum, TOTAL_PAGES);
+      const tc = legacy("light", () => buildMatchTargetsCard(targetResults, homeTeamName, "REVIEW", targetsPageNum, TOTAL_PAGES));
       addCanvasPage(tc, true, "Performance Against Targets");
     }
   }
@@ -13326,7 +13390,8 @@ export function buildScoringBreakdownRows(
   return breakdown.rows.map((row) => ({ label: row.label, provenance: "match-fact" as const }));
 }
 
-function makeScoringBreakdownPage(
+/** Pre-Phase-3 (16:9) layout — no longer used by the Full Review; kept for comparison until owner sign-off. */
+export function makeScoringBreakdownPage(
   events: readonly PdfExportEvent[],
   homeTeam: string,
   awayTeam: string,

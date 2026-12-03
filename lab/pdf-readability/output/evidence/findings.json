@@ -1,0 +1,130 @@
+{
+ "pages": {
+  "Match Overview": 1,
+  "Part 1 chapter": 2,
+  "Scoring Breakdown": 4,
+  "Match Swing Timeline": 5,
+  "Player Breakdown": 7
+ },
+ "drawn_lines": {
+  "Match Overview": {
+   "lines": 6,
+   "max_effective_alpha": 1.0,
+   "styles": [
+    "fillRect V rgba(255, 255, 255, 0.06) w1",
+    "stroke H [object CanvasGradient] w1",
+    "stroke H rgba(255, 255, 255, 0.07) w1",
+    "stroke H rgba(255, 255, 255, 0.1) w1"
+   ],
+   "page_area_in_faint_tints_pct": 55.7
+  },
+  "Part 1 chapter": {
+   "lines": 7,
+   "max_effective_alpha": 0.267,
+   "styles": [
+    "stroke H rgba(129, 140, 248, 0.267) w1",
+    "stroke H rgba(255, 255, 255, 0.07) w1",
+    "stroke H rgba(52, 211, 153, 0.267) w1",
+    "stroke H rgba(96, 165, 250, 0.267) w1"
+   ],
+   "page_area_in_faint_tints_pct": 54.9
+  },
+  "Scoring Breakdown": {
+   "lines": 3,
+   "max_effective_alpha": 0.07,
+   "styles": [
+    "stroke H rgba(255, 255, 255, 0.05) w1",
+    "stroke H rgba(255, 255, 255, 0.07) w1"
+   ],
+   "page_area_in_faint_tints_pct": 7.1
+  },
+  "Match Swing Timeline": {
+   "lines": 2,
+   "max_effective_alpha": 0.07,
+   "styles": [
+    "fillRect V rgba(255, 255, 255, 0.07) w1",
+    "stroke H rgba(255, 255, 255, 0.07) w1"
+   ],
+   "page_area_in_faint_tints_pct": 3.9
+  },
+  "Player Breakdown": {
+   "lines": 17,
+   "max_effective_alpha": 0.08,
+   "styles": [
+    "stroke H rgba(255, 255, 255, 0.05) w1",
+    "stroke H rgba(255, 255, 255, 0.06) w1",
+    "stroke H rgba(255, 255, 255, 0.07) w1",
+    "stroke H rgba(255, 255, 255, 0.08) w1"
+   ],
+   "page_area_in_faint_tints_pct": 27.7
+  }
+ },
+ "engines": {
+  "Match Swing Timeline": {
+   "PDFium (Edge / Chrome engine)": {
+    "max_diff_vs_pdfium": 0,
+    "mean_diff_vs_pdfium": 0.0
+   },
+   "PDFium tiled 256px": {
+    "max_diff_vs_pdfium": 0,
+    "mean_diff_vs_pdfium": 0.0
+   },
+   "MuPDF": {
+    "max_diff_vs_pdfium": 183,
+    "mean_diff_vs_pdfium": 3.05
+   },
+   "Poppler": {
+    "max_diff_vs_pdfium": 224,
+    "mean_diff_vs_pdfium": 4.76
+   }
+  },
+  "Part 1 chapter": {
+   "PDFium (Edge / Chrome engine)": {
+    "max_diff_vs_pdfium": 0,
+    "mean_diff_vs_pdfium": 0.0
+   },
+   "PDFium tiled 256px": {
+    "max_diff_vs_pdfium": 0,
+    "mean_diff_vs_pdfium": 0.0
+   },
+   "MuPDF": {
+    "max_diff_vs_pdfium": 200,
+    "mean_diff_vs_pdfium": 2.88
+   },
+   "Poppler": {
+    "max_diff_vs_pdfium": 238,
+    "mean_diff_vs_pdfium": 4.57
+   }
+  }
+ },
+ "jpeg": {
+  "quality_call": "canvas.toDataURL('image/jpeg', 0.88)",
+  "subsampling": "4:2:0",
+  "pixels": [
+   1920,
+   1080
+  ],
+  "page_mm": [
+   297,
+   210
+  ],
+  "ppi_x": 164.2,
+  "ppi_y": 130.6,
+  "blue_text": {
+   "luma_error_on_ink": 3.24,
+   "chroma_error_on_ink": 4.22,
+   "chroma_signal_on_ink": 15.93
+  },
+  "white_text": {
+   "luma_error_on_ink": 3.36,
+   "chroma_error_on_ink": 11.29,
+   "chroma_signal_on_ink": 41.06
+  }
+ },
+ "stretch": {
+  "canvas_aspect": 1.778,
+  "page_aspect": 1.414,
+  "vertical_stretch_vs_horizontal": 1.257,
+  "pdf_image_matrix": "841.89 0 0 595.2756 0 0.0044 cm (full page, non-uniform)"
+ }
+}

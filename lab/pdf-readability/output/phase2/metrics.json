@@ -1,0 +1,798 @@
+{
+ "fixtures": {
+  "A": {
+   "pages": {
+    "current-player-breakdown": 3,
+    "current-scoring-breakdown": 1,
+    "current-swing-timeline": 1,
+    "v1-table": 2,
+    "v2-categorised": 3,
+    "v3-cards-6": 5,
+    "v3-cards-4": 7,
+    "v4-dashboard": 4,
+    "v1-table-roboto": 2,
+    "scoring-breakdown": 1,
+    "scoring-breakdown-roboto": 1,
+    "swing-timeline": 1,
+    "font-specimen": 2
+   },
+   "sizes": {
+    "current-player-breakdown": {
+     "smallest": {
+      "canvas_px": 13.0,
+      "glyph_em_height_mm": 2.53,
+      "glyph_em_width_mm": 2.01,
+      "printed_pt_height": 7.2,
+      "phone_css_px_height": 3.5
+     },
+     "median": {
+      "canvas_px": 18.0,
+      "glyph_em_height_mm": 3.5,
+      "glyph_em_width_mm": 2.78,
+      "printed_pt_height": 9.9,
+      "phone_css_px_height": 4.9
+     },
+     "share_below_20px": 0.99
+    },
+    "current-scoring-breakdown": {
+     "smallest": {
+      "canvas_px": 13.0,
+      "glyph_em_height_mm": 2.53,
+      "glyph_em_width_mm": 2.01,
+      "printed_pt_height": 7.2,
+      "phone_css_px_height": 3.5
+     },
+     "median": {
+      "canvas_px": 22.0,
+      "glyph_em_height_mm": 4.28,
+      "glyph_em_width_mm": 3.4,
+      "printed_pt_height": 12.1,
+      "phone_css_px_height": 5.9
+     },
+     "share_below_20px": 0.17
+    },
+    "current-swing-timeline": {
+     "smallest": {
+      "canvas_px": 13.0,
+      "glyph_em_height_mm": 2.53,
+      "glyph_em_width_mm": 2.01,
+      "printed_pt_height": 7.2,
+      "phone_css_px_height": 3.5
+     },
+     "median": {
+      "canvas_px": 18.0,
+      "glyph_em_height_mm": 3.5,
+      "glyph_em_width_mm": 2.78,
+      "printed_pt_height": 9.9,
+      "phone_css_px_height": 4.9
+     },
+     "share_below_20px": 0.65
+    },
+    "v1-table": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 27.0,
+      "glyph_em_height_mm": 4.18,
+      "glyph_em_width_mm": 4.18,
+      "printed_pt_height": 11.8,
+      "phone_css_px_height": 5.8
+     },
+     "share_below_20px": 0.0
+    },
+    "v2-categorised": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 24.0,
+      "glyph_em_height_mm": 3.71,
+      "glyph_em_width_mm": 3.71,
+      "printed_pt_height": 10.5,
+      "phone_css_px_height": 5.1
+     },
+     "share_below_20px": 0.0
+    },
+    "v3-cards-6": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 22.0,
+      "glyph_em_height_mm": 3.4,
+      "glyph_em_width_mm": 3.4,
+      "printed_pt_height": 9.6,
+      "phone_css_px_height": 4.7
+     },
+     "share_below_20px": 0.0
+    },
+    "v3-cards-4": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 24.0,
+      "glyph_em_height_mm": 3.71,
+      "glyph_em_width_mm": 3.71,
+      "printed_pt_height": 10.5,
+      "phone_css_px_height": 5.1
+     },
+     "share_below_20px": 0.0
+    },
+    "v4-dashboard": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 26,
+      "glyph_em_height_mm": 4.02,
+      "glyph_em_width_mm": 4.02,
+      "printed_pt_height": 11.4,
+      "phone_css_px_height": 5.6
+     },
+     "share_below_20px": 0.0
+    },
+    "v1-table-roboto": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 27.0,
+      "glyph_em_height_mm": 4.18,
+      "glyph_em_width_mm": 4.18,
+      "printed_pt_height": 11.8,
+      "phone_css_px_height": 5.8
+     },
+     "share_below_20px": 0.0
+    },
+    "scoring-breakdown": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 40,
+      "glyph_em_height_mm": 6.19,
+      "glyph_em_width_mm": 6.19,
+      "printed_pt_height": 17.5,
+      "phone_css_px_height": 8.6
+     },
+     "share_below_20px": 0.0
+    },
+    "scoring-breakdown-roboto": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 40,
+      "glyph_em_height_mm": 6.19,
+      "glyph_em_width_mm": 6.19,
+      "printed_pt_height": 17.5,
+      "phone_css_px_height": 8.6
+     },
+     "share_below_20px": 0.0
+    },
+    "swing-timeline": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 24.0,
+      "glyph_em_height_mm": 3.71,
+      "glyph_em_width_mm": 3.71,
+      "printed_pt_height": 10.5,
+      "phone_css_px_height": 5.1
+     },
+     "share_below_20px": 0.0
+    }
+   },
+   "build_ms": {
+    "v1-table": 14,
+    "v2-categorised": 24,
+    "v3-cards-6": 39,
+    "v3-cards-4": 53,
+    "v4-dashboard": 36,
+    "v1-table-roboto": 21,
+    "scoring-breakdown": 6,
+    "scoring-breakdown-roboto": 11,
+    "swing-timeline": 7,
+    "font-specimen": 38
+   },
+   "pdf_bytes": {
+    "current-player-breakdown": 344829,
+    "current-scoring-breakdown": 118453,
+    "current-swing-timeline": 266418,
+    "v1-table": 540260,
+    "v2-categorised": 766796,
+    "v3-cards-6": 1169888,
+    "v3-cards-4": 1433517,
+    "v4-dashboard": 1061731,
+    "v1-table-roboto": 514883,
+    "scoring-breakdown": 173833,
+    "scoring-breakdown-roboto": 167766,
+    "swing-timeline": 405477,
+    "font-specimen": 379955
+   },
+   "font_load_ms": 34,
+   "combined_pdf_pages": 30,
+   "canvas_mb_per_page": {
+    "current_1920x1080": 8.3,
+    "trial_1920x1358": 10.4
+   }
+  },
+  "B": {
+   "pages": {
+    "current-player-breakdown": 3,
+    "current-scoring-breakdown": 1,
+    "current-swing-timeline": 1,
+    "v1-table": 2,
+    "v2-categorised": 3,
+    "v3-cards-6": 5,
+    "v3-cards-4": 8,
+    "v4-dashboard": 4,
+    "v1-table-roboto": 2,
+    "scoring-breakdown": 1,
+    "scoring-breakdown-roboto": 1,
+    "swing-timeline": 1,
+    "font-specimen": 2
+   },
+   "sizes": {
+    "current-player-breakdown": {
+     "smallest": {
+      "canvas_px": 13.0,
+      "glyph_em_height_mm": 2.53,
+      "glyph_em_width_mm": 2.01,
+      "printed_pt_height": 7.2,
+      "phone_css_px_height": 3.5
+     },
+     "median": {
+      "canvas_px": 18.0,
+      "glyph_em_height_mm": 3.5,
+      "glyph_em_width_mm": 2.78,
+      "printed_pt_height": 9.9,
+      "phone_css_px_height": 4.9
+     },
+     "share_below_20px": 0.99
+    },
+    "current-scoring-breakdown": {
+     "smallest": {
+      "canvas_px": 13.0,
+      "glyph_em_height_mm": 2.53,
+      "glyph_em_width_mm": 2.01,
+      "printed_pt_height": 7.2,
+      "phone_css_px_height": 3.5
+     },
+     "median": {
+      "canvas_px": 32.0,
+      "glyph_em_height_mm": 6.22,
+      "glyph_em_width_mm": 4.95,
+      "printed_pt_height": 17.6,
+      "phone_css_px_height": 8.6
+     },
+     "share_below_20px": 0.15
+    },
+    "current-swing-timeline": {
+     "smallest": {
+      "canvas_px": 13.0,
+      "glyph_em_height_mm": 2.53,
+      "glyph_em_width_mm": 2.01,
+      "printed_pt_height": 7.2,
+      "phone_css_px_height": 3.5
+     },
+     "median": {
+      "canvas_px": 18.0,
+      "glyph_em_height_mm": 3.5,
+      "glyph_em_width_mm": 2.78,
+      "printed_pt_height": 9.9,
+      "phone_css_px_height": 4.9
+     },
+     "share_below_20px": 0.65
+    },
+    "v1-table": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 27.0,
+      "glyph_em_height_mm": 4.18,
+      "glyph_em_width_mm": 4.18,
+      "printed_pt_height": 11.8,
+      "phone_css_px_height": 5.8
+     },
+     "share_below_20px": 0.0
+    },
+    "v2-categorised": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 24.0,
+      "glyph_em_height_mm": 3.71,
+      "glyph_em_width_mm": 3.71,
+      "printed_pt_height": 10.5,
+      "phone_css_px_height": 5.1
+     },
+     "share_below_20px": 0.0
+    },
+    "v3-cards-6": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 22,
+      "glyph_em_height_mm": 3.4,
+      "glyph_em_width_mm": 3.4,
+      "printed_pt_height": 9.6,
+      "phone_css_px_height": 4.7
+     },
+     "share_below_20px": 0.0
+    },
+    "v3-cards-4": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 24,
+      "glyph_em_height_mm": 3.71,
+      "glyph_em_width_mm": 3.71,
+      "printed_pt_height": 10.5,
+      "phone_css_px_height": 5.1
+     },
+     "share_below_20px": 0.0
+    },
+    "v4-dashboard": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 26.0,
+      "glyph_em_height_mm": 4.02,
+      "glyph_em_width_mm": 4.02,
+      "printed_pt_height": 11.4,
+      "phone_css_px_height": 5.6
+     },
+     "share_below_20px": 0.0
+    },
+    "v1-table-roboto": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 27.0,
+      "glyph_em_height_mm": 4.18,
+      "glyph_em_width_mm": 4.18,
+      "printed_pt_height": 11.8,
+      "phone_css_px_height": 5.8
+     },
+     "share_below_20px": 0.0
+    },
+    "scoring-breakdown": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 44,
+      "glyph_em_height_mm": 6.8,
+      "glyph_em_width_mm": 6.81,
+      "printed_pt_height": 19.3,
+      "phone_css_px_height": 9.4
+     },
+     "share_below_20px": 0.0
+    },
+    "scoring-breakdown-roboto": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 44,
+      "glyph_em_height_mm": 6.8,
+      "glyph_em_width_mm": 6.81,
+      "printed_pt_height": 19.3,
+      "phone_css_px_height": 9.4
+     },
+     "share_below_20px": 0.0
+    },
+    "swing-timeline": {
+     "smallest": {
+      "canvas_px": 20,
+      "glyph_em_height_mm": 3.09,
+      "glyph_em_width_mm": 3.09,
+      "printed_pt_height": 8.8,
+      "phone_css_px_height": 4.3
+     },
+     "median": {
+      "canvas_px": 24.0,
+      "glyph_em_height_mm": 3.71,
+      "glyph_em_width_mm": 3.71,
+      "printed_pt_height": 10.5,
+      "phone_css_px_height": 5.1
+     },
+     "share_below_20px": 0.0
+    }
+   },
+   "build_ms": {
+    "v1-table": 14,
+    "v2-categorised": 25,
+    "v3-cards-6": 38,
+    "v3-cards-4": 46,
+    "v4-dashboard": 31,
+    "v1-table-roboto": 24,
+    "scoring-breakdown": 6,
+    "scoring-breakdown-roboto": 12,
+    "swing-timeline": 7,
+    "font-specimen": 38
+   },
+   "pdf_bytes": {
+    "current-player-breakdown": 352962,
+    "current-scoring-breakdown": 125005,
+    "current-swing-timeline": 245240,
+    "v1-table": 550652,
+    "v2-categorised": 783970,
+    "v3-cards-6": 1253281,
+    "v3-cards-4": 1600293,
+    "v4-dashboard": 1100413,
+    "v1-table-roboto": 523695,
+    "scoring-breakdown": 185628,
+    "scoring-breakdown-roboto": 177398,
+    "swing-timeline": 378786,
+    "font-specimen": 379955
+   },
+   "font_load_ms": 29,
+   "combined_pdf_pages": 31,
+   "canvas_mb_per_page": {
+    "current_1920x1080": 8.3,
+    "trial_1920x1358": 10.4
+   }
+  }
+ },
+ "font_metrics": {
+  "roboto": {
+   "family": "Roboto",
+   "xHeightPerEm": 0.53,
+   "capHeightPerEm": 0.71,
+   "widthPerEm_sentence": 14.6,
+   "widthPerEm_name": 7.51,
+   "tabularDigits": true,
+   "digitWidths": [
+    56,
+    56,
+    56,
+    56,
+    56,
+    56,
+    56,
+    56,
+    56,
+    56
+   ],
+   "ambiguous_Il1": [
+    27,
+    25,
+    56
+   ]
+  },
+  "inter": {
+   "family": "Inter",
+   "xHeightPerEm": 0.55,
+   "capHeightPerEm": 0.73,
+   "widthPerEm_sentence": 15.67,
+   "widthPerEm_name": 8.03,
+   "tabularDigits": false,
+   "digitWidths": [
+    63.1,
+    40.7,
+    61,
+    61.8,
+    64.6,
+    59.3,
+    62,
+    56.6,
+    61.9,
+    62
+   ],
+   "ambiguous_Il1": [
+    26.9,
+    24.2,
+    40.7
+   ]
+  },
+  "atkinson": {
+   "family": "Atkinson Hyperlegible",
+   "xHeightPerEm": 0.5,
+   "capHeightPerEm": 0.67,
+   "widthPerEm_sentence": 14.25,
+   "widthPerEm_name": 7.5,
+   "tabularDigits": false,
+   "digitWidths": [
+    64.8,
+    40.2,
+    54.9,
+    57.4,
+    61.4,
+    58.3,
+    59.8,
+    51,
+    61.5,
+    59.8
+   ],
+   "ambiguous_Il1": [
+    41.4,
+    23.9,
+    40.2
+   ]
+  },
+  "sourcesans": {
+   "family": "Source Sans 3",
+   "xHeightPerEm": 0.49,
+   "capHeightPerEm": 0.66,
+   "widthPerEm_sentence": 13.76,
+   "widthPerEm_name": 7.01,
+   "tabularDigits": true,
+   "digitWidths": [
+    49.7,
+    49.7,
+    49.7,
+    49.7,
+    49.7,
+    49.7,
+    49.7,
+    49.7,
+    49.7,
+    49.7
+   ],
+   "ambiguous_Il1": [
+    26.3,
+    25.5,
+    49.7
+   ]
+  },
+  "plex": {
+   "family": "IBM Plex Sans",
+   "xHeightPerEm": 0.52,
+   "capHeightPerEm": 0.7,
+   "widthPerEm_sentence": 14.74,
+   "widthPerEm_name": 7.55,
+   "tabularDigits": true,
+   "digitWidths": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "ambiguous_Il1": [
+    40,
+    27.2,
+    60
+   ]
+  }
+ },
+ "font_files_bytes": {
+  "atkinson-hyperlegible-latin-400-normal.woff2": 17208,
+  "atkinson-hyperlegible-latin-700-normal.woff2": 17524,
+  "ibm-plex-sans-latin-400-normal.woff2": 22588,
+  "ibm-plex-sans-latin-500-normal.woff2": 24184,
+  "ibm-plex-sans-latin-600-normal.woff2": 24252,
+  "ibm-plex-sans-latin-700-normal.woff2": 22832,
+  "inter-latin-400-normal.woff2": 23664,
+  "inter-latin-500-normal.woff2": 24272,
+  "inter-latin-600-normal.woff2": 24452,
+  "inter-latin-700-normal.woff2": 24356,
+  "source-sans-3-latin-400-normal.woff2": 15696,
+  "source-sans-3-latin-500-normal.woff2": 15652,
+  "source-sans-3-latin-600-normal.woff2": 15668,
+  "source-sans-3-latin-700-normal.woff2": 15596
+ },
+ "integrity": {
+  "A": {
+   "production_player_rows": 40,
+   "harness_players": 40,
+   "harness_matches_production": true,
+   "harness_mismatches": [],
+   "variants": {
+    "v1-table-roboto": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "v1-table": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "v2-categorised": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "v3-cards-4": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "v3-cards-6": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "v4-dashboard": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "scoring-breakdown": {
+     "numeric_tokens_production": 18,
+     "numeric_tokens_missing": {},
+     "production_strings_not_on_trial_page": [
+      "Ardcarrig Gaels  1-24 (27)   v   4-21 (33)  Knockmeal Harps"
+     ]
+    },
+    "swing-timeline": {
+     "numeric_tokens_production": 85,
+     "numeric_tokens_missing": {},
+     "production_strings_not_on_trial_page": []
+    }
+   }
+  },
+  "B": {
+   "production_player_rows": 40,
+   "harness_players": 40,
+   "harness_matches_production": true,
+   "harness_mismatches": [],
+   "variants": {
+    "v1-table-roboto": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "v1-table": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "v2-categorised": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "v3-cards-4": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "v3-cards-6": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "v4-dashboard": {
+     "statistics_checked": 520,
+     "missing": 0,
+     "wrong": 0,
+     "missing_examples": [],
+     "wrong_examples": [],
+     "complete_and_correct": true
+    },
+    "scoring-breakdown": {
+     "numeric_tokens_production": 23,
+     "numeric_tokens_missing": {},
+     "production_strings_not_on_trial_page": [
+      "Drumcolla \u00d3g  3-27 (36)   v   1-22 (25)  Kilbrack Rangers"
+     ]
+    },
+    "swing-timeline": {
+     "numeric_tokens_production": 96,
+     "numeric_tokens_missing": {},
+     "production_strings_not_on_trial_page": []
+    }
+   }
+  }
+ },
+ "note": "Fixture B: only the combined PHASE2-TRIALS-B.pdf is kept; per-layout PDFs are kept for fixture A."
+}

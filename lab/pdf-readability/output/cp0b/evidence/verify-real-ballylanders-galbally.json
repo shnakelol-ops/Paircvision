@@ -1,0 +1,200 @@
+{
+ "cards-4": {
+  "productionRows": 28,
+  "cards": 28,
+  "valueMismatches": [],
+  "valueMismatchCount": 0,
+  "idlePanelPlayers": 0,
+  "idlePanelWithActions": [],
+  "playersAbsent": []
+ },
+ "p-cards": {
+  "productionRows": 28,
+  "cards": 28,
+  "valueMismatches": [],
+  "valueMismatchCount": 0,
+  "idlePanelPlayers": 0,
+  "idlePanelWithActions": [],
+  "playersAbsent": []
+ },
+ "timeline": {
+  "validEvents": 100,
+  "rendered": 100,
+  "missing": [],
+  "duplicated": [],
+  "notValid": [],
+  "halvesInOrder": true,
+  "clockOrderErrors": [],
+  "missingClock": 0,
+  "swingItems": 21,
+  "swingRendered": 21,
+  "swingMismatch": false
+ },
+ "p-timeline": {
+  "validEvents": 100,
+  "rendered": 100,
+  "missing": [],
+  "duplicated": [],
+  "notValid": [],
+  "halvesInOrder": true,
+  "clockOrderErrors": [],
+  "missingClock": 0,
+  "swingItems": 21,
+  "swingRendered": 21,
+  "swingMismatch": false
+ },
+ "turnover-chain": {
+  "sourceNumbers": 77,
+  "missingNumbers": {}
+ },
+ "restart-chain": {
+  "sourceNumbers": 55,
+  "missingNumbers": {}
+ },
+ "intelligence": {
+  "sourceNumbers": 51,
+  "missingNumbers": {}
+ },
+ "p-turnover": {
+  "sourceNumbers": 77,
+  "missingNumbers": {}
+ },
+ "p-restart": {
+  "sourceNumbers": 55,
+  "missingNumbers": {}
+ },
+ "p-summary": {
+  "sourceNumbers": 54,
+  "missingNumbers": {}
+ },
+ "p-pitch": {
+  "sourceNumbers": 4,
+  "missingNumbers": {}
+ },
+ "l-pitch": {
+  "sourceNumbers": 4,
+  "missingNumbers": {}
+ },
+ "text": {
+  "cards-4": {
+   "pages": 7,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "intelligence": {
+   "pages": 2,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "l-pitch": {
+   "pages": 1,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "p-cards": {
+   "pages": 14,
+   "minPx": 40.025263157894734,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "p-pitch": {
+   "pages": 2,
+   "minPx": 40.025263157894734,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "p-restart": {
+   "pages": 4,
+   "minPx": 40.025263157894734,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "p-summary": {
+   "pages": 3,
+   "minPx": 40.025263157894734,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "p-timeline": {
+   "pages": 11,
+   "minPx": 40.025263157894734,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "p-turnover": {
+   "pages": 5,
+   "minPx": 40.025263157894734,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "restart-chain": {
+   "pages": 2,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "timeline": {
+   "pages": 5,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "turnover-chain": {
+   "pages": 3,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  }
+ }
+}
