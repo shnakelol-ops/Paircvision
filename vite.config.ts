@@ -39,7 +39,8 @@ export default defineConfig({
         skipWaiting: false,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//, /\/[^/?]+\.[^/]+$/],
-        globPatterns: ["**/*.{js,css,html,svg,json,webmanifest}"],
+        // woff2: the bundled PDF font (Inter) must be available offline for PDF export.
+        globPatterns: ["**/*.{js,css,html,svg,json,webmanifest,woff2}"],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       },
     }),

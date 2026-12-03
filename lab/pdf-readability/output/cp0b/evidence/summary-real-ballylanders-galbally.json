@@ -1,0 +1,108 @@
+{
+ "errors": [],
+ "home": "Ballylanders",
+ "away": "Galbally",
+ "sport": "gaelic",
+ "hiddenTags": [],
+ "fractionalClocks": 0,
+ "pitchRects": [
+  {
+   "x": 14,
+   "y": 124,
+   "w": 939,
+   "h": 431
+  },
+  {
+   "x": 967,
+   "y": 124,
+   "w": 939,
+   "h": 431
+  },
+  {
+   "x": 14,
+   "y": 597,
+   "w": 939,
+   "h": 431
+  },
+  {
+   "x": 967,
+   "y": 597,
+   "w": 939,
+   "h": 431
+  }
+ ],
+ "variants": {
+  "p-summary": {
+   "pages": 3,
+   "buildMs": 31,
+   "encodeMs": 84,
+   "pdfBytes": 513225
+  },
+  "p-cards": {
+   "pages": 14,
+   "buildMs": 141,
+   "encodeMs": 374,
+   "pdfBytes": 3726825
+  },
+  "p-timeline": {
+   "pages": 11,
+   "buildMs": 116,
+   "encodeMs": 340,
+   "pdfBytes": 3511239
+  },
+  "p-turnover": {
+   "pages": 5,
+   "buildMs": 101,
+   "encodeMs": 135,
+   "pdfBytes": 1298478
+  },
+  "p-restart": {
+   "pages": 4,
+   "buildMs": 67,
+   "encodeMs": 130,
+   "pdfBytes": 896691
+  },
+  "p-pitch": {
+   "pages": 2,
+   "buildMs": 18,
+   "encodeMs": 59,
+   "pdfBytes": 440277
+  },
+  "l-pitch": {
+   "pages": 1,
+   "buildMs": 5,
+   "encodeMs": 33,
+   "pdfBytes": 212601
+  },
+  "cards-4": {
+   "pages": 7,
+   "buildMs": 40,
+   "encodeMs": 204,
+   "pdfBytes": 2030259
+  },
+  "timeline": {
+   "pages": 5,
+   "buildMs": 29,
+   "encodeMs": 167,
+   "pdfBytes": 1865808
+  },
+  "turnover-chain": {
+   "pages": 3,
+   "buildMs": 23,
+   "encodeMs": 137,
+   "pdfBytes": 773967
+  },
+  "restart-chain": {
+   "pages": 2,
+   "buildMs": 15,
+   "encodeMs": 76,
+   "pdfBytes": 474702
+  },
+  "intelligence": {
+   "pages": 2,
+   "buildMs": 20,
+   "encodeMs": 76,
+   "pdfBytes": 482442
+  }
+ }
+}

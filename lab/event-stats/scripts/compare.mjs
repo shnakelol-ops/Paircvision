@@ -462,6 +462,8 @@ function fullReview(pages, label) {
   }
   // Player Breakdown pages
   playerPages(pages.filter((p) => p.title === "Player Breakdown"), surf);
+  // Match Event Timeline pages (first page + "(continued)" pages)
+  timelinePages(pages.filter((p) => /^Match Event Timeline( \(continued\))?$/.test(p.title ?? "")), surf);
   // Player Contributions (component counts only — NET BALL formula is undocumented)
   const p10 = byTitle(pages, "Player Contributions");
   if (p10) contributionsPage(p10, surf);
@@ -508,17 +510,83 @@ function fullReview(pages, label) {
   intelligencePages(pages, surf);
 }
 
-function playerPages(pps, surf) {
+// Player Breakdown cards (Checkpoint 1 layout; page title unchanged). Reads each card's values by
+// role, never by page position: the "#n" header (52 px), the score ("G-PP" 68 px + "(N pts)" 32 px,
+// rebuilt as production's "G-PP (N)"), then the 46 px values in reading order with their 28 px
+// labels, which must be exactly the production column set. A player in the "No recorded actions"
+// panel reads as production's marker for that state: "—" in all 11 columns.
+const pxOf = (t) => +(/(\d+(?:\.\d+)?)px/.exec(t.font ?? "")?.[1] ?? 0);
+const CARD_LABELS = ["Shots", "Wides", "Actions", "Won", "Lost", "Net", "Won", "Lost", "Won", "Conceded"];
+function playerCardRows(pps) {
   const rows = [];
   for (const p of pps) {
-    const nums = p.texts.filter((t) => /^#\d+$/.test(t.t) && Math.abs(t.x - 278) < 3);
-    const teamHeads = p.texts.filter((t) => (t.t === HOME || t.t === AWAY) && Math.abs(t.x - 282) < 4);
-    for (const n of nums) {
-      const head = teamHeads.filter((h) => h.y < n.y).sort((a, b) => b.y - a.y)[0] ?? rows[rows.length - 1]?._head;
-      const cells = p.texts.filter((t) => Math.abs(t.y - n.y) <= 2 && t.x > 600).sort((a, b) => a.x - b.x).map((t) => t.t);
-      rows.push({ team: (head?.t ?? head) === HOME ? "FOR" : "OPP", number: +n.t.slice(1), cells, _head: head?.t ?? head });
+    const sub = p.texts.find((t) => Math.abs(t.y - 92) < 3 && t.x < 100)?.t ?? "";
+    const teamName = sub.split(/\s+·\s+/)[0];
+    const team = teamName === HOME ? "FOR" : teamName === AWAY ? "OPP" : null;
+    const heads = p.texts.filter((t) => /^#\d+$/.test(t.t) && Math.abs(pxOf(t) - 52) < 0.6);
+    const rowYs = [...new Set(heads.map((h) => Math.round(h.y)))].sort((a, b) => a - b);
+    for (const h of heads) {
+      const x0 = h.x - 28, y0 = h.y - 58;
+      const nextY = rowYs.find((y) => y > Math.round(h.y));
+      const y1 = nextY != null ? nextY - 58 - 20 : p.h ?? 1358;
+      const inCard = p.texts.filter((t) => t.x >= x0 && t.x < x0 + 900 && t.y >= y0 && t.y < y1);
+      const main = inCard.find((t) => Math.abs(pxOf(t) - 68) < 0.6)?.t;
+      const pts = inCard.find((t) => Math.abs(pxOf(t) - 32) < 0.6 && /^\(\d+ pts?\)$/.test(t.t))?.t;
+      const score = main != null && pts != null ? `${main} (${pts.replace(/^\((\d+) pts?\)$/, "$1")})` : main ?? "(score not found)";
+      const byRow = (a, b) => (Math.abs(a.y - b.y) > 4 ? a.y - b.y : a.x - b.x);
+      const vals = inCard.filter((t) => Math.abs(pxOf(t) - 46) < 0.6).sort(byRow).map((t) => t.t);
+      const labels = inCard.filter((t) => Math.abs(pxOf(t) - 28) < 0.6 && CARD_LABELS.includes(t.t)).sort(byRow).map((t) => t.t);
+      const layoutOk = labels.join("|") === CARD_LABELS.join("|") && vals.length === 10;
+      // Card order is Shots, Wides, Actions, then the six pairs; production columns end with Actions.
+      const cols = layoutOk ? [vals[0], vals[1], ...vals.slice(3), vals[2]] : null;
+      const cells = cols ? [score, ...cols] : [score, `(card layout not recognised: ${labels.join(",")} / ${vals.length} values)`];
+      rows.push({ team, number: +h.t.slice(1), cells });
+    }
+    // "No recorded actions" panel chips (30 px): "#n" or "#n Name".
+    for (const t of p.texts.filter((t) => Math.abs(pxOf(t) - 30) < 0.6 && /^#\d+(\s|$)/.test(t.t))) {
+      rows.push({ team, number: +t.t.split(/\s/)[0].slice(1), cells: Array(11).fill("—") });
     }
   }
+  return rows;
+}
+
+// Match Event Timeline (Checkpoint 1). An event row is a 32 px time ("mm:ss" or "--:--" when no
+// clock was logged) at the row start of a column (x = 66 or 1002); swing rows use 28 px and are not
+// events. Each column starts with a navy half heading. Checks: event rows per half equal the
+// reference event counts (every event once, none added), the footer count, and times never go
+// backwards within a half.
+function timelinePages(tps, surf) {
+  const pg = "Match Event Timeline";
+  if (!tps.length) { check(surf, pg, "FULL", "timeline pages present", null, "≥ 1", "0"); return; }
+  const count = { "1H": 0, "2H": 0 };
+  const last = { "1H": -1, "2H": -1 };
+  let backwards = 0;
+  const secs = (c) => { const m = /^(\d+):(\d+(?:\.\d+)?)$/.exec(c); return m ? +m[1] * 60 + +m[2] : null; };
+  for (const p of tps) {
+    for (const colX of [66, 1002]) {
+      const col = p.texts.filter((t) => Math.abs(t.x - colX) < 3 || Math.abs(t.x - (colX - 4)) < 3).sort((a, b) => a.y - b.y);
+      let half = null;
+      for (const t of col) {
+        if (/^(FIRST|SECOND) HALF/.test(t.t)) { half = t.t.startsWith("FIRST") ? "1H" : "2H"; continue; }
+        if (Math.abs(pxOf(t) - 32) < 0.6 && /^(\d+:\d+(\.\d+)?|--:--)$/.test(t.t) && Math.abs(t.x - colX) < 3) {
+          if (!half) { half = "?"; }
+          count[half] = (count[half] ?? 0) + 1;
+          const s0 = secs(t.t);
+          if (s0 != null && half in last) { if (s0 < last[half]) backwards++; last[half] = s0; }
+        }
+      }
+    }
+  }
+  check(surf, pg, "1H", "event rows (every captured event once)", null, L.eventCounts.h1, count["1H"]);
+  check(surf, pg, "2H", "event rows (every captured event once)", null, L.eventCounts.h2, count["2H"]);
+  check(surf, pg, "FULL", "event rows (every captured event once)", null, L.eventCounts.total, count["1H"] + count["2H"] + (count["?"] ?? 0));
+  check(surf, pg, "FULL", "event count footer", null, `${L.eventCounts.total} recorded events`,
+    tps[0].texts.map((t) => /^(\d+) recorded events/.exec(t.t)?.[0]).find(Boolean));
+  check(surf, pg, "FULL", "times in order within each half", null, 0, backwards);
+}
+
+function playerPages(pps, surf) {
+  const rows = playerCardRows(pps);
   for (const ex of L.players) {
     const r = rows.find((x) => x.team === ex.team && x.number === ex.number);
     const exp = [`${ex.goals}-${String(ex.pointsValue).padStart(2, "0")} (${ex.totalValue})`, ex.attempts, ex.wides, ex.toWon, ex.toLost, (ex.toWon - ex.toLost >= 0 ? "+" : "") + (ex.toWon - ex.toLost), ex.koWon, ex.koLost, ex.freesWon, ex.freesConceded, ex.actions].join(" | ");

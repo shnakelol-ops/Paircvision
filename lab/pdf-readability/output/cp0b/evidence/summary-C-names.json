@@ -1,0 +1,108 @@
+{
+ "errors": [],
+ "home": "Gleann an Óir",
+ "away": "Carraig na Siúire",
+ "sport": "hurling",
+ "hiddenTags": [],
+ "fractionalClocks": 0,
+ "pitchRects": [
+  {
+   "x": 14,
+   "y": 124,
+   "w": 939,
+   "h": 431
+  },
+  {
+   "x": 967,
+   "y": 124,
+   "w": 939,
+   "h": 431
+  },
+  {
+   "x": 14,
+   "y": 597,
+   "w": 939,
+   "h": 431
+  },
+  {
+   "x": 967,
+   "y": 597,
+   "w": 939,
+   "h": 431
+  }
+ ],
+ "variants": {
+  "p-summary": {
+   "pages": 3,
+   "buildMs": 38,
+   "encodeMs": 107,
+   "pdfBytes": 548718
+  },
+  "p-cards": {
+   "pages": 16,
+   "buildMs": 192,
+   "encodeMs": 493,
+   "pdfBytes": 4062390
+  },
+  "p-timeline": {
+   "pages": 17,
+   "buildMs": 163,
+   "encodeMs": 468,
+   "pdfBytes": 6884571
+  },
+  "p-turnover": {
+   "pages": 5,
+   "buildMs": 94,
+   "encodeMs": 126,
+   "pdfBytes": 1332924
+  },
+  "p-restart": {
+   "pages": 5,
+   "buildMs": 87,
+   "encodeMs": 133,
+   "pdfBytes": 1076169
+  },
+  "p-pitch": {
+   "pages": 2,
+   "buildMs": 19,
+   "encodeMs": 86,
+   "pdfBytes": 447858
+  },
+  "l-pitch": {
+   "pages": 1,
+   "buildMs": 6,
+   "encodeMs": 35,
+   "pdfBytes": 215301
+  },
+  "cards-4": {
+   "pages": 8,
+   "buildMs": 52,
+   "encodeMs": 259,
+   "pdfBytes": 2203002
+  },
+  "timeline": {
+   "pages": 8,
+   "buildMs": 64,
+   "encodeMs": 291,
+   "pdfBytes": 3776067
+  },
+  "turnover-chain": {
+   "pages": 3,
+   "buildMs": 20,
+   "encodeMs": 90,
+   "pdfBytes": 788532
+  },
+  "restart-chain": {
+   "pages": 2,
+   "buildMs": 11,
+   "encodeMs": 53,
+   "pdfBytes": 515139
+  },
+  "intelligence": {
+   "pages": 2,
+   "buildMs": 16,
+   "encodeMs": 64,
+   "pdfBytes": 491433
+  }
+ }
+}

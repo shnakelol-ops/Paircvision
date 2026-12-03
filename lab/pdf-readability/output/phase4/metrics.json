@@ -1,0 +1,2930 @@
+{
+ "fixtures": {
+  "real-ballylanders-galbally": {
+   "sport": "football (real match, names anonymised)",
+   "integrity": {
+    "pages_before": 31,
+    "pages_after": 31,
+    "pages": {
+     "Match Summary": {
+      "kind": "redesigned",
+      "numbers_before": 79,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Understanding P\u00e1ircVision Analytics": {
+      "kind": "redesigned",
+      "numbers_before": 3,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Scoring Breakdown": {
+      "kind": "redesigned",
+      "numbers_before": 16,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Match Swing Timeline": {
+      "kind": "redesigned",
+      "numbers_before": 69,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Game Segments Breakdown": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 87,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Player Contributions": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 242,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Shot Pitch Maps": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 13,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Shot & Scoring Efficiency": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 129,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Zone Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 48,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "1H Pitch Overview": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 13,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "2H Pitch Overview": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 13,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Opposition Facts": {
+      "kind": "redesigned",
+      "numbers_before": 14,
+      "missing_numbers": {},
+      "strings_not_found": [
+       "GALBALLY \u2014 SCORING PROFILE",
+       "KICKOUTS \u2014 RESTART SHARE"
+      ],
+      "ok": true
+     },
+     "Restart Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 60,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Turnover Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 55,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Free Kick Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 53,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Scoring Possession Origins": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 20,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Player Chain Involvement": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 154,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Opposition Origin & Chain Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 47,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Intelligence Summary": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 75,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Match Markers": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 15,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Chain Intelligence": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 90,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Restart Chain Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 100,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Turnover Chain Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 120,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Scoring Momentum": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 99,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "PART 1 \u2014 MATCH FACTS": {
+      "kind": "redesigned chapter",
+      "missing_strings": [],
+      "ok": true
+     },
+     "PART 2 \u2014 POSSESSION FACTS": {
+      "kind": "redesigned chapter",
+      "missing_strings": [],
+      "ok": true
+     },
+     "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
+      "kind": "redesigned chapter",
+      "missing_strings": [],
+      "ok": true
+     },
+     "Player Contributions Dashboard": {
+      "kind": "redesigned (dashboard values per player per chart)",
+      "bars_before": 81,
+      "bars_after": 81,
+      "bars_compared": 81,
+      "value_differences": {},
+      "hidden_before": 4,
+      "hidden_after": 4,
+      "only_before": 0,
+      "only_after": 0,
+      "ok": true
+     },
+     "Player Breakdown": {
+      "kind": "redesigned (dashboard + table)",
+      "rows_before": 28,
+      "rows_after": 28,
+      "identical_rows": true,
+      "ok": true,
+      "first_difference": null
+     }
+    },
+    "all_ok": true
+   },
+   "sizes_after": {
+    "Match Summary": {
+     "texts": 166,
+     "min_px": 21.0,
+     "min_h_mm": 3.25,
+     "median_h_mm": 3.64,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 166
+     },
+     "min_pt": 9.2
+    },
+    "Understanding P\u00e1ircVision Analytics": {
+     "texts": 59,
+     "min_px": 21.0,
+     "min_h_mm": 3.25,
+     "median_h_mm": 3.71,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 59
+     },
+     "min_pt": 9.2
+    },
+    "PART 1 \u2014 MATCH FACTS": {
+     "texts": 17,
+     "min_px": 26.0,
+     "min_h_mm": 4.02,
+     "median_h_mm": 5.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 17
+     },
+     "min_pt": 11.4
+    },
+    "Scoring Breakdown": {
+     "texts": 27,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 6.19,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 27
+     },
+     "min_pt": 8.8
+    },
+    "Match Swing Timeline": {
+     "texts": 72,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 3.71,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 72
+     },
+     "min_pt": 8.8
+    },
+    "Game Segments Breakdown": {
+     "texts": 120,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 4.02,
+     "below_20px": 24,
+     "narrowed": 0,
+     "fonts": {
+      "system": 120
+     },
+     "min_pt": 5.7
+    },
+    "Player Contributions Dashboard": {
+     "texts": 214,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 3.71,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 214
+     },
+     "min_pt": 8.8
+    },
+    "Player Breakdown": {
+     "texts": 420,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 4.18,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 420
+     },
+     "min_pt": 8.8
+    },
+    "Player Contributions": {
+     "texts": 243,
+     "min_px": 12.0,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.48,
+     "below_20px": 241,
+     "narrowed": 0,
+     "fonts": {
+      "system": 243
+     },
+     "min_pt": 5.3
+    },
+    "Shot Pitch Maps": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system": 14
+     },
+     "min_pt": 5.7
+    },
+    "Shot & Scoring Efficiency": {
+     "texts": 130,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.71,
+     "below_20px": 21,
+     "narrowed": 0,
+     "fonts": {
+      "system": 130
+     },
+     "min_pt": 5.7
+    },
+    "Zone Analysis": {
+     "texts": 49,
+     "min_px": 12.0,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.63,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system": 49
+     },
+     "min_pt": 5.3
+    },
+    "1H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system": 14
+     },
+     "min_pt": 5.7
+    },
+    "2H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system": 14
+     },
+     "min_pt": 5.7
+    },
+    "PART 2 \u2014 POSSESSION FACTS": {
+     "texts": 13,
+     "min_px": 26.0,
+     "min_h_mm": 4.02,
+     "median_h_mm": 5.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 13
+     },
+     "min_pt": 11.4
+    },
+    "Opposition Facts": {
+     "texts": 29,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 4.64,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 29
+     },
+     "min_pt": 8.8
+    },
+    "Restart Analysis": {
+     "texts": 63,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
+     "below_20px": 59,
+     "narrowed": 0,
+     "fonts": {
+      "system": 63
+     },
+     "min_pt": 5.7
+    },
+    "Turnover Analysis": {
+     "texts": 56,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
+     "below_20px": 52,
+     "narrowed": 0,
+     "fonts": {
+      "system": 56
+     },
+     "min_pt": 5.7
+    },
+    "Free Kick Analysis": {
+     "texts": 54,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
+     "below_20px": 50,
+     "narrowed": 0,
+     "fonts": {
+      "system": 54
+     },
+     "min_pt": 5.7
+    },
+    "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
+     "texts": 18,
+     "min_px": 26.0,
+     "min_h_mm": 4.02,
+     "median_h_mm": 5.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 18
+     },
+     "min_pt": 11.4
+    },
+    "Scoring Possession Origins": {
+     "texts": 21,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 4,
+     "narrowed": 0,
+     "fonts": {
+      "system": 21
+     },
+     "min_pt": 5.7
+    },
+    "Player Chain Involvement": {
+     "texts": 155,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.94,
+     "below_20px": 145,
+     "narrowed": 0,
+     "fonts": {
+      "system": 155
+     },
+     "min_pt": 5.7
+    },
+    "Opposition Origin & Chain Analysis": {
+     "texts": 48,
+     "min_px": 12.0,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.32,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system": 48
+     },
+     "min_pt": 5.3
+    },
+    "Intelligence Summary": {
+     "texts": 77,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.09,
+     "below_20px": 18,
+     "narrowed": 0,
+     "fonts": {
+      "system": 77
+     },
+     "min_pt": 5.7
+    },
+    "Match Markers": {
+     "texts": 16,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.78,
+     "below_20px": 10,
+     "narrowed": 0,
+     "fonts": {
+      "system": 16
+     },
+     "min_pt": 5.7
+    },
+    "Chain Intelligence": {
+     "texts": 91,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 15,
+     "narrowed": 0,
+     "fonts": {
+      "system": 91
+     },
+     "min_pt": 5.7
+    },
+    "Restart Chain Analysis": {
+     "texts": 103,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 10,
+     "narrowed": 0,
+     "fonts": {
+      "system": 103
+     },
+     "min_pt": 5.7
+    },
+    "Turnover Chain Analysis": {
+     "texts": 121,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 37,
+     "narrowed": 0,
+     "fonts": {
+      "system": 121
+     },
+     "min_pt": 5.7
+    },
+    "Scoring Momentum": {
+     "texts": 100,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 4,
+     "narrowed": 0,
+     "fonts": {
+      "system": 100
+     },
+     "min_pt": 5.7
+    }
+   },
+   "sizes_before": {
+    "Match Summary": {
+     "texts": 166,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 4.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 166
+     },
+     "min_pt": 11.0
+    },
+    "Understanding P\u00e1ircVision Analytics": {
+     "texts": 53,
+     "min_px": 15.0,
+     "min_h_mm": 2.92,
+     "median_h_mm": 3.5,
+     "below_20px": 44,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 53
+     },
+     "min_pt": 8.3
+    },
+    "PART 1 \u2014 MATCH FACTS": {
+     "texts": 17,
+     "min_px": 22.0,
+     "min_h_mm": 4.28,
+     "median_h_mm": 5.83,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 17
+     },
+     "min_pt": 12.1
+    },
+    "Scoring Breakdown": {
+     "texts": 27,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 7.78,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 27
+     },
+     "min_pt": 11.0
+    },
+    "Match Swing Timeline": {
+     "texts": 72,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 4.67,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 72
+     },
+     "min_pt": 11.0
+    },
+    "Game Segments Breakdown": {
+     "texts": 120,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 5.05,
+     "below_20px": 24,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 120
+     },
+     "min_pt": 7.2
+    },
+    "Player Contributions Dashboard": {
+     "texts": 208,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 4.28,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 208
+     },
+     "min_pt": 11.0
+    },
+    "Player Breakdown": {
+     "texts": 420,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 5.25,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 420
+     },
+     "min_pt": 11.0
+    },
+    "Player Contributions": {
+     "texts": 243,
+     "min_px": 12.0,
+     "min_h_mm": 2.33,
+     "median_h_mm": 3.11,
+     "below_20px": 241,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 243
+     },
+     "min_pt": 6.6
+    },
+    "Shot Pitch Maps": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.11,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 14
+     },
+     "min_pt": 7.2
+    },
+    "Shot & Scoring Efficiency": {
+     "texts": 130,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.67,
+     "below_20px": 21,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 130
+     },
+     "min_pt": 7.2
+    },
+    "Zone Analysis": {
+     "texts": 49,
+     "min_px": 12.0,
+     "min_h_mm": 2.33,
+     "median_h_mm": 3.3,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 49
+     },
+     "min_pt": 6.6
+    },
+    "1H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.11,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 14
+     },
+     "min_pt": 7.2
+    },
+    "2H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.11,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 14
+     },
+     "min_pt": 7.2
+    },
+    "PART 2 \u2014 POSSESSION FACTS": {
+     "texts": 13,
+     "min_px": 22.0,
+     "min_h_mm": 4.28,
+     "median_h_mm": 5.83,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 13
+     },
+     "min_pt": 12.1
+    },
+    "Opposition Facts": {
+     "texts": 29,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.67,
+     "below_20px": 7,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 29
+     },
+     "min_pt": 7.2
+    },
+    "Restart Analysis": {
+     "texts": 63,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.3,
+     "below_20px": 59,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 63
+     },
+     "min_pt": 7.2
+    },
+    "Turnover Analysis": {
+     "texts": 56,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.3,
+     "below_20px": 52,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 56
+     },
+     "min_pt": 7.2
+    },
+    "Free Kick Analysis": {
+     "texts": 54,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.3,
+     "below_20px": 50,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 54
+     },
+     "min_pt": 7.2
+    },
+    "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
+     "texts": 17,
+     "min_px": 22.0,
+     "min_h_mm": 4.28,
+     "median_h_mm": 5.83,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 17
+     },
+     "min_pt": 12.1
+    },
+    "Scoring Possession Origins": {
+     "texts": 21,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 4,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 21
+     },
+     "min_pt": 7.2
+    },
+    "Player Chain Involvement": {
+     "texts": 155,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.69,
+     "below_20px": 145,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 155
+     },
+     "min_pt": 7.2
+    },
+    "Opposition Origin & Chain Analysis": {
+     "texts": 48,
+     "min_px": 12.0,
+     "min_h_mm": 2.33,
+     "median_h_mm": 2.92,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 48
+     },
+     "min_pt": 6.6
+    },
+    "Intelligence Summary": {
+     "texts": 77,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.89,
+     "below_20px": 18,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 77
+     },
+     "min_pt": 7.2
+    },
+    "Match Markers": {
+     "texts": 16,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.5,
+     "below_20px": 10,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 16
+     },
+     "min_pt": 7.2
+    },
+    "Chain Intelligence": {
+     "texts": 91,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 15,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 91
+     },
+     "min_pt": 7.2
+    },
+    "Restart Chain Analysis": {
+     "texts": 103,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 10,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 103
+     },
+     "min_pt": 7.2
+    },
+    "Turnover Chain Analysis": {
+     "texts": 121,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 37,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 121
+     },
+     "min_pt": 7.2
+    },
+    "Scoring Momentum": {
+     "texts": 100,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 4,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 100
+     },
+     "min_pt": 7.2
+    }
+   },
+   "aspect": {
+    "before_canvas": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "before_pdf": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "after_canvas": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "after_pdf": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "before_distortion": 1.0,
+    "after_distortion": 1.0,
+    "pitch_pixels_identical_pct": 100.0,
+    "pitch_pixels_max_diff": 0
+   },
+   "pages": {
+    "before": 31,
+    "after": 31
+   },
+   "pdf_bytes": {
+    "before": 5931875,
+    "after": 6320879
+   },
+   "images": [
+    "compare/real-ballylanders-galbally-01-match-summary.jpg",
+    "compare/phone-real-ballylanders-galbally-match-summary.jpg",
+    "compare/real-ballylanders-galbally-02-understanding-p-ircvision-analytics.jpg",
+    "compare/real-ballylanders-galbally-03-part-1-match-facts.jpg",
+    "compare/real-ballylanders-galbally-04-part-2-possession-facts.jpg",
+    "compare/real-ballylanders-galbally-05-part-3-game-origin-chain-analysis.jpg",
+    "compare/real-ballylanders-galbally-06-player-contributions-dashboard.jpg",
+    "compare/phone-real-ballylanders-galbally-player-contributions-dashboard.jpg",
+    "compare/real-ballylanders-galbally-07-opposition-facts.jpg",
+    "compare/real-ballylanders-galbally-08-player-breakdown.jpg",
+    "compare/phone-real-ballylanders-galbally-player-breakdown.jpg"
+   ]
+  },
+  "A-names": {
+   "sport": "football",
+   "integrity": {
+    "pages_before": 31,
+    "pages_after": 31,
+    "pages": {
+     "Match Summary": {
+      "kind": "redesigned",
+      "numbers_before": 79,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Understanding P\u00e1ircVision Analytics": {
+      "kind": "redesigned",
+      "numbers_before": 3,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Scoring Breakdown": {
+      "kind": "redesigned",
+      "numbers_before": 16,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Match Swing Timeline": {
+      "kind": "redesigned",
+      "numbers_before": 85,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Game Segments Breakdown": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 87,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Player Contributions": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 224,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Shot Pitch Maps": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 13,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Shot & Scoring Efficiency": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 129,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Zone Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 48,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "1H Pitch Overview": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 13,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "2H Pitch Overview": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 13,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Opposition Facts": {
+      "kind": "redesigned",
+      "numbers_before": 14,
+      "missing_numbers": {},
+      "strings_not_found": [
+       "KNOCKMEAL HARPS \u2014 SCORING PROFILE",
+       "KICKOUTS \u2014 RESTART SHARE"
+      ],
+      "ok": true
+     },
+     "Restart Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 59,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Turnover Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 57,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Free Kick Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 53,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Scoring Possession Origins": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 20,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Player Chain Involvement": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 154,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Opposition Origin & Chain Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 47,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Intelligence Summary": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 77,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Match Markers": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 22,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Chain Intelligence": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 96,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Restart Chain Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 102,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Turnover Chain Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 120,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Scoring Momentum": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 111,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "PART 1 \u2014 MATCH FACTS": {
+      "kind": "redesigned chapter",
+      "missing_strings": [],
+      "ok": true
+     },
+     "PART 2 \u2014 POSSESSION FACTS": {
+      "kind": "redesigned chapter",
+      "missing_strings": [],
+      "ok": true
+     },
+     "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
+      "kind": "redesigned chapter",
+      "missing_strings": [],
+      "ok": true
+     },
+     "Player Contributions Dashboard": {
+      "kind": "redesigned (dashboard values per player per chart)",
+      "bars_before": 86,
+      "bars_after": 86,
+      "bars_compared": 86,
+      "value_differences": {},
+      "hidden_before": 3,
+      "hidden_after": 3,
+      "only_before": 0,
+      "only_after": 0,
+      "ok": true
+     },
+     "Player Breakdown": {
+      "kind": "redesigned (dashboard + table)",
+      "rows_before": 40,
+      "rows_after": 40,
+      "identical_rows": true,
+      "ok": true,
+      "first_difference": null
+     }
+    },
+    "all_ok": true
+   },
+   "sizes_after": {
+    "Match Summary": {
+     "texts": 166,
+     "min_px": 21.0,
+     "min_h_mm": 3.25,
+     "median_h_mm": 3.64,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 166
+     },
+     "min_pt": 9.2
+    },
+    "Understanding P\u00e1ircVision Analytics": {
+     "texts": 59,
+     "min_px": 21.0,
+     "min_h_mm": 3.25,
+     "median_h_mm": 3.71,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 59
+     },
+     "min_pt": 9.2
+    },
+    "PART 1 \u2014 MATCH FACTS": {
+     "texts": 17,
+     "min_px": 26.0,
+     "min_h_mm": 4.02,
+     "median_h_mm": 5.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 17
+     },
+     "min_pt": 11.4
+    },
+    "Scoring Breakdown": {
+     "texts": 27,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 6.19,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 27
+     },
+     "min_pt": 8.8
+    },
+    "Match Swing Timeline": {
+     "texts": 87,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 3.71,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 87
+     },
+     "min_pt": 8.8
+    },
+    "Game Segments Breakdown": {
+     "texts": 120,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 4.02,
+     "below_20px": 24,
+     "narrowed": 0,
+     "fonts": {
+      "system": 120
+     },
+     "min_pt": 5.7
+    },
+    "Player Contributions Dashboard": {
+     "texts": 221,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 3.71,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 221
+     },
+     "min_pt": 8.8
+    },
+    "Player Breakdown": {
+     "texts": 578,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 3.87,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 578
+     },
+     "min_pt": 8.8
+    },
+    "Player Contributions": {
+     "texts": 225,
+     "min_px": 12.0,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.48,
+     "below_20px": 223,
+     "narrowed": 0,
+     "fonts": {
+      "system": 225
+     },
+     "min_pt": 5.3
+    },
+    "Shot Pitch Maps": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system": 14
+     },
+     "min_pt": 5.7
+    },
+    "Shot & Scoring Efficiency": {
+     "texts": 130,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.71,
+     "below_20px": 21,
+     "narrowed": 0,
+     "fonts": {
+      "system": 130
+     },
+     "min_pt": 5.7
+    },
+    "Zone Analysis": {
+     "texts": 49,
+     "min_px": 12.0,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.63,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system": 49
+     },
+     "min_pt": 5.3
+    },
+    "1H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system": 14
+     },
+     "min_pt": 5.7
+    },
+    "2H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system": 14
+     },
+     "min_pt": 5.7
+    },
+    "PART 2 \u2014 POSSESSION FACTS": {
+     "texts": 13,
+     "min_px": 26.0,
+     "min_h_mm": 4.02,
+     "median_h_mm": 5.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 13
+     },
+     "min_pt": 11.4
+    },
+    "Opposition Facts": {
+     "texts": 29,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 4.64,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 29
+     },
+     "min_pt": 8.8
+    },
+    "Restart Analysis": {
+     "texts": 62,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
+     "below_20px": 58,
+     "narrowed": 0,
+     "fonts": {
+      "system": 62
+     },
+     "min_pt": 5.7
+    },
+    "Turnover Analysis": {
+     "texts": 58,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
+     "below_20px": 54,
+     "narrowed": 0,
+     "fonts": {
+      "system": 58
+     },
+     "min_pt": 5.7
+    },
+    "Free Kick Analysis": {
+     "texts": 54,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
+     "below_20px": 50,
+     "narrowed": 0,
+     "fonts": {
+      "system": 54
+     },
+     "min_pt": 5.7
+    },
+    "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
+     "texts": 18,
+     "min_px": 26.0,
+     "min_h_mm": 4.02,
+     "median_h_mm": 5.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 18
+     },
+     "min_pt": 11.4
+    },
+    "Scoring Possession Origins": {
+     "texts": 21,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 4,
+     "narrowed": 0,
+     "fonts": {
+      "system": 21
+     },
+     "min_pt": 5.7
+    },
+    "Player Chain Involvement": {
+     "texts": 155,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.94,
+     "below_20px": 145,
+     "narrowed": 0,
+     "fonts": {
+      "system": 155
+     },
+     "min_pt": 5.7
+    },
+    "Opposition Origin & Chain Analysis": {
+     "texts": 48,
+     "min_px": 12.0,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.32,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system": 48
+     },
+     "min_pt": 5.3
+    },
+    "Intelligence Summary": {
+     "texts": 79,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.09,
+     "below_20px": 20,
+     "narrowed": 0,
+     "fonts": {
+      "system": 79
+     },
+     "min_pt": 5.7
+    },
+    "Match Markers": {
+     "texts": 23,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.78,
+     "below_20px": 14,
+     "narrowed": 0,
+     "fonts": {
+      "system": 23
+     },
+     "min_pt": 5.7
+    },
+    "Chain Intelligence": {
+     "texts": 97,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 15,
+     "narrowed": 0,
+     "fonts": {
+      "system": 97
+     },
+     "min_pt": 5.7
+    },
+    "Restart Chain Analysis": {
+     "texts": 105,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 16,
+     "narrowed": 0,
+     "fonts": {
+      "system": 105
+     },
+     "min_pt": 5.7
+    },
+    "Turnover Chain Analysis": {
+     "texts": 121,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 37,
+     "narrowed": 0,
+     "fonts": {
+      "system": 121
+     },
+     "min_pt": 5.7
+    },
+    "Scoring Momentum": {
+     "texts": 112,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 6,
+     "narrowed": 0,
+     "fonts": {
+      "system": 112
+     },
+     "min_pt": 5.7
+    }
+   },
+   "sizes_before": {
+    "Match Summary": {
+     "texts": 166,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 4.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 166
+     },
+     "min_pt": 11.0
+    },
+    "Understanding P\u00e1ircVision Analytics": {
+     "texts": 53,
+     "min_px": 15.0,
+     "min_h_mm": 2.92,
+     "median_h_mm": 3.5,
+     "below_20px": 44,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 53
+     },
+     "min_pt": 8.3
+    },
+    "PART 1 \u2014 MATCH FACTS": {
+     "texts": 17,
+     "min_px": 22.0,
+     "min_h_mm": 4.28,
+     "median_h_mm": 5.83,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 17
+     },
+     "min_pt": 12.1
+    },
+    "Scoring Breakdown": {
+     "texts": 27,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 7.78,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 27
+     },
+     "min_pt": 11.0
+    },
+    "Match Swing Timeline": {
+     "texts": 87,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 4.67,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 87
+     },
+     "min_pt": 11.0
+    },
+    "Game Segments Breakdown": {
+     "texts": 120,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 5.05,
+     "below_20px": 24,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 120
+     },
+     "min_pt": 7.2
+    },
+    "Player Contributions Dashboard": {
+     "texts": 215,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 4.28,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 215
+     },
+     "min_pt": 11.0
+    },
+    "Player Breakdown": {
+     "texts": 578,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 4.86,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 578
+     },
+     "min_pt": 11.0
+    },
+    "Player Contributions": {
+     "texts": 225,
+     "min_px": 12.0,
+     "min_h_mm": 2.33,
+     "median_h_mm": 3.11,
+     "below_20px": 223,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 225
+     },
+     "min_pt": 6.6
+    },
+    "Shot Pitch Maps": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.11,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 14
+     },
+     "min_pt": 7.2
+    },
+    "Shot & Scoring Efficiency": {
+     "texts": 130,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.67,
+     "below_20px": 21,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 130
+     },
+     "min_pt": 7.2
+    },
+    "Zone Analysis": {
+     "texts": 49,
+     "min_px": 12.0,
+     "min_h_mm": 2.33,
+     "median_h_mm": 3.3,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 49
+     },
+     "min_pt": 6.6
+    },
+    "1H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.11,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 14
+     },
+     "min_pt": 7.2
+    },
+    "2H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.11,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 14
+     },
+     "min_pt": 7.2
+    },
+    "PART 2 \u2014 POSSESSION FACTS": {
+     "texts": 13,
+     "min_px": 22.0,
+     "min_h_mm": 4.28,
+     "median_h_mm": 5.83,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 13
+     },
+     "min_pt": 12.1
+    },
+    "Opposition Facts": {
+     "texts": 29,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.67,
+     "below_20px": 7,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 29
+     },
+     "min_pt": 7.2
+    },
+    "Restart Analysis": {
+     "texts": 62,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.3,
+     "below_20px": 58,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 62
+     },
+     "min_pt": 7.2
+    },
+    "Turnover Analysis": {
+     "texts": 58,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.3,
+     "below_20px": 54,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 58
+     },
+     "min_pt": 7.2
+    },
+    "Free Kick Analysis": {
+     "texts": 54,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.3,
+     "below_20px": 50,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 54
+     },
+     "min_pt": 7.2
+    },
+    "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
+     "texts": 17,
+     "min_px": 22.0,
+     "min_h_mm": 4.28,
+     "median_h_mm": 5.83,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 17
+     },
+     "min_pt": 12.1
+    },
+    "Scoring Possession Origins": {
+     "texts": 21,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 4,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 21
+     },
+     "min_pt": 7.2
+    },
+    "Player Chain Involvement": {
+     "texts": 155,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.69,
+     "below_20px": 145,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 155
+     },
+     "min_pt": 7.2
+    },
+    "Opposition Origin & Chain Analysis": {
+     "texts": 48,
+     "min_px": 12.0,
+     "min_h_mm": 2.33,
+     "median_h_mm": 2.92,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 48
+     },
+     "min_pt": 6.6
+    },
+    "Intelligence Summary": {
+     "texts": 79,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.89,
+     "below_20px": 20,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 79
+     },
+     "min_pt": 7.2
+    },
+    "Match Markers": {
+     "texts": 23,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.5,
+     "below_20px": 14,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 23
+     },
+     "min_pt": 7.2
+    },
+    "Chain Intelligence": {
+     "texts": 97,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 15,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 97
+     },
+     "min_pt": 7.2
+    },
+    "Restart Chain Analysis": {
+     "texts": 105,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 16,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 105
+     },
+     "min_pt": 7.2
+    },
+    "Turnover Chain Analysis": {
+     "texts": 121,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 37,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 121
+     },
+     "min_pt": 7.2
+    },
+    "Scoring Momentum": {
+     "texts": 112,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 6,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 112
+     },
+     "min_pt": 7.2
+    }
+   },
+   "aspect": {
+    "before_canvas": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "before_pdf": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "after_canvas": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "after_pdf": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "before_distortion": 1.0,
+    "after_distortion": 1.0,
+    "pitch_pixels_identical_pct": 100.0,
+    "pitch_pixels_max_diff": 0
+   },
+   "pages": {
+    "before": 31,
+    "after": 31
+   },
+   "pdf_bytes": {
+    "before": 6637148,
+    "after": 7025755
+   },
+   "images": [
+    "compare/A-names-01-match-summary.jpg",
+    "compare/A-names-02-understanding-p-ircvision-analytics.jpg",
+    "compare/A-names-03-part-1-match-facts.jpg",
+    "compare/A-names-04-part-2-possession-facts.jpg",
+    "compare/A-names-05-part-3-game-origin-chain-analysis.jpg",
+    "compare/A-names-06-player-contributions-dashboard.jpg",
+    "compare/A-names-07-opposition-facts.jpg",
+    "compare/A-names-08-player-breakdown.jpg"
+   ]
+  },
+  "C-names": {
+   "sport": "hurling",
+   "integrity": {
+    "pages_before": 31,
+    "pages_after": 31,
+    "pages": {
+     "Match Summary": {
+      "kind": "redesigned",
+      "numbers_before": 75,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Understanding P\u00e1ircVision Analytics": {
+      "kind": "redesigned",
+      "numbers_before": 3,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Scoring Breakdown": {
+      "kind": "redesigned",
+      "numbers_before": 16,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Match Swing Timeline": {
+      "kind": "redesigned",
+      "numbers_before": 91,
+      "missing_numbers": {},
+      "strings_not_found": [],
+      "ok": true
+     },
+     "Game Segments Breakdown": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 87,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Player Contributions": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 227,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Shot Pitch Maps": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 13,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Shot & Scoring Efficiency": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 117,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Zone Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 48,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "1H Pitch Overview": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 13,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "2H Pitch Overview": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 13,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Opposition Facts": {
+      "kind": "redesigned",
+      "numbers_before": 13,
+      "missing_numbers": {},
+      "strings_not_found": [
+       "CARRAIG NA SI\u00daIRE \u2014 SCORING PROFILE",
+       "PUCKOUTS \u2014 RESTART SHARE"
+      ],
+      "ok": true
+     },
+     "Restart Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 58,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Turnover Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 56,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Free Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 53,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Scoring Possession Origins": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 20,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Player Chain Involvement": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 155,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Opposition Origin & Chain Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 47,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Intelligence Summary": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 73,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Match Markers": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 20,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Chain Intelligence": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 102,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Restart Chain Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 100,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Turnover Chain Analysis": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 120,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "Scoring Momentum": {
+      "kind": "legacy (Option C, A4 frame)",
+      "texts": 131,
+      "identical_text_sequence": true,
+      "ok": true
+     },
+     "PART 1 \u2014 MATCH FACTS": {
+      "kind": "redesigned chapter",
+      "missing_strings": [],
+      "ok": true
+     },
+     "PART 2 \u2014 POSSESSION FACTS": {
+      "kind": "redesigned chapter",
+      "missing_strings": [],
+      "ok": true
+     },
+     "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
+      "kind": "redesigned chapter",
+      "missing_strings": [],
+      "ok": true
+     },
+     "Player Contributions Dashboard": {
+      "kind": "redesigned (dashboard values per player per chart)",
+      "bars_before": 88,
+      "bars_after": 88,
+      "bars_compared": 88,
+      "value_differences": {},
+      "hidden_before": 4,
+      "hidden_after": 4,
+      "only_before": 0,
+      "only_after": 0,
+      "ok": true
+     },
+     "Player Breakdown": {
+      "kind": "redesigned (dashboard + table)",
+      "rows_before": 40,
+      "rows_after": 40,
+      "identical_rows": true,
+      "ok": true,
+      "first_difference": null
+     }
+    },
+    "all_ok": true
+   },
+   "sizes_after": {
+    "Match Summary": {
+     "texts": 162,
+     "min_px": 21.0,
+     "min_h_mm": 3.25,
+     "median_h_mm": 3.64,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 162
+     },
+     "min_pt": 9.2
+    },
+    "Understanding P\u00e1ircVision Analytics": {
+     "texts": 60,
+     "min_px": 21.0,
+     "min_h_mm": 3.25,
+     "median_h_mm": 3.71,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 60
+     },
+     "min_pt": 9.2
+    },
+    "PART 1 \u2014 MATCH FACTS": {
+     "texts": 17,
+     "min_px": 26.0,
+     "min_h_mm": 4.02,
+     "median_h_mm": 5.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 17
+     },
+     "min_pt": 11.4
+    },
+    "Scoring Breakdown": {
+     "texts": 27,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 6.19,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 27
+     },
+     "min_pt": 8.8
+    },
+    "Match Swing Timeline": {
+     "texts": 87,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 3.71,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 87
+     },
+     "min_pt": 8.8
+    },
+    "Game Segments Breakdown": {
+     "texts": 120,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 4.02,
+     "below_20px": 24,
+     "narrowed": 0,
+     "fonts": {
+      "system": 120
+     },
+     "min_pt": 5.7
+    },
+    "Player Contributions Dashboard": {
+     "texts": 226,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 3.56,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 226
+     },
+     "min_pt": 8.8
+    },
+    "Player Breakdown": {
+     "texts": 577,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 4.18,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 577
+     },
+     "min_pt": 8.8
+    },
+    "Player Contributions": {
+     "texts": 228,
+     "min_px": 12.0,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.48,
+     "below_20px": 226,
+     "narrowed": 0,
+     "fonts": {
+      "system": 228
+     },
+     "min_pt": 5.3
+    },
+    "Shot Pitch Maps": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system": 14
+     },
+     "min_pt": 5.7
+    },
+    "Shot & Scoring Efficiency": {
+     "texts": 118,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.71,
+     "below_20px": 22,
+     "narrowed": 0,
+     "fonts": {
+      "system": 118
+     },
+     "min_pt": 5.7
+    },
+    "Zone Analysis": {
+     "texts": 49,
+     "min_px": 12.0,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.63,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system": 49
+     },
+     "min_pt": 5.3
+    },
+    "1H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system": 14
+     },
+     "min_pt": 5.7
+    },
+    "2H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.48,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system": 14
+     },
+     "min_pt": 5.7
+    },
+    "PART 2 \u2014 POSSESSION FACTS": {
+     "texts": 13,
+     "min_px": 26.0,
+     "min_h_mm": 4.02,
+     "median_h_mm": 5.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 13
+     },
+     "min_pt": 11.4
+    },
+    "Opposition Facts": {
+     "texts": 29,
+     "min_px": 20.0,
+     "min_h_mm": 3.09,
+     "median_h_mm": 4.64,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 29
+     },
+     "min_pt": 8.8
+    },
+    "Restart Analysis": {
+     "texts": 61,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
+     "below_20px": 57,
+     "narrowed": 0,
+     "fonts": {
+      "system": 61
+     },
+     "min_pt": 5.7
+    },
+    "Turnover Analysis": {
+     "texts": 57,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
+     "below_20px": 53,
+     "narrowed": 0,
+     "fonts": {
+      "system": 57
+     },
+     "min_pt": 5.7
+    },
+    "Free Analysis": {
+     "texts": 54,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.63,
+     "below_20px": 50,
+     "narrowed": 0,
+     "fonts": {
+      "system": 54
+     },
+     "min_pt": 5.7
+    },
+    "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
+     "texts": 18,
+     "min_px": 26.0,
+     "min_h_mm": 4.02,
+     "median_h_mm": 5.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "PV Inter": 18
+     },
+     "min_pt": 11.4
+    },
+    "Scoring Possession Origins": {
+     "texts": 21,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 4,
+     "narrowed": 0,
+     "fonts": {
+      "system": 21
+     },
+     "min_pt": 5.7
+    },
+    "Player Chain Involvement": {
+     "texts": 156,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.94,
+     "below_20px": 146,
+     "narrowed": 0,
+     "fonts": {
+      "system": 156
+     },
+     "min_pt": 5.7
+    },
+    "Opposition Origin & Chain Analysis": {
+     "texts": 48,
+     "min_px": 12.0,
+     "min_h_mm": 1.86,
+     "median_h_mm": 2.32,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system": 48
+     },
+     "min_pt": 5.3
+    },
+    "Intelligence Summary": {
+     "texts": 75,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.09,
+     "below_20px": 19,
+     "narrowed": 0,
+     "fonts": {
+      "system": 75
+     },
+     "min_pt": 5.7
+    },
+    "Match Markers": {
+     "texts": 21,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 2.78,
+     "below_20px": 13,
+     "narrowed": 0,
+     "fonts": {
+      "system": 21
+     },
+     "min_pt": 5.7
+    },
+    "Chain Intelligence": {
+     "texts": 103,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 15,
+     "narrowed": 0,
+     "fonts": {
+      "system": 103
+     },
+     "min_pt": 5.7
+    },
+    "Restart Chain Analysis": {
+     "texts": 103,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 10,
+     "narrowed": 0,
+     "fonts": {
+      "system": 103
+     },
+     "min_pt": 5.7
+    },
+    "Turnover Chain Analysis": {
+     "texts": 121,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 37,
+     "narrowed": 0,
+     "fonts": {
+      "system": 121
+     },
+     "min_pt": 5.7
+    },
+    "Scoring Momentum": {
+     "texts": 132,
+     "min_px": 13.0,
+     "min_h_mm": 2.01,
+     "median_h_mm": 3.4,
+     "below_20px": 6,
+     "narrowed": 0,
+     "fonts": {
+      "system": 132
+     },
+     "min_pt": 5.7
+    }
+   },
+   "sizes_before": {
+    "Match Summary": {
+     "texts": 162,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 4.57,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 162
+     },
+     "min_pt": 11.0
+    },
+    "Understanding P\u00e1ircVision Analytics": {
+     "texts": 53,
+     "min_px": 15.0,
+     "min_h_mm": 2.92,
+     "median_h_mm": 3.5,
+     "below_20px": 44,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 53
+     },
+     "min_pt": 8.3
+    },
+    "PART 1 \u2014 MATCH FACTS": {
+     "texts": 17,
+     "min_px": 22.0,
+     "min_h_mm": 4.28,
+     "median_h_mm": 5.83,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 17
+     },
+     "min_pt": 12.1
+    },
+    "Scoring Breakdown": {
+     "texts": 27,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 7.78,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 27
+     },
+     "min_pt": 11.0
+    },
+    "Match Swing Timeline": {
+     "texts": 87,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 4.67,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 87
+     },
+     "min_pt": 11.0
+    },
+    "Game Segments Breakdown": {
+     "texts": 120,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 5.05,
+     "below_20px": 24,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 120
+     },
+     "min_pt": 7.2
+    },
+    "Player Contributions Dashboard": {
+     "texts": 220,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 4.28,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 220
+     },
+     "min_pt": 11.0
+    },
+    "Player Breakdown": {
+     "texts": 577,
+     "min_px": 20.0,
+     "min_h_mm": 3.89,
+     "median_h_mm": 5.25,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 577
+     },
+     "min_pt": 11.0
+    },
+    "Player Contributions": {
+     "texts": 228,
+     "min_px": 12.0,
+     "min_h_mm": 2.33,
+     "median_h_mm": 3.11,
+     "below_20px": 226,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 228
+     },
+     "min_pt": 6.6
+    },
+    "Shot Pitch Maps": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.11,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 14
+     },
+     "min_pt": 7.2
+    },
+    "Shot & Scoring Efficiency": {
+     "texts": 118,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.67,
+     "below_20px": 22,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 118
+     },
+     "min_pt": 7.2
+    },
+    "Zone Analysis": {
+     "texts": 49,
+     "min_px": 12.0,
+     "min_h_mm": 2.33,
+     "median_h_mm": 3.3,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 49
+     },
+     "min_pt": 6.6
+    },
+    "1H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.11,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 14
+     },
+     "min_pt": 7.2
+    },
+    "2H Pitch Overview": {
+     "texts": 14,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.11,
+     "below_20px": 12,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 14
+     },
+     "min_pt": 7.2
+    },
+    "PART 2 \u2014 POSSESSION FACTS": {
+     "texts": 13,
+     "min_px": 22.0,
+     "min_h_mm": 4.28,
+     "median_h_mm": 5.83,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 13
+     },
+     "min_pt": 12.1
+    },
+    "Opposition Facts": {
+     "texts": 29,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.67,
+     "below_20px": 7,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 29
+     },
+     "min_pt": 7.2
+    },
+    "Restart Analysis": {
+     "texts": 61,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.3,
+     "below_20px": 57,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 61
+     },
+     "min_pt": 7.2
+    },
+    "Turnover Analysis": {
+     "texts": 57,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.3,
+     "below_20px": 53,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 57
+     },
+     "min_pt": 7.2
+    },
+    "Free Analysis": {
+     "texts": 54,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.3,
+     "below_20px": 50,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 54
+     },
+     "min_pt": 7.2
+    },
+    "PART 3 \u2014 GAME ORIGIN / CHAIN ANALYSIS": {
+     "texts": 17,
+     "min_px": 22.0,
+     "min_h_mm": 4.28,
+     "median_h_mm": 5.83,
+     "below_20px": 0,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 17
+     },
+     "min_pt": 12.1
+    },
+    "Scoring Possession Origins": {
+     "texts": 21,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 4,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 21
+     },
+     "min_pt": 7.2
+    },
+    "Player Chain Involvement": {
+     "texts": 156,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.69,
+     "below_20px": 146,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 156
+     },
+     "min_pt": 7.2
+    },
+    "Opposition Origin & Chain Analysis": {
+     "texts": 48,
+     "min_px": 12.0,
+     "min_h_mm": 2.33,
+     "median_h_mm": 2.92,
+     "below_20px": 43,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 48
+     },
+     "min_pt": 6.6
+    },
+    "Intelligence Summary": {
+     "texts": 75,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.89,
+     "below_20px": 19,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 75
+     },
+     "min_pt": 7.2
+    },
+    "Match Markers": {
+     "texts": 21,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 3.5,
+     "below_20px": 13,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 21
+     },
+     "min_pt": 7.2
+    },
+    "Chain Intelligence": {
+     "texts": 103,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 15,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 103
+     },
+     "min_pt": 7.2
+    },
+    "Restart Chain Analysis": {
+     "texts": 103,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 10,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 103
+     },
+     "min_pt": 7.2
+    },
+    "Turnover Chain Analysis": {
+     "texts": 121,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 37,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 121
+     },
+     "min_pt": 7.2
+    },
+    "Scoring Momentum": {
+     "texts": 132,
+     "min_px": 13.0,
+     "min_h_mm": 2.53,
+     "median_h_mm": 4.28,
+     "below_20px": 6,
+     "narrowed": 0,
+     "fonts": {
+      "system sans-serif": 132
+     },
+     "min_pt": 7.2
+    }
+   },
+   "aspect": {
+    "before_canvas": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "before_pdf": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "after_canvas": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "after_pdf": {
+     "bbox": [
+      18,
+      125,
+      948,
+      744
+     ],
+     "width_over_height": 1.502
+    },
+    "before_distortion": 1.0,
+    "after_distortion": 1.0,
+    "pitch_pixels_identical_pct": 100.0,
+    "pitch_pixels_max_diff": 0
+   },
+   "pages": {
+    "before": 31,
+    "after": 31
+   },
+   "pdf_bytes": {
+    "before": 6525342,
+    "after": 6890536
+   },
+   "images": [
+    "compare/C-names-01-match-summary.jpg",
+    "compare/C-names-02-understanding-p-ircvision-analytics.jpg",
+    "compare/C-names-03-part-1-match-facts.jpg",
+    "compare/C-names-04-part-2-possession-facts.jpg",
+    "compare/C-names-05-part-3-game-origin-chain-analysis.jpg",
+    "compare/C-names-06-player-contributions-dashboard.jpg",
+    "compare/C-names-07-opposition-facts.jpg",
+    "compare/C-names-08-player-breakdown.jpg"
+   ]
+  }
+ },
+ "timing_after": {
+  "A-names": {
+   "runs_ms": [
+    1291,
+    1489,
+    1640
+   ],
+   "median_ms": 1489
+  },
+  "C-names": {
+   "runs_ms": [
+    1300,
+    1377,
+    1447
+   ],
+   "median_ms": 1377
+  },
+  "real-ballylanders-galbally": {
+   "runs_ms": [
+    1424,
+    1515,
+    1675
+   ],
+   "median_ms": 1515
+  }
+ },
+ "timing_before": {
+  "A-names": {
+   "runs_ms": [
+    1336,
+    1338,
+    1430
+   ],
+   "median_ms": 1338
+  },
+  "C-names": {
+   "runs_ms": [
+    1353,
+    1385,
+    1538
+   ],
+   "median_ms": 1385
+  },
+  "real-ballylanders-galbally": {
+   "runs_ms": [
+    1249,
+    1283,
+    1513
+   ],
+   "median_ms": 1283
+  }
+ }
+}
