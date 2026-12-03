@@ -1,0 +1,108 @@
+{
+ "errors": [],
+ "home": "Ardcarrig Gaels",
+ "away": "Knockmeal Harps",
+ "sport": "gaelic",
+ "hiddenTags": [],
+ "fractionalClocks": 0,
+ "pitchRects": [
+  {
+   "x": 14,
+   "y": 124,
+   "w": 939,
+   "h": 431
+  },
+  {
+   "x": 967,
+   "y": 124,
+   "w": 939,
+   "h": 431
+  },
+  {
+   "x": 14,
+   "y": 597,
+   "w": 939,
+   "h": 431
+  },
+  {
+   "x": 967,
+   "y": 597,
+   "w": 939,
+   "h": 431
+  }
+ ],
+ "variants": {
+  "p-summary": {
+   "pages": 3,
+   "buildMs": 32,
+   "encodeMs": 80,
+   "pdfBytes": 548379
+  },
+  "p-cards": {
+   "pages": 14,
+   "buildMs": 133,
+   "encodeMs": 348,
+   "pdfBytes": 3750528
+  },
+  "p-timeline": {
+   "pages": 15,
+   "buildMs": 141,
+   "encodeMs": 396,
+   "pdfBytes": 5733549
+  },
+  "p-turnover": {
+   "pages": 5,
+   "buildMs": 109,
+   "encodeMs": 162,
+   "pdfBytes": 1374123
+  },
+  "p-restart": {
+   "pages": 5,
+   "buildMs": 102,
+   "encodeMs": 116,
+   "pdfBytes": 1062174
+  },
+  "p-pitch": {
+   "pages": 2,
+   "buildMs": 17,
+   "encodeMs": 56,
+   "pdfBytes": 466179
+  },
+  "l-pitch": {
+   "pages": 1,
+   "buildMs": 5,
+   "encodeMs": 30,
+   "pdfBytes": 225327
+  },
+  "cards-4": {
+   "pages": 7,
+   "buildMs": 39,
+   "encodeMs": 185,
+   "pdfBytes": 2047818
+  },
+  "timeline": {
+   "pages": 7,
+   "buildMs": 46,
+   "encodeMs": 205,
+   "pdfBytes": 3133146
+  },
+  "turnover-chain": {
+   "pages": 3,
+   "buildMs": 18,
+   "encodeMs": 80,
+   "pdfBytes": 807261
+  },
+  "restart-chain": {
+   "pages": 2,
+   "buildMs": 11,
+   "encodeMs": 49,
+   "pdfBytes": 506745
+  },
+  "intelligence": {
+   "pages": 2,
+   "buildMs": 13,
+   "encodeMs": 51,
+   "pdfBytes": 513276
+  }
+ }
+}

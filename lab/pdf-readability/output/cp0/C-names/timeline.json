@@ -1,0 +1,1714 @@
+{
+ "events": [
+  {
+   "id": "06b1b39e-851a-4991-8b0f-d853790eb889",
+   "period": "1H",
+   "clock": "00:53",
+   "type": "Free Won",
+   "team": "Gleann an Óir",
+   "player": "#10 Niall Hanrahan"
+  },
+  {
+   "id": "360f2038-6734-4e92-9db9-c35d93763e7f",
+   "period": "1H",
+   "clock": "01:28",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "880ad641-7180-4c40-b825-7d4ba6c6fe48",
+   "period": "1H",
+   "clock": "01:50",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#10 Fiachra Fitzgerald"
+  },
+  {
+   "id": "e0bad815-e099-41c8-acfc-7b3e9692545d",
+   "period": "1H",
+   "clock": "02:08",
+   "type": "Turnover Won",
+   "team": "Gleann an Óir",
+   "player": "#7 Seán Moloney"
+  },
+  {
+   "id": "5946a272-b629-4b9c-b993-3d41f1639ae3",
+   "period": "1H",
+   "clock": "02:32",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "d51fb8da-ba05-464e-805c-94b54ad19d3e",
+   "period": "1H",
+   "clock": "02:56",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "#8 Odhrán Costigan"
+  },
+  {
+   "id": "42b60e1c-e650-429c-b2be-3c0a1817de2b",
+   "period": "1H",
+   "clock": "03:18",
+   "type": "Turnover Lost",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "a91b68b3-9a15-4991-9a34-398a8c62e6c6",
+   "period": "1H",
+   "clock": "03:50",
+   "type": "Free Conceded",
+   "team": "Gleann an Óir",
+   "player": "#6 Ronan Nagle"
+  },
+  {
+   "id": "e690d067-1596-41b0-9a12-6f685da56d28",
+   "period": "1H",
+   "clock": "04:04",
+   "type": "Free Conceded",
+   "team": "Gleann an Óir",
+   "player": "#9 Conor Corcoran"
+  },
+  {
+   "id": "5d072913-948e-46ec-89e9-0084240848e1",
+   "period": "1H",
+   "clock": "04:29",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#10 Fiachra Fitzgerald"
+  },
+  {
+   "id": "384d595e-b0ee-4af7-ae6c-9ac676e5aa3a",
+   "period": "1H",
+   "clock": "04:53",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "No player recorded"
+  },
+  {
+   "id": "15ec8a6c-5731-4a50-ae26-d607add0ef22",
+   "period": "1H",
+   "clock": "05:24",
+   "type": "Wide",
+   "team": "Carraig na Siúire",
+   "player": "#15 Emmet Coffey"
+  },
+  {
+   "id": "fb832cd1-4648-447c-bd4a-d1ec897d3602",
+   "period": "1H",
+   "clock": "05:44",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "aff1e9aa-7d57-4e9f-90e2-3355f9275a74",
+   "period": "1H",
+   "clock": "06:10",
+   "type": "Goal",
+   "team": "Gleann an Óir",
+   "player": "#15 Colm Mac Giolla Phádraig"
+  },
+  {
+   "id": "60ba68bd-02ce-43be-93c2-682dd36bac87",
+   "period": "1H",
+   "clock": "06:39",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#8 Odhrán Costigan"
+  },
+  {
+   "id": "101002e7-ad91-4e92-9c5d-33fe9443f333",
+   "period": "1H",
+   "clock": "07:09",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#13 Declan Tobin"
+  },
+  {
+   "id": "4dd917be-ae97-45af-a996-d8e35f335609",
+   "period": "1H",
+   "clock": "07:34",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "b6ba4e50-de0e-4ac3-89b4-dd8ae4b19b72",
+   "period": "1H",
+   "clock": "07:49",
+   "type": "Wide",
+   "team": "Carraig na Siúire",
+   "player": "#15 Emmet Coffey"
+  },
+  {
+   "id": "aed31d53-4d92-4526-802d-11d036777c5a",
+   "period": "1H",
+   "clock": "08:11",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#9 Conor Corcoran"
+  },
+  {
+   "id": "6f03936c-c728-4848-81fe-ad0e45a1b499",
+   "period": "1H",
+   "clock": "08:29",
+   "type": "Free Won",
+   "team": "Gleann an Óir",
+   "player": "#15 Colm Mac Giolla Phádraig"
+  },
+  {
+   "id": "c4adda91-c0e8-490e-b5d8-0ca3dd7f5d03",
+   "period": "1H",
+   "clock": "09:01",
+   "type": "Free Won",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "70915073-b505-425c-8d37-0a97759b0e2b",
+   "period": "1H",
+   "clock": "09:36",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "47e9534c-3bfd-43f0-b59a-10367fd47b00",
+   "period": "1H",
+   "clock": "10:04",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "6c6de1d0-95b7-401e-8500-a346c08ea854",
+   "period": "1H",
+   "clock": "10:30",
+   "type": "Free Conceded",
+   "team": "Gleann an Óir",
+   "player": "#7 Seán Moloney"
+  },
+  {
+   "id": "2010d04f-cc0c-4598-bbde-62760962f9aa",
+   "period": "1H",
+   "clock": "10:33",
+   "type": "Yellow Card",
+   "team": "Gleann an Óir",
+   "player": "#7 Seán Moloney"
+  },
+  {
+   "id": "a6fbd064-9443-40c4-a070-ffc391a54c94",
+   "period": "1H",
+   "clock": "10:56",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#15 Emmet Coffey"
+  },
+  {
+   "id": "28283da0-ad9f-400e-ade4-3a4a88840f70",
+   "period": "1H",
+   "clock": "11:26",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "21b6ddf5-bd1c-4039-b5b5-697729b33441",
+   "period": "1H",
+   "clock": "11:54",
+   "type": "Turnover Won",
+   "team": "Gleann an Óir",
+   "player": "#4 Fionn Murphy"
+  },
+  {
+   "id": "7a937542-6499-42d8-ba7a-602eaae0dc82",
+   "period": "1H",
+   "clock": "12:12",
+   "type": "Wide",
+   "team": "Gleann an Óir",
+   "player": "#10 Niall Hanrahan"
+  },
+  {
+   "id": "2310261f-9fa5-4dcb-917a-824111bde938",
+   "period": "1H",
+   "clock": "12:34",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "f10ce770-8042-45c2-870e-a6b97875bdef",
+   "period": "1H",
+   "clock": "12:48",
+   "type": "Turnover Lost",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "617c063a-6ff2-41a2-9c31-4cba011454fe",
+   "period": "1H",
+   "clock": "13:07",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#15 Emmet Coffey"
+  },
+  {
+   "id": "a715e139-48d6-41d2-a3a6-aaf873bb3b1d",
+   "period": "1H",
+   "clock": "13:33",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#9 Conor Corcoran"
+  },
+  {
+   "id": "4a7d51b5-1a53-43dc-97da-336ccee83139",
+   "period": "1H",
+   "clock": "13:58",
+   "type": "Shot",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "0d9f721d-08ff-4866-a5ae-18787af24a9a",
+   "period": "1H",
+   "clock": "14:28",
+   "type": "Sideline Won",
+   "team": "Carraig na Siúire",
+   "player": "#2 Donal Foley"
+  },
+  {
+   "id": "2d1d8fb6-c285-47b9-bcee-4e8355e1981a",
+   "period": "1H",
+   "clock": "15:02",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#8 Odhrán Costigan"
+  },
+  {
+   "id": "3795506d-1e29-4153-bc19-10d06db20c11",
+   "period": "1H",
+   "clock": "15:27",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "b11cee50-546d-447e-95aa-0130aa93f51c",
+   "period": "1H",
+   "clock": "15:43",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#15 Colm Mac Giolla Phádraig"
+  },
+  {
+   "id": "a93197b7-8a53-4d65-ac9b-d2a039727789",
+   "period": "1H",
+   "clock": "16:13",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "No player recorded"
+  },
+  {
+   "id": "5427ea1c-db89-402c-8ef9-5574a1062d92",
+   "period": "1H",
+   "clock": "16:40",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "e02fec37-1216-4ddb-bc20-d43a38f6f091",
+   "period": "1H",
+   "clock": "17:07",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#12 Paul Fennelly"
+  },
+  {
+   "id": "54ea6034-2173-4377-a686-ad8e5c2ea142",
+   "period": "1H",
+   "clock": "17:28",
+   "type": "Turnover Won",
+   "team": "Gleann an Óir",
+   "player": "#5 Oisín Ó Néill"
+  },
+  {
+   "id": "0816afac-b7df-4a89-a3cc-9e59f264d190",
+   "period": "1H",
+   "clock": "17:45",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#13 Diarmuid Keane"
+  },
+  {
+   "id": "98ebb1d4-209d-4aae-b9df-0184f05aba2c",
+   "period": "1H",
+   "clock": "18:11",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "e8e24846-9b7c-4cad-9a34-437f2620ad08",
+   "period": "1H",
+   "clock": "18:42",
+   "type": "Shot",
+   "team": "Gleann an Óir",
+   "player": "#13 Diarmuid Keane"
+  },
+  {
+   "id": "025faacf-553b-4d1e-b092-6d1e217a285b",
+   "period": "1H",
+   "clock": "19:07",
+   "type": "Turnover Won",
+   "team": "Gleann an Óir",
+   "player": "#6 Ronan Nagle"
+  },
+  {
+   "id": "e45d2f56-ffd9-46c3-a91c-6f479c786a78",
+   "period": "1H",
+   "clock": "19:40",
+   "type": "Shot",
+   "team": "Gleann an Óir",
+   "player": "#15 Colm Mac Giolla Phádraig"
+  },
+  {
+   "id": "628274e7-5cc5-4e41-8a84-5e95d8008ca6",
+   "period": "1H",
+   "clock": "20:04",
+   "type": "Wide",
+   "team": "Carraig na Siúire",
+   "player": "#14 Gearóid Kirwan"
+  },
+  {
+   "id": "30df7bae-d039-45ab-a7ce-45ec1d073183",
+   "period": "1H",
+   "clock": "20:33",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "cf34049f-c798-4a10-8b0e-cbdce1aa328d",
+   "period": "1H",
+   "clock": "21:06",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "No player recorded"
+  },
+  {
+   "id": "a1b0ae55-cd8e-4fa6-a256-0249ef93b3fa",
+   "period": "1H",
+   "clock": "21:26",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "0b58d35c-55ee-4fb4-a0c9-eb12d35aeacd",
+   "period": "1H",
+   "clock": "21:54",
+   "type": "Goal",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "8fdc6dc7-e19f-4df7-a711-2c4e9f7f700e",
+   "period": "1H",
+   "clock": "22:23",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "No player recorded"
+  },
+  {
+   "id": "07f6ac70-7faf-4e3d-918e-8b606246ce6d",
+   "period": "1H",
+   "clock": "22:37",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#15 Colm Mac Giolla Phádraig"
+  },
+  {
+   "id": "9a271f08-5ce8-4e8d-8ed2-5cf243172627",
+   "period": "1H",
+   "clock": "22:58",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "d295068e-445f-4e51-97a5-02fb7c11b1e5",
+   "period": "1H",
+   "clock": "23:16",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#14 Gearóid Kirwan"
+  },
+  {
+   "id": "83b8c312-b57f-49bc-b6ca-1b24be51361c",
+   "period": "1H",
+   "clock": "23:42",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "3d474142-ed45-4185-8d3d-5ce8e2ce919e",
+   "period": "1H",
+   "clock": "24:06",
+   "type": "Shot",
+   "team": "Carraig na Siúire",
+   "player": "#11 Ruairí McCarthy"
+  },
+  {
+   "id": "747b8f4c-62f3-4eec-a973-ab9c3c654897",
+   "period": "1H",
+   "clock": "24:38",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "4f2b4e50-6491-409c-80f9-2a55ab9d844b",
+   "period": "1H",
+   "clock": "25:08",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "#8 Odhrán Costigan"
+  },
+  {
+   "id": "0cb54b4f-196e-4629-9165-fbc3589c902b",
+   "period": "1H",
+   "clock": "25:30",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "fafaf784-31ba-470a-bec6-01b73a9bb22a",
+   "period": "1H",
+   "clock": "25:53",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "9ab60208-0c02-4a1f-b5f6-69272bbc5db5",
+   "period": "1H",
+   "clock": "26:17",
+   "type": "Turnover Won",
+   "team": "Gleann an Óir",
+   "player": "#6 Ronan Nagle"
+  },
+  {
+   "id": "d3d15b38-1e54-4d8b-8031-eadc3491c3c2",
+   "period": "1H",
+   "clock": "26:38",
+   "type": "Goal",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "618ab529-0099-4358-9b3a-a7215ee24ae4",
+   "period": "1H",
+   "clock": "27:05",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "5fae1617-8469-4295-bd2c-b73a369eeead",
+   "period": "1H",
+   "clock": "27:19",
+   "type": "Wide",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "c8c1473d-c82c-4b73-bec0-eebc88cc258a",
+   "period": "1H",
+   "clock": "27:38",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "130e2921-0a9f-4404-9e8e-3328d78089f4",
+   "period": "1H",
+   "clock": "28:06",
+   "type": "Wide",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "95551d28-b1c7-44c4-b7cd-1bef796f97b8",
+   "period": "1H",
+   "clock": "28:27",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#10 Fiachra Fitzgerald"
+  },
+  {
+   "id": "ab794961-b209-43ec-9bb1-ea00bd9a97ab",
+   "period": "1H",
+   "clock": "28:42",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#12 Paul Fennelly"
+  },
+  {
+   "id": "947c6733-baa2-49a9-a429-3bd24f3237d5",
+   "period": "1H",
+   "clock": "29:07",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#10 Niall Hanrahan"
+  },
+  {
+   "id": "ae2284cd-4b5b-4160-8f5d-951cb184b496",
+   "period": "1H",
+   "clock": "29:40",
+   "type": "Free Won",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "2c37756e-a9e4-4b7d-85a5-35ad9ce11226",
+   "period": "1H",
+   "clock": "30:04",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "07644652-5bcc-4c4d-b2a0-374ed288d81c",
+   "period": "1H",
+   "clock": "30:26",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#12 Paul Fennelly"
+  },
+  {
+   "id": "5dc6b5f5-d2a4-4a74-96b0-775e76748b1d",
+   "period": "1H",
+   "clock": "30:58",
+   "type": "Wide",
+   "team": "Carraig na Siúire",
+   "player": "#14 Gearóid Kirwan"
+  },
+  {
+   "id": "25e90b17-1107-4961-80fa-3477208753b3",
+   "period": "1H",
+   "clock": "31:21",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "af32a0d5-556e-4961-88e2-7b921c33751f",
+   "period": "1H",
+   "clock": "31:44",
+   "type": "Turnover Lost",
+   "team": "Gleann an Óir",
+   "player": "#15 Colm Mac Giolla Phádraig"
+  },
+  {
+   "id": "5fce9775-32f8-47dd-8f67-fbd15906dddb",
+   "period": "1H",
+   "clock": "32:17",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#14 Gearóid Kirwan"
+  },
+  {
+   "id": "37c12400-6d1f-4849-9ac4-46eae4fa8591",
+   "period": "1H",
+   "clock": "32:42",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "5e442f96-b114-4a6f-8d78-6171d3774ce3",
+   "period": "1H",
+   "clock": "33:03",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "90978d44-93c3-413d-ae7e-f2823fba80f3",
+   "period": "1H",
+   "clock": "33:31",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "No player recorded"
+  },
+  {
+   "id": "95117fcb-4893-46b9-9dde-2c6282c91acd",
+   "period": "1H",
+   "clock": "33:58",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "2bbb6013-ae14-46cb-ba63-936523a32be0",
+   "period": "1H",
+   "clock": "34:22",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "3ebfbf76-c4b6-4315-a246-80e7b2237000",
+   "period": "2H",
+   "clock": "00:32",
+   "type": "Turnover Won",
+   "team": "Gleann an Óir",
+   "player": "#3 Eoin Nolan"
+  },
+  {
+   "id": "e304659c-56ef-4d81-b0fc-41da822f1e78",
+   "period": "2H",
+   "clock": "00:53",
+   "type": "Turnover Lost",
+   "team": "Gleann an Óir",
+   "player": "No player recorded"
+  },
+  {
+   "id": "bd89b20b-2bcd-4319-af27-5c65e6334d12",
+   "period": "2H",
+   "clock": "01:14",
+   "type": "Turnover Won",
+   "team": "Gleann an Óir",
+   "player": "#6 Ronan Nagle"
+  },
+  {
+   "id": "6658d67f-9b00-43f3-ab32-7832ac1d9df5",
+   "period": "2H",
+   "clock": "01:43",
+   "type": "Free Won",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "25b8ff6c-0f3a-4724-bf63-196518649239",
+   "period": "2H",
+   "clock": "02:14",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "e3fe7f7e-44ac-483b-ac62-5d2290fb22de",
+   "period": "2H",
+   "clock": "02:43",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "f5c7ba70-39cc-4ad1-b381-0808b82c6801",
+   "period": "2H",
+   "clock": "03:11",
+   "type": "Turnover Won",
+   "team": "Gleann an Óir",
+   "player": "#3 Eoin Nolan"
+  },
+  {
+   "id": "f8b0fdee-5de4-4de7-81cc-8d566d3d0700",
+   "period": "2H",
+   "clock": "03:29",
+   "type": "Free Won",
+   "team": "Gleann an Óir",
+   "player": "#13 Diarmuid Keane"
+  },
+  {
+   "id": "1ff9dfc9-baec-482c-a300-a2338dddc3b0",
+   "period": "2H",
+   "clock": "03:58",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "04d19ee1-4d69-44ee-aa90-6d9d8f7644aa",
+   "period": "2H",
+   "clock": "04:21",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "ca82a855-30b2-4159-97e3-22ce21502d85",
+   "period": "2H",
+   "clock": "04:50",
+   "type": "Turnover Won",
+   "team": "Gleann an Óir",
+   "player": "#3 Eoin Nolan"
+  },
+  {
+   "id": "0f480a5f-ba5e-4785-8f86-26ff0c66055c",
+   "period": "2H",
+   "clock": "05:09",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "fe5c48c9-7b44-445a-9371-6821f464bc10",
+   "period": "2H",
+   "clock": "05:28",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "610a5a98-e83c-45df-97d4-7076779d4e29",
+   "period": "2H",
+   "clock": "05:44",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#11 Ruairí McCarthy"
+  },
+  {
+   "id": "b7e92648-1c39-468f-822a-f0e555c0444f",
+   "period": "2H",
+   "clock": "06:09",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "fa083437-5016-4fcf-9ba1-a406b64b4c3c",
+   "period": "2H",
+   "clock": "06:39",
+   "type": "Free Conceded",
+   "team": "Gleann an Óir",
+   "player": "#9 Conor Corcoran"
+  },
+  {
+   "id": "8bfdbb58-3fe5-4e31-b284-d47cfce21e9f",
+   "period": "2H",
+   "clock": "07:03",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#10 Fiachra Fitzgerald"
+  },
+  {
+   "id": "5d337c43-326b-4a0e-9777-925f5d85d514",
+   "period": "2H",
+   "clock": "07:27",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "8b48da71-085b-4486-8c01-dcb7034c9d2b",
+   "period": "2H",
+   "clock": "07:51",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#15 Colm Mac Giolla Phádraig"
+  },
+  {
+   "id": "dd740017-1a74-4a68-8d37-569bb4bfb9cb",
+   "period": "2H",
+   "clock": "08:10",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#11 Ruairí McCarthy"
+  },
+  {
+   "id": "f3158b43-3cfe-43e8-bde4-901a64325b8a",
+   "period": "2H",
+   "clock": "08:26",
+   "type": "Free Conceded",
+   "team": "Gleann an Óir",
+   "player": "#4 Fionn Murphy"
+  },
+  {
+   "id": "1662fd82-289b-4d99-857a-e5e7c6f586d3",
+   "period": "2H",
+   "clock": "08:40",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#11 Ruairí McCarthy"
+  },
+  {
+   "id": "768f62ae-d827-4f61-9669-1e71a1ec05b7",
+   "period": "2H",
+   "clock": "09:06",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "01196f27-6fed-4694-9b58-c0de718b465b",
+   "period": "2H",
+   "clock": "09:36",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#16 Kevin O'Sullivan"
+  },
+  {
+   "id": "06689e08-5b02-4dca-adad-99eee3ee0159",
+   "period": "2H",
+   "clock": "09:59",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#8 Odhrán Costigan"
+  },
+  {
+   "id": "a95d05ab-7ee6-4f55-a619-9f172a4944e1",
+   "period": "2H",
+   "clock": "10:25",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#11 Ruairí McCarthy"
+  },
+  {
+   "id": "0e014fb0-6f3d-4c7b-8822-1a65b0c46afc",
+   "period": "2H",
+   "clock": "10:52",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "No player recorded"
+  },
+  {
+   "id": "1627000a-9db6-4d37-b333-d726b2edea36",
+   "period": "2H",
+   "clock": "11:17",
+   "type": "Turnover Lost",
+   "team": "Gleann an Óir",
+   "player": "#16 Kevin O'Sullivan"
+  },
+  {
+   "id": "3e33eaf5-0b4c-4c75-85b9-047d3f78ab4d",
+   "period": "2H",
+   "clock": "11:39",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#14 Gearóid Kirwan"
+  },
+  {
+   "id": "fce58de2-9271-44f0-a92c-57751cd4428c",
+   "period": "2H",
+   "clock": "12:00",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#9 Conor Corcoran"
+  },
+  {
+   "id": "504e9a13-f98a-45b5-b44a-13d177276402",
+   "period": "2H",
+   "clock": "12:26",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "76976c6a-98a6-4608-9350-17c544ab4716",
+   "period": "2H",
+   "clock": "12:54",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#8 Odhrán Costigan"
+  },
+  {
+   "id": "5e54439b-e8d3-46df-a2f3-0a4e5c17aa96",
+   "period": "2H",
+   "clock": "13:24",
+   "type": "Wide",
+   "team": "Carraig na Siúire",
+   "player": "#15 Emmet Coffey"
+  },
+  {
+   "id": "98b6bd72-49cd-4bb3-9386-18cd27f5ccb2",
+   "period": "2H",
+   "clock": "13:46",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "f67cdf4f-bc6b-4614-8695-2c3e62c05b27",
+   "period": "2H",
+   "clock": "14:01",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#10 Niall Hanrahan"
+  },
+  {
+   "id": "6a9b05c4-e632-41e2-be9c-d0a08a89636e",
+   "period": "2H",
+   "clock": "14:19",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "No player recorded"
+  },
+  {
+   "id": "10c22408-dfe7-474a-a026-2171ee040b66",
+   "period": "2H",
+   "clock": "14:48",
+   "type": "Turnover Lost",
+   "team": "Gleann an Óir",
+   "player": "#15 Colm Mac Giolla Phádraig"
+  },
+  {
+   "id": "c75300d6-75f3-4f25-8a1d-32d9088cce17",
+   "period": "2H",
+   "clock": "15:03",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#15 Emmet Coffey"
+  },
+  {
+   "id": "c33bb733-e805-48ab-8716-bb49a88fe3f5",
+   "period": "2H",
+   "clock": "15:23",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "662d22d5-9fa6-4580-b73e-6e30f772dfd4",
+   "period": "2H",
+   "clock": "15:49",
+   "type": "Shot",
+   "team": "Carraig na Siúire",
+   "player": "#15 Emmet Coffey"
+  },
+  {
+   "id": "5d6174b1-b9b3-49b1-9824-ce9195ad0a1b",
+   "period": "2H",
+   "clock": "15:55",
+   "type": "65 Won",
+   "team": "Carraig na Siúire",
+   "player": "#11 Ruairí McCarthy"
+  },
+  {
+   "id": "55c647a9-7462-47cc-ab67-a8221fd2a48e",
+   "period": "2H",
+   "clock": "16:21",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#10 Fiachra Fitzgerald"
+  },
+  {
+   "id": "b6f5b78d-be02-4c26-bafc-0bf3f0d383f3",
+   "period": "2H",
+   "clock": "16:39",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "69442b5b-2ac2-4fba-9f11-de589c8fcb74",
+   "period": "2H",
+   "clock": "16:56",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "No player recorded"
+  },
+  {
+   "id": "77e05c04-1564-452a-a37a-d191521aaed9",
+   "period": "2H",
+   "clock": "17:18",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "1c247279-bdea-46f9-99cd-f4280d059cd7",
+   "period": "2H",
+   "clock": "17:39",
+   "type": "Wide",
+   "team": "Carraig na Siúire",
+   "player": "#13 Declan Tobin"
+  },
+  {
+   "id": "5568d336-d60e-42e4-a2d4-7ecbf3f69e46",
+   "period": "2H",
+   "clock": "17:59",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "e239b81e-01f1-4e70-ad3c-1901822b9540",
+   "period": "2H",
+   "clock": "18:22",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "No player recorded"
+  },
+  {
+   "id": "51b9d2b3-c526-4ee4-a232-0586efc30a77",
+   "period": "2H",
+   "clock": "18:40",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#9 Conor Corcoran"
+  },
+  {
+   "id": "35d9cea0-275c-4fc7-8fc2-bbcf9ab9cd40",
+   "period": "2H",
+   "clock": "19:06",
+   "type": "Turnover Won",
+   "team": "Gleann an Óir",
+   "player": "#2 Darragh Brennan"
+  },
+  {
+   "id": "0dfe3414-9b50-4be6-b972-3dae0c31ebbd",
+   "period": "2H",
+   "clock": "19:40",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#15 Colm Mac Giolla Phádraig"
+  },
+  {
+   "id": "4e506571-6f00-4c21-a5f4-c2eba79365d1",
+   "period": "2H",
+   "clock": "19:58",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "7a238126-e7d1-465f-b647-f7ee99c64544",
+   "period": "2H",
+   "clock": "20:22",
+   "type": "Goal",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "d06818f4-b1da-4fc4-970d-48a60fa220dc",
+   "period": "2H",
+   "clock": "20:31",
+   "type": "Wide",
+   "team": "Gleann an Óir",
+   "player": "#16 Kevin O'Sullivan"
+  },
+  {
+   "id": "fde975f5-5476-4f72-b95c-926e73c7c471",
+   "period": "2H",
+   "clock": "20:50",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "No player recorded"
+  },
+  {
+   "id": "2d39bff7-04f3-482c-b928-1067cc7f83c6",
+   "period": "2H",
+   "clock": "21:18",
+   "type": "Free Conceded",
+   "team": "Gleann an Óir",
+   "player": "No player recorded"
+  },
+  {
+   "id": "cfb3247f-ac29-4fb1-a88b-ff00534ea792",
+   "period": "2H",
+   "clock": "21:43",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#10 Fiachra Fitzgerald"
+  },
+  {
+   "id": "70b431f8-0b0b-4c1e-b5aa-65e398019598",
+   "period": "2H",
+   "clock": "22:13",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "8362124a-a68f-4a1c-b8fc-548ef98f89c4",
+   "period": "2H",
+   "clock": "22:27",
+   "type": "Wide",
+   "team": "Gleann an Óir",
+   "player": "#17 Brian Mulcahy"
+  },
+  {
+   "id": "eaaace37-e49e-4542-bf4e-2256a212ae9e",
+   "period": "2H",
+   "clock": "22:51",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "c3193c4b-6104-4ea9-ad1e-02983d85c153",
+   "period": "2H",
+   "clock": "23:21",
+   "type": "Turnover Lost",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "37eead4c-5bfe-41aa-9092-b0a22a143a50",
+   "period": "2H",
+   "clock": "23:49",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#19 Evan Barrett"
+  },
+  {
+   "id": "a046a18f-a821-497d-bed0-7a0a39bea6de",
+   "period": "2H",
+   "clock": "24:08",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "f80b15ca-7645-4897-890f-72499689015a",
+   "period": "2H",
+   "clock": "24:32",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "ce501216-d7d1-44d3-97ee-fa4eab895819",
+   "period": "2H",
+   "clock": "25:02",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "ec6fd938-fe82-4442-9ddc-9631f2299145",
+   "period": "2H",
+   "clock": "25:19",
+   "type": "Free Won",
+   "team": "Gleann an Óir",
+   "player": "#17 Brian Mulcahy"
+  },
+  {
+   "id": "8900f7d1-332f-4976-82e0-04123fa57a8f",
+   "period": "2H",
+   "clock": "25:22",
+   "type": "Yellow Card",
+   "team": "Carraig na Siúire",
+   "player": "#3 Jack Gaffney"
+  },
+  {
+   "id": "d72c730a-9b82-4bd5-b5d4-d38c2de37451",
+   "period": "2H",
+   "clock": "25:55",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "1ef5c8e7-bb28-448d-aeb8-4778fe86e59b",
+   "period": "2H",
+   "clock": "26:21",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#8 Odhrán Costigan"
+  },
+  {
+   "id": "1a2d72ba-fc93-412b-9995-41a7431726fc",
+   "period": "2H",
+   "clock": "26:38",
+   "type": "Shot",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "09d57da9-9960-4cd6-ac21-a9fcd7b1d670",
+   "period": "2H",
+   "clock": "27:08",
+   "type": "Shot",
+   "team": "Carraig na Siúire",
+   "player": "#19 Evan Barrett"
+  },
+  {
+   "id": "cbf67fbe-c781-4520-9dfa-ae89d5391688",
+   "period": "2H",
+   "clock": "27:10",
+   "type": "Red Card",
+   "team": "Carraig na Siúire",
+   "player": "#3 Jack Gaffney"
+  },
+  {
+   "id": "b6d1c26b-08f4-4cbc-bfd1-010c7a20648d",
+   "period": "2H",
+   "clock": "27:40",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  },
+  {
+   "id": "54f0cce8-2455-4fbc-a261-89281cadf627",
+   "period": "2H",
+   "clock": "28:04",
+   "type": "Puckout Won",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "0935f931-d65b-4c33-afea-bc5f2b51e330",
+   "period": "2H",
+   "clock": "28:23",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#10 Fiachra Fitzgerald"
+  },
+  {
+   "id": "93dd90e1-6770-4fd5-a57f-3a3d0b59a567",
+   "period": "2H",
+   "clock": "28:45",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#9 Conor Corcoran"
+  },
+  {
+   "id": "f1e0266f-b2e6-4514-abb8-89b4fc117c65",
+   "period": "2H",
+   "clock": "29:14",
+   "type": "Free Won",
+   "team": "Gleann an Óir",
+   "player": "#17 Brian Mulcahy"
+  },
+  {
+   "id": "83957fab-26b3-4b42-a1cd-d261d3b16a44",
+   "period": "2H",
+   "clock": "29:17",
+   "type": "Red Card",
+   "team": "Carraig na Siúire",
+   "player": "#9 Senan Lenihan"
+  },
+  {
+   "id": "b6ca8d09-22f4-4f06-bb71-0fa01adf539d",
+   "period": "2H",
+   "clock": "29:38",
+   "type": "Point",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "c550e29d-3eca-41dc-a8e4-05970062e593",
+   "period": "2H",
+   "clock": "30:08",
+   "type": "Puckout Lost",
+   "team": "Carraig na Siúire",
+   "player": "#10 Fiachra Fitzgerald"
+  },
+  {
+   "id": "3b74a620-8dd1-4731-83cd-bda0a1cd2527",
+   "period": "2H",
+   "clock": "30:41",
+   "type": "Free Won",
+   "team": "Gleann an Óir",
+   "player": "#9 Conor Corcoran"
+  },
+  {
+   "id": "098fbf74-aee5-4261-8138-5100a5386943",
+   "period": "2H",
+   "clock": "31:01",
+   "type": "Turnover Lost",
+   "team": "Gleann an Óir",
+   "player": "#17 Brian Mulcahy"
+  },
+  {
+   "id": "b7d4211d-98d3-4e48-902c-4b574db5cdef",
+   "period": "2H",
+   "clock": "31:34",
+   "type": "Free Conceded",
+   "team": "Gleann an Óir",
+   "player": "#7 Seán Moloney"
+  },
+  {
+   "id": "78fedba1-4e93-43a5-aa76-d8f5feadf733",
+   "period": "2H",
+   "clock": "32:07",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#10 Fiachra Fitzgerald"
+  },
+  {
+   "id": "d1396c4d-740d-4e48-a8ac-4215f28d57af",
+   "period": "2H",
+   "clock": "32:32",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#12 Pádraig Twomey"
+  },
+  {
+   "id": "8e104594-5b44-4906-a38e-c2cde1ab7bde",
+   "period": "2H",
+   "clock": "32:58",
+   "type": "Turnover Lost",
+   "team": "Gleann an Óir",
+   "player": "#14 Shane Lynch"
+  },
+  {
+   "id": "fee7c294-3833-40dd-b0cb-a8c292dd2e81",
+   "period": "2H",
+   "clock": "33:17",
+   "type": "Shot",
+   "team": "Carraig na Siúire",
+   "player": "#15 Emmet Coffey"
+  },
+  {
+   "id": "40d629f9-5e2d-4aad-a474-c1d55fd85bbd",
+   "period": "2H",
+   "clock": "33:32",
+   "type": "Turnover Lost",
+   "team": "Gleann an Óir",
+   "player": "#17 Brian Mulcahy"
+  },
+  {
+   "id": "9b055529-d9bf-498a-9992-e18a2253a1d0",
+   "period": "2H",
+   "clock": "33:49",
+   "type": "Wide",
+   "team": "Carraig na Siúire",
+   "player": "#13 Declan Tobin"
+  },
+  {
+   "id": "c4c91d2a-c814-4895-9cde-26b548e4dcbf",
+   "period": "2H",
+   "clock": "34:11",
+   "type": "Puckout Lost",
+   "team": "Gleann an Óir",
+   "player": "#11 Ciarán Delaney"
+  },
+  {
+   "id": "5650df1d-046c-49fd-b716-43eebecfd248",
+   "period": "2H",
+   "clock": "34:34",
+   "type": "Point",
+   "team": "Carraig na Siúire",
+   "player": "#19 Evan Barrett"
+  },
+  {
+   "id": "b5c906d3-ae04-4882-a618-61fe9241d504",
+   "period": "2H",
+   "clock": "34:54",
+   "type": "Puckout Won",
+   "team": "Gleann an Óir",
+   "player": "#8 Tadhg Daly"
+  }
+ ],
+ "validEvents": 175,
+ "validIds": [
+  "06b1b39e-851a-4991-8b0f-d853790eb889",
+  "360f2038-6734-4e92-9db9-c35d93763e7f",
+  "880ad641-7180-4c40-b825-7d4ba6c6fe48",
+  "e0bad815-e099-41c8-acfc-7b3e9692545d",
+  "5946a272-b629-4b9c-b993-3d41f1639ae3",
+  "d51fb8da-ba05-464e-805c-94b54ad19d3e",
+  "42b60e1c-e650-429c-b2be-3c0a1817de2b",
+  "a91b68b3-9a15-4991-9a34-398a8c62e6c6",
+  "e690d067-1596-41b0-9a12-6f685da56d28",
+  "5d072913-948e-46ec-89e9-0084240848e1",
+  "384d595e-b0ee-4af7-ae6c-9ac676e5aa3a",
+  "15ec8a6c-5731-4a50-ae26-d607add0ef22",
+  "fb832cd1-4648-447c-bd4a-d1ec897d3602",
+  "aff1e9aa-7d57-4e9f-90e2-3355f9275a74",
+  "60ba68bd-02ce-43be-93c2-682dd36bac87",
+  "101002e7-ad91-4e92-9c5d-33fe9443f333",
+  "4dd917be-ae97-45af-a996-d8e35f335609",
+  "b6ba4e50-de0e-4ac3-89b4-dd8ae4b19b72",
+  "aed31d53-4d92-4526-802d-11d036777c5a",
+  "6f03936c-c728-4848-81fe-ad0e45a1b499",
+  "c4adda91-c0e8-490e-b5d8-0ca3dd7f5d03",
+  "70915073-b505-425c-8d37-0a97759b0e2b",
+  "47e9534c-3bfd-43f0-b59a-10367fd47b00",
+  "6c6de1d0-95b7-401e-8500-a346c08ea854",
+  "2010d04f-cc0c-4598-bbde-62760962f9aa",
+  "a6fbd064-9443-40c4-a070-ffc391a54c94",
+  "28283da0-ad9f-400e-ade4-3a4a88840f70",
+  "21b6ddf5-bd1c-4039-b5b5-697729b33441",
+  "7a937542-6499-42d8-ba7a-602eaae0dc82",
+  "2310261f-9fa5-4dcb-917a-824111bde938",
+  "f10ce770-8042-45c2-870e-a6b97875bdef",
+  "617c063a-6ff2-41a2-9c31-4cba011454fe",
+  "a715e139-48d6-41d2-a3a6-aaf873bb3b1d",
+  "4a7d51b5-1a53-43dc-97da-336ccee83139",
+  "0d9f721d-08ff-4866-a5ae-18787af24a9a",
+  "2d1d8fb6-c285-47b9-bcee-4e8355e1981a",
+  "3795506d-1e29-4153-bc19-10d06db20c11",
+  "b11cee50-546d-447e-95aa-0130aa93f51c",
+  "a93197b7-8a53-4d65-ac9b-d2a039727789",
+  "5427ea1c-db89-402c-8ef9-5574a1062d92",
+  "e02fec37-1216-4ddb-bc20-d43a38f6f091",
+  "54ea6034-2173-4377-a686-ad8e5c2ea142",
+  "0816afac-b7df-4a89-a3cc-9e59f264d190",
+  "98ebb1d4-209d-4aae-b9df-0184f05aba2c",
+  "e8e24846-9b7c-4cad-9a34-437f2620ad08",
+  "025faacf-553b-4d1e-b092-6d1e217a285b",
+  "e45d2f56-ffd9-46c3-a91c-6f479c786a78",
+  "628274e7-5cc5-4e41-8a84-5e95d8008ca6",
+  "30df7bae-d039-45ab-a7ce-45ec1d073183",
+  "cf34049f-c798-4a10-8b0e-cbdce1aa328d",
+  "a1b0ae55-cd8e-4fa6-a256-0249ef93b3fa",
+  "0b58d35c-55ee-4fb4-a0c9-eb12d35aeacd",
+  "8fdc6dc7-e19f-4df7-a711-2c4e9f7f700e",
+  "07f6ac70-7faf-4e3d-918e-8b606246ce6d",
+  "9a271f08-5ce8-4e8d-8ed2-5cf243172627",
+  "d295068e-445f-4e51-97a5-02fb7c11b1e5",
+  "83b8c312-b57f-49bc-b6ca-1b24be51361c",
+  "3d474142-ed45-4185-8d3d-5ce8e2ce919e",
+  "747b8f4c-62f3-4eec-a973-ab9c3c654897",
+  "4f2b4e50-6491-409c-80f9-2a55ab9d844b",
+  "0cb54b4f-196e-4629-9165-fbc3589c902b",
+  "fafaf784-31ba-470a-bec6-01b73a9bb22a",
+  "9ab60208-0c02-4a1f-b5f6-69272bbc5db5",
+  "d3d15b38-1e54-4d8b-8031-eadc3491c3c2",
+  "618ab529-0099-4358-9b3a-a7215ee24ae4",
+  "5fae1617-8469-4295-bd2c-b73a369eeead",
+  "c8c1473d-c82c-4b73-bec0-eebc88cc258a",
+  "130e2921-0a9f-4404-9e8e-3328d78089f4",
+  "95551d28-b1c7-44c4-b7cd-1bef796f97b8",
+  "ab794961-b209-43ec-9bb1-ea00bd9a97ab",
+  "947c6733-baa2-49a9-a429-3bd24f3237d5",
+  "ae2284cd-4b5b-4160-8f5d-951cb184b496",
+  "2c37756e-a9e4-4b7d-85a5-35ad9ce11226",
+  "07644652-5bcc-4c4d-b2a0-374ed288d81c",
+  "5dc6b5f5-d2a4-4a74-96b0-775e76748b1d",
+  "25e90b17-1107-4961-80fa-3477208753b3",
+  "af32a0d5-556e-4961-88e2-7b921c33751f",
+  "5fce9775-32f8-47dd-8f67-fbd15906dddb",
+  "37c12400-6d1f-4849-9ac4-46eae4fa8591",
+  "5e442f96-b114-4a6f-8d78-6171d3774ce3",
+  "90978d44-93c3-413d-ae7e-f2823fba80f3",
+  "95117fcb-4893-46b9-9dde-2c6282c91acd",
+  "2bbb6013-ae14-46cb-ba63-936523a32be0",
+  "3ebfbf76-c4b6-4315-a246-80e7b2237000",
+  "e304659c-56ef-4d81-b0fc-41da822f1e78",
+  "bd89b20b-2bcd-4319-af27-5c65e6334d12",
+  "6658d67f-9b00-43f3-ab32-7832ac1d9df5",
+  "25b8ff6c-0f3a-4724-bf63-196518649239",
+  "e3fe7f7e-44ac-483b-ac62-5d2290fb22de",
+  "f5c7ba70-39cc-4ad1-b381-0808b82c6801",
+  "f8b0fdee-5de4-4de7-81cc-8d566d3d0700",
+  "1ff9dfc9-baec-482c-a300-a2338dddc3b0",
+  "04d19ee1-4d69-44ee-aa90-6d9d8f7644aa",
+  "ca82a855-30b2-4159-97e3-22ce21502d85",
+  "0f480a5f-ba5e-4785-8f86-26ff0c66055c",
+  "fe5c48c9-7b44-445a-9371-6821f464bc10",
+  "610a5a98-e83c-45df-97d4-7076779d4e29",
+  "b7e92648-1c39-468f-822a-f0e555c0444f",
+  "fa083437-5016-4fcf-9ba1-a406b64b4c3c",
+  "8bfdbb58-3fe5-4e31-b284-d47cfce21e9f",
+  "5d337c43-326b-4a0e-9777-925f5d85d514",
+  "8b48da71-085b-4486-8c01-dcb7034c9d2b",
+  "dd740017-1a74-4a68-8d37-569bb4bfb9cb",
+  "f3158b43-3cfe-43e8-bde4-901a64325b8a",
+  "1662fd82-289b-4d99-857a-e5e7c6f586d3",
+  "768f62ae-d827-4f61-9669-1e71a1ec05b7",
+  "01196f27-6fed-4694-9b58-c0de718b465b",
+  "06689e08-5b02-4dca-adad-99eee3ee0159",
+  "a95d05ab-7ee6-4f55-a619-9f172a4944e1",
+  "0e014fb0-6f3d-4c7b-8822-1a65b0c46afc",
+  "1627000a-9db6-4d37-b333-d726b2edea36",
+  "3e33eaf5-0b4c-4c75-85b9-047d3f78ab4d",
+  "fce58de2-9271-44f0-a92c-57751cd4428c",
+  "504e9a13-f98a-45b5-b44a-13d177276402",
+  "76976c6a-98a6-4608-9350-17c544ab4716",
+  "5e54439b-e8d3-46df-a2f3-0a4e5c17aa96",
+  "98b6bd72-49cd-4bb3-9386-18cd27f5ccb2",
+  "f67cdf4f-bc6b-4614-8695-2c3e62c05b27",
+  "6a9b05c4-e632-41e2-be9c-d0a08a89636e",
+  "10c22408-dfe7-474a-a026-2171ee040b66",
+  "c75300d6-75f3-4f25-8a1d-32d9088cce17",
+  "c33bb733-e805-48ab-8716-bb49a88fe3f5",
+  "662d22d5-9fa6-4580-b73e-6e30f772dfd4",
+  "5d6174b1-b9b3-49b1-9824-ce9195ad0a1b",
+  "55c647a9-7462-47cc-ab67-a8221fd2a48e",
+  "b6f5b78d-be02-4c26-bafc-0bf3f0d383f3",
+  "69442b5b-2ac2-4fba-9f11-de589c8fcb74",
+  "77e05c04-1564-452a-a37a-d191521aaed9",
+  "1c247279-bdea-46f9-99cd-f4280d059cd7",
+  "5568d336-d60e-42e4-a2d4-7ecbf3f69e46",
+  "e239b81e-01f1-4e70-ad3c-1901822b9540",
+  "51b9d2b3-c526-4ee4-a232-0586efc30a77",
+  "35d9cea0-275c-4fc7-8fc2-bbcf9ab9cd40",
+  "0dfe3414-9b50-4be6-b972-3dae0c31ebbd",
+  "4e506571-6f00-4c21-a5f4-c2eba79365d1",
+  "7a238126-e7d1-465f-b647-f7ee99c64544",
+  "d06818f4-b1da-4fc4-970d-48a60fa220dc",
+  "fde975f5-5476-4f72-b95c-926e73c7c471",
+  "2d39bff7-04f3-482c-b928-1067cc7f83c6",
+  "cfb3247f-ac29-4fb1-a88b-ff00534ea792",
+  "70b431f8-0b0b-4c1e-b5aa-65e398019598",
+  "8362124a-a68f-4a1c-b8fc-548ef98f89c4",
+  "eaaace37-e49e-4542-bf4e-2256a212ae9e",
+  "c3193c4b-6104-4ea9-ad1e-02983d85c153",
+  "37eead4c-5bfe-41aa-9092-b0a22a143a50",
+  "a046a18f-a821-497d-bed0-7a0a39bea6de",
+  "f80b15ca-7645-4897-890f-72499689015a",
+  "ce501216-d7d1-44d3-97ee-fa4eab895819",
+  "ec6fd938-fe82-4442-9ddc-9631f2299145",
+  "8900f7d1-332f-4976-82e0-04123fa57a8f",
+  "d72c730a-9b82-4bd5-b5d4-d38c2de37451",
+  "1ef5c8e7-bb28-448d-aeb8-4778fe86e59b",
+  "1a2d72ba-fc93-412b-9995-41a7431726fc",
+  "09d57da9-9960-4cd6-ac21-a9fcd7b1d670",
+  "cbf67fbe-c781-4520-9dfa-ae89d5391688",
+  "b6d1c26b-08f4-4cbc-bfd1-010c7a20648d",
+  "54f0cce8-2455-4fbc-a261-89281cadf627",
+  "0935f931-d65b-4c33-afea-bc5f2b51e330",
+  "93dd90e1-6770-4fd5-a57f-3a3d0b59a567",
+  "f1e0266f-b2e6-4514-abb8-89b4fc117c65",
+  "83957fab-26b3-4b42-a1cd-d261d3b16a44",
+  "b6ca8d09-22f4-4f06-bb71-0fa01adf539d",
+  "c550e29d-3eca-41dc-a8e4-05970062e593",
+  "3b74a620-8dd1-4731-83cd-bda0a1cd2527",
+  "098fbf74-aee5-4261-8138-5100a5386943",
+  "b7d4211d-98d3-4e48-902c-4b574db5cdef",
+  "78fedba1-4e93-43a5-aa76-d8f5feadf733",
+  "d1396c4d-740d-4e48-a8ac-4215f28d57af",
+  "8e104594-5b44-4906-a38e-c2cde1ab7bde",
+  "fee7c294-3833-40dd-b0cb-a8c292dd2e81",
+  "40d629f9-5e2d-4aad-a474-c1d55fd85bbd",
+  "9b055529-d9bf-498a-9992-e18a2253a1d0",
+  "c4c91d2a-c814-4895-9cde-26b548e4dcbf",
+  "5650df1d-046c-49fd-b716-43eebecfd248",
+  "b5c906d3-ae04-4882-a618-61fe9241d504"
+ ],
+ "swing": [
+  {
+   "clock": "1H 1'–2'",
+   "text": "Gleann an Óir scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "1H 1'",
+   "text": "Gleann an Óir took the lead — 0-01 v 0-00",
+   "tag": "LEAD CHANGE"
+  },
+  {
+   "clock": "1H 2'",
+   "text": "Gleann an Óir turnover led to score",
+   "tag": "TURNOVER"
+  },
+  {
+   "clock": "1H 5'",
+   "text": "Gleann an Óir converted 1 puckout into score",
+   "tag": "PUCKOUT"
+  },
+  {
+   "clock": "1H 6'",
+   "text": "Carraig na Siúire converted 1 puckout into score",
+   "tag": "PUCKOUT"
+  },
+  {
+   "clock": "1H 10'–15'",
+   "text": "Carraig na Siúire scored 3 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "1H 15'",
+   "text": "Gleann an Óir converted 2 puckouts into scores",
+   "tag": "PUCKOUT"
+  },
+  {
+   "clock": "1H 15'–17'",
+   "text": "Gleann an Óir scored 3 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "1H 21'",
+   "text": "Gleann an Óir converted 2 puckouts into scores",
+   "tag": "PUCKOUT"
+  },
+  {
+   "clock": "1H 21'–22'",
+   "text": "Gleann an Óir scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "1H 24'–26'",
+   "text": "Gleann an Óir scored 3 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "1H 29'",
+   "text": "Gleann an Óir converted 3 puckouts into scores",
+   "tag": "PUCKOUT"
+  },
+  {
+   "clock": "1H 33'–2H 5'",
+   "text": "Gleann an Óir scored 5 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 1'",
+   "text": "Gleann an Óir turnovers led to scores",
+   "tag": "TURNOVER"
+  },
+  {
+   "clock": "2H 5'",
+   "text": "Carraig na Siúire converted 2 puckouts into scores",
+   "tag": "PUCKOUT"
+  },
+  {
+   "clock": "2H 5'–7'",
+   "text": "Carraig na Siúire scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 10'–11'",
+   "text": "Carraig na Siúire scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 11'",
+   "text": "Carraig na Siúire turnovers led to scores",
+   "tag": "TURNOVER"
+  },
+  {
+   "clock": "2H 12'",
+   "text": "Gleann an Óir converted 2 puckouts into scores",
+   "tag": "PUCKOUT"
+  },
+  {
+   "clock": "2H 12'–14'",
+   "text": "Gleann an Óir scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 15'–18'",
+   "text": "Carraig na Siúire scored 4 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 15'",
+   "text": "Carraig na Siúire converted 3 puckouts into scores",
+   "tag": "PUCKOUT"
+  },
+  {
+   "clock": "2H 19'–20'",
+   "text": "Gleann an Óir scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 21'–23'",
+   "text": "Carraig na Siúire scored 2 unanswered",
+   "tag": "SCORING RUN"
+  },
+  {
+   "clock": "2H 24'",
+   "text": "Gleann an Óir converted 2 puckouts into scores",
+   "tag": "PUCKOUT"
+  },
+  {
+   "clock": "2H 24'–27'",
+   "text": "Gleann an Óir scored 3 unanswered",
+   "tag": "SCORING RUN"
+  }
+ ]
+}

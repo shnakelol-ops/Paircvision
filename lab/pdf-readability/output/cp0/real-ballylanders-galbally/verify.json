@@ -1,0 +1,149 @@
+{
+ "cards-4": {
+  "productionRows": 28,
+  "cards": 28,
+  "valueMismatches": [],
+  "valueMismatchCount": 0,
+  "idlePanelPlayers": 0,
+  "idlePanelWithActions": [],
+  "playersAbsent": []
+ },
+ "cards-6": {
+  "productionRows": 28,
+  "cards": 28,
+  "valueMismatches": [],
+  "valueMismatchCount": 0,
+  "idlePanelPlayers": 0,
+  "idlePanelWithActions": [],
+  "playersAbsent": []
+ },
+ "cards-4-full": {
+  "productionRows": 28,
+  "cards": 28,
+  "valueMismatches": [],
+  "valueMismatchCount": 0,
+  "idlePanelPlayers": 0,
+  "idlePanelWithActions": [],
+  "playersAbsent": []
+ },
+ "timeline": {
+  "validEvents": 100,
+  "rendered": 100,
+  "missing": [],
+  "duplicated": [],
+  "notValid": [],
+  "halvesInOrder": true,
+  "clockOrderErrors": [],
+  "missingClock": 0,
+  "swingItems": 21,
+  "swingRendered": 21,
+  "swingMismatch": false
+ },
+ "timeline-portrait": {
+  "validEvents": 100,
+  "rendered": 100,
+  "missing": [],
+  "duplicated": [],
+  "notValid": [],
+  "halvesInOrder": true,
+  "clockOrderErrors": [],
+  "missingClock": 0,
+  "swingItems": 21,
+  "swingRendered": 21,
+  "swingMismatch": false
+ },
+ "turnover-chain": {
+  "sourceNumbers": 77,
+  "missingNumbers": {}
+ },
+ "restart-chain": {
+  "sourceNumbers": 55,
+  "missingNumbers": {}
+ },
+ "intelligence": {
+  "sourceNumbers": 51,
+  "missingNumbers": {}
+ },
+ "text": {
+  "cards-4": {
+   "pages": 7,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "cards-4-full": {
+   "pages": 7,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "cards-6": {
+   "pages": 5,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "intelligence": {
+   "pages": 2,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "restart-chain": {
+   "pages": 2,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "timeline": {
+   "pages": 5,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "timeline-portrait": {
+   "pages": 8,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  },
+  "turnover-chain": {
+   "pages": 3,
+   "minPx": 28,
+   "under28": [],
+   "narrowed": [],
+   "narrowedCount": 0,
+   "overlaps": [],
+   "overlapCount": 0,
+   "clipped": []
+  }
+ }
+}

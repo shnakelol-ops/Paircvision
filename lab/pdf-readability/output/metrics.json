@@ -1,0 +1,1004 @@
+{
+ "fixtures": {
+  "full": {
+   "representative_pages_in_full_report": {
+    "Match Overview": 1,
+    "Part 1 \u2014 Match Facts": 2,
+    "Scoring Breakdown": 4,
+    "Match Swing Timeline": 5,
+    "Shot & Scoring Efficiency": 12,
+    "Player Breakdown": 7
+   },
+   "pdf": {
+    "0-baseline": {
+     "path": "pdf/full/0-baseline.pdf",
+     "bytes": 1044234
+    },
+    "A-refined-dark": {
+     "path": "pdf/full/A-refined-dark.pdf",
+     "bytes": 1087976
+    },
+    "B-professional-light": {
+     "path": "pdf/full/B-professional-light.pdf",
+     "bytes": 1080346
+    },
+    "C-hybrid": {
+     "path": "pdf/full/C-hybrid.pdf",
+     "bytes": 1085260
+    },
+    "full-report-baseline": {
+     "bytes": 5231117,
+     "pages": 30
+    },
+    "full-report-refined-dark": {
+     "bytes": 5339932,
+     "pages": 30
+    },
+    "full-report-professional-light": {
+     "bytes": 5379542,
+     "pages": 30
+    }
+   },
+   "integrity": {
+    "refined-dark": {
+     "pages_baseline": 30,
+     "pages_theme": 30,
+     "text_mismatch": [],
+     "position_mismatch": 0,
+     "size_mismatch": 0,
+     "weight_changes": 0,
+     "max_width_growth_px": 0.0,
+     "new_overlaps": [],
+     "numbers_equal": true,
+     "ok": true
+    },
+    "professional-light": {
+     "pages_baseline": 30,
+     "pages_theme": 30,
+     "text_mismatch": [],
+     "position_mismatch": 0,
+     "size_mismatch": 0,
+     "weight_changes": 0,
+     "max_width_growth_px": 0.0,
+     "new_overlaps": [],
+     "numbers_equal": true,
+     "ok": true
+    }
+   },
+   "contrast": {
+    "0-baseline": {
+     "texts": 661,
+     "below_wcag": 40,
+     "pct_pass": 93.9,
+     "min_ratio": 1.32,
+     "median_ratio_small_text": 7.38,
+     "p10_ratio_small_text": 6.3,
+     "blue_source_texts": 24,
+     "worst": [
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 2,
+       "text": "P\u00e1ircVision",
+       "px": 18.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 2,
+       "text": "Restart-origin counts every score in a p",
+       "px": 16.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 2,
+       "text": "Restart Share counts every kickout in th",
+       "px": 16.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 4,
+       "text": "P\u00e1ircVision",
+       "px": 18.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 5,
+       "text": "P\u00e1ircVision",
+       "px": 18.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 12,
+       "text": "P\u00e1ircVision",
+       "px": 18.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "P\u00e1ircVision",
+       "px": 18.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "#2",
+       "px": 18.0,
+       "ratio": 2.59,
+       "fill": "#7dd3fc"
+      },
+      {
+       "page": 7,
+       "text": "#1",
+       "px": 18.0,
+       "ratio": 2.61,
+       "fill": "#7dd3fc"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 3.11,
+       "fill": "#e2e8f0"
+      }
+     ]
+    },
+    "A-refined-dark": {
+     "texts": 661,
+     "below_wcag": 0,
+     "pct_pass": 100.0,
+     "min_ratio": 7.08,
+     "median_ratio_small_text": 12.75,
+     "p10_ratio_small_text": 7.75,
+     "blue_source_texts": 24,
+     "worst": []
+    },
+    "B-professional-light": {
+     "texts": 661,
+     "below_wcag": 0,
+     "pct_pass": 100.0,
+     "min_ratio": 4.78,
+     "median_ratio_small_text": 7.24,
+     "p10_ratio_small_text": 5.98,
+     "blue_source_texts": 24,
+     "worst": []
+    },
+    "C-hybrid": {
+     "texts": 661,
+     "below_wcag": 0,
+     "pct_pass": 100.0,
+     "min_ratio": 4.95,
+     "median_ratio_small_text": 12.22,
+     "p10_ratio_small_text": 6.18,
+     "blue_source_texts": 24,
+     "worst": []
+    }
+   },
+   "jpeg_text_mae": {
+    "baseline": 7.58,
+    "refined-dark": 6.83,
+    "professional-light": 7.34
+   },
+   "contrast_all_pages": {
+    "baseline": {
+     "texts": 2487,
+     "below_wcag": 296,
+     "pct_pass": 88.1,
+     "min_ratio": 1.32,
+     "median_ratio_small_text": 7.38,
+     "p10_ratio_small_text": 3.38,
+     "blue_source_texts": 107,
+     "worst": [
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 9,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      }
+     ]
+    },
+    "refined-dark": {
+     "texts": 2487,
+     "below_wcag": 4,
+     "pct_pass": 99.8,
+     "min_ratio": 1.74,
+     "median_ratio_small_text": 12.75,
+     "p10_ratio_small_text": 7.38,
+     "blue_source_texts": 107,
+     "worst": [
+      {
+       "page": 13,
+       "text": "11",
+       "px": 24.0,
+       "ratio": 1.74,
+       "fill": "#f87171"
+      },
+      {
+       "page": 13,
+       "text": "10",
+       "px": 24.0,
+       "ratio": 2.01,
+       "fill": "#34d399"
+      },
+      {
+       "page": 13,
+       "text": "Attacking Centre",
+       "px": 12.0,
+       "ratio": 2.86,
+       "fill": "#ffffff"
+      },
+      {
+       "page": 13,
+       "text": "Defensive Centre",
+       "px": 12.0,
+       "ratio": 3.48,
+       "fill": "#ffffff"
+      }
+     ]
+    },
+    "professional-light": {
+     "texts": 2487,
+     "below_wcag": 4,
+     "pct_pass": 99.8,
+     "min_ratio": 1.74,
+     "median_ratio_small_text": 7.0,
+     "p10_ratio_small_text": 5.73,
+     "blue_source_texts": 107,
+     "worst": [
+      {
+       "page": 13,
+       "text": "11",
+       "px": 24.0,
+       "ratio": 1.74,
+       "fill": "#f87171"
+      },
+      {
+       "page": 13,
+       "text": "10",
+       "px": 24.0,
+       "ratio": 2.01,
+       "fill": "#34d399"
+      },
+      {
+       "page": 13,
+       "text": "Attacking Centre",
+       "px": 12.0,
+       "ratio": 2.86,
+       "fill": "#ffffff"
+      },
+      {
+       "page": 13,
+       "text": "Defensive Centre",
+       "px": 12.0,
+       "ratio": 3.48,
+       "fill": "#ffffff"
+      }
+     ]
+    }
+   },
+   "lines": {
+    "baseline": {
+     "straight_lines_requested": 41,
+     "straight_lines_drawn": 41,
+     "drawn_alpha_below_0_15": 37
+    },
+    "refined-dark": {
+     "straight_lines_requested": 41,
+     "straight_lines_drawn": 4,
+     "drawn_alpha_below_0_15": 0
+    },
+    "professional-light": {
+     "straight_lines_requested": 41,
+     "straight_lines_drawn": 4,
+     "drawn_alpha_below_0_15": 0
+    }
+   },
+   "smallest_text": {
+    "smallest_canvas_px": 13.0,
+    "android-portrait-fit-width": {
+     "glyph_height_device_px": 9.2,
+     "glyph_height_css_px": 3.5
+    },
+    "android-landscape-fit-page": {
+     "glyph_height_device_px": 10.4,
+     "glyph_height_css_px": 3.9
+    },
+    "tablet-fit-page": {
+     "glyph_height_device_px": 13.2,
+     "glyph_height_css_px": 6.6
+    },
+    "laptop-fit-page": {
+     "glyph_height_device_px": 10.3,
+     "glyph_height_css_px": 8.2
+    },
+    "a4-print-300dpi": {
+     "glyph_height_device_px": 29.9,
+     "glyph_height_css_px": 29.9
+    },
+    "a4-print-mm": 2.53
+   },
+   "print": {
+    "0-baseline": {
+     "toner_coverage_pct_mean": 90.5,
+     "toner_coverage_pct_per_page": [
+      88.8,
+      89.6,
+      91.4,
+      90.6,
+      90.9,
+      91.4
+     ],
+     "greyscale_ratio_for_vs_against_text": 1.54
+    },
+    "A-refined-dark": {
+     "toner_coverage_pct_mean": 90.4,
+     "toner_coverage_pct_per_page": [
+      89.0,
+      90.1,
+      91.4,
+      90.2,
+      90.5,
+      91.4
+     ],
+     "greyscale_ratio_for_vs_against_text": 1.4
+    },
+    "B-professional-light": {
+     "toner_coverage_pct_mean": 5.3,
+     "toner_coverage_pct_per_page": [
+      7.0,
+      6.3,
+      4.2,
+      5.7,
+      4.8,
+      3.9
+     ],
+     "greyscale_ratio_for_vs_against_text": 1.1
+    },
+    "C-hybrid": {
+     "toner_coverage_pct_mean": 32.9,
+     "toner_coverage_pct_per_page": [
+      89.0,
+      90.1,
+      4.2,
+      5.7,
+      4.8,
+      3.9
+     ],
+     "greyscale_ratio_for_vs_against_text": 1.1
+    }
+   },
+   "images": {
+    "compare": [
+     "compare/full-01-match-overview.jpg",
+     "compare/full-02-part-1-match-facts.jpg",
+     "compare/full-03-scoring-breakdown.jpg",
+     "compare/full-04-match-swing-timeline.jpg",
+     "compare/full-05-shot-scoring-efficiency.jpg",
+     "compare/full-06-player-breakdown.jpg"
+    ],
+    "closeups": [
+     "closeups/full-small-labels-kickouts-table.png",
+     "closeups/full-header-and-team-strip.png",
+     "closeups/full-chapter-secondary-text.png",
+     "closeups/full-headline-and-table.png",
+     "closeups/full-timeline-labels.png",
+     "closeups/full-dense-source-table.png",
+     "closeups/full-dense-player-table-header.png",
+     "closeups/full-chips-and-wordmark.png"
+    ],
+    "device": [
+     "device/full-android-portrait-fit-width-player-breakdown.png",
+     "device/full-android-landscape-fit-page-player-breakdown.png",
+     "device/full-tablet-fit-page-player-breakdown.png",
+     "device/full-laptop-fit-page-player-breakdown.png",
+     "device/full-greyscale-01.jpg",
+     "device/full-greyscale-05.jpg"
+    ]
+   }
+  },
+  "sparse": {
+   "representative_pages_in_full_report": {
+    "Match Overview": 1,
+    "Part 1 \u2014 Match Facts": 2,
+    "Scoring Breakdown": 4,
+    "Match Swing Timeline": 5,
+    "Shot & Scoring Efficiency": 12,
+    "Player Breakdown": 7
+   },
+   "pdf": {
+    "0-baseline": {
+     "path": "pdf/sparse/0-baseline.pdf",
+     "bytes": 835514
+    },
+    "A-refined-dark": {
+     "path": "pdf/sparse/A-refined-dark.pdf",
+     "bytes": 876237
+    },
+    "B-professional-light": {
+     "path": "pdf/sparse/B-professional-light.pdf",
+     "bytes": 869539
+    },
+    "C-hybrid": {
+     "path": "pdf/sparse/C-hybrid.pdf",
+     "bytes": 874543
+    },
+    "full-report-baseline": {
+     "bytes": 4448168,
+     "pages": 30
+    },
+    "full-report-refined-dark": {
+     "bytes": 4539892,
+     "pages": 30
+    },
+    "full-report-professional-light": {
+     "bytes": 4582277,
+     "pages": 30
+    }
+   },
+   "integrity": {
+    "refined-dark": {
+     "pages_baseline": 30,
+     "pages_theme": 30,
+     "text_mismatch": [],
+     "position_mismatch": 0,
+     "size_mismatch": 0,
+     "weight_changes": 0,
+     "max_width_growth_px": 0.0,
+     "new_overlaps": [],
+     "numbers_equal": true,
+     "ok": true
+    },
+    "professional-light": {
+     "pages_baseline": 30,
+     "pages_theme": 30,
+     "text_mismatch": [],
+     "position_mismatch": 0,
+     "size_mismatch": 0,
+     "weight_changes": 0,
+     "max_width_growth_px": 0.0,
+     "new_overlaps": [],
+     "numbers_equal": true,
+     "ok": true
+    }
+   },
+   "contrast": {
+    "0-baseline": {
+     "texts": 583,
+     "below_wcag": 79,
+     "pct_pass": 86.4,
+     "min_ratio": 1.32,
+     "median_ratio_small_text": 7.38,
+     "p10_ratio_small_text": 3.13,
+     "blue_source_texts": 24,
+     "worst": [
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 2,
+       "text": "P\u00e1ircVision",
+       "px": 18.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 2,
+       "text": "Restart-origin counts every score in a p",
+       "px": 16.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 2,
+       "text": "Restart Share counts every kickout in th",
+       "px": 16.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 4,
+       "text": "P\u00e1ircVision",
+       "px": 18.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 5,
+       "text": "P\u00e1ircVision",
+       "px": 18.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 12,
+       "text": "P\u00e1ircVision",
+       "px": 18.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "P\u00e1ircVision",
+       "px": 18.0,
+       "ratio": 2.5,
+       "fill": "#475569"
+      }
+     ]
+    },
+    "A-refined-dark": {
+     "texts": 583,
+     "below_wcag": 0,
+     "pct_pass": 100.0,
+     "min_ratio": 7.08,
+     "median_ratio_small_text": 12.75,
+     "p10_ratio_small_text": 7.38,
+     "blue_source_texts": 24,
+     "worst": []
+    },
+    "B-professional-light": {
+     "texts": 583,
+     "below_wcag": 0,
+     "pct_pass": 100.0,
+     "min_ratio": 4.78,
+     "median_ratio_small_text": 7.0,
+     "p10_ratio_small_text": 5.92,
+     "blue_source_texts": 24,
+     "worst": []
+    },
+    "C-hybrid": {
+     "texts": 583,
+     "below_wcag": 0,
+     "pct_pass": 100.0,
+     "min_ratio": 4.95,
+     "median_ratio_small_text": 12.22,
+     "p10_ratio_small_text": 5.93,
+     "blue_source_texts": 24,
+     "worst": []
+    }
+   },
+   "jpeg_text_mae": {
+    "baseline": 6.82,
+    "refined-dark": 6.04,
+    "professional-light": 6.95
+   },
+   "contrast_all_pages": {
+    "baseline": {
+     "texts": 2203,
+     "below_wcag": 439,
+     "pct_pass": 80.1,
+     "min_ratio": 1.32,
+     "median_ratio_small_text": 7.08,
+     "p10_ratio_small_text": 3.13,
+     "blue_source_texts": 101,
+     "worst": [
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 7,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      },
+      {
+       "page": 8,
+       "text": "\u2014",
+       "px": 18.0,
+       "ratio": 1.32,
+       "fill": "#475569"
+      }
+     ]
+    },
+    "refined-dark": {
+     "texts": 2203,
+     "below_wcag": 4,
+     "pct_pass": 99.8,
+     "min_ratio": 1.74,
+     "median_ratio_small_text": 12.56,
+     "p10_ratio_small_text": 7.08,
+     "blue_source_texts": 101,
+     "worst": [
+      {
+       "page": 13,
+       "text": "4",
+       "px": 24.0,
+       "ratio": 1.74,
+       "fill": "#f87171"
+      },
+      {
+       "page": 13,
+       "text": "2",
+       "px": 24.0,
+       "ratio": 2.16,
+       "fill": "#34d399"
+      },
+      {
+       "page": 13,
+       "text": "Attacking Left",
+       "px": 12.0,
+       "ratio": 2.98,
+       "fill": "#ffffff"
+      },
+      {
+       "page": 13,
+       "text": "Defensive Centre",
+       "px": 12.0,
+       "ratio": 3.48,
+       "fill": "#ffffff"
+      }
+     ]
+    },
+    "professional-light": {
+     "texts": 2203,
+     "below_wcag": 4,
+     "pct_pass": 99.8,
+     "min_ratio": 1.74,
+     "median_ratio_small_text": 6.92,
+     "p10_ratio_small_text": 5.73,
+     "blue_source_texts": 101,
+     "worst": [
+      {
+       "page": 13,
+       "text": "4",
+       "px": 24.0,
+       "ratio": 1.74,
+       "fill": "#f87171"
+      },
+      {
+       "page": 13,
+       "text": "2",
+       "px": 24.0,
+       "ratio": 2.16,
+       "fill": "#34d399"
+      },
+      {
+       "page": 13,
+       "text": "Attacking Left",
+       "px": 12.0,
+       "ratio": 2.98,
+       "fill": "#ffffff"
+      },
+      {
+       "page": 13,
+       "text": "Defensive Centre",
+       "px": 12.0,
+       "ratio": 3.48,
+       "fill": "#ffffff"
+      }
+     ]
+    }
+   },
+   "lines": {
+    "baseline": {
+     "straight_lines_requested": 41,
+     "straight_lines_drawn": 41,
+     "drawn_alpha_below_0_15": 37
+    },
+    "refined-dark": {
+     "straight_lines_requested": 41,
+     "straight_lines_drawn": 4,
+     "drawn_alpha_below_0_15": 0
+    },
+    "professional-light": {
+     "straight_lines_requested": 41,
+     "straight_lines_drawn": 4,
+     "drawn_alpha_below_0_15": 0
+    }
+   },
+   "smallest_text": {
+    "smallest_canvas_px": 13.0,
+    "android-portrait-fit-width": {
+     "glyph_height_device_px": 9.2,
+     "glyph_height_css_px": 3.5
+    },
+    "android-landscape-fit-page": {
+     "glyph_height_device_px": 10.4,
+     "glyph_height_css_px": 3.9
+    },
+    "tablet-fit-page": {
+     "glyph_height_device_px": 13.2,
+     "glyph_height_css_px": 6.6
+    },
+    "laptop-fit-page": {
+     "glyph_height_device_px": 10.3,
+     "glyph_height_css_px": 8.2
+    },
+    "a4-print-300dpi": {
+     "glyph_height_device_px": 29.9,
+     "glyph_height_css_px": 29.9
+    },
+    "a4-print-mm": 2.53
+   },
+   "print": {
+    "0-baseline": {
+     "toner_coverage_pct_mean": 90.9,
+     "toner_coverage_pct_per_page": [
+      88.8,
+      89.6,
+      91.4,
+      92.8,
+      91.2,
+      91.6
+     ],
+     "greyscale_ratio_for_vs_against_text": 1.54
+    },
+    "A-refined-dark": {
+     "toner_coverage_pct_mean": 90.9,
+     "toner_coverage_pct_per_page": [
+      89.1,
+      90.1,
+      91.4,
+      92.7,
+      90.8,
+      91.5
+     ],
+     "greyscale_ratio_for_vs_against_text": 1.4
+    },
+    "B-professional-light": {
+     "toner_coverage_pct_mean": 4.7,
+     "toner_coverage_pct_per_page": [
+      6.9,
+      6.3,
+      4.1,
+      2.8,
+      4.6,
+      3.8
+     ],
+     "greyscale_ratio_for_vs_against_text": 1.1
+    },
+    "C-hybrid": {
+     "toner_coverage_pct_mean": 32.4,
+     "toner_coverage_pct_per_page": [
+      89.1,
+      90.1,
+      4.1,
+      2.8,
+      4.6,
+      3.8
+     ],
+     "greyscale_ratio_for_vs_against_text": 1.1
+    }
+   },
+   "images": {
+    "compare": [
+     "compare/sparse-01-match-overview.jpg",
+     "compare/sparse-02-part-1-match-facts.jpg",
+     "compare/sparse-03-scoring-breakdown.jpg",
+     "compare/sparse-04-match-swing-timeline.jpg",
+     "compare/sparse-05-shot-scoring-efficiency.jpg",
+     "compare/sparse-06-player-breakdown.jpg"
+    ],
+    "closeups": [],
+    "device": [
+     "device/sparse-greyscale-01.jpg",
+     "device/sparse-greyscale-05.jpg"
+    ]
+   }
+  }
+ },
+ "timing_full_report_30_pages": {
+  "baseline": {
+   "runs_ms": [
+    1278,
+    1256,
+    1273
+   ],
+   "median_ms": 1273,
+   "heap_peak_mb": 15.8
+  },
+  "refined-dark": {
+   "runs_ms": [
+    1178,
+    1225,
+    1274
+   ],
+   "median_ms": 1225,
+   "heap_peak_mb": 16.1
+  },
+  "professional-light": {
+   "runs_ms": [
+    1208,
+    1269,
+    1246
+   ],
+   "median_ms": 1246,
+   "heap_peak_mb": 16.1
+  }
+ }
+}

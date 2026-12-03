@@ -89,7 +89,7 @@ const PAGE_OWNERSHIP: Array<{ title: string; part: FullReviewPart | "FRONT_MATTE
   { title: "Understanding PáircVision Analytics", part: "FRONT_MATTER" },
   { title: "PART 1 — MATCH FACTS", part: "MATCH_FACTS" },
   { title: "Scoring Breakdown", part: "MATCH_FACTS" },
-  { title: "Match Swing Timeline", part: "MATCH_FACTS" },
+  { title: "Match Event Timeline", part: "MATCH_FACTS" },
   { title: "Game Segments Breakdown", part: "MATCH_FACTS" },
   // Player Breakdown (N pages) omitted — variable count, no distinctive title.
   { title: "Player Contributions", part: "MATCH_FACTS" },

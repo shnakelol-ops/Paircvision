@@ -1,0 +1,40 @@
+{
+ "errors": [],
+ "home": "Gleann an Óir",
+ "away": "Carraig na Siúire",
+ "sport": "hurling",
+ "variants": {
+  "cards-4": {
+   "pages": 8,
+   "buildMs": 53
+  },
+  "cards-4-full": {
+   "pages": 10,
+   "buildMs": 78
+  },
+  "cards-6": {
+   "pages": 6,
+   "buildMs": 39
+  },
+  "timeline": {
+   "pages": 8,
+   "buildMs": 52
+  },
+  "timeline-portrait": {
+   "pages": 12,
+   "buildMs": 127
+  },
+  "turnover-chain": {
+   "pages": 3,
+   "buildMs": 29
+  },
+  "restart-chain": {
+   "pages": 2,
+   "buildMs": 19
+  },
+  "intelligence": {
+   "pages": 2,
+   "buildMs": 14
+  }
+ }
+}
