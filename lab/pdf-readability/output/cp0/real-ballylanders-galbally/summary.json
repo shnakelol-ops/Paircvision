@@ -1,0 +1,40 @@
+{
+ "errors": [],
+ "home": "Ballylanders",
+ "away": "Galbally",
+ "sport": "gaelic",
+ "variants": {
+  "cards-4": {
+   "pages": 7,
+   "buildMs": 56
+  },
+  "cards-4-full": {
+   "pages": 7,
+   "buildMs": 45
+  },
+  "cards-6": {
+   "pages": 5,
+   "buildMs": 38
+  },
+  "timeline": {
+   "pages": 5,
+   "buildMs": 28
+  },
+  "timeline-portrait": {
+   "pages": 8,
+   "buildMs": 82
+  },
+  "turnover-chain": {
+   "pages": 3,
+   "buildMs": 33
+  },
+  "restart-chain": {
+   "pages": 2,
+   "buildMs": 13
+  },
+  "intelligence": {
+   "pages": 2,
+   "buildMs": 16
+  }
+ }
+}

@@ -21,8 +21,9 @@
 //   2. Persistence probes (persistence/probe-p0, probe-sp, probe-final) with explicit pass rules.
 //   3. Constructed tests, kept separate from capture: legacy-format import (run-legacy-import +
 //      compare-legacy) and the hurling Review Edit probe (run-edit-probe).
-//   4. PDF files: present, readable (%PDF- header, %%EOF trailer), non-empty, page count as in
-//      browser/expected-pdf-pages.json and equal to the pages the app drew, no blank page.
+//   4. PDF files: present, readable (%PDF- header, %%EOF trailer), non-empty, page count (snapshots)
+//      or ordered page structure and pagination rules (Full Review) as in browser/expected-pdf-pages.json,
+//      equal to the pages the app drew, no blank page.
 //   A non-PASS result must match browser/known-findings.json (else UNCLASSIFIED → fail). An
 //   'app-finding' still fails unless the owner accepted it; a register entry that matched nothing
 //   fails as STALE. A crashed or incomplete step fails. No retries, no repairs.
@@ -329,12 +330,61 @@ for (const m of [...MATCHES, ...(OFFLINE ? [`${json("browser/offline-plan.json")
     if (head !== "%PDF-") problems.push("no %PDF- header");
     if (!tail.includes("%%EOF")) problems.push("no %%EOF trailer");
     if (!kind) problems.push("unknown report type");
-    else if (pages !== PDF_PAGES[kind]) problems.push(`${pages} pages, expected ${PDF_PAGES[kind]}`);
+    else if (typeof PDF_PAGES[kind] === "number") { if (pages !== PDF_PAGES[kind]) problems.push(`${pages} pages, expected ${PDF_PAGES[kind]}`); }
+    else if (drawnPages) problems.push(...pdfStructureProblems(drawnPages, PDF_PAGES[kind].structure));
     if (drawn == null) problems.push("no drawn-text capture for this PDF");
     else if (drawn !== pages) problems.push(`${pages} PDF pages but the app drew ${drawn}`);
     if (blank.length) problems.push(`blank page(s): ${blank.join(", ")}`);
     add("PDF files", `${m}/${f}: ${pages} pages, ${Math.round(buf.length / 1024)} KB`, problems.length === 0, problems.join("; ") || null);
   }
+}
+
+/** Title of a drawn page: the text at y = 38, x < 100 (as scripts/compare.mjs reads it), else null. */
+function pageTitle(p) { return (p.texts ?? []).filter((t) => !t.nested).find((t) => Math.abs(t.y - 38) < 3 && t.x < 100)?.t ?? null; }
+function pxOfText(t) { return +(/(\d+(?:\.\d+)?)px/.exec(t.font ?? "")?.[1] ?? 0); }
+/**
+ * Full Review structure (browser/expected-pdf-pages.json): page titles in order with the allowed
+ * number of consecutive pages per entry, then the pagination rules for the variable sections.
+ */
+function pdfStructureProblems(drawnPages, structure) {
+  const problems = [];
+  const titles = drawnPages.map(pageTitle);
+  let i = 0;
+  for (const e of structure) {
+    const rx = e.title == null ? null : new RegExp(e.title);
+    let n = 0;
+    while (i < titles.length && n < e.max && (rx ? rx.test(titles[i] ?? "") : titles[i] == null)) { i++; n++; }
+    if (n < e.min) { problems.push(`page ${i + 1}: expected ${e.title ?? "(chapter divider)"}, found ${JSON.stringify(titles[i] ?? null)}`); return problems; }
+  }
+  if (i < titles.length) problems.push(`page ${i + 1}: unexpected page ${JSON.stringify(titles[i])} after the declared structure`);
+  // Player Breakdown cards: at most 4 per page; only a team's last card page may hold fewer.
+  const cardPages = drawnPages.filter((p) => pageTitle(p) === "Player Breakdown");
+  cardPages.forEach((p, k) => {
+    const cards = (p.texts ?? []).filter((t) => /^#\d+$/.test(t.t) && Math.abs(pxOfText(t) - 52) < 0.6).length;
+    const team = (p.texts ?? []).find((t) => Math.abs(t.y - 92) < 3 && t.x < 100)?.t.split(/\s+·\s+/)[0];
+    const nextTeam = cardPages[k + 1] ? (cardPages[k + 1].texts ?? []).find((t) => Math.abs(t.y - 92) < 3 && t.x < 100)?.t.split(/\s+·\s+/)[0] : null;
+    if (cards > 4) problems.push(`Player Breakdown page ${k + 1}: ${cards} cards (at most 4)`);
+    if (cards < 4 && nextTeam === team && cards > 0) {
+      const nextCards = (cardPages[k + 1].texts ?? []).filter((t) => /^#\d+$/.test(t.t) && Math.abs(pxOfText(t) - 52) < 0.6).length;
+      if (nextCards > 0) problems.push(`Player Breakdown page ${k + 1}: ${cards} cards, but ${team} continues on the next page`);
+    }
+  });
+  // Match Event Timeline: every page except the last uses both columns (no early page break).
+  const tl = drawnPages.filter((p) => /^Match Event Timeline( \(continued\))?$/.test(pageTitle(p) ?? ""));
+  tl.slice(0, -1).forEach((p, k) => {
+    if (!(p.texts ?? []).some((t) => Math.abs(t.x - 1002) < 3)) problems.push(`Match Event Timeline page ${k + 1}: second column empty before the last page`);
+  });
+  // Restart / Turnover Chain Analysis: a continuation page only after all three columns are used
+  // (the third column starts at x = 1284; its text sits at x >= 1284 + 30 inside the panel).
+  for (const name of ["Restart Chain Analysis", "Turnover Chain Analysis"]) {
+    const cp = drawnPages.filter((p) => new RegExp(`^${name}( \\(continued\\))?$`).test(pageTitle(p) ?? ""));
+    cp.slice(0, -1).forEach((p, k) => {
+      if (!(p.texts ?? []).some((t) => t.x >= 1300 && t.x < 1840 && Math.abs(t.y - 38) > 3 && Math.abs(t.y - 92) > 3 && t.y < 1300)) {
+        problems.push(`${name} page ${k + 1}: third column empty before the last page`);
+      }
+    });
+  }
+  return problems;
 }
 
 // ── Classification against the known-findings register ─────────────────────

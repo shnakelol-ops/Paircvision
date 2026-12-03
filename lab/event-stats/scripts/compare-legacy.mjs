@@ -54,12 +54,17 @@ check("Full Review (legacy) — all pages", "no 'retention 100% (27 of 27)'-styl
 // Restart Chain Analysis: when the restart taker was not recorded, each
 // team's own-kickout panel must say so — not invent own retained/lost counts
 // and not claim that no kickouts were recorded.
+// Checkpoint 1 layout: panels flow down three 592 px columns; a panel title is 30 px bold at the
+// column's left inset (column x + 30). A panel's body is the text in its column below its title and
+// above the next panel title in that column.
 const rc = page("Restart Chain Analysis");
-const panel = rc.texts.filter((t) => t.x >= 650 && t.x < 1290).sort((a, b) => a.y - b.y || a.x - b.x);
-const heads = panel.filter((t) => /— KICKOUT TYPES$/.test(t.t));
-heads.forEach((h, n) => {
-  const y1 = heads[n + 1]?.y ?? Infinity;
-  const body = panel.filter((t) => t.y > h.y && t.y < y1).map((t) => t.t);
+const pxOf = (t) => +(/(\d+(?:\.\d+)?)px/.exec(t.font ?? "")?.[1] ?? 0);
+const isPanelTitle = (t) => Math.abs(pxOf(t) - 30) < 0.6 && /bold|700/.test(t.font ?? "") && t.t === t.t.toUpperCase() && Math.abs(t.y - 38) > 3;
+const heads = rc.texts.filter((t) => /— KICKOUT TYPES$/.test(t.t) && isPanelTitle(t));
+heads.forEach((h) => {
+  const inCol = (t) => t.x >= h.x - 30 && t.x < h.x - 30 + 592;
+  const y1 = Math.min(...rc.texts.filter((t) => inCol(t) && isPanelTitle(t) && t.y > h.y).map((t) => t.y), Infinity);
+  const body = rc.texts.filter((t) => inCol(t) && t.y > h.y && t.y < y1).sort((a, b) => a.y - b.y || a.x - b.x).map((t) => t.t);
   const surf = `Full Review (legacy) — Restart Chain Analysis (${h.t.replace(/ — KICKOUT TYPES$/, "")})`;
   check(surf, "own-kickout panel state", "Restart taker not recorded", body.join(" | "));
 });

@@ -1,0 +1,40 @@
+{
+ "errors": [],
+ "home": "Ardcarrig Gaels",
+ "away": "Knockmeal Harps",
+ "sport": "gaelic",
+ "variants": {
+  "cards-4": {
+   "pages": 7,
+   "buildMs": 61
+  },
+  "cards-4-full": {
+   "pages": 10,
+   "buildMs": 62
+  },
+  "cards-6": {
+   "pages": 5,
+   "buildMs": 38
+  },
+  "timeline": {
+   "pages": 7,
+   "buildMs": 40
+  },
+  "timeline-portrait": {
+   "pages": 10,
+   "buildMs": 112
+  },
+  "turnover-chain": {
+   "pages": 3,
+   "buildMs": 27
+  },
+  "restart-chain": {
+   "pages": 2,
+   "buildMs": 13
+  },
+  "intelligence": {
+   "pages": 2,
+   "buildMs": 15
+  }
+ }
+}
