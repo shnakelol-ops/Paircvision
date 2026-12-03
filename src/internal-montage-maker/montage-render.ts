@@ -20,11 +20,13 @@ import {
   containRect,
   encodeSize,
   evaluateOutput,
+  readMp4HeaderDuration,
   musicGainPoints,
   musicWindow,
   placeItem,
   planTimeline,
   rotatedTransform,
+  type CaptionStyle,
   type EncodeLayout,
   type MediaItem,
   type MontageProject,
@@ -224,12 +226,12 @@ function makeCanvas(width: number, height: number, alpha = false): { canvas: Off
 }
 
 /** Caption + watermark drawn once per item onto a transparent layer, then stamped on every frame. */
-function overlayFor(caption: string, branding: boolean, W: number, H: number) {
+function overlayFor(caption: string, branding: boolean, style: CaptionStyle, W: number, H: number) {
   if (!caption.trim() && !branding) return null;
   const o = makeCanvas(W, H, true);
   o.ctx.clearRect(0, 0, W, H);
   if (branding) drawWatermark(o.ctx, W, H);
-  drawCaption(o.ctx, caption, W, H);
+  drawCaption(o.ctx, caption, W, H, style);
   return o.canvas;
 }
 
@@ -245,7 +247,7 @@ function drawStill(ctx: Ctx2D, W: number, H: number, project: MontageProject, se
   if (bitmap && item) drawItem(ctx, bitmap, bitmap.width, bitmap.height, item, W, H);
   if (item) {
     if (project.branding) drawWatermark(ctx, W, H);
-    drawCaption(ctx, item.caption, W, H);
+    drawCaption(ctx, item.caption, W, H, project.captionStyle);
   }
 }
 
@@ -446,7 +448,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
           if (!track) throw new MontageRenderError(`${item.file.name}: no video track.`, "video");
           const size = videoSinkSize(item, W, H);
           const sink = new mb.CanvasSink(track, { ...size, fit: "fill", poolSize: 2 });
-          const overlay = overlayFor(item.caption, project.branding, W, H);
+          const overlay = overlayFor(item.caption, project.branding, project.captionStyle, W, H);
           const grid = Array.from({ length: seg.frames }, (_, i) => seg.sourceStart + i / OUTPUT_FPS);
           drawBackground(comp.ctx, W, H, project.background);
           let i = 0;
@@ -681,6 +683,7 @@ async function readOutputFacts(mb: Mediabunny, blob: Blob, timeline: Timeline): 
       audioCodec: audio ? await audio.getCodecParameterString() : null,
       audioDuration: audio ? await audio.computeDuration() : null,
       decodedSegments: 0,
+      headerDuration: await readMp4HeaderDuration(async (o, n) => new Uint8Array(await blob.slice(o, o + n).arrayBuffer()), blob.size),
     };
     if (!video) return facts;
     const packets = new mb.EncodedPacketSink(video);

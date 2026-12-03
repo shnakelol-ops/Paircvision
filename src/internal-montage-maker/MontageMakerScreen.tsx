@@ -35,6 +35,11 @@ import {
   maxZoom,
   type AudioSettings,
   type Background,
+  type CaptionColour,
+  type CaptionPosition,
+  type CaptionPreset,
+  type CaptionSize,
+  type CaptionStyle,
   type FrameMode,
   type Framing,
   type Crop,
@@ -46,7 +51,8 @@ import {
   type VideoItem,
 } from "./montage-plan";
 import { takeInterruptedRun } from "./montage-storage";
-import { watermarkLayout } from "./montage-compose";
+import { drawBackground, drawCaption, drawWatermark } from "./montage-compose";
+import { loadCoverFonts } from "../internal-matchday-pack/matchday-cover-fonts";
 import { forgetMusicPreview, playMusicPreview, type MusicPlayback } from "./music-preview";
 import type { Capabilities, ProbedImage, ProbedMusic, ProbedVideo, RenderProgress, RenderRequest, RenderResult } from "./montage-render";
 
@@ -108,6 +114,8 @@ export function reportText(caps: Capabilities | null, project: MontageProject, r
   if (caps) lines.push(...capabilityLines(caps), "");
   const t = planTimeline(project);
   lines.push(`Project: ${FORMATS[project.format].label}, ${project.items.length} items, ${t.seconds.toFixed(2)} s, background ${project.background}, branding ${project.branding ? "on" : "off"}`);
+  const cs = project.captionStyle;
+  lines.push(`Captions: ${cs.preset}, ${cs.size}, ${cs.position}, ${cs.colour}`);
   if (project.opening.enabled) lines.push(`Opening title: ${project.opening.seconds} s`);
   for (const it of project.items) {
     if (it.kind === "video") lines.push(`Video ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}, rot ${it.rotation}, ${it.codec ?? "?"}) ${(it.trimStart - it.sourceStart).toFixed(1)}–${(it.trimEnd - it.sourceStart).toFixed(1)} s, sound ${it.hasAudio ? (it.keepAudio ? "kept" : "muted") : "none"}${frameNote(it)}`);
@@ -394,7 +402,10 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
           {project.items.map((it, idx) => (
             <li key={it.id} style={S.item} data-testid="item">
               <div style={S.itemRow}>
-                <div style={S.thumbBox}>{thumbs[it.id] ? <img src={thumbs[it.id]} alt="" style={S.thumb} /> : <span style={S.mutedInline}>{it.kind}</span>}</div>
+                <div style={S.thumbBox}>
+                  {thumbs[it.id] ? <img src={thumbs[it.id]} alt="" style={S.thumb} /> : <span style={S.mutedInline}>{it.kind}</span>}
+                  <span style={S.badge}>{it.kind === "video" ? "▶" : "IMG"}</span>
+                </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={S.itemName}>{idx + 1}. {it.file.name}</div>
                   <div style={S.mutedInline}>
@@ -411,19 +422,19 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
                   <button type="button" style={S.icon} aria-label={`Remove ${it.file.name}`} disabled={lock} onClick={() => remove(it.id)}>✕</button>
                 </div>
               </div>
-              <button type="button" style={S.link} disabled={lock} onClick={() => setOpenId(openId === it.id ? null : it.id)}>{openId === it.id ? "Done" : "Edit"}</button>
+              <button type="button" style={openId === it.id ? S.pillOn : S.pill} disabled={lock} aria-expanded={openId === it.id} onClick={() => setOpenId(openId === it.id ? null : it.id)}>{openId === it.id ? "Done" : "Edit"}</button>
               {openId === it.id && (
                 <div style={S.editor}>
                   {it.kind === "video" ? <VideoTrim item={it} onChange={(patch) => updateItem(it.id, patch)} /> : (
                     <>
                       <label style={S.field}>Show for
-                        <select value={it.seconds} aria-label="Image duration" onChange={(e) => updateItem(it.id, { seconds: Number(e.target.value) })}>
+                        <select value={it.seconds} aria-label="Image duration" style={S.select} onChange={(e) => updateItem(it.id, { seconds: Number(e.target.value) })}>
                           {IMAGE_SECONDS_CHOICES.map((s) => <option key={s} value={s}>{s} s</option>)}
                         </select>
                       </label>
                     </>
                   )}
-                  <FramingEditor item={it} format={project.format} background={project.background} branding={project.branding} disabled={lock} onChange={(patch) => updateItem(it.id, patch)} />
+                  <FramingEditor item={it} format={project.format} background={project.background} branding={project.branding} captionStyle={project.captionStyle} disabled={lock} onChange={(patch) => updateItem(it.id, patch)} />
                   <label style={S.field}>Caption
                     <input type="text" value={it.caption} maxLength={CAPTION_MAX_LENGTH} placeholder="Optional text on this item" aria-label="Caption" style={S.text} onChange={(e) => updateItem(it.id, { caption: e.target.value })} />
                   </label>
@@ -438,6 +449,18 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
       <Card title="Titles">
         <TitleEditor label="Opening title" card={project.opening} onChange={(opening) => edit((p) => ({ ...p, opening }))} preview={<PreviewButton k="opening" preview={preview} onShow={() => void showPreview("opening", segIndexOf("opening"))} />} />
         <TitleEditor label="Closing title" card={project.closing} onChange={(closing) => edit((p) => ({ ...p, closing }))} preview={<PreviewButton k="closing" preview={preview} onShow={() => void showPreview("closing", segIndexOf("closing"))} />} />
+      </Card>
+
+      <Card title="Captions">
+        <CaptionStyleEditor
+          style={project.captionStyle}
+          sample={project.items.find((i) => i.caption.trim())?.caption ?? ""}
+          format={project.format}
+          background={project.background}
+          branding={project.branding}
+          disabled={lock}
+          onChange={(captionStyle) => edit((p) => ({ ...p, captionStyle }))}
+        />
       </Card>
 
       <Card title="Look">
@@ -504,11 +527,11 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
       <Card title="Create MP4">
         {problems.filter((p) => !(p.field === "items" && project.items.length === 0)).map((p) => <p key={p.field + p.message} style={S.bad}>{p.message}</p>)}
         {layout === "rotated" && <p style={S.muted}>Encoding portrait as rotated landscape frames (plays as portrait).</p>}
-        <button type="button" style={S.primary} disabled={!canCreate} onClick={() => void create()}>Create MP4</button>
+        <button type="button" style={{ ...S.primary, ...S.wide, ...(canCreate ? null : S.dim) }} disabled={!canCreate} onClick={() => void create()}>{busy ? "Creating MP4…" : "Create MP4"}</button>
         {busy && progress && (
-          <div style={{ marginTop: 12 }}>
+          <div style={S.progressBox}>
             <div style={S.barOuter}><div style={{ ...S.barInner, width: `${Math.round(progress.fraction * 100)}%` }} /></div>
-            <p style={S.muted} role="status">{PHASE_LABEL[progress.phase]} — {Math.round(progress.fraction * 100)}% — {formatSeconds(elapsedMs)}</p>
+            <p style={S.progressText} role="status"><strong>{Math.round(progress.fraction * 100)}%</strong> · {PHASE_LABEL[progress.phase]} · {formatSeconds(elapsedMs)}</p>
             <p style={S.muted}>Keep this screen open until it finishes.</p>
             <button type="button" style={S.secondary} onClick={() => abortRef.current?.abort()}>Cancel</button>
           </div>
@@ -609,11 +632,12 @@ const FRAME_MODES: { mode: FrameMode; label: string }[] = [
  * Fit / Fill / Custom framing with a live preview in the output shape. Uses the same placeItem() geometry as the
  * renderer, so the MP4 matches. One finger drags, two fingers pinch; either switches the item to Custom.
  */
-function FramingEditor({ item, format, background, branding, disabled, onChange }: {
+function FramingEditor({ item, format, background, branding, captionStyle, disabled, onChange }: {
   item: MediaItem;
   format: OutputFormat;
   background: Background;
   branding: boolean;
+  captionStyle: CaptionStyle;
   disabled: boolean;
   onChange: (patch: { framing?: Framing; crop?: Crop }) => void;
 }) {
@@ -675,7 +699,6 @@ function FramingEditor({ item, format, background, branding, disabled, onChange 
     pointers.current.delete(e.pointerId);
   };
 
-  const wm = watermarkLayout(W, H);
   const pct = (v: number, of: number) => `${(v / of) * 100}%`;
   const mediaStyle: CSSProperties = {
     position: "absolute",
@@ -711,11 +734,7 @@ function FramingEditor({ item, format, background, branding, disabled, onChange 
             ? <video src={url} muted playsInline preload="auto" style={mediaStyle} onLoadedMetadata={(e) => { e.currentTarget.currentTime = item.trimStart + (item.trimEnd - item.trimStart) / 2; }} />
             : <img src={url} alt="" draggable={false} style={mediaStyle} />)}
         </div>
-        {branding && (
-          <span style={{ position: "absolute", right: pct(W - wm.right, W), top: pct(wm.baseline - wm.size, H), fontSize: `${(wm.size / W) * 100}cqw`, fontWeight: 800, lineHeight: 1, opacity: 0.85, pointerEvents: "none" }}>
-            <span style={{ color: "#f8fafc" }}>Páirc</span><span style={{ color: "#22c55e" }}>Vision</span>
-          </span>
-        )}
+        <CanvasLayer W={W} H={H} background={null} branding={branding} caption={item.caption} captionStyle={captionStyle} style={S.overlay} />
       </div>
       {item.framing.mode === "custom" && (
         <label style={S.field}>Zoom {Math.round(resolved.zoom * 100)}%
@@ -726,6 +745,90 @@ function FramingEditor({ item, format, background, branding, disabled, onChange 
       <p style={S.muted}>Drag to move, pinch to zoom. Watermark and captions stay fixed to the video frame.</p>
       <CropEditor key={resets} crop={item.crop} onChange={(crop) => onChange({ crop })} />
       <button type="button" style={S.link} disabled={disabled || (item.framing.mode === "fit" && !hasCrop(item.crop))} onClick={() => { setResets((n) => n + 1); onChange({ framing: FIT, crop: NO_CROP }); }}>Reset framing</button>
+    </div>
+  );
+}
+
+/**
+ * Draws the watermark and caption with the renderer's own drawing code at the output size (scaled down), so the
+ * on-screen preview shows exactly what goes into the MP4.
+ */
+function CanvasLayer({ W, H, background, branding, caption, captionStyle, style, label }: {
+  W: number;
+  H: number;
+  background: Background | null;
+  branding: boolean;
+  caption: string;
+  captionStyle: CaptionStyle;
+  style: CSSProperties;
+  label?: string;
+}) {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void loadCoverFonts().then(() => live && setFontsReady(true), () => undefined);
+    return () => { live = false; };
+  }, []);
+  const k = 720 / Math.max(W, H);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d") ?? null;
+    if (!canvas || !ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    if (background) drawBackground(ctx, W, H, background);
+    if (branding) drawWatermark(ctx, W, H);
+    drawCaption(ctx, caption, W, H, captionStyle);
+  }, [W, H, k, background, branding, caption, captionStyle, fontsReady]);
+  return <canvas ref={ref} width={Math.round(W * k)} height={Math.round(H * k)} style={style} role={label ? "img" : undefined} aria-label={label} data-testid={label ? "caption-preview" : undefined} />;
+}
+
+const CAPTION_PRESETS: { value: CaptionPreset; label: string }[] = [
+  { value: "standard", label: "Standard" },
+  { value: "bold", label: "Sports Bold" },
+  { value: "banner", label: "Analysis Banner" },
+  { value: "signature", label: "PáircVision Signature" },
+];
+const CAPTION_SIZES: { value: CaptionSize; label: string }[] = [{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }];
+const CAPTION_POSITIONS: { value: CaptionPosition; label: string }[] = [{ value: "top", label: "Top" }, { value: "middle", label: "Middle" }, { value: "bottom", label: "Bottom" }];
+const CAPTION_COLOURS: { value: CaptionColour; label: string }[] = [{ value: "white", label: "White" }, { value: "green", label: "Green" }, { value: "whiteGreen", label: "White & Green" }];
+
+function Choice<T extends string>({ label, options, value, disabled, onPick, grid }: { label: string; options: { value: T; label: string }[]; value: T; disabled: boolean; onPick: (v: T) => void; grid?: boolean }) {
+  return (
+    <div style={S.field}>
+      <span style={S.fieldLabel}>{label}</span>
+      <div style={grid ? S.choiceGrid : S.segmented} role="group" aria-label={`Caption ${label.toLowerCase()}`}>
+        {options.map((o) => (
+          <button key={o.value} type="button" aria-pressed={value === o.value} style={value === o.value ? S.segOn : S.segOff} disabled={disabled} onClick={() => onPick(o.value)}>{o.label}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CaptionStyleEditor({ style, sample, format, background, branding, disabled, onChange }: {
+  style: CaptionStyle;
+  sample: string;
+  format: OutputFormat;
+  background: Background;
+  branding: boolean;
+  disabled: boolean;
+  onChange: (s: CaptionStyle) => void;
+}) {
+  const { width: W, height: H } = FORMATS[format];
+  const set = (patch: Partial<CaptionStyle>) => onChange({ ...style, ...patch });
+  return (
+    <div style={S.editorFlat}>
+      <p style={S.muted}>One style for every caption. Type each caption under Edit on the item.</p>
+      <Choice label="Style" options={CAPTION_PRESETS} value={style.preset} disabled={disabled} onPick={(preset) => set({ preset })} grid />
+      <Choice label="Size" options={CAPTION_SIZES} value={style.size} disabled={disabled} onPick={(size) => set({ size })} />
+      <Choice label="Position" options={CAPTION_POSITIONS} value={style.position} disabled={disabled} onPick={(position) => set({ position })} />
+      <Choice label="Colour" options={CAPTION_COLOURS} value={style.colour} disabled={disabled} onPick={(colour) => set({ colour })} />
+      <CanvasLayer W={W} H={H} background={background} branding={branding} caption={sample || "Kickout plan: win the break"} captionStyle={style} label="Caption preview"
+        style={{ ...S.captionPreview, aspectRatio: `${W} / ${H}`, maxWidth: W >= H ? "100%" : `${Math.round((300 * W) / H)}px` }} />
+      <p style={S.mutedInline}>{sample ? "Showing your first caption, as drawn in the MP4." : "Sample text, as drawn in the MP4."}</p>
     </div>
   );
 }
@@ -755,7 +858,7 @@ function TitleEditor({ label, card, onChange, preview }: { label: string; card: 
           <input type="text" value={card.text} maxLength={60} placeholder="Title" aria-label={`${label} text`} style={S.text} onChange={(e) => onChange({ ...card, text: e.target.value })} />
           <input type="text" value={card.subtitle} maxLength={80} placeholder="Second line (optional)" aria-label={`${label} second line`} style={S.text} onChange={(e) => onChange({ ...card, subtitle: e.target.value })} />
           <label style={S.field}>Show for
-            <select value={card.seconds} aria-label={`${label} duration`} onChange={(e) => onChange({ ...card, seconds: Number(e.target.value) })}>
+            <select value={card.seconds} aria-label={`${label} duration`} style={S.select} onChange={(e) => onChange({ ...card, seconds: Number(e.target.value) })}>
               {TITLE_SECONDS_CHOICES.map((s) => <option key={s} value={s}>{s} s</option>)}
             </select>
           </label>
@@ -767,7 +870,7 @@ function TitleEditor({ label, card, onChange, preview }: { label: string; card: 
 }
 
 const S: Record<string, CSSProperties> = {
-  page: { minHeight: "100vh", background: "#0b1428", color: "#e2e8f0", padding: "16px 14px 64px", fontFamily: "system-ui, sans-serif", maxWidth: 640, margin: "0 auto" },
+  page: { minHeight: "100vh", background: "#0b1428", color: "#e2e8f0", padding: "16px 14px 64px", fontFamily: "system-ui, sans-serif", maxWidth: 640, margin: "0 auto", accentColor: "#22c55e" },
   back: { color: "#94a3b8", textDecoration: "none", fontSize: 14 },
   h1: { fontSize: 22, margin: "10px 0 4px" },
   h2: { fontSize: 16, margin: "0 0 8px" },
@@ -787,11 +890,23 @@ const S: Record<string, CSSProperties> = {
   itemRow: { display: "flex", gap: 10, alignItems: "center" },
   itemName: { fontWeight: 600, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   itemBtns: { display: "flex", gap: 6 },
-  thumbBox: { width: 56, height: 56, borderRadius: 6, background: "#050a16", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 },
-  thumb: { maxWidth: "100%", maxHeight: "100%" },
+  thumbBox: { position: "relative", width: 60, height: 60, borderRadius: 8, background: "#050a16", border: "1px solid #1e2b4a", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 },
+  thumb: { width: "100%", height: "100%", objectFit: "cover" },
+  badge: { position: "absolute", left: 3, bottom: 3, background: "rgba(5,10,22,0.8)", color: "#e2e8f0", fontSize: 9, fontWeight: 700, borderRadius: 4, padding: "1px 4px" },
+  pill: { alignSelf: "flex-start", background: "none", border: "1px solid #16a34a", color: "#4ade80", borderRadius: 999, fontSize: 14, fontWeight: 600, padding: "6px 16px", marginTop: 8 },
+  pillOn: { alignSelf: "flex-start", background: "#16a34a", border: "1px solid #16a34a", color: "#fff", borderRadius: 999, fontSize: 14, fontWeight: 600, padding: "6px 16px", marginTop: 8 },
+  select: { background: "#050a16", color: "#e2e8f0", border: "1px solid #1e2b4a", borderRadius: 8, padding: "10px", fontSize: 15 },
+  overlay: { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" },
+  captionPreview: { display: "block", width: "100%", margin: "4px auto 0", borderRadius: 6, border: "1px solid #1e2b4a" },
+  choiceGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 },
+  editorFlat: { display: "flex", flexDirection: "column", gap: 10 },
+  wide: { width: "100%" },
+  dim: { opacity: 0.5 },
+  progressBox: { marginTop: 12, background: "#0b1428", borderRadius: 10, padding: 12 },
+  progressText: { color: "#e2e8f0", fontSize: 14, margin: "8px 0 4px" },
   icon: { width: 40, height: 40, borderRadius: 8, border: 0, background: "#1e2b4a", color: "#e2e8f0", fontSize: 18 },
   link: { background: "none", border: 0, color: "#4ade80", fontSize: 14, padding: "8px 0", textAlign: "left" },
-  editor: { background: "#0b1428", borderRadius: 8, padding: 10, display: "flex", flexDirection: "column", gap: 8 },
+  editor: { background: "#0b1428", borderRadius: 8, padding: 12, marginTop: 8, display: "flex", flexDirection: "column", gap: 10 },
   field: { display: "flex", flexDirection: "column", gap: 4, fontSize: 13 },
   check: { display: "flex", gap: 8, alignItems: "center", fontSize: 14, padding: "6px 0" },
   text: { background: "#050a16", color: "#e2e8f0", border: "1px solid #1e2b4a", borderRadius: 8, padding: "10px", fontSize: 15, marginTop: 4 },

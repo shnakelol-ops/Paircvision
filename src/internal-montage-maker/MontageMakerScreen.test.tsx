@@ -104,7 +104,7 @@ describe("MontageMakerScreen", () => {
     expect(frame.style.aspectRatio).toBe("1080 / 1920");
     expect(parseFloat(media.style.width)).toBeCloseTo(100);
     expect(parseFloat(media.style.height)).toBeLessThan(40);
-    expect(within(vid).getByText("PáircVision".slice(0, 5))).toBeTruthy();
+    expect(frame.querySelector("canvas")).toBeTruthy();
 
     fireEvent.click(within(vid).getByRole("button", { name: "Fill" }));
     expect(parseFloat(media.style.height)).toBeCloseTo(100, 0);
@@ -175,6 +175,30 @@ describe("MontageMakerScreen", () => {
     expect(req.project.audio.musicVolume).toBeCloseTo(0.4);
     expect(req.project.items[0]).toMatchObject({ kind: "video", keepAudio: false });
     expect(screen.getByRole("button", { name: "Save MP4" })).toBeTruthy();
+  });
+
+  it("sets one caption style with live preview and sends it to the renderer", async () => {
+    const e = engine();
+    render(<MontageMakerScreen engine={e} />);
+    await addMedia([f("stats.jpg", "image/jpeg")]);
+    fireEvent.click(screen.getByText("Edit"));
+    fireEvent.change(screen.getByLabelText("Caption"), { target: { value: "Kickout plan" } });
+    const pick = (group: string, name: string) => {
+      const btn = within(screen.getByRole("group", { name: group })).getByRole("button", { name });
+      fireEvent.click(btn);
+      expect(btn.getAttribute("aria-pressed")).toBe("true");
+    };
+    expect(within(screen.getByRole("group", { name: "Caption style" })).getByRole("button", { name: "Standard" }).getAttribute("aria-pressed")).toBe("true");
+    for (const name of ["Sports Bold", "Analysis Banner", "PáircVision Signature"]) pick("Caption style", name);
+    pick("Caption size", "Large");
+    pick("Caption position", "Top");
+    pick("Caption colour", "White & Green");
+    expect(screen.getByRole("img", { name: "Caption preview" }).tagName).toBe("CANVAS");
+    expect(screen.getByText(/Showing your first caption/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Create MP4" }));
+    await screen.findByText(/Finished MP4 — checked/);
+    expect(e.requests[0].project.captionStyle).toEqual({ preset: "signature", size: "large", position: "top", colour: "whiteGreen" });
+    expect(e.requests[0].project.items[0].caption).toBe("Kickout plan");
   });
 
   it("previews the music from the chosen start and stops on change, removal and Create", async () => {

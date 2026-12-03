@@ -92,8 +92,17 @@ export interface AudioSettings {
 
 export type Background = "brand" | "black";
 
+export type CaptionPreset = "standard" | "bold" | "banner" | "signature";
+export type CaptionSize = "small" | "medium" | "large";
+export type CaptionPosition = "top" | "middle" | "bottom";
+export type CaptionColour = "white" | "green" | "whiteGreen";
+/** One caption look for the whole montage. The default is the original caption style. */
+export interface CaptionStyle { preset: CaptionPreset; size: CaptionSize; position: CaptionPosition; colour: CaptionColour }
+export const DEFAULT_CAPTION_STYLE: CaptionStyle = { preset: "standard", size: "medium", position: "bottom", colour: "white" };
+
 export interface MontageProject {
   items: MediaItem[];
+  captionStyle: CaptionStyle;
   opening: TitleCard;
   closing: TitleCard;
   format: OutputFormat;
@@ -105,6 +114,7 @@ export interface MontageProject {
 export function emptyProject(): MontageProject {
   return {
     items: [],
+    captionStyle: DEFAULT_CAPTION_STYLE,
     opening: { enabled: false, text: "", subtitle: "", seconds: DEFAULT_TITLE_SECONDS },
     closing: { enabled: false, text: "PáircVision", subtitle: "", seconds: DEFAULT_TITLE_SECONDS },
     format: DEFAULT_FORMAT,
@@ -313,6 +323,43 @@ export interface OutputFacts {
   audioDuration: number | null;
   /** Segments whose middle frame decoded. */
   decodedSegments: number;
+  /** Duration written in the MP4 header (moov/mvhd), which players and share targets show; null if missing. */
+  headerDuration: number | null;
+}
+
+/**
+ * Reads the movie duration from the MP4 header (moov → mvhd) using only small reads, so a truncated or missing
+ * duration in the file metadata is caught even when every frame is present.
+ */
+export async function readMp4HeaderDuration(read: (offset: number, length: number) => Promise<Uint8Array>, size: number): Promise<number | null> {
+  const u32 = (b: Uint8Array, o: number) => ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3];
+  const u64 = (b: Uint8Array, o: number) => u32(b, o) * 2 ** 32 + u32(b, o + 4);
+  const type = (b: Uint8Array, o: number) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  const boxes = async function* (start: number, end: number) {
+    for (let at = start; at + 8 <= end; ) {
+      const h = await read(at, 16);
+      if (h.length < 8) return;
+      let len = u32(h, 0), head = 8;
+      if (len === 1 && h.length >= 16) { len = u64(h, 8); head = 16; } else if (len === 0) len = end - at;
+      if (len < head) return;
+      yield { type: type(h, 4), body: at + head, end: Math.min(end, at + len) };
+      at += len;
+    }
+  };
+  for await (const top of boxes(0, size)) {
+    if (top.type !== "moov") continue;
+    for await (const box of boxes(top.body, top.end)) {
+      if (box.type !== "mvhd") continue;
+      const b = await read(box.body, 32);
+      const v1 = b[0] === 1;
+      if (b.length < (v1 ? 32 : 20)) return null;
+      const timescale = u32(b, v1 ? 20 : 12);
+      const duration = v1 ? u64(b, 24) : u32(b, 16);
+      return timescale > 0 ? duration / timescale : null;
+    }
+    return null;
+  }
+  return null;
 }
 
 export interface VerifyCheck { name: string; pass: boolean; detail: string }
@@ -327,6 +374,7 @@ export function evaluateOutput(facts: OutputFacts, timeline: Timeline, format: O
   add("Timestamps only increase", facts.timestampsIncrease, facts.timestampsIncrease ? "yes" : "no");
   add("Keyframe at each item", facts.keyframes >= timeline.segments.length, `${facts.keyframes} keyframes`);
   add("Expected length", Math.abs(facts.duration - timeline.seconds) <= DURATION_TOLERANCE_SECONDS, `${facts.duration.toFixed(2)} s of ${timeline.seconds.toFixed(2)} s`);
+  add("Length in file header", facts.headerDuration !== null && Math.abs(facts.headerDuration - timeline.seconds) <= DURATION_TOLERANCE_SECONDS, facts.headerDuration === null ? "missing" : `${facts.headerDuration.toFixed(2)} s`);
   add("Every item decodes", facts.decodedSegments === timeline.segments.length, `${facts.decodedSegments} of ${timeline.segments.length}`);
   if (expectAudio) {
     add("AAC audio", !!facts.audioCodec && facts.audioCodec.startsWith("mp4a.40"), facts.audioCodec ?? "no audio track");

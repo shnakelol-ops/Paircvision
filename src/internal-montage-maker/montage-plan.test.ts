@@ -9,6 +9,7 @@ import {
   containRect,
   cropSourceRect,
   emptyProject,
+  readMp4HeaderDuration,
   encodeSize,
   evaluateOutput,
   formatClock,
@@ -222,7 +223,7 @@ describe("evaluateOutput", () => {
   const t = planTimeline(project([video("v", 0, 2), image("a", 2)]));
   const good: OutputFacts = {
     videoCodec: "avc1.640028", displayWidth: 1080, displayHeight: 1920, duration: 4.02, videoPackets: 120, keyframes: 2,
-    timestampsIncrease: true, audioCodec: "mp4a.40.2", audioDuration: 4.0, decodedSegments: 2,
+    timestampsIncrease: true, audioCodec: "mp4a.40.2", audioDuration: 4.0, decodedSegments: 2, headerDuration: 4.02,
   };
   it("passes a correct portrait AAC file", () => {
     expect(evaluateOutput(good, t, "portrait", true).every((c) => c.pass)).toBe(true);
@@ -240,4 +241,61 @@ describe("evaluateOutput", () => {
 it("formats clock time", () => {
   expect(formatClock(9)).toBe("0:09.0");
   expect(formatClock(83.44)).toBe("1:23.4");
+});
+
+describe("MP4 header duration (truncated-duration regression)", () => {
+  const box = (type: string, body: Uint8Array) => {
+    const out = new Uint8Array(8 + body.length);
+    new DataView(out.buffer).setUint32(0, out.length);
+    out.set([...type].map((c) => c.charCodeAt(0)), 4);
+    out.set(body, 8);
+    return out;
+  };
+  const cat = (...parts: Uint8Array[]) => {
+    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out;
+  };
+  const mvhd = (timescale: number, duration: number, version = 0) => {
+    const b = new Uint8Array(version ? 108 : 96);
+    const v = new DataView(b.buffer);
+    b[0] = version;
+    if (version) { v.setUint32(20, timescale); v.setUint32(24, Math.floor(duration / 2 ** 32)); v.setUint32(28, duration >>> 0); }
+    else { v.setUint32(12, timescale); v.setUint32(16, duration); }
+    return box("mvhd", b);
+  };
+  const reader = (bytes: Uint8Array) => async (o: number, n: number) => bytes.slice(o, o + n);
+  const file = (moov: Uint8Array | null, moovFirst = true) => {
+    const ftyp = box("ftyp", new Uint8Array(16));
+    const mdat = box("mdat", new Uint8Array(4096));
+    return moov ? (moovFirst ? cat(ftyp, moov, mdat) : cat(ftyp, mdat, moov)) : cat(ftyp, mdat);
+  };
+
+  it.each([true, false])("reads mvhd duration with moov first=%s", async (first) => {
+    const bytes = file(box("moov", cat(mvhd(1000, 58_100), box("trak", new Uint8Array(32)))), first);
+    expect(await readMp4HeaderDuration(reader(bytes), bytes.length)).toBeCloseTo(58.1, 3);
+  });
+
+  it("reads 64-bit (version 1) mvhd", async () => {
+    const bytes = file(box("moov", mvhd(90_000, 90_000 * 42, 1)));
+    expect(await readMp4HeaderDuration(reader(bytes), bytes.length)).toBeCloseTo(42, 6);
+  });
+
+  it("is null when the header is missing", async () => {
+    const bytes = file(null);
+    expect(await readMp4HeaderDuration(reader(bytes), bytes.length)).toBeNull();
+  });
+
+  it("fails the output check when frames are complete but the header length is truncated", () => {
+    const t = planTimeline(project([video("v", 0, 2), image("a", 2)]));
+    const facts: OutputFacts = {
+      videoCodec: "avc1.640028", displayWidth: 1080, displayHeight: 1920, duration: 4.02, videoPackets: 120, keyframes: 2,
+      timestampsIncrease: true, audioCodec: "mp4a.40.2", audioDuration: 4.0, decodedSegments: 2, headerDuration: 1.5,
+    };
+    const header = evaluateOutput(facts, t, "portrait", true).find((c) => c.name === "Length in file header")!;
+    expect(header.pass).toBe(false);
+    expect(evaluateOutput({ ...facts, headerDuration: null }, t, "portrait", true).find((c) => c.name === "Length in file header")!.pass).toBe(false);
+    expect(evaluateOutput({ ...facts, headerDuration: 4.01 }, t, "portrait", true).every((c) => c.pass)).toBe(true);
+  });
 });
