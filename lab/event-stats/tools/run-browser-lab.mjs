@@ -374,6 +374,16 @@ function pdfStructureProblems(drawnPages, structure) {
   tl.slice(0, -1).forEach((p, k) => {
     if (!(p.texts ?? []).some((t) => Math.abs(t.x - 1002) < 3)) problems.push(`Match Event Timeline page ${k + 1}: second column empty before the last page`);
   });
+  // Restart / Turnover Chain Analysis: a continuation page only after all three columns are used
+  // (the third column starts at x = 1284; its text sits at x >= 1284 + 30 inside the panel).
+  for (const name of ["Restart Chain Analysis", "Turnover Chain Analysis"]) {
+    const cp = drawnPages.filter((p) => new RegExp(`^${name}( \\(continued\\))?$`).test(pageTitle(p) ?? ""));
+    cp.slice(0, -1).forEach((p, k) => {
+      if (!(p.texts ?? []).some((t) => t.x >= 1300 && t.x < 1840 && Math.abs(t.y - 38) > 3 && Math.abs(t.y - 92) > 3 && t.y < 1300)) {
+        problems.push(`${name} page ${k + 1}: third column empty before the last page`);
+      }
+    });
+  }
   return problems;
 }
 

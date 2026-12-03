@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 4012 tests in 286 files. New tests are accepted; removing one needs this file updated
+# 4017 tests in 287 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -3664,6 +3664,12 @@
 @ src/stats/matchIntelligenceSummary.test.ts
   buildMatchIntelligenceSummary — kickout wording names whose kickouts never states the possession-frees family as 'placed balls'
   buildMatchIntelligenceSummary — kickout wording names whose kickouts with the restartOwner split, the figures are about the home team's own kickouts and say so
+@ src/stats/pdf-a4/chainPages.test.ts
+  Restart and Turnover Chain Analysis (readable) every value on the chain pages comes from the production model (no other figures drawn)
+  Restart and Turnover Chain Analysis (readable) golden / gaelic: every production row, heading, caption and note is drawn, readable, paginated
+  Restart and Turnover Chain Analysis (readable) golden / hurling: every production row, heading, caption and note is drawn, readable, paginated
+  Restart and Turnover Chain Analysis (readable) real / gaelic: every production row, heading, caption and note is drawn, readable, paginated
+  Restart and Turnover Chain Analysis (readable) real / hurling: every production row, heading, caption and note is drawn, readable, paginated
 @ src/stats/pdf-a4/checkpoint1Pages.test.ts
   Match Event Timeline golden: every counted event exactly once, ordered by half then clock, every swing item present
   Match Event Timeline real: every counted event exactly once, ordered by half then clock, every swing item present

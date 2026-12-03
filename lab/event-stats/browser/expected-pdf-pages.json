@@ -1,5 +1,5 @@
 {
-  "about": "What each exported PDF must contain. HT and FT snapshots: fixed page counts, the approved snapshot compositions in src/stats/reviewPdfExport.ts (HT: Dashboard, Our Shots, Their Shots, Restart Battle 1H, Turnover & Territory; FT adds 2H restart and turnover pages and Shot & Scoring Efficiency). Full Review: an ordered page structure instead of a fixed count (Checkpoint 1, owner-approved: the Match Event Timeline grows with the number of events and the Player Breakdown cards with squad size). Every drawn page title must follow 'structure' in order; each entry gives the title (a regular expression; null = a chapter divider page, which has no title) and how many consecutive pages may carry it. Pagination rules (run-browser-lab.mjs): at most 4 Player Breakdown cards on a page and only a team's last card page may hold fewer than 4; every Match Event Timeline page except the last uses both columns. A change here is a reviewed change to the report composition, never a fix for a failing run.",
+  "about": "What each exported PDF must contain. HT and FT snapshots: fixed page counts, the approved snapshot compositions in src/stats/reviewPdfExport.ts (HT: Dashboard, Our Shots, Their Shots, Restart Battle 1H, Turnover & Territory; FT adds 2H restart and turnover pages and Shot & Scoring Efficiency). Full Review: an ordered page structure instead of a fixed count (Checkpoint 1, owner-approved: the Match Event Timeline grows with the number of events and the Player Breakdown cards with squad size). Every drawn page title must follow 'structure' in order; each entry gives the title (a regular expression; null = a chapter divider page, which has no title) and how many consecutive pages may carry it. Pagination rules (run-browser-lab.mjs): at most 4 Player Breakdown cards on a page and only a team's last card page may hold fewer than 4; every Match Event Timeline page except the last uses both columns. The Restart and Turnover Chain Analysis pages (Checkpoint 1B) continue under (continued) titles when their panels do not fit one page; all three columns of every page but the last are used. A change here is a reviewed change to the report composition, never a fix for a failing run.",
   "pages": {
     "HT-snapshot": 5,
     "FT-snapshot": 8,
@@ -33,7 +33,9 @@
         { "title": "^Match Markers$", "min": 1, "max": 1 },
         { "title": "^Chain Intelligence$", "min": 1, "max": 1 },
         { "title": "^Restart Chain Analysis$", "min": 1, "max": 1 },
+        { "title": "^Restart Chain Analysis \\(continued\\)$", "min": 0, "max": 2 },
         { "title": "^Turnover Chain Analysis$", "min": 1, "max": 1 },
+        { "title": "^Turnover Chain Analysis \\(continued\\)$", "min": 0, "max": 2 },
         { "title": "^Scoring Momentum$", "min": 1, "max": 1 },
         { "title": "^Performance Against Targets$", "min": 0, "max": 1 }
       ]
