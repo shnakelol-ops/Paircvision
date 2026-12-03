@@ -89,7 +89,8 @@ import { eventSource, isFreeScore, isFreeMiss } from "./eventSource";
 import { ensurePdfFonts, pdfFont } from "./pdf-a4/fonts";
 import { A4_H, A4_W } from "./pdf-a4/kit";
 import { renderLegacyPageA4 } from "./pdf-a4/legacyFrame";
-import { chapterPageA4, coverPageA4, howToReadPageA4, oppositionFactsPageA4, playerSectionPageCount, playerSectionPagesA4, scoringBreakdownPageA4, swingTimelinePageA4 } from "./pdf-a4/pages";
+import { chapterPageA4, coverPageA4, howToReadPageA4, oppositionFactsPageA4, playerSectionPageCount, playerSectionPagesA4, scoringBreakdownPageA4 } from "./pdf-a4/pages";
+import { buildTimelineRows, isTimelineEvent, timelinePageCount, timelinePagesA4 } from "./pdf-a4/eventTimeline";
 import type { ScoreSource } from "./eventSource";
 import { summariseDiscipline, type DisciplineModel } from "./discipline/disciplineInterpretation";
 import {
@@ -6917,7 +6918,7 @@ export function buildHowToReadContent(sport: PitchSport = "gaelic"): { layers: H
       subtitle: PART_QUESTIONS.MATCH_FACTS,
       question: "Raw match events, exactly as they were recorded.",
       body:     `Scores, shots, ${koLabelPluralLC(sport)}, turnovers and frees — the numbers you would record on a clipboard.`,
-      surfaces: ["Scoring Breakdown", "Match Swing Timeline", "Game Segments", "Player Breakdown", "Shot Pitch Maps", "Shot Efficiency", "Zone Analysis", "Pitch Overviews"],
+      surfaces: ["Scoring Breakdown", "Match Event Timeline", "Game Segments", "Player Breakdown", "Shot Pitch Maps", "Shot Efficiency", "Zone Analysis", "Pitch Overviews"],
     },
     {
       colour:   "#34d399",
@@ -8302,7 +8303,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   //   p.2  Understanding PáircVision Analytics (intro)
   //   p.3  Part 1 divider — Match Facts
   //   p.4  Scoring Breakdown
-  //   p.5  Match Swing Timeline
+  //   p.5…4+T  Match Event Timeline (T = timeline pages; later pages shift by T − 1)
   //   p.6  Segment Control
   //   p.7…6+N  Player Breakdown (N = playerPageCount)
   //   p.7+N  Player Contributions
@@ -8331,10 +8332,13 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // Phase 3 (owner-approved): bundled Inter, A4-proportioned pages, Option C colours.
   await ensurePdfFonts();   // bundled Inter for the redesigned pages (offline, never throws)
   const sectionPlayers = collectPlayerStats(events, homeSquadPlayers, awaySquadPlayers);
-  const playerSection = playerSectionPageCount(sectionPlayers);
+  const playerCtx = {
+    players: sectionPlayers, home: homeTeamName, away: awayTeamName, ko: koLabel(sport),
+    attributionNote: hasIncompletePlayerAttribution(events),
+  };
+  const playerSection = playerSectionPageCount(playerCtx);
   // Player section = one Player Contributions Dashboard per team + the Player Breakdown table pages.
   const playerPageCount = playerSection.dashboards + playerSection.table;
-  const TOTAL_PAGES = 27 + playerPageCount + (hasTargets ? 1 : 0);
 
   // Chain analysis — computed once via canonical MatchReport; shared by all page builders.
   const report = buildMatchReport({
@@ -8342,6 +8346,21 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
     homeTeam: homeTeamName,
     awayTeam: awayTeamName,
   });
+
+  // Match Event Timeline (p.5…4+T): every counted event once, with the production
+  // Match Swing items interleaved. T varies with the number of events.
+  const timelineCtx = (() => {
+    const { col1Items, col2Items } = deriveMatchSwingColumns(events, report, homeTeamName, awayTeamName, sport);
+    const rows = buildTimelineRows({
+      events, players: sectionPlayers, swing: [...col1Items, ...col2Items], home: homeTeamName, away: awayTeamName,
+      ko: koLabel(sport), placed: isPuck(sport) ? "65" : "45",
+    });
+    return { rows, home: homeTeamName, away: awayTeamName, eventCount: events.filter(isTimelineEvent).length };
+  })();
+  const timelinePages = timelinePageCount(timelineCtx);
+  // Pages after the timeline shift by (timelinePages − 1) from the fixed layout below.
+  const TL = timelinePages - 1;
+  const TOTAL_PAGES = 27 + TL + playerPageCount + (hasTargets ? 1 : 0);
   // Read-only logging-coverage measurement for the half-comparison gate.
   const halfCoverage = measureHalfCoverage(report.events, halfDurationMinutes);
 
@@ -8439,7 +8458,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
       1, "PART 1 — MATCH FACTS", PART_QUESTIONS.MATCH_FACTS,
       "Raw match events and direct event-source classification exactly as they were recorded.",
       PART_QUESTIONS.MATCH_FACTS,
-      ["Scoring Breakdown", "Match Swing Timeline", "Game Segments", "Player Breakdown",
+      ["Scoring Breakdown", "Match Event Timeline", "Game Segments", "Player Breakdown",
        "Player Contributions", "Shot Pitch Maps", "Shot & Scoring Efficiency",
        "Zone Analysis", "1H & 2H Pitch Overviews"],
       "#60a5fa", 3, TOTAL_PAGES,
@@ -8455,21 +8474,17 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
     addCanvasPage(fallbackCanvas("Scoring Breakdown"), true, "Scoring Breakdown");
   }
 
-  // p.5 — Match Swing Timeline
+  // p.5…4+T — Match Event Timeline
   try {
-    const { col1Items, col2Items } = deriveMatchSwingColumns(events, report, homeTeamName, awayTeamName, sport);
-    addCanvasPage(swingTimelinePageA4({
-      col1: col1Items, col2: col2Items, home: homeTeamName, away: awayTeamName, koLower: koLabelLC(sport),
-      eventsAnalysed: report.chain.totalEventsAnalysed, pageNum: 5, totalPages: TOTAL_PAGES,
-    }), true, "Match Swing Timeline");
+    for (const c of timelinePagesA4(timelineCtx, 5, TOTAL_PAGES)) addCanvasPage(c, true, "Match Event Timeline");
   } catch (err) {
-    console.error("Match Swing Timeline page generation failed", err);
-    addCanvasPage(fallbackCanvas("Match Swing Timeline"), true, "Match Swing Timeline");
+    console.error("Match Event Timeline page generation failed", err);
+    for (let k = 0; k < timelinePages; k++) addCanvasPage(fallbackCanvas("Match Event Timeline"), true, "Match Event Timeline");
   }
 
   // p.6 — Segment Control
   const p_seg = legacy("light", () => {
-    const c0 = makeSegmentsPage(events, homeTeamName, awayTeamName, 6, TOTAL_PAGES, sport);
+    const c0 = makeSegmentsPage(events, homeTeamName, awayTeamName, 6 + TL, TOTAL_PAGES, sport);
     stampLayerBadge(c0, "STATISTICS", "inline");
     return c0;
   });
@@ -8477,15 +8492,12 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
 
   // p.7…6+N — Player Breakdown
   // Each page is added as soon as it is drawn (one A4 canvas alive at a time).
-  for (const c of playerSectionPagesA4({
-    players: sectionPlayers, home: homeTeamName, away: awayTeamName, ko: koLabel(sport),
-    attributionNote: hasIncompletePlayerAttribution(events),
-  }, 7, TOTAL_PAGES)) addCanvasPage(c, true);
+  for (const c of playerSectionPagesA4(playerCtx, 7 + TL, TOTAL_PAGES)) addCanvasPage(c, true);
 
   // p.7+N — Player Contributions (Part 1 — Match Facts; factual only)
   try {
     const c = legacy("light", () => {
-      const c0 = makePlayerContributionsPage(events, report, homeTeamName, awayTeamName, 7 + playerPageCount, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers, sport);
+      const c0 = makePlayerContributionsPage(events, report, homeTeamName, awayTeamName, 7 + TL + playerPageCount, TOTAL_PAGES, homeSquadPlayers, awaySquadPlayers, sport);
       stampLayerBadge(c0, "STATISTICS", "inline");
       return c0;
     });
@@ -8496,7 +8508,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   }
 
   // p.8+N — Shot Pitch Maps
-  const p_shotBase = 8 + playerPageCount;
+  const p_shotBase = 8 + TL + playerPageCount;
   try {
     const c = legacy("light", () => {
       const c0 = makeQuadPitchMapPage(
