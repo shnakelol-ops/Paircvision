@@ -117,7 +117,7 @@ function checkPairs(ctx: Ctx, expected: { e: PdfExportEvent; col: 0 | 1; colour:
     ms.forEach((m, i) => { expect(m.colour, `${ws[i].e.id} colour`).toBe(ws[i].colour); });
     groups.set(k, ms.map((m, i) => ({ m, v: viewXY(ws[i].e, dir) })));
   }
-  const fit = (axis: 0 | 1) => {
+  const solveScale = (axis: 0 | 1) => {
     let num = 0, den = 0;
     for (const g of groups.values()) {
       const mp = g.reduce((s, p) => s + (axis ? p.m.y : p.m.x), 0) / g.length, mv = g.reduce((s, p) => s + p.v[axis], 0) / g.length;
@@ -130,7 +130,7 @@ function checkPairs(ctx: Ctx, expected: { e: PdfExportEvent; col: 0 | 1; colour:
     }
     return scale;
   };
-  const sx = fit(0), sy = fit(1);
+  const sx = solveScale(0), sy = solveScale(1);
   expect(sx).toBeGreaterThan(300);   // home attacks left → right: x grows with the view position
   expect(sy).toBeGreaterThan(150);   // no single-axis mirror
   return { sx, sy, groups };

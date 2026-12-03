@@ -114,7 +114,7 @@ eab43a1758bfbe70c90696153961f1473fdbd348f288f5ed5d648c3a0ec3cd9d  src/stats/ledg
 2e01d34c68c8ed19b652943ae8d2ee87a176910c2fb84751cfb2f349c551366a  src/stats/matchIntelligenceSummary.test.ts
 c74f3336675b13396509fe63d51dd90b0ecbc2cfde836ce556ad808694d80171  src/stats/pdf-a4/chainPages.test.ts
 88c5297e6e5bdace9062749772c702fa285446eb46579c45412926a4044d90de  src/stats/pdf-a4/checkpoint1Pages.test.ts
-ef34e7cce1a9ed957d246c7a034908e90c7472a9f4acc638e32622f41a4620a0  src/stats/pdf-a4/halfMaps.pages.test.ts
+b8e657fd08e80fa9dc08becc033ac5562401e06bbff6e5db1690682fabcc01ae  src/stats/pdf-a4/halfMaps.pages.test.ts
 7c32764d01dbd1d0b26864f59ba8acb2b91a70ef7e03d3df13fd8da9378b4226  src/stats/pdf-a4/halfMaps.realMatch.test.ts
 8be6246d84a0d6c00fc4b941a2a8f4d4fff08f2f11df632285ca31584744bb09  src/stats/pdf-a4/halfMaps.test.ts
 1f7d87d3c49e5e817027d2998066f620f47fbf9e6b170ae52fe00cab086dffc4  src/stats/player-display.test.ts
