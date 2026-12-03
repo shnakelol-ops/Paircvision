@@ -125,7 +125,7 @@ describe("Match Event Timeline", () => {
       const report = buildMatchReport({ events: s.events, homeTeam: s.home, awayTeam: s.away });
       const sw = deriveMatchSwingColumns(s.events, report, s.home, s.away, "gaelic");
       const swing = [...sw.col1Items, ...sw.col2Items];
-      const rows = buildTimelineRows({ events: s.events, players: s.players, swing, home: s.home, away: s.away, ko: "Kickout", placed: "45" });
+      const rows = buildTimelineRows({ events: s.events, players: s.players, swing, home: s.home, away: s.away, ko: "Kickout", placed: "45", dead: "Kicked Dead" });
       const valid = s.events.filter(isTimelineEvent);
       const ids = rows.flatMap((r) => (r.k === "event" ? [r.id] : []));
       expect(ids).toHaveLength(valid.length);
@@ -142,7 +142,7 @@ describe("Match Event Timeline", () => {
       const swRows = rows.filter((r): r is Extract<TimelineRow, { k: "swing" }> => r.k === "swing");
       expect(swRows.map((r) => `${r.clock}|${r.text}`).sort()).toEqual(swing.map((x) => `${x.sublabel}|${x.label}`).sort());
       // Deterministic: building twice gives the same rows.
-      expect(buildTimelineRows({ events: s.events, players: s.players, swing, home: s.home, away: s.away, ko: "Kickout", placed: "45" })).toEqual(rows);
+      expect(buildTimelineRows({ events: s.events, players: s.players, swing, home: s.home, away: s.away, ko: "Kickout", placed: "45", dead: "Kicked Dead" })).toEqual(rows);
 
       // Pagination places every row exactly once; drawing shows one 32 px time per event.
       const plan = planTimeline(rows, 150, 1278);
@@ -178,7 +178,7 @@ describe("Readable minimum on the Checkpoint 1 pages", () => {
       const report = buildMatchReport({ events: s.events, homeTeam: s.home, awayTeam: s.away });
       const sw = deriveMatchSwingColumns(s.events, report, s.home, s.away, "gaelic");
       playerCardPagesA4({ players: s.players, home: s.home, away: s.away, ko: "Kickout", footer: "Player totals include only identified receivers.  ·  Player stats show only events logged with a selected player." }, 1, 99);
-      const rows = buildTimelineRows({ events: s.events, players: s.players, swing: [...sw.col1Items, ...sw.col2Items], home: s.home, away: s.away, ko: "Kickout", placed: "45" });
+      const rows = buildTimelineRows({ events: s.events, players: s.players, swing: [...sw.col1Items, ...sw.col2Items], home: s.home, away: s.away, ko: "Kickout", placed: "45", dead: "Kicked Dead" });
       timelinePagesA4({ rows, home: s.home, away: s.away, eventCount: s.events.filter(isTimelineEvent).length }, 1, 99);
       const all = pages.flat();
       expect(all.length).toBeGreaterThan(0);

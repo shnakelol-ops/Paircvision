@@ -32,8 +32,10 @@ export type TimelineInput = {
   home: string; away: string;
   /** "Kickout" or "Puckout". */
   ko: string;
-  /** "45" (football) or "65" (hurling, camogie). */
+  /** The end-line placed ball: "65" (hurling) or "45" (football, camogie). Production fortyFiveLabel(). */
   placed: string;
+  /** A restart that went dead, in the sport's wording. Production restartDeadLabel(). */
+  dead: string;
 };
 
 /** An event the report counts (synthetic instant-score rows are excluded, as everywhere in the report). */
@@ -57,15 +59,19 @@ const COLOUR: Record<string, string> = {
   FREE_MISSED: "#ef4444", WIDE: "#ef4444", SHOT: "#94a3b8",
   KICKOUT_WON: "#22d3ee", KICKOUT_CONCEDED: "#fb7185", TURNOVER_WON: "#a78bfa", TURNOVER_LOST: "#f97316",
 };
-/** Stored tags and their canonical report aliases map to the same words, so each is shown once. */
-const TAG: Record<string, string> = {
+/**
+ * Stored tags and their canonical report aliases map to the same words, so each is shown once.
+ * Turnover errors use the app's own capture labels ("HP Error", "KP Error"), which every sport shows;
+ * sport-specific words come from the input (production labels), never a fixed football word.
+ */
+const TAG: Record<string, string | ((i: TimelineInput) => string)> = {
   TACKLE: "Tackle", INTERCEPTION: "Interception", INTERCEPT: "Interception",
-  "HP ERROR": "Hand-pass error", SLACK_HAND_PASS: "Hand-pass error", "KP ERROR": "Kick-pass error", SLACK_KICK_PASS: "Kick-pass error",
+  "HP ERROR": "HP Error", SLACK_HAND_PASS: "HP Error", "KP ERROR": "KP Error", SLACK_KICK_PASS: "KP Error",
   OVERCARRIED: "Overcarried", STRIPPED: "Tackled", OPP_ERROR: "Opposition error", UNFORCED: "Unforced error",
   FORCED: "Forced", PRESS: "Press", SWARM: "Swarm",
-  CLEAN: "Clean", BREAK: "Break", FOUL: "Foul", FOUL_WON: "Foul", FOUL_CONCEDED: "Foul", KICKED_DEAD: "Kicked dead",
+  CLEAN: "Clean", BREAK: "Break", FOUL: "Foul", FOUL_WON: "Foul", FOUL_CONCEDED: "Foul", KICKED_DEAD: (i) => i.dead,
   PLAY: "From play", SOURCE_PLAY: "From play", FREE: "Free", SOURCE_FREE: "Free", MARK: "Mark", SOURCE_MARK: "Mark",
-  "45": "45", "65": "65", FORTY_FIVE: "45", SOURCE_45: "45", PENALTY: "Penalty", SOURCE_PENALTY: "Penalty",
+  "45": (i) => i.placed, "65": (i) => i.placed, FORTY_FIVE: (i) => i.placed, SOURCE_45: (i) => i.placed, PENALTY: "Penalty", SOURCE_PENALTY: "Penalty",
   "BLOCK/SAVE": "Blocked / saved", BLOCK_SAVE: "Blocked / saved", BLOCKED: "Blocked / saved",
   POST: "Hit the post", SHORT: "Dropped short",
 };
@@ -106,7 +112,8 @@ export function buildTimelineRows(i: TimelineInput): TimelineRow[] {
   type Keyed = { row: TimelineRow; order: number; seq: number };
   const evRows: Keyed[] = valid.map((e, seq) => {
     const { order, real } = orderClock(e);
-    const words = [...new Set((e.tags ?? []).filter((t) => !QUIET.has(t) && !t.startsWith("_") && TAG[t] !== undefined).map((t) => TAG[t]))];
+    const tagWord = (t: string): string => { const w = TAG[t]; return typeof w === "function" ? w(i) : w; };
+    const words = [...new Set((e.tags ?? []).filter((t) => !QUIET.has(t) && !t.startsWith("_") && TAG[t] !== undefined).map(tagWord))];
     if ((e.kind === "KICKOUT_WON" || e.kind === "KICKOUT_CONCEDED") && (e.restartOwner === "FOR" || e.restartOwner === "OPP")) {
       words.push(`${e.restartOwner === "FOR" ? i.home : i.away} ${i.ko.toLowerCase()}`);
     }

@@ -8064,7 +8064,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
     const { col1Items, col2Items } = deriveMatchSwingColumns(events, report, homeTeamName, awayTeamName, sport);
     const rows = buildTimelineRows({
       events, players: sectionPlayers, swing: [...col1Items, ...col2Items], home: homeTeamName, away: awayTeamName,
-      ko: koLabel(sport), placed: isPuck(sport) ? "65" : "45",
+      ko: koLabel(sport), placed: fortyFiveLabel(sport), dead: restartDeadLabel(sport),
     });
     return { rows, home: homeTeamName, away: awayTeamName, eventCount: events.filter(isTimelineEvent).length };
   })();
