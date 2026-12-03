@@ -60,6 +60,7 @@ import {
   RESTART_ORIGIN_HEADING,
   isOwnRestartRetained,
   resolveRestartOwner,
+  restartWinningSide,
   restartOriginExplanation,
 } from "./restarts/restartMetrics";
 import {
@@ -91,6 +92,7 @@ import { A4_H, A4_W } from "./pdf-a4/kit";
 import { renderLegacyPageA4 } from "./pdf-a4/legacyFrame";
 import { chapterPageA4, coverPageA4, howToReadPageA4, oppositionFactsPageA4, playerSectionPageCount, playerSectionPagesA4, scoringBreakdownPageA4 } from "./pdf-a4/pages";
 import { buildTimelineRows, isTimelineEvent, timelinePageCount, timelinePagesA4 } from "./pdf-a4/eventTimeline";
+import { buildHalfMapModel, notPlottedNote, type HalfMapBlock, type HalfMapModel } from "./pdf-a4/halfMaps";
 import { chainPageCount, chainPagesA4, type ChainBlock, type ChainPageModel } from "./pdf-a4/chainPages";
 import type { ScoreSource } from "./eventSource";
 import { summariseDiscipline, type DisciplineModel } from "./discipline/disciplineInterpretation";
@@ -1014,16 +1016,19 @@ function renderEventMarkers(
     if (ex == null || ey == null || !isFinite(ex) || !isFinite(ey)) {
       continue;
     }
-    const cx = inner.x + ex * inner.w;
-    const cy = inner.y + ey * inner.h;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = EVENT_COLORS[event.kind] ?? "#ffffff";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(0,0,0,0.65)";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    drawEventMarkerDot(ctx, inner.x + ex * inner.w, inner.y + ey * inner.h, r, EVENT_COLORS[event.kind] ?? "#ffffff");
   }
+}
+
+/** One event marker: the same filled circle and thin dark outline on every map. */
+function drawEventMarkerDot(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, colour: string): void {
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = colour;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,0.65)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 }
 
 
@@ -6897,6 +6902,123 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
   return lines;
 }
 
+
+// ─── Half-by-half pitch maps (Restart, Turnover, Free Kick Analysis) ────────
+//
+// Each column: title, callout, colour legend, then a FIRST HALF and a SECOND
+// HALF pitch. Every event is turned to the home team's view (home attacks
+// left → right on both halves) by halfMaps.ts, which also counts any event
+// that cannot be plotted (no half recorded / no location) so the page can say so.
+// The column uses the bottom of the A4 canvas that legacy pages leave empty;
+// the strip panels below are moved down by the same amount (halfMapShift).
+
+type HalfMapLegend = { colour: string; label: string };
+
+/** Extra height the A4 frame adds below the 1080 px legacy layout (0 outside the A4 pipeline). */
+function halfMapShift(canvas: HTMLCanvasElement): number {
+  const h = canvas?.height;
+  return typeof h === "number" && h > CANVAS_H ? h - CANVAS_H : 0;
+}
+
+function drawHalfMapColumn<E extends PdfExportEvent>(
+  ctx: CanvasRenderingContext2D, sport: PitchSport,
+  x: number, y: number, w: number, h: number,
+  opts: {
+    title: string; accent: string; count: number;
+    headline: string; bullets: [string, string];
+    legend: HalfMapLegend[];
+    model: HalfMapModel<E>;
+    summary: (block: HalfMapBlock<E>) => string;
+    homeTeam: string; awayTeam: string;
+  },
+): void {
+  const { model } = opts;
+  dpPitchTitle(ctx, x, y, w, opts.title, opts.count, opts.accent);
+  dpPitchCallout(ctx, x, y + DP_TITLE_H, w, 106 - DP_TITLE_H, opts.headline, opts.bullets[0], opts.bullets[1], opts.accent);
+  // Legend row.
+  let ly = y + 106 + 4;
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.30)"; ctx.fillRect(x, ly, w, 34);
+  ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  const legendText = opts.legend.reduce((sum, l) => sum + 48 + (ctx.font = "17px sans-serif", ctx.measureText(l.label).width), 0);
+  const legendPx = legendText > w - 20 ? Math.max(13, Math.floor(17 * (w - 20) / legendText)) : 17;
+  ctx.font = `${legendPx}px sans-serif`;
+  let lx = x + 14;
+  for (const l of opts.legend) {
+    // Legend swatch: a square key, so it is never mistaken for (or counted as) a plotted marker.
+    ctx.fillStyle = l.colour; ctx.fillRect(lx + 1, ly + 10, 14, 14);
+    ctx.strokeStyle = "rgba(0,0,0,0.65)"; ctx.lineWidth = 1.5; ctx.strokeRect(lx + 1, ly + 10, 14, 14);
+    ctx.fillStyle = "#e2e8f0"; ctx.fillText(l.label, lx + 22, ly + 17);
+    lx += 22 + ctx.measureText(l.label).width + 26;
+  }
+  ctx.restore();
+  ly += 34 + 6;
+  const note = notPlottedNote(model);
+  const NOTE_H = note ? 30 : 0;
+  const blockH = (y + h - ly - NOTE_H) / model.halves.length;
+  const homeGoal = truncTeam(opts.homeTeam, 12), awayGoal = truncTeam(opts.awayTeam, 12);
+  model.halves.forEach((b, i) => {
+    const by = ly + i * blockH;
+    const BAND = 34;
+    // Band: half label · this half's counts · attacking direction.
+    ctx.save();
+    ctx.fillStyle = opts.accent + "26"; ctx.fillRect(x, by, w, BAND);
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 19px sans-serif"; ctx.fillStyle = "#f1f5f9"; ctx.textAlign = "left";
+    ctx.fillText(b.label, x + 12, by + BAND / 2);
+    const lw = ctx.measureText(b.label).width;
+    const arrow = `${truncTeam(opts.homeTeam, 16)} attack →`;
+    ctx.font = "bold 18px sans-serif";
+    const aw = ctx.measureText(arrow).width;
+    const summary = opts.summary(b);
+    setFittedFont(ctx, summary, w - 12 - lw - 18 - aw - 24, 18, 14);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText(summary, x + 12 + lw + 18, by + BAND / 2);
+    ctx.textAlign = "right"; ctx.font = "bold 18px sans-serif"; ctx.fillStyle = "#4ade80";
+    ctx.fillText(arrow, x + w - 12, by + BAND / 2);
+    ctx.restore();
+    // Pitch in the existing drawn proportions (938 × 538), centred, goal labels beside each end.
+    const avail = blockH - BAND - 10;
+    const pw = Math.min(w - 2 * 112, avail * (938 / 538));
+    const ph = pw / (938 / 538);
+    const px = x + (w - pw) / 2, py = by + BAND + 4 + (avail - ph) / 2;
+    const inner = renderPitch(ctx, sport, { x: px, y: py, w: pw, h: ph });
+    // Thirds (the zone map's length thirds), from the home team's view.
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+    for (const f of [1 / 3, 2 / 3]) { ctx.beginPath(); ctx.moveTo(inner.x + inner.w * f, inner.y); ctx.lineTo(inner.x + inner.w * f, inner.y + inner.h); ctx.stroke(); }
+    ctx.setLineDash([]);
+    ctx.font = "bold 15px sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ["DEFENSIVE THIRD", "MIDDLE THIRD", "ATTACKING THIRD"].forEach((t, k) => ctx.fillText(t, inner.x + inner.w * (k + 0.5) / 3, inner.y + 6));
+    ctx.restore();
+    ctx.save();
+    ctx.textBaseline = "middle"; ctx.font = "bold 17px sans-serif"; ctx.fillStyle = "#e2e8f0";
+    const mid = py + ph / 2;
+    ctx.textAlign = "right";
+    ctx.fillText(homeGoal, px - 10, mid - 12); ctx.fillText("goal ◀", px - 10, mid + 12);
+    ctx.textAlign = "left";
+    ctx.fillText(awayGoal, px + pw + 10, mid - 12); ctx.fillText("▶ goal", px + pw + 10, mid + 12);
+    ctx.restore();
+    const r = Math.max(7, inner.w * 0.006);   // renderEventMarkers' radius
+    for (const pt of b.points) drawEventMarkerDot(ctx, inner.x + pt.px * inner.w, inner.y + pt.py * inner.h, r, pt.colour);
+  });
+  if (note) {
+    ctx.save();
+    ctx.font = "italic 17px sans-serif"; ctx.fillStyle = "#fbbf24"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    ctx.fillText(note, x + 12, y + h - NOTE_H / 2, w - 24);
+    ctx.restore();
+  }
+}
+
+// Placed-ball attempts on the free maps keep the canonical shot-outcome colours.
+const PLACED_LEGEND: readonly { colour: string; label: string }[] = [
+  { colour: EVENT_COLORS.GOAL, label: "Placed goal" },
+  { colour: EVENT_COLORS.FREE_SCORED, label: "Placed Scored" },
+  { colour: EVENT_COLORS.TWO_POINTER, label: "Placed two-pointer" },
+  { colour: EVENT_COLORS.FREE_MISSED, label: "Placed Missed" },
+  { colour: EVENT_COLORS.SHOT, label: "Placed blocked / saved" },
+];
+
 // ─── Dual-pitch visual analysis pages ────────────────────────────────────────
 //
 // Three page builders — Restart, Turnover, Free — each showing two pitches
@@ -7342,6 +7464,7 @@ export function makeRestartVisualPage(
   pageNum: number,
   totalPages: number,
   halfCoverage: HalfCoverage | null = null,
+  homeDir: AttackingDirection = "RIGHT",
 ): HTMLCanvasElement {
   const analysis = report.chain;
   const canvas = document.createElement("canvas");
@@ -7399,28 +7522,31 @@ export function makeRestartVisualPage(
   const prompts = deriveReviewPrompts(analysis, homeTeam, awayTeam, sport, halfCoverage);
 
   // ── Pitches ───────────────────────────────────────────────────────────────
-  const CALLOUT_H = 120;
-  const INNER_H   = DP_PITCH_H - CALLOUT_H;
-
-  dpPitchTitle(ctx, DP_LEFT_X,  DP_PITCH_Y, DP_PITCH_W, `Restart Possession — ${homeTeam}`,  forOwnedEvts.length, "#22d3ee");
-  dpPitchCallout(ctx, DP_LEFT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `${homeTeam} won ${ko.won} of ${totalKO} restart${totalKO !== 1 ? "s" : ""}`,
-    `${homeTeam}: ${forRestartOriginFmt}`,
-    `H1: ${h1For}–${h1Opp} / H2: ${h2For}–${h2Opp}`,
-    "#22d3ee",
-  );
-  const leftInner  = renderPitch(ctx, sport, { x: DP_LEFT_X,  y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, forOwnedEvts, leftInner);
-
-  dpPitchTitle(ctx, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, `Restart Possession — ${awayTeam}`, oppOwnedEvts.length, "#fb7185");
-  dpPitchCallout(ctx, DP_RIGHT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `${awayTeam} won ${ko.lost} of ${totalKO} restart${totalKO !== 1 ? "s" : ""}`,
-    `${awayTeam}: ${oppRestartOriginFmt}`,
-    `H1: ${h1Opp}–${h1For} / H2: ${h2Opp}–${h2For}`,
-    "#fb7185",
-  );
-  const rightInner = renderPitch(ctx, sport, { x: DP_RIGHT_X, y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, oppOwnedEvts, rightInner);
+  // Each column holds the restarts one team TOOK, split by half. Cyan = the
+  // taking team kept possession, pink = the other team won it (restartWinningSide).
+  const shift = halfMapShift(canvas);
+  const home14 = truncTeam(homeTeam, 14), away14 = truncTeam(awayTeam, 14);
+  const restartModel = (evts: readonly PdfExportEvent[], taker: "FOR" | "OPP") =>
+    buildHalfMapModel(evts, homeDir, (e) => (restartWinningSide(e) === taker ? EVENT_COLORS.KICKOUT_WON : EVENT_COLORS.KICKOUT_CONCEDED));
+  const restartSummary = (taker: "FOR" | "OPP", takerName: string, otherName: string) => (b: HalfMapBlock<PdfExportEvent>) => {
+    const kept = b.points.filter((pt) => restartWinningSide(pt.source) === taker).length;
+    return `${takerName} took ${b.points.length} · retained ${kept} · ${b.points.length - kept} won by ${otherName}`;
+  };
+  drawHalfMapColumn(ctx, sport, DP_LEFT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+    title: `Restarts taken — ${homeTeam}`, accent: "#22d3ee", count: forOwnedEvts.length,
+    headline: `${homeTeam} won ${ko.won} of ${totalKO} restart${totalKO !== 1 ? "s" : ""}`,
+    bullets: [`${homeTeam}: ${forRestartOriginFmt}`, `H1: ${h1For}–${h1Opp} / H2: ${h2For}–${h2Opp}`],
+    legend: [{ colour: EVENT_COLORS.KICKOUT_WON, label: `Retained by ${home14} (taking team)` }, { colour: EVENT_COLORS.KICKOUT_CONCEDED, label: `Won by ${away14} (opposition)` }],
+    model: restartModel(forOwnedEvts, "FOR"), summary: restartSummary("FOR", home14, away14), homeTeam, awayTeam,
+  });
+  drawHalfMapColumn(ctx, sport, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+    title: `Restarts taken — ${awayTeam}`, accent: "#fb7185", count: oppOwnedEvts.length,
+    headline: `${awayTeam} won ${ko.lost} of ${totalKO} restart${totalKO !== 1 ? "s" : ""}`,
+    bullets: [`${awayTeam}: ${oppRestartOriginFmt}`, `H1: ${h1Opp}–${h1For} / H2: ${h2Opp}–${h2For}`],
+    legend: [{ colour: EVENT_COLORS.KICKOUT_WON, label: `Retained by ${away14} (taking team)` }, { colour: EVENT_COLORS.KICKOUT_CONCEDED, label: `Won by ${home14} (opposition)` }],
+    model: restartModel(oppOwnedEvts, "OPP"), summary: restartSummary("OPP", away14, home14), homeTeam, awayTeam,
+  });
+  ctx.save(); if (shift) ctx.translate(0, shift);
 
   // ── Panel 1: Restart Summary ──────────────────────────────────────────────
   {
@@ -7514,6 +7640,7 @@ export function makeRestartVisualPage(
   }
 
   drawEventCountFooter(ctx, forOwnedEvts.length + oppOwnedEvts.length);
+  ctx.restore();
   return canvas;
 }
 
@@ -7537,6 +7664,7 @@ function makeTurnoverVisualPage(
   pageNum: number,
   totalPages: number,
   halfCoverage: HalfCoverage | null = null,
+  homeDir: AttackingDirection = "RIGHT",
 ): HTMLCanvasElement {
   const analysis = report.chain;
   const canvas = document.createElement("canvas");
@@ -7602,28 +7730,27 @@ function makeTurnoverVisualPage(
   const prompts = deriveReviewPrompts(analysis, homeTeam, awayTeam, sport, halfCoverage);
 
   // ── Pitches ───────────────────────────────────────────────────────────────
-  const CALLOUT_H = 120;
-  const INNER_H   = DP_PITCH_H - CALLOUT_H;
-
-  dpPitchTitle(ctx, DP_LEFT_X,  DP_PITCH_Y, DP_PITCH_W, `Turnovers Won — ${homeTeam}`, wonEvts.length,  "#a78bfa");
-  dpPitchCallout(ctx, DP_LEFT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `Won ${forWonTotal} turnover${forWonTotal !== 1 ? "s" : ""}`,
-    `${forWonToScore} led to score${forWonToScore !== 1 ? "s" : ""}`,
-    `${forWonToShot} led to shots`,
-    "#a78bfa",
-  );
-  const leftInner  = renderPitch(ctx, sport, { x: DP_LEFT_X,  y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, wonEvts, leftInner);
-
-  dpPitchTitle(ctx, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, `Turnovers Lost — ${homeTeam}`, lostEvts.length, "#f97316");
-  dpPitchCallout(ctx, DP_RIGHT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `Opposition won ${oppWonTotal} turnover${oppWonTotal !== 1 ? "s" : ""}`,
-    `${oppWonToScore} score${oppWonToScore !== 1 ? "s" : ""} conceded`,
-    `${oppWonToShot} shot${oppWonToShot !== 1 ? "s" : ""} against`,
-    "#f97316",
-  );
-  const rightInner = renderPitch(ctx, sport, { x: DP_RIGHT_X, y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, lostEvts, rightInner);
+  // Colour follows the map, not the stored kind: a legacy opposition
+  // TURNOVER_LOST is a turnover the home team WON, so it is purple here.
+  const shift = halfMapShift(canvas);
+  const homeT = truncTeam(homeTeam, 14);
+  drawHalfMapColumn(ctx, sport, DP_LEFT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+    title: `Turnovers Won — ${homeTeam}`, accent: "#a78bfa", count: wonEvts.length,
+    headline: `Won ${forWonTotal} turnover${forWonTotal !== 1 ? "s" : ""}`,
+    bullets: [`${forWonToScore} led to score${forWonToScore !== 1 ? "s" : ""}`, `${forWonToShot} led to shots`],
+    legend: [{ colour: EVENT_COLORS.TURNOVER_WON, label: `${homeT} won possession (turnover won)` }],
+    model: buildHalfMapModel(wonEvts, homeDir, () => EVENT_COLORS.TURNOVER_WON),
+    summary: (b) => `${homeT} won ${b.points.length}`, homeTeam, awayTeam,
+  });
+  drawHalfMapColumn(ctx, sport, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+    title: `Turnovers Lost — ${homeTeam}`, accent: "#f97316", count: lostEvts.length,
+    headline: `Opposition won ${oppWonTotal} turnover${oppWonTotal !== 1 ? "s" : ""}`,
+    bullets: [`${oppWonToScore} score${oppWonToScore !== 1 ? "s" : ""} conceded`, `${oppWonToShot} shot${oppWonToShot !== 1 ? "s" : ""} against`],
+    legend: [{ colour: EVENT_COLORS.TURNOVER_LOST, label: `${homeT} lost possession (turnover lost)` }],
+    model: buildHalfMapModel(lostEvts, homeDir, () => EVENT_COLORS.TURNOVER_LOST),
+    summary: (b) => `${homeT} lost ${b.points.length}`, homeTeam, awayTeam,
+  });
+  ctx.save(); if (shift) ctx.translate(0, shift);
 
   // ── Panel 1: Turnover Summary ─────────────────────────────────────────────
   {
@@ -7671,6 +7798,7 @@ function makeTurnoverVisualPage(
   }
 
   drawEventCountFooter(ctx, wonEvts.length + lostEvts.length);
+  ctx.restore();
   return canvas;
 }
 
@@ -7711,6 +7839,7 @@ function makeFreeAnalysisPage(
   pageNum: number,
   totalPages: number,
   halfCoverage: HalfCoverage | null = null,
+  homeDir: AttackingDirection = "RIGHT",
 ): HTMLCanvasElement {
   const analysis = report.chain;
   const canvas = document.createElement("canvas");
@@ -7781,28 +7910,37 @@ function makeFreeAnalysisPage(
       : "Free-won → goal chains (rule match): —";
 
   // ── Pitches ───────────────────────────────────────────────────────────────
-  const CALLOUT_H = 120;
-  const INNER_H   = DP_PITCH_H - CALLOUT_H;
-
-  dpPitchTitle(ctx, DP_LEFT_X,  DP_PITCH_Y, DP_PITCH_W, `Our Frees — ${homeTeam}`,        forFreeEvts.length, "#818cf8");
-  dpPitchCallout(ctx, DP_LEFT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `Won ${forFreesWon} possession free${forFreesWon !== 1 ? "s" : ""}`,
-    freeChainLine(forFreeScoringChains, "FOR"),
-    forFreeAttempts > 0 ? `Direct placed-ball scoring: ${forFreeScored}/${forFreeAttempts} scored` : "No placed balls attempted",
-    "#818cf8",
-  );
-  const leftInner  = renderPitch(ctx, sport, { x: DP_LEFT_X,  y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, forFreeEvts, leftInner);
-
-  dpPitchTitle(ctx, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, `Opposition Frees — ${awayTeam}`, oppFreeEvts.length, "#f472b6");
-  dpPitchCallout(ctx, DP_RIGHT_X, DP_PITCH_Y + DP_TITLE_H, DP_PITCH_W, CALLOUT_H - DP_TITLE_H,
-    `Opposition won ${oppFreesWon} possession free${oppFreesWon !== 1 ? "s" : ""}`,
-    freeChainLine(oppFreeScoringChains, "OPP"),
-    oppFreeAttempts > 0 ? `Direct placed-ball scoring: ${oppFreeScored}/${oppFreeAttempts} scored` : "No placed balls attempted",
-    "#f472b6",
-  );
-  const rightInner = renderPitch(ctx, sport, { x: DP_RIGHT_X, y: DP_PITCH_Y + CALLOUT_H, w: DP_PITCH_W, h: INNER_H });
-  renderEventMarkers(ctx, oppFreeEvts, rightInner);
+  // Free awards take the column team's colour (a free won by that team,
+  // whether logged as its FREE_WON or the other side's FREE_CONCEDED).
+  // Placed-ball attempts keep the canonical shot-outcome colours.
+  const shift = halfMapShift(canvas);
+  const freeColour = (award: string) => (e: PdfExportEvent) => (isPlacedAttempt(e) ? (EVENT_COLORS[e.kind] ?? "#ffffff") : award);
+  const freeLegend = (model: HalfMapModel<PdfExportEvent>, award: string, awardLabel: string): HalfMapLegend[] => {
+    const colours = new Set(model.halves.flatMap((b) => b.points.map((pt) => pt.colour)));
+    return [{ colour: award, label: awardLabel }, ...PLACED_LEGEND.filter((l) => colours.has(l.colour))];
+  };
+  const forFreeModel = buildHalfMapModel(forFreeEvts, homeDir, freeColour(EVENT_COLORS.FREE_WON));
+  const oppFreeModel = buildHalfMapModel(oppFreeEvts, homeDir, freeColour(EVENT_COLORS.FREE_CONCEDED));
+  const freeSummary = (team: string) => (b: HalfMapBlock<PdfExportEvent>) => {
+    const placed = b.points.filter((pt) => isPlacedAttempt(pt.source)).length;
+    const won = b.points.length - placed;
+    return `${truncTeam(team, 14)} won ${won} free${won !== 1 ? "s" : ""} · ${placed} placed ball${placed !== 1 ? "s" : ""}`;
+  };
+  drawHalfMapColumn(ctx, sport, DP_LEFT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+    title: `Our Frees — ${homeTeam}`, accent: "#818cf8", count: forFreeEvts.length,
+    headline: `Won ${forFreesWon} possession free${forFreesWon !== 1 ? "s" : ""}`,
+    bullets: [freeChainLine(forFreeScoringChains, "FOR"), forFreeAttempts > 0 ? `Direct placed-ball scoring: ${forFreeScored}/${forFreeAttempts} scored` : "No placed balls attempted"],
+    legend: freeLegend(forFreeModel, EVENT_COLORS.FREE_WON, `Free won by ${truncTeam(homeTeam, 14)}`),
+    model: forFreeModel, summary: freeSummary(homeTeam), homeTeam, awayTeam,
+  });
+  drawHalfMapColumn(ctx, sport, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+    title: `Opposition Frees — ${awayTeam}`, accent: "#f472b6", count: oppFreeEvts.length,
+    headline: `Opposition won ${oppFreesWon} possession free${oppFreesWon !== 1 ? "s" : ""}`,
+    bullets: [freeChainLine(oppFreeScoringChains, "OPP"), oppFreeAttempts > 0 ? `Direct placed-ball scoring: ${oppFreeScored}/${oppFreeAttempts} scored` : "No placed balls attempted"],
+    legend: freeLegend(oppFreeModel, EVENT_COLORS.FREE_CONCEDED, `Free won by ${truncTeam(awayTeam, 14)}`),
+    model: oppFreeModel, summary: freeSummary(awayTeam), homeTeam, awayTeam,
+  });
+  ctx.save(); if (shift) ctx.translate(0, shift);
 
   // ── Panel 1: Free Summary ─────────────────────────────────────────────────
   {
@@ -7850,6 +7988,7 @@ function makeFreeAnalysisPage(
   }
 
   drawEventCountFooter(ctx, forFreeEvts.length + oppFreeEvts.length);
+  ctx.restore();
   return canvas;
 }
 
@@ -8355,7 +8494,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // p.15+N — Restart Analysis
   try {
     const c = legacy("light", () => {
-      const c0 = makeRestartVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 2, TOTAL_PAGES, halfCoverage);
+      const c0 = makeRestartVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 2, TOTAL_PAGES, halfCoverage, homeAttackingDirection);
       stampLayerBadge(c0, "POSSESSION", "inline");
       return c0;
     });
@@ -8368,7 +8507,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // p.16+N — Turnover Analysis
   try {
     const c = legacy("light", () => {
-      const c0 = makeTurnoverVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 3, TOTAL_PAGES, halfCoverage);
+      const c0 = makeTurnoverVisualPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 3, TOTAL_PAGES, halfCoverage, homeAttackingDirection);
       stampLayerBadge(c0, "POSSESSION", "inline");
       return c0;
     });
@@ -8381,7 +8520,7 @@ export async function exportReviewPdf(input: ReviewPdfExportInput): Promise<void
   // p.17+N — Free Kick Analysis
   try {
     const c = legacy("light", () => {
-      const c0 = makeFreeAnalysisPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 4, TOTAL_PAGES, halfCoverage);
+      const c0 = makeFreeAnalysisPage(events, sport, report, homeTeamName, awayTeamName, p_ch2div + 4, TOTAL_PAGES, halfCoverage, homeAttackingDirection);
       stampLayerBadge(c0, "POSSESSION", "inline");
       return c0;
     });
