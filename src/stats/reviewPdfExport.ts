@@ -92,6 +92,7 @@ import { A4_H, A4_W } from "./pdf-a4/kit";
 import { renderLegacyPageA4 } from "./pdf-a4/legacyFrame";
 import { chapterPageA4, coverPageA4, howToReadPageA4, oppositionFactsPageA4, playerSectionPageCount, playerSectionPagesA4, scoringBreakdownPageA4 } from "./pdf-a4/pages";
 import { buildTimelineRows, isTimelineEvent, timelinePageCount, timelinePagesA4 } from "./pdf-a4/eventTimeline";
+import { TURNOVER_HOW_WON_ROWS, countTurnoverHowWon, type TurnoverHowWonKey } from "./reporting/turnoverHowWon";
 import { buildHalfMapModel, notPlottedNote, type HalfMapBlock, type HalfMapModel } from "./pdf-a4/halfMaps";
 import { chainPageCount, chainPagesA4, type ChainBlock, type ChainPageModel } from "./pdf-a4/chainPages";
 import type { ScoreSource } from "./eventSource";
@@ -7655,7 +7656,7 @@ export function makeRestartVisualPage(
  *
  * The Turnover Punishment Analysis detail page (p.8) is retained as a companion.
  */
-function makeTurnoverVisualPage(
+export function makeTurnoverVisualPage(
   events: readonly PdfExportEvent[],
   sport: PitchSport,
   report: MatchReport<PdfExportEvent>,
@@ -7715,13 +7716,8 @@ function makeTurnoverVisualPage(
     return den > 0 ? `${num} (${pct(num, den)})` : String(num);
   }
 
-  function countToTag(slice: typeof outcomes, ...tags: string[]): number {
-    return slice.filter((o) => tags.some((t) => o.turnoverEvent.tags?.includes(t))).length;
-  }
-  const tagTackle  = countToTag(forAttacking, "TACKLE", "PRESS");
-  const tagSwarm   = countToTag(forAttacking, "SWARM", "INTERCEPT");
-  const tagUnforce = countToTag(forAttacking, "UNFORCED");
-  const tagSlack   = countToTag(forAttacking, "SLACK_KICK_PASS", "SLACK_HAND_PASS");
+  // HOW WON (PDF-D1): every turnover won in exactly one method row, so the rows add up to forWonTotal.
+  const howWon = countTurnoverHowWon(forAttacking.map((o) => o.turnoverEvent.tags));
 
   const forLostTotal      = outcomes.filter((o) => o.turnoverEvent.kind === "TURNOVER_LOST" && o.turnoverEvent.teamSide === "FOR").length;
   const forLostToOppScore = oppAttacking.filter((o) => o.turnoverEvent.teamSide === "FOR" && o.resultedInScore).length;
@@ -7733,8 +7729,11 @@ function makeTurnoverVisualPage(
   // Colour follows the map, not the stored kind: a legacy opposition
   // TURNOVER_LOST is a turnover the home team WON, so it is purple here.
   const shift = halfMapShift(canvas);
+  // The full HOW WON breakdown (8 rows) needs 3 more rows than the strip holds:
+  // the maps give up that height on this page.
+  const howWonExtra = shift >= 78 ? 78 : 0;
   const homeT = truncTeam(homeTeam, 14);
-  drawHalfMapColumn(ctx, sport, DP_LEFT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+  drawHalfMapColumn(ctx, sport, DP_LEFT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift - howWonExtra, {
     title: `Turnovers Won — ${homeTeam}`, accent: "#a78bfa", count: wonEvts.length,
     headline: `Won ${forWonTotal} turnover${forWonTotal !== 1 ? "s" : ""}`,
     bullets: [`${forWonToScore} led to score${forWonToScore !== 1 ? "s" : ""}`, `${forWonToShot} led to shots`],
@@ -7742,7 +7741,7 @@ function makeTurnoverVisualPage(
     model: buildHalfMapModel(wonEvts, homeDir, () => EVENT_COLORS.TURNOVER_WON),
     summary: (b) => `${homeT} won ${b.points.length}`, homeTeam, awayTeam,
   });
-  drawHalfMapColumn(ctx, sport, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift, {
+  drawHalfMapColumn(ctx, sport, DP_RIGHT_X, DP_PITCH_Y, DP_PITCH_W, DP_PITCH_H + shift - howWonExtra, {
     title: `Turnovers Lost — ${homeTeam}`, accent: "#f97316", count: lostEvts.length,
     headline: `Opposition won ${oppWonTotal} turnover${oppWonTotal !== 1 ? "s" : ""}`,
     bullets: [`${oppWonToScore} score${oppWonToScore !== 1 ? "s" : ""} conceded`, `${oppWonToShot} shot${oppWonToShot !== 1 ? "s" : ""} against`],
@@ -7750,11 +7749,11 @@ function makeTurnoverVisualPage(
     model: buildHalfMapModel(lostEvts, homeDir, () => EVENT_COLORS.TURNOVER_LOST),
     summary: (b) => `${homeT} lost ${b.points.length}`, homeTeam, awayTeam,
   });
-  ctx.save(); if (shift) ctx.translate(0, shift);
+  ctx.save(); if (shift) ctx.translate(0, shift - howWonExtra);
 
   // ── Panel 1: Turnover Summary ─────────────────────────────────────────────
   {
-    let cy = dpPanelStart(ctx, DP_P1_X, DP_STRIP_Y, DP_PANEL_W, DP_STRIP_H, "Turnover Summary", "#a78bfa");
+    let cy = dpPanelStart(ctx, DP_P1_X, DP_STRIP_Y, DP_PANEL_W, DP_STRIP_H + howWonExtra, "Turnover Summary", "#a78bfa");
     cy += 2;
     cy = dpPossessionBar(ctx, DP_P1_X, cy, DP_PANEL_W,
       forWonTotal, oppWonTotal,
@@ -7766,16 +7765,20 @@ function makeTurnoverVisualPage(
     cy = dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, `${truncTeam(awayTeam, 14)} Won`, String(oppWonTotal), totalTO > 0 ? oppWonTotal / totalTO : 0, "#fb7185", "#fb7185", true);
     cy = dpStatRow(ctx, DP_P1_X, cy, DP_PANEL_W, "Net Turnover", netStr, netColor, false);
     cy += 2;
-    cy = dpSubHeader(ctx, DP_P1_X, cy, DP_PANEL_W, "HOW WON", "#a78bfa");
-    cy = dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, "Tackle / Press",    String(tagTackle),  forWonTotal > 0 ? tagTackle  / forWonTotal : 0, "#22d3ee", "#22d3ee", false);
-    cy = dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, "Swarm / Intercept", String(tagSwarm),   forWonTotal > 0 ? tagSwarm   / forWonTotal : 0, "#22d3ee", "#22d3ee", true);
-    cy = dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, "Unforced error",    String(tagUnforce), forWonTotal > 0 ? tagUnforce / forWonTotal : 0, "#fbbf24", "#fbbf24", false);
-        dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, "Slack pass",        String(tagSlack),   forWonTotal > 0 ? tagSlack   / forWonTotal : 0, "#fbbf24", "#fbbf24", true);
+    cy = dpSubHeader(ctx, DP_P1_X, cy, DP_PANEL_W, `HOW WON — ${truncTeam(homeTeam, 14).toUpperCase()} (${forWonTotal})`, "#a78bfa");
+    const HOW_WON_COLOUR: Record<TurnoverHowWonKey, string> = {
+      TACKLE_PRESS: "#22d3ee", SWARM_INTERCEPT: "#22d3ee", UNFORCED: "#fbbf24", SLACK: "#fbbf24",
+      OVERCARRIED_STRIPPED: "#fbbf24", OPP_ERROR: "#fbbf24", FORCED: "#22d3ee", NOT_SPECIFIED: "#94a3b8",
+    };
+    TURNOVER_HOW_WON_ROWS.forEach((row, k) => {
+      const n = howWon[row.key];
+      cy = dpMiniBarRow(ctx, DP_P1_X, cy, DP_PANEL_W, row.label, String(n), forWonTotal > 0 ? n / forWonTotal : 0, HOW_WON_COLOUR[row.key], HOW_WON_COLOUR[row.key], k % 2 === 1);
+    });
   }
 
   // ── Panel 2: Consequences ─────────────────────────────────────────────────
   {
-    let cy = dpPanelStart(ctx, DP_P2_X, DP_STRIP_Y, DP_PANEL_W, DP_STRIP_H, "Consequences", "#fbbf24");
+    let cy = dpPanelStart(ctx, DP_P2_X, DP_STRIP_Y, DP_PANEL_W, DP_STRIP_H + howWonExtra, "Consequences", "#fbbf24");
     cy += 2;
     cy = dpSubHeader(ctx, DP_P2_X, cy, DP_PANEL_W, `${truncTeam(homeTeam, 14)} ATTACKED`, "#a78bfa");
     cy = dpMiniBarRow(ctx, DP_P2_X, cy, DP_PANEL_W, "Won → Score (origin)",        withPct(forWonToScore, forWonTotal), forWonTotal > 0 ? forWonToScore / forWonTotal : 0, "#4ade80", "#4ade80", false);
@@ -7793,10 +7796,12 @@ function makeTurnoverVisualPage(
 
   // ── Panel 3: Turnover Intelligence ───────────────────────────────────────
   {
-    const panelY = dpPanelStart(ctx, DP_P3_X, DP_STRIP_Y, DP_P3_W, DP_STRIP_H, "Turnover Intelligence", "#a78bfa");
-    dpIntelligencePanel(ctx, prompts, "TURNOVER", DP_P3_X, panelY, DP_P3_W, DP_STRIP_Y + DP_STRIP_H - 8, "#a78bfa");
+    const panelY = dpPanelStart(ctx, DP_P3_X, DP_STRIP_Y, DP_P3_W, DP_STRIP_H + howWonExtra, "Turnover Intelligence", "#a78bfa");
+    dpIntelligencePanel(ctx, prompts, "TURNOVER", DP_P3_X, panelY, DP_P3_W, DP_STRIP_Y + DP_STRIP_H + howWonExtra - 8, "#a78bfa");
   }
 
+  ctx.restore();
+  ctx.save(); if (shift) ctx.translate(0, shift);   // footer stays at the page bottom
   drawEventCountFooter(ctx, wonEvts.length + lostEvts.length);
   ctx.restore();
   return canvas;
