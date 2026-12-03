@@ -94,7 +94,7 @@ function rowLayout(pg: A4Page, row: ChainRow): RowLayout {
   // A label that fits is drawn exactly as production wrote it (wrapping would collapse its spacing).
   const label = pg.measure(row.label || "—", LABEL_PX) <= avail ? [row.label || "—"] : wrapLines(pg, row.label, LABEL_PX, avail);
   const lines = label.length + (own ? value.length : 0);
-  return { row, label, value, own, h: Math.max(1, lines) * LINE + 8 + (row.frac != null ? 8 : 0) };
+  return { row, label, value, own, h: Math.max(1, lines) * LINE + 6 + (row.frac != null ? 8 : 0) };
 }
 
 /** A panel title, wrapped to the column; its height follows its own line count. */
@@ -116,7 +116,7 @@ function pieces(pg: A4Page, b: ChainBlock): Piece[] {
       if (isHeading(r)) {
         // A heading that does not fit the column wraps (it is never drawn past the column edge).
         const lines = pg.measure(r.heading, 28, 700) <= INNER ? [r.heading] : wrapLines(pg, r.heading, 28, INNER, 700);
-        out.push({ kind: "heading", text: r.heading, lines, colour: r.colour, h: 44 + (lines.length - 1) * LINE });
+        out.push({ kind: "heading", text: r.heading, lines, colour: r.colour, h: 40 + (lines.length - 1) * LINE });
         i = 0; continue;
       }
       if (isNote(r)) { const t = wrapLines(pg, r.note, NOTE_PX, INNER); out.push({ kind: "note", text: t, h: t.length * LINE + 12 }); continue; }
@@ -160,7 +160,8 @@ export function planChainPages(pg: A4Page, m: ChainPageModel): PagePlan[] {
     let cardStart = y;
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i];
-      if (i > 0 && y + p.h > bottom && y > top) {
+      // The closing padding never starts a new column on its own (it holds nothing to read).
+      if (i > 0 && p.kind !== "end" && y + p.h > bottom && y > top) {
         page.cards.push({ col, y0: cardStart, y1: y, accent: b.accent });
         newColumn();
         cardStart = y;
@@ -211,7 +212,7 @@ function drawPiece(pg: A4Page, p: Piece, x: number, y: number): void {
       return;
     }
     case "heading":
-      p.lines.forEach((l, i) => pg.text(l, L, y + 26 + i * LINE, { px: 28, weight: 700, colour: ink(p.colour) }));
+      p.lines.forEach((l, i) => pg.text(l, L, y + 25 + i * LINE, { px: 28, weight: 700, colour: ink(p.colour) }));
       pg.hline(L, R, y + p.h - 2, pg.p.rule, 2);
       return;
     case "row": {
