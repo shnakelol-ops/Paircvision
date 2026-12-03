@@ -103,3 +103,29 @@ Do not change these without explicit design approval.
 | Placed Balls       | Attempts (for frees)  |
 | Possession frees   | Frees won (for stats) |
 | Kickouts / Puckouts | Restarts (in code, not display) |
+
+---
+
+## Guardian — Operational Efficiency Policy (LOCKED)
+
+Guardian is an independent automated regression protection system, not an
+AI-supervised testing process.
+
+For routine development:
+
+- Keep changes strictly scoped to the requested task.
+- Run relevant targeted tests during development.
+- Allow GitHub Actions to execute the full Guardian suite automatically.
+- Do not repeatedly run full Guardian audits locally.
+- Do not inspect successful test logs unnecessarily.
+- Investigate failed checks only when required.
+- Keep acceptance reports concise.
+- Do not expand Guardian coverage unless addressing a confirmed coverage gap or
+  protecting new functionality.
+- Never weaken existing tests, bypass CI or compromise data integrity.
+
+Reserve comprehensive acceptance audits for major releases, high-risk
+architectural changes or explicit owner requests.
+
+The objective is to minimise AI token consumption and development time while
+maintaining existing safety guarantees.
