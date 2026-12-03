@@ -180,6 +180,7 @@ describe("MontageMakerScreen", () => {
   it("sets one caption style with live preview and sends it to the renderer", async () => {
     const e = engine();
     render(<MontageMakerScreen engine={e} />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("PáircCreations");
     await addMedia([f("stats.jpg", "image/jpeg")]);
     fireEvent.click(screen.getByText("Edit"));
     fireEvent.change(screen.getByLabelText("Caption"), { target: { value: "Kickout plan" } });

@@ -110,7 +110,7 @@ export function chooseLayout(format: OutputFormat, caps: Capabilities | null): "
 }
 
 export function reportText(caps: Capabilities | null, project: MontageProject, result: RenderResult | null, error: string | null): string {
-  const lines = ["PáircVision Montage Maker report", new Date().toISOString(), ""];
+  const lines = ["PáircCreations report", new Date().toISOString(), ""];
   if (caps) lines.push(...capabilityLines(caps), "");
   const t = planTimeline(project);
   lines.push(`Project: ${FORMATS[project.format].label}, ${project.items.length} items, ${t.seconds.toFixed(2)} s, background ${project.background}, branding ${project.branding ? "on" : "off"}`);
@@ -373,7 +373,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   return (
     <main style={S.page}>
       <a href="/internal" style={S.back}>← Internal</a>
-      <h1 style={S.h1}>Montage Maker</h1>
+      <h1 style={S.h1}>PáircCreations</h1>
       <p style={S.muted}>Videos, screenshots and titles → one MP4, made on this phone. Nothing is uploaded.</p>
       {interrupted !== null && <p style={S.warn} role="alert">The last render was stopped before it finished (the phone may have closed the page). Nothing was kept; try again.</p>}
 
