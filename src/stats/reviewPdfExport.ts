@@ -7835,7 +7835,7 @@ export function makeTurnoverVisualPage(
  *                                          whether a FREE_WON event preceded
  *                                          the attempt within any window.
  */
-function makeFreeAnalysisPage(
+export function makeFreeAnalysisPage(
   events: readonly PdfExportEvent[],
   sport: PitchSport,
   report: MatchReport<PdfExportEvent>,
