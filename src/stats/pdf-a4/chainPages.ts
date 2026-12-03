@@ -71,9 +71,9 @@ const fill = (c: string): string => (c.toLowerCase() === "#e2e8f0" ? "#94a3b8" :
 
 type RowLayout = { row: ChainRow; label: string[]; value: string[]; own: boolean; h: number };
 type Piece =
-  | { kind: "title"; text: string; accent: string; h: number }
+  | { kind: "title"; text: string; lines: string[]; accent: string; h: number }
   | { kind: "row"; r: RowLayout; alt: boolean; h: number }
-  | { kind: "heading"; text: string; colour: string; h: number }
+  | { kind: "heading"; text: string; lines: string[]; colour: string; h: number }
   | { kind: "empty"; text: string[]; h: number }
   | { kind: "note"; text: string[]; h: number }
   | { kind: "split"; s: ChainSplit; h: number }
@@ -97,10 +97,15 @@ function rowLayout(pg: A4Page, row: ChainRow): RowLayout {
   return { row, label, value, own, h: Math.max(1, lines) * LINE + 8 + (row.frac != null ? 8 : 0) };
 }
 
+/** A panel title, wrapped to the column; its height follows its own line count. */
+function titlePiece(pg: A4Page, text: string, accent: string): Extract<Piece, { kind: "title" }> {
+  const lines = wrapLines(pg, text, TITLE_PX, INNER, 700);
+  return { kind: "title", text, lines, accent, h: 16 + lines.length * 38 + 4 };
+}
+
 function pieces(pg: A4Page, b: ChainBlock): Piece[] {
   const out: Piece[] = [];
-  const titleLines = wrapLines(pg, b.title.toUpperCase(), TITLE_PX, INNER, 700);
-  out.push({ kind: "title", text: b.title.toUpperCase(), accent: b.accent, h: 16 + titleLines.length * 38 + 4 });
+  out.push(titlePiece(pg, b.title.toUpperCase(), b.accent));
   if (b.empty !== undefined) {
     const t = wrapLines(pg, b.empty, LABEL_PX, INNER);
     out.push({ kind: "empty", text: t, h: t.length * LINE + 24 });
@@ -108,7 +113,12 @@ function pieces(pg: A4Page, b: ChainBlock): Piece[] {
     let i = 0;
     for (const r of b.rows) {
       if (isSplit(r)) { out.push({ kind: "split", s: r.split, h: r.split.a + r.split.b > 0 ? 112 : 56 }); continue; }
-      if (isHeading(r)) { out.push({ kind: "heading", text: r.heading, colour: r.colour, h: 44 }); i = 0; continue; }
+      if (isHeading(r)) {
+        // A heading that does not fit the column wraps (it is never drawn past the column edge).
+        const lines = pg.measure(r.heading, 28, 700) <= INNER ? [r.heading] : wrapLines(pg, r.heading, 28, INNER, 700);
+        out.push({ kind: "heading", text: r.heading, lines, colour: r.colour, h: 44 + (lines.length - 1) * LINE });
+        i = 0; continue;
+      }
       if (isNote(r)) { const t = wrapLines(pg, r.note, NOTE_PX, INNER); out.push({ kind: "note", text: t, h: t.length * LINE + 12 }); continue; }
       const l = rowLayout(pg, r);
       out.push({ kind: "row", r: l, alt: i++ % 2 === 1, h: l.h });
@@ -154,8 +164,10 @@ export function planChainPages(pg: A4Page, m: ChainPageModel): PagePlan[] {
         page.cards.push({ col, y0: cardStart, y1: y, accent: b.accent });
         newColumn();
         cardStart = y;
-        page.placed.push({ piece: { ...title, text: `${title.text} (CONTINUED)` }, col, y, cont: true });
-        y += title.h;
+        // The continued title is measured on its own: the added word can wrap it onto another line.
+        const cont = titlePiece(pg, `${title.text} (CONTINUED)`, title.accent);
+        page.placed.push({ piece: cont, col, y, cont: true });
+        y += cont.h;
       }
       page.placed.push({ piece: p, col, y, cont: false });
       y += p.h;
@@ -195,13 +207,12 @@ function drawPiece(pg: A4Page, p: Piece, x: number, y: number): void {
   const L = x + PAD + 8, R = x + COL_W - PAD;
   switch (p.kind) {
     case "title": {
-      const lines = wrapLines(pg, p.text, TITLE_PX, INNER, 700);
-      lines.forEach((l, i) => pg.text(l, L, y + 34 + i * 38, { px: TITLE_PX, weight: 700, colour: ink(p.accent) }));
+      p.lines.forEach((l, i) => pg.text(l, L, y + 34 + i * 38, { px: TITLE_PX, weight: 700, colour: ink(p.accent) }));
       return;
     }
     case "heading":
-      pg.text(p.text, L, y + 26, { px: 28, weight: 700, colour: ink(p.colour) });
-      pg.hline(L, R, y + 42, pg.p.rule, 2);
+      p.lines.forEach((l, i) => pg.text(l, L, y + 26 + i * LINE, { px: 28, weight: 700, colour: ink(p.colour) }));
+      pg.hline(L, R, y + p.h - 2, pg.p.rule, 2);
       return;
     case "row": {
       const { r } = p;
