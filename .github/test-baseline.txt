@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 4017 tests in 287 files. New tests are accepted; removing one needs this file updated
+# 4042 tests in 291 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -3679,6 +3679,30 @@
   Player Breakdown cards score notation: production total shown as (N pts), (1 pt) for one point
   Readable minimum on the Checkpoint 1 pages golden: no text below 28 px and none narrowed on card and timeline pages
   Readable minimum on the Checkpoint 1 pages real: no text below 28 px and none narrowed on card and timeline pages
+@ src/stats/pdf-a4/halfMaps.pages.test.ts
+  Half-by-half maps on the real match — every marker against its source event Free Kick Analysis: every marker maps back to a distinct stored free / placed-ball event of that half
+  Half-by-half maps on the real match — every marker against its source event Restart Analysis: one marker per restart taken, in the taker's column and its half, cyan = kept / pink = won by the other team
+  Half-by-half maps on the real match — every marker against its source event Turnover Analysis: home turnovers won (purple) left, lost (orange) right
+  Half-by-half maps on the real match — every marker against its source event the same match stored the other way round draws identical markers on all three pages
+@ src/stats/pdf-a4/halfMaps.realMatch.test.ts
+  Ballylanders v Galbally — half-by-half map reconciliation after the turn, each team's restarts sit at its own end in both halves
+  Ballylanders v Galbally — half-by-half map reconciliation every plotted marker is its source event's position, turned 180° only in the half the home team attacked left
+  Ballylanders v Galbally — half-by-half map reconciliation restart possession per half matches the page's H1 / H2 figures and the 14–10 total
+  Ballylanders v Galbally — half-by-half map reconciliation restarts taken: first half + second half = each team's full-match total, nothing left off
+  Ballylanders v Galbally — half-by-half map reconciliation turnovers: per-half markers add up to the page's won / lost totals
+@ src/stats/pdf-a4/halfMaps.test.ts
+  half-by-half maps — accounting every event is in exactly one place: first half, second half, or not plotted with a reason
+  half-by-half maps — accounting no note when every event is plotted
+  half-by-half maps — accounting overlapping markers are all kept (one point per source event)
+  half-by-half maps — marker meaning a historical opposition TURNOVER_LOST on the home 'won' map keeps its source record and takes the map's colour
+  half-by-half maps — marker meaning restart colour = retained by the taking team (cyan) / won by the opposition (pink), from restartWinningSide
+  half-by-half maps — orientation (home team always attacks left → right) does not double-normalise: building twice from the same sources gives the same positions
+  half-by-half maps — orientation (home team always attacks left → right) home attacking LEFT in the first half: 1H turned, 2H as stored
+  half-by-half maps — orientation (home team always attacks left → right) home attacking RIGHT in the first half: 1H as stored, 2H turned 180° (both axes)
+  half-by-half maps — orientation (home team always attacks left → right) never changes stored coordinates (source objects untouched, display is a copy)
+  half-by-half maps — orientation (home team always attacks left → right) orientation is the same for both teams' events (one report orientation, no per-team mirror)
+  half-by-half maps — orientation (home team always attacks left → right) the same physical spot in an attacking position reads attacking in both halves (ends swap at half-time)
+  half-by-half maps — orientation (home team always attacks left → right) uses x/y when present (as renderEventMarkers does) and turns them once
 @ src/stats/player-display.test.ts
   player identity keying — mixed playerId / number-only tagging falls back to the raw number key when no playerId is ever seen for that number
   player identity keying — mixed playerId / number-only tagging keeps distinct players on distinct teams with the same number separate
@@ -4183,6 +4207,11 @@
   surface parity — golden fixture PDF views — shooting conversion FOR matches teamStatsViews
   surface parity — golden fixture Stats Share Card — HOME Restart Share matches canonical
   surface parity — golden fixture Turnover Share consistent across PDF block and canonical view
+@ src/stats/reporting/turnoverHowWon.test.ts
+  Full Review Turnover Analysis — HOW WON (PDF-D1) every turnover won is in exactly one row and the rows add up to the total
+  classifyTurnoverHowWon Opposition error is never classified as Unforced error
+  classifyTurnoverHowWon a legacy record with two method tags is counted once
+  classifyTurnoverHowWon puts each method tag in its own row
 @ src/stats/reporting/turnoverMetrics.test.ts
   computeTurnoverMetrics — golden fixture Turnover Losses → Scored Against is 3/5 = 60%
   computeTurnoverMetrics — golden fixture Turnover Share is 7/12 = 58% overall
