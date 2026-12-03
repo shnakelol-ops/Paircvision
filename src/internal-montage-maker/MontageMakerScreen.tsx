@@ -222,7 +222,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
           thumb = v.thumbnail;
         } else {
           const im = await engine.probeImage(file);
-          item = { id, kind: "image", file, caption: "", width: im.width, height: im.height, seconds: DEFAULT_IMAGE_SECONDS, crop: NO_CROP, framing: FIT };
+          item = { id, kind: "image", file: im.file, caption: "", width: im.width, height: im.height, seconds: DEFAULT_IMAGE_SECONDS, crop: NO_CROP, framing: FIT };
           thumb = im.thumbnail;
         }
         total += itemSeconds(item);
@@ -308,7 +308,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
     setAdding(file.name);
     try {
       const m = await engine.probeMusic(file);
-      edit((p) => ({ ...p, audio: { ...p.audio, music: { file, duration: m.duration, start: 0, loop: false } } }));
+      edit((p) => ({ ...p, audio: { ...p.audio, music: { file: m.file, duration: m.duration, start: 0, loop: false } } }));
       setAddErrors([]);
     } catch (e) {
       setAddErrors([String((e as Error)?.message ?? e)]);

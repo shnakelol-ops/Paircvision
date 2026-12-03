@@ -107,8 +107,9 @@ export interface ProbedVideo {
   audioCodec: string | null;
   thumbnail: Blob | null;
 }
-export interface ProbedImage { kind: "image"; width: number; height: number; thumbnail: Blob | null }
-export interface ProbedMusic { duration: number; codec: string | null }
+/** `file` is an in-memory copy of the picked file; use it for the item so later reads never go back to the gallery. */
+export interface ProbedImage { kind: "image"; width: number; height: number; thumbnail: Blob | null; file: File }
+export interface ProbedMusic { duration: number; codec: string | null; file: File }
 
 export class MediaProbeError extends Error {
   constructor(message: string) {
@@ -157,15 +158,26 @@ export async function probeVideo(file: File): Promise<ProbedVideo> {
   }
 }
 
-export async function probeImage(file: File): Promise<ProbedImage> {
+/**
+ * Copies a picked file's bytes into memory. A File from the phone's picker is a live reference to the gallery
+ * entry: if Android touches that entry after it is picked, Chrome refuses later reads and an image export fails
+ * with "The source image could not be decoded". Images and music are small enough to hold; videos stay streamed.
+ */
+export async function snapshotFile(file: File): Promise<File> {
+  return new File([await file.arrayBuffer()], file.name, { type: file.type, lastModified: file.lastModified });
+}
+
+export async function probeImage(picked: File): Promise<ProbedImage> {
   let bmp: ImageBitmap | null = null;
+  let file = picked;
   try {
+    file = await snapshotFile(picked);
     bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
     const { width, height } = bmp;
     const fit = containRect(width, height, THUMB, THUMB);
     const { canvas, ctx } = makeCanvas(fit.width, fit.height);
     ctx.drawImage(bmp, 0, 0, fit.width, fit.height);
-    return { kind: "image", width, height, thumbnail: await canvasToBlob(canvas) };
+    return { kind: "image", width, height, thumbnail: await canvasToBlob(canvas), file };
   } catch (err) {
     throw new MediaProbeError(`${file.name}: could not read this image (${describe(err)}).`);
   } finally {
@@ -173,12 +185,15 @@ export async function probeImage(file: File): Promise<ProbedImage> {
   }
 }
 
-export async function probeMusic(file: File): Promise<ProbedMusic> {
+export async function probeMusic(picked: File): Promise<ProbedMusic> {
+  const file = await snapshotFile(picked).catch((err) => {
+    throw new MediaProbeError(`${picked.name}: could not read this music file (${describe(err)}).`);
+  });
   const mb = await loadEngine();
   const input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS });
   try {
     const audio = await input.getPrimaryAudioTrack().catch(() => null);
-    if (audio && (await audio.canDecode())) return { duration: (await audio.computeDuration()) - (await audio.getFirstTimestamp()), codec: audio.codec };
+    if (audio && (await audio.canDecode())) return { duration: (await audio.computeDuration()) - (await audio.getFirstTimestamp()), codec: audio.codec, file };
   } catch {
     /* fall through to the browser's own decoder */
   } finally {
@@ -186,7 +201,7 @@ export async function probeMusic(file: File): Promise<ProbedMusic> {
   }
   try {
     const decoded = await decodeWhole(file);
-    return { duration: decoded.duration, codec: null };
+    return { duration: decoded.duration, codec: null, file };
   } catch (err) {
     throw new MediaProbeError(`${file.name}: this phone cannot play this music file (${describe(err)}). Try MP3, M4A, AAC or WAV.`);
   }

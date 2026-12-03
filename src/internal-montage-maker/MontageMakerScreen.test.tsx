@@ -10,14 +10,22 @@ const caps = (over: Partial<Capabilities> = {}): Capabilities => ({
   avcPortraitHardware: true, aacNative: true, userAgent: "test", deviceMemoryGb: 8, cores: 8, ...over,
 });
 
+const copies = new WeakMap<File, File>();
+/** Stands in for the engine's in-memory snapshot of a picked file. */
+function inMemory(picked: File): File {
+  const copy = new File([picked], picked.name, { type: picked.type });
+  copies.set(copy, picked);
+  return copy;
+}
+
 function engine(over: Partial<MakerEngine> = {}): MakerEngine & { requests: RenderRequest[] } {
   const requests: RenderRequest[] = [];
   return {
     requests,
     probe: async () => caps(),
     probeVideo: async () => ({ kind: "video", width: 1920, height: 1080, rotation: 0, codec: "avc", sourceStart: 0, sourceEnd: 12, hasAudio: true, audioCodec: "aac", thumbnail: null }),
-    probeImage: async () => ({ kind: "image", width: 1080, height: 2340, thumbnail: null }),
-    probeMusic: async () => ({ duration: 95, codec: "mp3" }),
+    probeImage: async (file) => ({ kind: "image", width: 1080, height: 2340, thumbnail: null, file: inMemory(file) }),
+    probeMusic: async (file) => ({ duration: 95, codec: "mp3", file: inMemory(file) }),
     previewFrame: async () => null,
     render: async (req) => {
       requests.push(req);
@@ -234,6 +242,33 @@ describe("MontageMakerScreen", () => {
     fireEvent.change(screen.getByLabelText("Closing title text"), { target: { value: "" } });
     expect(screen.getByText("Type the closing title, or turn it off.")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Create MP4" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("exports images and music from the copies taken at import, on every export", async () => {
+    const e = engine();
+    render(<MontageMakerScreen engine={e} />);
+    const picked = [f("60999.jpg", "image/jpeg"), f("slate.mp4", "video/mp4"), f("60951.jpg", "image/jpeg"), f("screen.png", "image/png")];
+    await addMedia(picked);
+    const song = f("song.mp3", "audio/mpeg");
+    fireEvent.change(screen.getByLabelText("Add music"), { target: { files: [song] } });
+    await screen.findByText(/song\.mp3/);
+    for (const run of [1, 2]) {
+      fireEvent.click(screen.getByRole("button", { name: "Create MP4" }));
+      await screen.findByText(/Finished MP4 — checked/);
+      expect(e.requests).toHaveLength(run);
+    }
+    for (const req of e.requests) {
+      const images = req.project.items.filter((i) => i.kind === "image");
+      expect(images.map((i) => i.file.name)).toEqual(["60999.jpg", "60951.jpg", "screen.png"]);
+      for (const img of images) {
+        expect(picked).not.toContain(img.file);
+        expect(picked).toContain(copies.get(img.file));
+      }
+      expect(req.project.items.find((i) => i.kind === "video")?.file).toBe(picked[1]);
+      expect(req.project.audio.music?.file).not.toBe(song);
+      expect(copies.get(req.project.audio.music!.file)).toBe(song);
+    }
+    expect(e.requests[1].project.items[0].file).toBe(e.requests[0].project.items[0].file);
   });
 
   it("cancels a render and allows a retry", async () => {
