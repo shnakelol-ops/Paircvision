@@ -5,7 +5,7 @@
 
 import { fitText, type FittedText, type MeasureText } from "../internal-matchday-pack/matchday-cover-text";
 import { COVER_DISPLAY_STACK, COVER_TEXT_STACK } from "../internal-matchday-pack/matchday-cover-fonts";
-import { containRect, cropSourceRect, NO_CROP, type Background, type Crop, type Rect } from "./montage-plan";
+import { placeItem, type Background, type MediaItem, type Rect } from "./montage-plan";
 
 export type Ctx2D = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
@@ -130,10 +130,14 @@ export function drawBackground(ctx: Ctx2D, W: number, H: number, bg: Background)
 }
 
 /** Draws the whole (cropped) source inside the frame, keeping its aspect ratio. */
-export function drawContained(ctx: Ctx2D, src: CanvasImageSource, srcW: number, srcH: number, W: number, H: number, crop: Crop = NO_CROP): void {
-  const s = cropSourceRect(srcW, srcH, crop);
-  const d = containRect(s.width, s.height, W, H);
-  ctx.drawImage(src, s.x, s.y, s.width, s.height, d.x, d.y, d.width, d.height);
+/**
+ * Draws an item with its edge crop and framing. `src` is the item's picture at any uniform scale of its display size
+ * (a full-size bitmap, or a smaller decoded video frame); the canvas clips anything outside the frame.
+ */
+export function drawItem(ctx: Ctx2D, src: CanvasImageSource, srcW: number, srcH: number, item: Pick<MediaItem, "width" | "height" | "crop" | "framing">, W: number, H: number): void {
+  const { src: s, dest: d } = placeItem(item, W, H);
+  const kx = srcW / item.width, ky = srcH / item.height;
+  ctx.drawImage(src, s.x * kx, s.y * ky, s.width * kx, s.height * ky, d.x, d.y, d.width, d.height);
 }
 
 function roundRect(ctx: Ctx2D, r: Rect, radius: number): void {

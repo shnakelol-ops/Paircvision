@@ -20,14 +20,23 @@ import {
   type MontageProject,
   type OutputFacts,
   type VideoItem,
+  FIT,
+  FORMATS,
+  fillZoom,
+  frameRect,
+  maxZoom,
+  panFraming,
+  placeItem,
+  resolveFraming,
+  zoomFramingAt,
 } from "./montage-plan";
 
 const file = (name: string, size = 1000) => ({ name, size, type: "" }) as File;
 const video = (id: string, start: number, end: number, extra: Partial<VideoItem> = {}): VideoItem => ({
   id, kind: "video", file: file(`${id}.mp4`), caption: "", width: 1080, height: 1920,
-  sourceStart: 0, sourceEnd: 30, trimStart: start, trimEnd: end, hasAudio: true, keepAudio: true, rotation: 0, codec: "avc", ...extra,
+  sourceStart: 0, sourceEnd: 30, trimStart: start, trimEnd: end, hasAudio: true, keepAudio: true, rotation: 0, codec: "avc", crop: NO_CROP, framing: FIT, ...extra,
 });
-const image = (id: string, seconds: number): ImageItem => ({ id, kind: "image", file: file(`${id}.jpg`), caption: "", width: 1080, height: 2340, seconds, crop: NO_CROP });
+const image = (id: string, seconds: number): ImageItem => ({ id, kind: "image", file: file(`${id}.jpg`), caption: "", width: 1080, height: 2340, seconds, crop: NO_CROP, framing: FIT });
 const project = (items: MontageProject["items"], patch: Partial<MontageProject> = {}): MontageProject => ({ ...emptyProject(), items, ...patch });
 
 describe("planTimeline", () => {
@@ -71,6 +80,99 @@ describe("geometry", () => {
     expect(encodeSize("portrait", "rotated")).toEqual({ width: 1920, height: 1080 });
     expect(encodeSize("square", "native")).toEqual({ width: 1080, height: 1080 });
     expect(encodeSize("landscape", "native")).toEqual({ width: 1920, height: 1080 });
+  });
+});
+
+describe("framing", () => {
+  const formats = ["portrait", "square", "landscape"] as const;
+  const sources: [number, number][] = [[1080, 1920], [1920, 1080], [1080, 2340], [1000, 1000], [3024, 4032]];
+  const scaleOf = (r: { width: number; height: number }, w: number, h: number) => [r.width / w, r.height / h];
+
+  it("Fit is exactly the old contain-fit", () => {
+    for (const f of formats) for (const [w, h] of sources) {
+      const { width: W, height: H } = FORMATS[f];
+      expect(frameRect(w, h, W, H, FIT)).toEqual(containRect(w, h, W, H));
+    }
+  });
+
+  it("Fill covers the whole frame, centred, in every output shape", () => {
+    for (const f of formats) for (const [w, h] of sources) {
+      const { width: W, height: H } = FORMATS[f];
+      const r = frameRect(w, h, W, H, { ...FIT, mode: "fill" });
+      expect(r.x).toBeLessThanOrEqual(0);
+      expect(r.y).toBeLessThanOrEqual(0);
+      expect(r.x + r.width).toBeGreaterThanOrEqual(W);
+      expect(r.y + r.height).toBeGreaterThanOrEqual(H);
+      expect(Math.abs(r.x * 2 + r.width - W)).toBeLessThanOrEqual(1);
+      expect(Math.abs(r.y * 2 + r.height - H)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("never stretches: one scale for width and height in every mode", () => {
+    const modes = [FIT, { ...FIT, mode: "fill" as const }, { mode: "custom" as const, zoom: 2.7, x: 0.1, y: 0.9 }];
+    for (const f of formats) for (const [w, h] of sources) for (const m of modes) {
+      const { width: W, height: H } = FORMATS[f];
+      const [sx, sy] = scaleOf(frameRect(w, h, W, H, m), w, h);
+      expect(Math.abs(sx - sy) / sx).toBeLessThan(0.002);
+    }
+  });
+
+  it("Custom clamps zoom to Fit..max and alignment to the edges", () => {
+    const r = resolveFraming({ mode: "custom", zoom: 99, x: -3, y: 7 }, 1080, 2340, 1080, 1920);
+    expect(r.zoom).toBe(maxZoom(1080, 2340, 1080, 1920));
+    expect([r.x, r.y]).toEqual([0, 1]);
+    expect(resolveFraming({ mode: "custom", zoom: 0.2, x: NaN, y: 0.5 }, 1080, 2340, 1080, 1920)).toEqual({ mode: "custom", zoom: 1, x: 0.5, y: 0.5 });
+    expect(maxZoom(1920, 1080, 1080, 1920)).toBeGreaterThanOrEqual(fillZoom(1920, 1080, 1080, 1920));
+  });
+
+  it("Custom at the Fill zoom equals Fill; x/y = 0 and 1 pin the edges", () => {
+    const z = fillZoom(1920, 1080, 1080, 1920);
+    expect(frameRect(1920, 1080, 1080, 1920, { mode: "custom", zoom: z, x: 0.5, y: 0.5 })).toEqual(frameRect(1920, 1080, 1080, 1920, { ...FIT, mode: "fill" }));
+    const left = frameRect(1920, 1080, 1080, 1920, { mode: "custom", zoom: z, x: 0, y: 0.5 });
+    const right = frameRect(1920, 1080, 1080, 1920, { mode: "custom", zoom: z, x: 1, y: 0.5 });
+    expect(left.x).toBe(0);
+    expect(right.x + right.width).toBe(1080);
+  });
+
+  it("dragging moves the picture with the finger and stops at the edges", () => {
+    const start = { mode: "fill" as const, zoom: 1, x: 0.5, y: 0.5 };
+    const before = frameRect(1920, 1080, 1080, 1920, start);
+    const moved = panFraming(start, 100, 0, 1920, 1080, 1080, 1920);
+    expect(moved.mode).toBe("custom");
+    expect(frameRect(1920, 1080, 1080, 1920, moved).x - before.x).toBeCloseTo(100, -0.5);
+    expect(moved.y).toBe(0.5);
+    expect(panFraming(start, 99999, 0, 1920, 1080, 1080, 1920).x).toBe(0);
+    expect(panFraming(start, -99999, 0, 1920, 1080, 1080, 1920).x).toBe(1);
+  });
+
+  it("pinch zoom keeps the point under the fingers in place and never uncovers the frame edge", () => {
+    const start = { mode: "custom" as const, zoom: 1.5, x: 0.4, y: 0.5 };
+    const d0 = frameRect(1080, 2153, 1080, 1920, start);
+    const ax = 700, ay = 900;
+    const u = (ax - d0.x) / d0.width, v = (ay - d0.y) / d0.height;
+    const z = zoomFramingAt(start, 1.6, ax, ay, 0, 0, 1080, 2153, 1080, 1920);
+    const d1 = frameRect(1080, 2153, 1080, 1920, z);
+    expect(z.zoom).toBeCloseTo(2.4);
+    expect(d1.x + u * d1.width).toBeCloseTo(ax, -0.5);
+    expect(d1.y + v * d1.height).toBeCloseTo(ay, -0.5);
+    // Zooming through the Fit width (where media width = frame width) does not throw the picture to an edge.
+    let f: typeof start = { mode: "custom", zoom: 1, x: 0.5, y: 0.5 };
+    for (let i = 0; i < 20; i++) f = zoomFramingAt(f, 1.06, 540, 960, i % 2 ? 3 : -3, 0, 1080, 2153, 1080, 1920) as typeof start;
+    expect(f.x).toBeGreaterThan(0.35);
+    expect(f.x).toBeLessThan(0.65);
+    const out = zoomFramingAt(f, 1, 0, 0, 99999, -99999, 1080, 2153, 1080, 1920);
+    const r = frameRect(1080, 2153, 1080, 1920, out);
+    expect(r.x).toBe(0);
+    expect(r.y + r.height).toBe(1920);
+  });
+
+  it("placeItem applies the edge crop before framing", () => {
+    const item = { width: 1080, height: 2340, crop: { ...NO_CROP, top: 0.1, bottom: 0.1 }, framing: { ...FIT, mode: "fill" as const } };
+    const p = placeItem(item, 1080, 1920);
+    expect(p.src).toEqual({ x: 0, y: 234, width: 1080, height: 1872 });
+    expect(p.dest.width).toBeGreaterThanOrEqual(1080);
+    expect(p.dest.height).toBeGreaterThanOrEqual(1920);
+    expect(placeItem({ ...item, crop: NO_CROP, framing: FIT }, 1080, 1920).dest).toEqual(containRect(1080, 2340, 1080, 1920));
   });
 });
 

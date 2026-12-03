@@ -50,6 +50,17 @@ if (typeof URL.createObjectURL !== "function") {
   URL.revokeObjectURL = vi.fn();
 }
 
+if (typeof window !== "undefined" && typeof window.PointerEvent !== "function") {
+  class TestPointerEvent extends MouseEvent {
+    pointerId: number;
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 0;
+    }
+  }
+  window.PointerEvent = TestPointerEvent as unknown as typeof PointerEvent;
+}
+
 describe("MontageMakerScreen", () => {
   it("adds mixed media in pick order, reorders, removes and totals the duration", async () => {
     render(<MontageMakerScreen engine={engine()} />);
@@ -71,6 +82,66 @@ describe("MontageMakerScreen", () => {
     fireEvent.change(screen.getByLabelText("Trim start"), { target: { value: "50" } });
     expect(screen.getByTestId("total").textContent).toContain("0:10.0");
     expect(screen.getByText("This video has no sound.")).toBeTruthy();
+  });
+
+  it("frames items with Fit, Fill, Custom drag/pinch/zoom, edge crop and Reset, and sends it to the renderer", async () => {
+    const e = engine({ probeVideo: async () => ({ kind: "video", width: 1920, height: 1080, rotation: 0, codec: "avc", sourceStart: 0, sourceEnd: 10, hasAudio: true, audioCodec: "aac", thumbnail: null }) });
+    render(<MontageMakerScreen engine={e} />);
+    await addMedia([f("wide.mp4", "video/mp4"), f("shot.jpg", "image/jpeg")]);
+    const [vid, img] = screen.getAllByTestId("item");
+    fireEvent.click(within(vid).getByText("Edit"));
+    const frame = within(vid).getByTestId("framing-preview");
+    const media = within(vid).getByTestId("framing-media");
+    expect(within(vid).getByRole("button", { name: "Fit" }).getAttribute("aria-pressed")).toBe("true");
+    expect(frame.style.aspectRatio).toBe("1080 / 1920");
+    expect(parseFloat(media.style.width)).toBeCloseTo(100);
+    expect(parseFloat(media.style.height)).toBeLessThan(40);
+    expect(within(vid).getByText("PáircVision".slice(0, 5))).toBeTruthy();
+
+    fireEvent.click(within(vid).getByRole("button", { name: "Fill" }));
+    expect(parseFloat(media.style.height)).toBeCloseTo(100, 0);
+    expect(parseFloat(media.style.width)).toBeGreaterThan(300);
+    expect(vid.textContent).toContain("· Fill");
+
+    fireEvent.pointerDown(frame, { pointerId: 1, clientX: 200, clientY: 200 });
+    fireEvent.pointerMove(frame, { pointerId: 1, clientX: 100, clientY: 200 });
+    fireEvent.pointerUp(frame, { pointerId: 1 });
+    expect(within(vid).getByRole("button", { name: "Custom" }).getAttribute("aria-pressed")).toBe("true");
+    expect(parseFloat(media.style.left)).toBeLessThan(-100);
+    const leftAfterDrag = parseFloat(media.style.left);
+
+    fireEvent.pointerDown(frame, { pointerId: 1, clientX: 100, clientY: 100 });
+    fireEvent.pointerDown(frame, { pointerId: 2, clientX: 200, clientY: 100 });
+    fireEvent.pointerMove(frame, { pointerId: 2, clientX: 300, clientY: 100 });
+    fireEvent.pointerUp(frame, { pointerId: 1 });
+    fireEvent.pointerUp(frame, { pointerId: 2 });
+    expect(within(vid).getByText(/^Zoom \d+%/).textContent).toMatch(/Zoom (6\d\d|5[5-9]\d)%/);
+    expect(parseFloat(media.style.left)).not.toBe(leftAfterDrag);
+
+    fireEvent.change(within(vid).getByLabelText("Zoom"), { target: { value: "150" } });
+    fireEvent.click(within(vid).getByLabelText("Crop edges (remove bars or margins)"));
+    fireEvent.change(within(vid).getByLabelText("Crop top"), { target: { value: "10" } });
+
+    fireEvent.click(within(img).getByText("Edit"));
+    fireEvent.click(within(img).getByRole("button", { name: "Fill" }));
+    fireEvent.click(within(img).getByRole("button", { name: "Reset framing" }));
+    expect(within(img).getByRole("button", { name: "Fit" }).getAttribute("aria-pressed")).toBe("true");
+    expect((within(img).getByRole("button", { name: "Reset framing" }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Landscape 16:9" }));
+    fireEvent.click(within(vid).getByText("Edit"));
+    expect(within(vid).getByTestId("framing-preview").style.aspectRatio).toBe("1920 / 1080");
+    fireEvent.click(screen.getByRole("button", { name: "Create MP4" }));
+    await screen.findByText(/Finished MP4 — checked/);
+    const [v, i] = e.requests[0].project.items;
+    expect(v.framing).toMatchObject({ mode: "custom", zoom: 1.5 });
+    expect(v.crop.top).toBeCloseTo(0.1);
+    expect(i.framing).toEqual({ mode: "fit", zoom: 1, x: 0.5, y: 0.5 });
+    expect(i.crop).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
+
+    fireEvent.click(within(vid).getByRole("button", { name: "Reset framing" }));
+    expect(within(vid).queryByLabelText("Crop top")).toBeNull();
+    expect(within(vid).getByRole("button", { name: "Fit" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("renders with titles, square format, music and muted video sound", async () => {

@@ -9,13 +9,12 @@
 // interleaved second by second, so neither track has to be buffered whole.
 
 import { loadCoverFonts } from "../internal-matchday-pack/matchday-cover-fonts";
-import { drawBackground, drawCaption, drawContained, drawTitleCard, drawWatermark, type Ctx2D } from "./montage-compose";
+import { drawBackground, drawCaption, drawItem, drawTitleCard, drawWatermark, type Ctx2D } from "./montage-compose";
 import {
   AUDIO_BITRATE,
   AUDIO_CHANNELS,
   AUDIO_SAMPLE_RATE,
   FORMATS,
-  NO_CROP,
   OUTPUT_FPS,
   VIDEO_BITRATE,
   containRect,
@@ -23,6 +22,7 @@ import {
   evaluateOutput,
   musicGainPoints,
   musicWindow,
+  placeItem,
   planTimeline,
   rotatedTransform,
   type EncodeLayout,
@@ -227,11 +227,18 @@ function drawStill(ctx: Ctx2D, W: number, H: number, project: MontageProject, se
   }
   const item = project.items.find((i) => i.id === seg.itemId);
   drawBackground(ctx, W, H, project.background);
-  if (bitmap && item) drawContained(ctx, bitmap, bitmap.width, bitmap.height, W, H, item.kind === "image" ? item.crop : NO_CROP);
+  if (bitmap && item) drawItem(ctx, bitmap, bitmap.width, bitmap.height, item, W, H);
   if (item) {
     if (project.branding) drawWatermark(ctx, W, H);
     drawCaption(ctx, item.caption, W, H);
   }
+}
+
+/** Decode size for a video item: its display size scaled to what the framing draws, never above the native size. */
+function videoSinkSize(item: MediaItem, W: number, H: number): { width: number; height: number } {
+  const { src, dest } = placeItem(item, W, H);
+  const k = Math.min(1, dest.width / src.width);
+  return { width: Math.max(2, Math.round(item.width * k)), height: Math.max(2, Math.round(item.height * k)) };
 }
 
 /** A small JPEG of the frame shown during `seg` (middle of a video), for checking crop, captions and titles before rendering. */
@@ -253,8 +260,8 @@ export async function previewFrame(project: MontageProject, segIndex: number, wi
       try {
         const track = await input.getPrimaryVideoTrack();
         if (track) {
-          const fit = containRect(track.displayWidth, track.displayHeight, W, H);
-          const shot = await new mb.CanvasSink(track, { width: fit.width, height: fit.height, fit: "fill" }).getCanvas(item.trimStart + (item.trimEnd - item.trimStart) / 2);
+          const size = videoSinkSize(item, W, H);
+          const shot = await new mb.CanvasSink(track, { ...size, fit: "fill" }).getCanvas(item.trimStart + (item.trimEnd - item.trimStart) / 2);
           if (shot) bitmap = await createImageBitmap(shot.canvas);
         }
       } finally {
@@ -422,8 +429,8 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
         try {
           const track = await input.getPrimaryVideoTrack();
           if (!track) throw new MontageRenderError(`${item.file.name}: no video track.`, "video");
-          const fit = containRect(track.displayWidth, track.displayHeight, W, H);
-          const sink = new mb.CanvasSink(track, { width: fit.width, height: fit.height, fit: "fill", poolSize: 2 });
+          const size = videoSinkSize(item, W, H);
+          const sink = new mb.CanvasSink(track, { ...size, fit: "fill", poolSize: 2 });
           const overlay = overlayFor(item.caption, project.branding, W, H);
           const grid = Array.from({ length: seg.frames }, (_, i) => seg.sourceStart + i / OUTPUT_FPS);
           drawBackground(comp.ctx, W, H, project.background);
@@ -432,7 +439,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
             checkAbort("video");
             if (wrapped) {
               drawBackground(comp.ctx, W, H, project.background);
-              comp.ctx.drawImage(wrapped.canvas, fit.x, fit.y, fit.width, fit.height);
+              drawItem(comp.ctx, wrapped.canvas, size.width, size.height, item, W, H);
               if (overlay) comp.ctx.drawImage(overlay, 0, 0);
             }
             toEncodeCanvas();

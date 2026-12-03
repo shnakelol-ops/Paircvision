@@ -3,12 +3,13 @@
 // made on this phone; nothing is uploaded. Save / Share reuse the Match
 // Clipper helpers (clip-share.ts) and the shared downloadClipBlob, unchanged.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { makeClipFile, shareClipFile, shareOutcomeMessage, shareSupport } from "../internal-match-clipper/clip-share";
 import { downloadClipBlob } from "../features/shared/mediaClipExport";
 import {
   CAPTION_MAX_LENGTH,
   DEFAULT_IMAGE_SECONDS,
+  FIT,
   FORMATS,
   IMAGE_SECONDS_CHOICES,
   MAX_CROP,
@@ -26,8 +27,16 @@ import {
   hasCrop,
   itemSeconds,
   musicWindow,
+  panFraming,
+  placeItem,
+  zoomFramingAt,
   planTimeline,
+  resolveFraming,
+  maxZoom,
   type AudioSettings,
+  type Background,
+  type FrameMode,
+  type Framing,
   type Crop,
   type MediaItem,
   type MontageProject,
@@ -37,6 +46,7 @@ import {
   type VideoItem,
 } from "./montage-plan";
 import { takeInterruptedRun } from "./montage-storage";
+import { watermarkLayout } from "./montage-compose";
 import { forgetMusicPreview, playMusicPreview, type MusicPlayback } from "./music-preview";
 import type { Capabilities, ProbedImage, ProbedMusic, ProbedVideo, RenderProgress, RenderRequest, RenderResult } from "./montage-render";
 
@@ -100,8 +110,8 @@ export function reportText(caps: Capabilities | null, project: MontageProject, r
   lines.push(`Project: ${FORMATS[project.format].label}, ${project.items.length} items, ${t.seconds.toFixed(2)} s, background ${project.background}, branding ${project.branding ? "on" : "off"}`);
   if (project.opening.enabled) lines.push(`Opening title: ${project.opening.seconds} s`);
   for (const it of project.items) {
-    if (it.kind === "video") lines.push(`Video ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}, rot ${it.rotation}, ${it.codec ?? "?"}) ${(it.trimStart - it.sourceStart).toFixed(1)}–${(it.trimEnd - it.sourceStart).toFixed(1)} s, sound ${it.hasAudio ? (it.keepAudio ? "kept" : "muted") : "none"}`);
-    else lines.push(`Image ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}) ${it.seconds} s${hasCrop(it.crop) ? " cropped" : ""}`);
+    if (it.kind === "video") lines.push(`Video ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}, rot ${it.rotation}, ${it.codec ?? "?"}) ${(it.trimStart - it.sourceStart).toFixed(1)}–${(it.trimEnd - it.sourceStart).toFixed(1)} s, sound ${it.hasAudio ? (it.keepAudio ? "kept" : "muted") : "none"}${frameNote(it)}`);
+    else lines.push(`Image ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}) ${it.seconds} s${frameNote(it)}`);
   }
   if (project.closing.enabled) lines.push(`Closing title: ${project.closing.seconds} s`);
   const a = project.audio;
@@ -207,12 +217,12 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
           const v = await engine.probeVideo(file);
           const room = Math.max(3, MAX_MONTAGE_SECONDS - total);
           const end = Math.min(v.sourceEnd, v.sourceStart + room);
-          item = { id, kind: "video", file, caption: "", width: v.width, height: v.height, sourceStart: v.sourceStart, sourceEnd: v.sourceEnd, trimStart: v.sourceStart, trimEnd: end, hasAudio: v.hasAudio, keepAudio: v.hasAudio, rotation: v.rotation, codec: v.codec };
+          item = { id, kind: "video", file, caption: "", width: v.width, height: v.height, sourceStart: v.sourceStart, sourceEnd: v.sourceEnd, trimStart: v.sourceStart, trimEnd: end, hasAudio: v.hasAudio, keepAudio: v.hasAudio, rotation: v.rotation, codec: v.codec, crop: NO_CROP, framing: FIT };
           if (end < v.sourceEnd - 0.05) errs.push(`${file.name}: trimmed to the first ${formatClock(end - v.sourceStart)} to fit ${formatClock(MAX_MONTAGE_SECONDS)}. Adjust under Edit.`);
           thumb = v.thumbnail;
         } else {
           const im = await engine.probeImage(file);
-          item = { id, kind: "image", file, caption: "", width: im.width, height: im.height, seconds: DEFAULT_IMAGE_SECONDS, crop: NO_CROP };
+          item = { id, kind: "image", file, caption: "", width: im.width, height: im.height, seconds: DEFAULT_IMAGE_SECONDS, crop: NO_CROP, framing: FIT };
           thumb = im.thumbnail;
         }
         total += itemSeconds(item);
@@ -390,7 +400,8 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
                   <div style={S.mutedInline}>
                     {it.kind === "video" ? "Video" : "Image"} · {formatClock(itemSeconds(it))}
                     {it.kind === "video" && (it.hasAudio ? (it.keepAudio ? " · sound on" : " · muted") : " · no sound")}
-                    {it.kind === "image" && hasCrop(it.crop) && " · cropped"}
+                    {it.framing.mode !== "fit" && ` · ${it.framing.mode === "fill" ? "Fill" : "Custom"}`}
+                    {hasCrop(it.crop) && " · cropped"}
                     {it.caption.trim() && " · caption"}
                   </div>
                 </div>
@@ -410,9 +421,9 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
                           {IMAGE_SECONDS_CHOICES.map((s) => <option key={s} value={s}>{s} s</option>)}
                         </select>
                       </label>
-                      <CropEditor crop={it.crop} onChange={(crop) => updateItem(it.id, { crop })} />
                     </>
                   )}
+                  <FramingEditor item={it} format={project.format} background={project.background} branding={project.branding} disabled={lock} onChange={(patch) => updateItem(it.id, patch)} />
                   <label style={S.field}>Caption
                     <input type="text" value={it.caption} maxLength={CAPTION_MAX_LENGTH} placeholder="Optional text on this item" aria-label="Caption" style={S.text} onChange={(e) => updateItem(it.id, { caption: e.target.value })} />
                   </label>
@@ -437,7 +448,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
             </button>
           ))}
         </div>
-        <p style={S.muted}>{FORMATS[project.format].width}×{FORMATS[project.format].height}, 30 fps, H.264. Every picture is shown whole; spare space gets the background.</p>
+        <p style={S.muted}>{FORMATS[project.format].width}×{FORMATS[project.format].height}, 30 fps, H.264. Each item is shown whole (Fit) unless you change its framing under Edit; spare space gets the background.</p>
         {caps && !layout && <p style={S.bad}>This phone cannot encode {FORMATS[project.format].label}. Choose another shape.</p>}
         <label style={S.check}><input type="checkbox" checked={project.background === "brand"} onChange={(e) => edit((p) => ({ ...p, background: e.target.checked ? "brand" : "black" }))} /> PáircVision navy background (off = black)</label>
         <label style={S.check}><input type="checkbox" checked={project.branding} onChange={(e) => edit((p) => ({ ...p, branding: e.target.checked }))} /> PáircVision watermark in the corner</label>
@@ -581,6 +592,144 @@ function VideoTrim({ item, onChange }: { item: VideoItem; onChange: (patch: Part
   );
 }
 
+function frameNote(it: MediaItem): string {
+  const f = it.framing;
+  const mode = f.mode === "custom" ? ` custom ${Math.round(f.zoom * 100)}% at ${f.x.toFixed(2)},${f.y.toFixed(2)}` : f.mode === "fill" ? " fill" : "";
+  const c = it.crop;
+  return `${mode}${hasCrop(c) ? ` cropped T${Math.round(c.top * 100)} B${Math.round(c.bottom * 100)} L${Math.round(c.left * 100)} R${Math.round(c.right * 100)}%` : ""}`;
+}
+
+const FRAME_MODES: { mode: FrameMode; label: string }[] = [
+  { mode: "fit", label: "Fit" },
+  { mode: "fill", label: "Fill" },
+  { mode: "custom", label: "Custom" },
+];
+
+/**
+ * Fit / Fill / Custom framing with a live preview in the output shape. Uses the same placeItem() geometry as the
+ * renderer, so the MP4 matches. One finger drags, two fingers pinch; either switches the item to Custom.
+ */
+function FramingEditor({ item, format, background, branding, disabled, onChange }: {
+  item: MediaItem;
+  format: OutputFormat;
+  background: Background;
+  branding: boolean;
+  disabled: boolean;
+  onChange: (patch: { framing?: Framing; crop?: Crop }) => void;
+}) {
+  const { width: W, height: H } = FORMATS[format];
+  const { src, dest } = placeItem(item, W, H);
+  const resolved = resolveFraming(item.framing, src.width, src.height, W, H);
+  const zMax = maxZoom(src.width, src.height, W, H);
+  const [url, setUrl] = useState<string | null>(null);
+  const [resets, setResets] = useState(0);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const latest = useRef(item.framing);
+  latest.current = item.framing;
+
+  useEffect(() => {
+    const u = URL.createObjectURL(item.file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [item.file]);
+
+  const setFraming = (framing: Framing) => {
+    latest.current = framing;
+    onChange({ framing });
+  };
+  const pickMode = (mode: FrameMode) => {
+    if (mode === "custom") setFraming({ ...resolved, mode: "custom" });
+    else setFraming({ ...FIT, mode });
+  };
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const pts = pointers.current;
+    const prev = pts.get(e.pointerId);
+    const box = boxRef.current;
+    if (!prev || !box || disabled) return;
+    const rect = box.getBoundingClientRect();
+    const k = W / Math.max(1, rect.width || W);
+    const before = [...pts.values()];
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const after = [...pts.values()];
+    let f = resolveFraming(latest.current, src.width, src.height, W, H);
+    f = { ...f, mode: "custom" };
+    if (after.length >= 2) {
+      const dist = (p: { x: number; y: number }[]) => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      const ratio = dist(before) > 0 ? dist(after) / dist(before) : 1;
+      const mid = (p: { x: number; y: number }[]) => ({ x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 });
+      const m0 = mid(before), m1 = mid(after);
+      f = zoomFramingAt(f, ratio, (m0.x - rect.left) * k, (m0.y - rect.top) * k, (m1.x - m0.x) * k, (m1.y - m0.y) * k, src.width, src.height, W, H);
+    } else {
+      f = panFraming(f, (e.clientX - prev.x) * k, (e.clientY - prev.y) * k, src.width, src.height, W, H);
+    }
+    setFraming(f);
+  };
+  const onPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
+    pointers.current.delete(e.pointerId);
+  };
+
+  const wm = watermarkLayout(W, H);
+  const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+  const mediaStyle: CSSProperties = {
+    position: "absolute",
+    left: pct(-src.x, src.width),
+    top: pct(-src.y, src.height),
+    width: pct(item.width, src.width),
+    height: pct(item.height, src.height),
+    maxWidth: "none",
+    objectFit: "fill",
+    pointerEvents: "none",
+    userSelect: "none",
+  };
+  return (
+    <div style={S.framing}>
+      <div style={S.fieldLabel}>Framing</div>
+      <div style={S.segmented} role="group" aria-label="Framing">
+        {FRAME_MODES.map(({ mode, label }) => (
+          <button key={mode} type="button" aria-pressed={item.framing.mode === mode} style={item.framing.mode === mode ? S.segOn : S.segOff} disabled={disabled} onClick={() => pickMode(mode)}>{label}</button>
+        ))}
+      </div>
+      <div
+        ref={boxRef}
+        data-testid="framing-preview"
+        aria-label="Framing preview: drag to move, pinch to zoom"
+        style={{ ...S.frameBox, aspectRatio: `${W} / ${H}`, maxWidth: W >= H ? "100%" : `${Math.round((260 * W) / H)}px`, background: background === "black" ? "#000" : "linear-gradient(#0b1428, #050a16)" }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+      >
+        <div data-testid="framing-media" style={{ position: "absolute", overflow: "hidden", left: pct(dest.x, W), top: pct(dest.y, H), width: pct(dest.width, W), height: pct(dest.height, H) }}>
+          {url && (item.kind === "video"
+            ? <video src={url} muted playsInline preload="auto" style={mediaStyle} onLoadedMetadata={(e) => { e.currentTarget.currentTime = item.trimStart + (item.trimEnd - item.trimStart) / 2; }} />
+            : <img src={url} alt="" draggable={false} style={mediaStyle} />)}
+        </div>
+        {branding && (
+          <span style={{ position: "absolute", right: pct(W - wm.right, W), top: pct(wm.baseline - wm.size, H), fontSize: `${(wm.size / W) * 100}cqw`, fontWeight: 800, lineHeight: 1, opacity: 0.85, pointerEvents: "none" }}>
+            <span style={{ color: "#f8fafc" }}>Páirc</span><span style={{ color: "#22c55e" }}>Vision</span>
+          </span>
+        )}
+      </div>
+      {item.framing.mode === "custom" && (
+        <label style={S.field}>Zoom {Math.round(resolved.zoom * 100)}%
+          <input type="range" min={100} max={Math.round(zMax * 100)} step={5} value={Math.round(resolved.zoom * 100)} aria-label="Zoom" disabled={disabled}
+            onChange={(e) => setFraming(zoomFramingAt(resolved, Number(e.target.value) / 100 / resolved.zoom, W / 2, H / 2, 0, 0, src.width, src.height, W, H))} />
+        </label>
+      )}
+      <p style={S.muted}>Drag to move, pinch to zoom. Watermark and captions stay fixed to the video frame.</p>
+      <CropEditor key={resets} crop={item.crop} onChange={(crop) => onChange({ crop })} />
+      <button type="button" style={S.link} disabled={disabled || (item.framing.mode === "fit" && !hasCrop(item.crop))} onClick={() => { setResets((n) => n + 1); onChange({ framing: FIT, crop: NO_CROP }); }}>Reset framing</button>
+    </div>
+  );
+}
+
 function CropEditor({ crop, onChange }: { crop: Crop; onChange: (c: Crop) => void }) {
   const [open, setOpen] = useState(hasCrop(crop));
   const side = (key: keyof Crop, label: string) => (
@@ -591,7 +740,7 @@ function CropEditor({ crop, onChange }: { crop: Crop; onChange: (c: Crop) => voi
   );
   return (
     <div>
-      <label style={S.check}><input type="checkbox" checked={open} onChange={(e) => { setOpen(e.target.checked); if (!e.target.checked) onChange(NO_CROP); }} /> Crop this image</label>
+      <label style={S.check}><input type="checkbox" checked={open} onChange={(e) => { setOpen(e.target.checked); if (!e.target.checked) onChange(NO_CROP); }} /> Crop edges (remove bars or margins)</label>
       {open && <div style={S.cropGrid}>{side("top", "Top")}{side("bottom", "Bottom")}{side("left", "Left")}{side("right", "Right")}</div>}
     </div>
   );
@@ -646,6 +795,9 @@ const S: Record<string, CSSProperties> = {
   field: { display: "flex", flexDirection: "column", gap: 4, fontSize: 13 },
   check: { display: "flex", gap: 8, alignItems: "center", fontSize: 14, padding: "6px 0" },
   text: { background: "#050a16", color: "#e2e8f0", border: "1px solid #1e2b4a", borderRadius: 8, padding: "10px", fontSize: 15, marginTop: 4 },
+  framing: { display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid #1e2b4a", paddingTop: 8 },
+  fieldLabel: { fontSize: 13, fontWeight: 600 },
+  frameBox: { position: "relative", width: "100%", margin: "0 auto", overflow: "hidden", borderRadius: 6, border: "1px solid #1e2b4a", touchAction: "none", containerType: "inline-size", cursor: "grab" },
   cropGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 },
   titleBox: { display: "flex", flexDirection: "column", gap: 6, padding: "6px 0", borderTop: "1px solid #1e2b4a" },
   framePreview: { display: "block", maxWidth: "100%", maxHeight: 360, borderRadius: 6, border: "1px solid #1e2b4a" },

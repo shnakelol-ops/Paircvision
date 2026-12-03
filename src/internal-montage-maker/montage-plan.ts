@@ -39,7 +39,16 @@ export const CAPTION_MAX_LENGTH = 90;
 export interface Crop { top: number; bottom: number; left: number; right: number }
 export const NO_CROP: Crop = { top: 0, bottom: 0, left: 0, right: 0 };
 
-interface BaseItem { id: string; file: File; caption: string; width: number; height: number }
+/**
+ * How an item sits in the output frame. Fit shows all of it (the default); Fill covers the frame, centred;
+ * Custom uses `zoom` (1 = Fit size) and `x`/`y` alignment (0 = left/top edge, 0.5 = centred, 1 = right/bottom edge).
+ */
+export type FrameMode = "fit" | "fill" | "custom";
+export interface Framing { mode: FrameMode; zoom: number; x: number; y: number }
+export const FIT: Framing = { mode: "fit", zoom: 1, x: 0.5, y: 0.5 };
+
+/** Display size (after rotation/orientation), the edge crop, and the framing in the output. */
+interface BaseItem { id: string; file: File; caption: string; width: number; height: number; crop: Crop; framing: Framing }
 
 export interface VideoItem extends BaseItem {
   kind: "video";
@@ -57,7 +66,6 @@ export interface VideoItem extends BaseItem {
 export interface ImageItem extends BaseItem {
   kind: "image";
   seconds: number;
-  crop: Crop;
 }
 
 export type MediaItem = VideoItem | ImageItem;
@@ -143,6 +151,66 @@ export function containRect(srcWidth: number, srcHeight: number, frameWidth: num
   const width = Math.round(srcWidth * scale);
   const height = Math.round(srcHeight * scale);
   return { x: Math.round((frameWidth - width) / 2), y: Math.round((frameHeight - height) / 2), width, height };
+}
+
+/** Zoom (relative to Fit) at which the source just covers the frame. */
+export function fillZoom(srcWidth: number, srcHeight: number, frameWidth: number, frameHeight: number): number {
+  if (!(srcWidth > 0 && srcHeight > 0)) return 1;
+  const a = frameWidth / srcWidth, b = frameHeight / srcHeight;
+  return Math.max(a, b) / Math.min(a, b);
+}
+
+export function maxZoom(srcWidth: number, srcHeight: number, frameWidth: number, frameHeight: number): number {
+  return Math.max(4, fillZoom(srcWidth, srcHeight, frameWidth, frameHeight) * 2);
+}
+
+/** The zoom and alignment actually used for a framing in this frame. */
+export function resolveFraming(f: Framing, srcWidth: number, srcHeight: number, frameWidth: number, frameHeight: number): Framing {
+  if (f.mode === "fit") return FIT;
+  if (f.mode === "fill") return { mode: "fill", zoom: fillZoom(srcWidth, srcHeight, frameWidth, frameHeight), x: 0.5, y: 0.5 };
+  const c01 = (v: number) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0.5));
+  const zoom = Math.min(maxZoom(srcWidth, srcHeight, frameWidth, frameHeight), Math.max(1, Number.isFinite(f.zoom) ? f.zoom : 1));
+  return { mode: "custom", zoom, x: c01(f.x), y: c01(f.y) };
+}
+
+/**
+ * Where the (cropped) source is drawn in the frame. Always one uniform scale, so media is never stretched;
+ * the rectangle may extend past the frame (the canvas clips it). Fit is exactly `containRect`.
+ */
+export function frameRect(srcWidth: number, srcHeight: number, frameWidth: number, frameHeight: number, framing: Framing): Rect {
+  const f = resolveFraming(framing, srcWidth, srcHeight, frameWidth, frameHeight);
+  if (f.mode === "fit" || !(srcWidth > 0 && srcHeight > 0)) return containRect(srcWidth, srcHeight, frameWidth, frameHeight);
+  const scale = Math.min(frameWidth / srcWidth, frameHeight / srcHeight) * f.zoom;
+  const width = Math.round(srcWidth * scale);
+  const height = Math.round(srcHeight * scale);
+  return { x: Math.round((frameWidth - width) * f.x) || 0, y: Math.round((frameHeight - height) * f.y) || 0, width, height };
+}
+
+/**
+ * Zooms a framing by `factor` around output point (ax, ay), then moves it by (dx, dy) output pixels, as a pinch does.
+ * The point under the fingers stays under them; the result is clamped so media never leaves the frame edges.
+ */
+export function zoomFramingAt(f: Framing, factor: number, ax: number, ay: number, dx: number, dy: number, srcWidth: number, srcHeight: number, frameWidth: number, frameHeight: number): Framing {
+  const r = resolveFraming(f, srcWidth, srcHeight, frameWidth, frameHeight);
+  const d0 = frameRect(srcWidth, srcHeight, frameWidth, frameHeight, { ...r, mode: "custom" });
+  const zoom = resolveFraming({ mode: "custom", zoom: r.zoom * (Number.isFinite(factor) && factor > 0 ? factor : 1), x: 0.5, y: 0.5 }, srcWidth, srcHeight, frameWidth, frameHeight).zoom;
+  const d1 = frameRect(srcWidth, srcHeight, frameWidth, frameHeight, { mode: "custom", zoom, x: 0.5, y: 0.5 });
+  const left = ax + dx - (ax - d0.x) * (d1.width / Math.max(1, d0.width));
+  const top = ay + dy - (ay - d0.y) * (d1.height / Math.max(1, d0.height));
+  const align = (pos: number, span: number, keep: number) => (Math.abs(span) < 1 ? keep : Math.min(1, Math.max(0, pos / span)));
+  return { mode: "custom", zoom, x: align(left, frameWidth - d1.width, r.x), y: align(top, frameHeight - d1.height, r.y) };
+}
+
+/** Moves a framing by a drag of (dx, dy) output pixels (switching it to Custom). */
+export function panFraming(f: Framing, dx: number, dy: number, srcWidth: number, srcHeight: number, frameWidth: number, frameHeight: number): Framing {
+  return zoomFramingAt(f, 1, 0, 0, dx, dy, srcWidth, srcHeight, frameWidth, frameHeight);
+}
+
+/** Source rectangle (display pixels) and destination for one item, after its edge crop and framing. */
+export interface ItemPlacement { src: Rect; dest: Rect }
+export function placeItem(item: Pick<BaseItem, "width" | "height" | "crop" | "framing">, frameWidth: number, frameHeight: number): ItemPlacement {
+  const src = cropSourceRect(item.width, item.height, item.crop);
+  return { src, dest: frameRect(src.width, src.height, frameWidth, frameHeight, item.framing) };
 }
 
 export function clampCrop(c: Crop): Crop {

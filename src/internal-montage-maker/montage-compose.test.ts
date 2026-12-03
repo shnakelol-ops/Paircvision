@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACCENT, TEXT } from "../pro-tagger/dashboard/htFtDashboardRenderer";
-import { BRAND, brandRuns, captionLayout, titleLayout, watermarkLayout } from "./montage-compose";
+import { BRAND, brandRuns, captionLayout, drawItem, titleLayout, watermarkLayout, type Ctx2D } from "./montage-compose";
+import { FIT, NO_CROP, placeItem } from "./montage-plan";
 
 // 0.5 em per character: deterministic stand-in for canvas measureText.
 const measure = (text: string, size: number) => text.length * size * 0.5;
@@ -64,5 +65,30 @@ describe("PáircVision wordmark", () => {
     expect(L.baseline - L.size).toBeGreaterThanOrEqual(unit * 0.05 - L.size * 0.2 - 1);
     expect(L.size).toBeGreaterThanOrEqual(40);
     expect(L.size).toBeLessThanOrEqual(unit * 0.05);
+  });
+});
+
+describe("drawItem", () => {
+  const calls = () => {
+    const out: number[][] = [];
+    const ctx = { drawImage: (_s: unknown, ...a: number[]) => out.push(a) } as unknown as Ctx2D;
+    return { ctx, out };
+  };
+  const item = { width: 1920, height: 1080, crop: { ...NO_CROP, left: 0.1, top: 0.05 }, framing: { mode: "custom" as const, zoom: 2.2, x: 0.3, y: 0.6 } };
+
+  it("full-size pictures and half-size decoded video frames land on the same output rectangle", () => {
+    const a = calls(), b = calls();
+    drawItem(a.ctx, {} as CanvasImageSource, 1920, 1080, item, 1080, 1920);
+    drawItem(b.ctx, {} as CanvasImageSource, 960, 540, item, 1080, 1920);
+    const { src, dest } = placeItem(item, 1080, 1920);
+    expect(a.out[0]).toEqual([src.x, src.y, src.width, src.height, dest.x, dest.y, dest.width, dest.height]);
+    expect(b.out[0].slice(4)).toEqual(a.out[0].slice(4));
+    expect(b.out[0].slice(0, 4)).toEqual(a.out[0].slice(0, 4).map((v) => v / 2));
+  });
+
+  it("Fit with no crop draws the whole source contained", () => {
+    const a = calls();
+    drawItem(a.ctx, {} as CanvasImageSource, 1920, 1080, { ...item, crop: NO_CROP, framing: FIT }, 1080, 1920);
+    expect(a.out[0]).toEqual([0, 0, 1920, 1080, 0, 656, 1080, 608]);
   });
 });
