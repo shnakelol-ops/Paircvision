@@ -45,6 +45,14 @@ import {
 import StatsModeSurface from "../StatsModeSurface";
 import OrientationGate, { usePortraitOrientation } from "../components/OrientationGate";
 import { PitchWatermark } from "../components/PitchWatermark";
+import {
+  BoardNoticeStack,
+  RECOVERY_ACTIONS_STYLE,
+  RECOVERY_BUTTON_STYLE,
+  RECOVERY_PROMPT_STYLE,
+  classifyBoardNotice,
+  useTransientNotice,
+} from "../features/quickboard/notices/boardNotices";
 import { useCanvasRecorder, type RecordPhase } from "../features/shared/useCanvasRecorder";
 import { RecordingFinaliseWarning, RecordingFinalisingPill } from "../features/shared/RecordingFinaliseStatus";
 import { captureQuickBoardSnapshot, restoreQuickBoardSnapshot } from "../features/quickboard/storage/quickboard-snapshot";
@@ -2271,7 +2279,7 @@ const WHITEBOARD_TOOLS_BUTTON_ACTIVE_STYLE: CSSProperties = {
   color: "#f8fcff",
 };
 
-const PHASES_CHIP_STYLE: CSSProperties = {
+export const PHASES_CHIP_STYLE: CSSProperties = {
   position: "fixed",
   left: "max(12px, calc(env(safe-area-inset-left, 0px) + 10px))",
   top: "max(12px, calc(env(safe-area-inset-top, 0px) + 10px))",
@@ -2730,7 +2738,6 @@ export default function TacticalPadLiteClean({
   const toolsBubbleButtonRef = useRef<HTMLButtonElement | null>(null);
   const toolsMenuRef = useRef<HTMLDivElement | null>(null);
   const shareTipTimerRef = useRef<number | null>(null);
-  const quickBoardFeedbackTimerRef = useRef<number | null>(null);
   const whiteboardBubbleButtonRef = useRef<HTMLButtonElement | null>(null);
   const whiteboardBubbleMenuRef = useRef<HTMLDivElement | null>(null);
   const whiteboardHomeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -2902,7 +2909,8 @@ export default function TacticalPadLiteClean({
   const [quickShareOnboardingSeen, setQuickShareOnboardingSeen] = useState(false);
   const [quickShareOnboardingEntered, setQuickShareOnboardingEntered] = useState(false);
   const [shareTipMessage, setShareTipMessage] = useState<string | null>(null);
-  const [quickBoardFeedback, setQuickBoardFeedback] = useState<string | null>(null);
+  const { view: quickBoardToast, show: showBoardToast, dismiss: dismissBoardToast } = useTransientNotice<string>();
+  const { view: boardStatusNotice, show: showBoardStatus } = useTransientNotice<string[]>();
   const [lastBoardSavedAtMillis, setLastBoardSavedAtMillis] = useState<number | null>(null);
   const [loadedBoardName, setLoadedBoardName] = useState<string | null>(null);
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -4068,15 +4076,10 @@ export default function TacticalPadLiteClean({
   const refreshSavedBoards = () => {
     setSavedBoards(loadAllBoards(boardStorageNamespace));
   };
+  // Routine success feedback fades after 4 s; errors and actionable warnings stay until
+  // dismissed or replaced (see classifyBoardNotice).
   const showQuickBoardNotice = (message: string) => {
-    if (quickBoardFeedbackTimerRef.current !== null) {
-      window.clearTimeout(quickBoardFeedbackTimerRef.current);
-    }
-    setQuickBoardFeedback(message);
-    quickBoardFeedbackTimerRef.current = window.setTimeout(() => {
-      setQuickBoardFeedback(null);
-      quickBoardFeedbackTimerRef.current = null;
-    }, 2600);
+    showBoardToast(message, { sticky: classifyBoardNotice(message) === "attention" });
   };
   const captureCurrentBoardSnapshot = (): QuickBoardBoardState | null => {
     const surface = surfaceRef.current;
@@ -4451,6 +4454,18 @@ export default function TacticalPadLiteClean({
   };
   const lastBoardSavedLabel =
     lastBoardSavedAtMillis != null ? formatBoardUpdatedAt(lastBoardSavedAtMillis) : null;
+  // The "Last saved / Loaded" lines are a transient confirmation, not a permanent HUD. They show
+  // only when their text changes (a real save, load or recovery), so repeated autosaves, which
+  // never touch these values, cannot re-trigger them.
+  const boardStatusLines = [
+    lastBoardSavedLabel ? `Last saved: ${lastBoardSavedLabel}` : null,
+    loadedBoardName ? `Loaded: ${loadedBoardName}` : null,
+  ].filter((line): line is string => line !== null);
+  const boardStatusKey = boardStatusLines.join("\n");
+  useEffect(() => {
+    if (boardStatusKey.length === 0) return;
+    showBoardStatus(boardStatusKey.split("\n"));
+  }, [boardStatusKey, showBoardStatus]);
   const handleRenameBoard = (boardId: string, currentName: string) => {
     setConfirmSheet({
       variant: "prompt",
@@ -4512,9 +4527,6 @@ export default function TacticalPadLiteClean({
     return () => {
       if (shareTipTimerRef.current !== null) {
         window.clearTimeout(shareTipTimerRef.current);
-      }
-      if (quickBoardFeedbackTimerRef.current !== null) {
-        window.clearTimeout(quickBoardFeedbackTimerRef.current);
       }
     };
   }, []);
@@ -7211,60 +7223,37 @@ export default function TacticalPadLiteClean({
             <p style={SHARE_TIP_TEXT_STYLE}>{shareTipMessage}</p>
           </div>
         ) : null}
-        {!isWhiteboardMode && quickBoardFeedback ? (
-          <div style={{ ...SHARE_TIP_TOAST_STYLE, top: "max(18px, calc(env(safe-area-inset-top, 0px) + 14px))" }} role="status" aria-live="polite">
-            <p style={{ ...SHARE_TIP_TEXT_STYLE, whiteSpace: "pre-line" }}>{quickBoardFeedback}</p>
-          </div>
-        ) : null}
-        {!isWhiteboardMode && pendingRecoveredBoardDraft && isRecoveredBoardPromptVisible ? (
-          <div
-            style={{
-              ...SHARE_TIP_TOAST_STYLE,
-              top: "max(72px, calc(env(safe-area-inset-top, 0px) + 68px))",
-              width: "min(88vw, 320px)",
-              pointerEvents: "auto",
-              display: "grid",
-              gap: "8px",
-            }}
-            role="dialog"
-            aria-label="Recovered board draft"
-          >
-            <p style={{ ...SHARE_TIP_TEXT_STYLE, margin: 0 }}>Recovered unsaved board — Resume or Discard</p>
-            <div style={{ display: "flex", gap: "8px" }}>
-              <button type="button" className="control-button" style={QUICK_SHARE_OPTION_BUTTON_STYLE} onClick={resumeRecoveredBoardDraft}>
-                Resume
-              </button>
-              <button
-                type="button"
-                className="control-button"
-                style={QUICK_SHARE_OPTION_BUTTON_STYLE}
-                onClick={discardRecoveredBoardDraft}
-              >
-                Discard
-              </button>
-            </div>
-          </div>
-        ) : null}
-        {!isWhiteboardMode && (lastBoardSavedLabel || loadedBoardName) ? (
-          <div
-            style={{
-              position: "absolute",
-              top: "max(16px, calc(env(safe-area-inset-top, 0px) + 10px))",
-              left: "max(14px, calc(env(safe-area-inset-left, 0px) + 10px))",
-              zIndex: 30,
-              padding: "6px 10px",
-              borderRadius: "10px",
-              background: "rgba(15, 23, 42, 0.62)",
-              color: "rgba(241, 245, 249, 0.92)",
-              fontSize: "11px",
-              lineHeight: 1.25,
-              pointerEvents: "none",
-              maxWidth: "64vw",
-            }}
-          >
-            {lastBoardSavedLabel ? <div>Last saved: {lastBoardSavedLabel}</div> : null}
-            {loadedBoardName ? <div>Loaded: {loadedBoardName}</div> : null}
-          </div>
+        {!isWhiteboardMode ? (
+          <BoardNoticeStack
+            toast={quickBoardToast}
+            status={boardStatusNotice}
+            onDismissToast={dismissBoardToast}
+            recoveryPrompt={
+              pendingRecoveredBoardDraft && isRecoveredBoardPromptVisible ? (
+                <div style={RECOVERY_PROMPT_STYLE} role="dialog" aria-label="Recovered board draft">
+                  <p style={{ ...SHARE_TIP_TEXT_STYLE, margin: 0 }}>Recovered unsaved board — Resume or Discard</p>
+                  <div style={RECOVERY_ACTIONS_STYLE}>
+                    <button
+                      type="button"
+                      className="control-button"
+                      style={{ ...QUICK_SHARE_OPTION_BUTTON_STYLE, ...RECOVERY_BUTTON_STYLE }}
+                      onClick={resumeRecoveredBoardDraft}
+                    >
+                      Resume
+                    </button>
+                    <button
+                      type="button"
+                      className="control-button"
+                      style={{ ...QUICK_SHARE_OPTION_BUTTON_STYLE, ...RECOVERY_BUTTON_STYLE }}
+                      onClick={discardRecoveredBoardDraft}
+                    >
+                      Discard
+                    </button>
+                  </div>
+                </div>
+              ) : null
+            }
+          />
         ) : null}
         {isWhiteboardMode ? (
           <>
