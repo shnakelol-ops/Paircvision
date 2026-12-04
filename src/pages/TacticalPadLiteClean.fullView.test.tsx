@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 // A live Pixi surface cannot be constructed under jsdom (no WebGL), so the
 // engine is replaced by a recording fake. Everything else is the real page.
@@ -367,6 +367,41 @@ describe("Tactical Slate Full View", () => {
     for (const method of ["importBoardState", "reset", "goToPhase", "addPhase", "undoPhase", "setStart", "newBoard"]) {
       expect(surface[method]).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe("Tactical Slate draft lifecycle", () => {
+  it.each([
+    { isPlaying: true, isPaused: false },
+    { isPlaying: false, isPaused: true },
+  ])("keeps the saved draft through hidden and exit events while playback is %j", async (playback) => {
+    await renderSlate();
+    await waitFor(() => expect(engine.surface).not.toBeNull());
+    const surface = engine.surface!;
+    const draftKey = "paircvision_board_active_draft_v1";
+    const boardState = { players: [{ id: "B7", number: 7, x: 25, y: 50 }], items: [], drawings: [], phases: [], movementPaths: [] };
+    const flush = (event: "visibilitychange" | "pagehide" | "beforeunload") => act(() => {
+      const target = event === "visibilitychange" ? document : window;
+      target.dispatchEvent(new Event(event, { cancelable: true }));
+    });
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    surface.exportBoardState.mockReturnValue(boardState);
+    flush("visibilitychange");
+    const savedDraft = window.localStorage.getItem(draftKey);
+    expect(JSON.parse(savedDraft!).boardState.players).toEqual(boardState.players);
+
+    const interpolatedPlayers = [{ ...boardState.players[0], x: 55, y: 60 }];
+    surface.exportBoardState.mockReturnValue({ ...boardState, players: interpolatedPlayers });
+    fire("onPlaybackStateChange", playback);
+    for (const event of ["visibilitychange", "pagehide", "beforeunload"] as const) {
+      flush(event);
+      expect(window.localStorage.getItem(draftKey)).toBe(savedDraft);
+    }
+
+    // The same exit event writes a distinct snapshot once playback is unlocked.
+    fire("onPlaybackStateChange", { isPlaying: false, isPaused: false });
+    flush("pagehide");
+    expect(JSON.parse(window.localStorage.getItem(draftKey)!).boardState.players).toEqual(interpolatedPlayers);
   });
 });
 
