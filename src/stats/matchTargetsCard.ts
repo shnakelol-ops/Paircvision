@@ -14,9 +14,18 @@ const STATUS_COLORS: Record<MatchTargetStatus, string> = {
   NO_DATA: "#94a3b8",
 };
 
-function fillDarkBg(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = "#0d1117";
+function fillDarkBg(ctx: CanvasRenderingContext2D, snapshot = false): void {
+  ctx.fillStyle = snapshot ? "#0b1428" : "#0d1117";
   ctx.fillRect(0, 0, W, H);
+  if (snapshot) {
+    // Match Analysis page glow, as on the other HT/FT Snapshot pages.
+    const glow = ctx.createLinearGradient(0, 0, 0, H);
+    glow.addColorStop(0, "rgba(34,197,94,0.10)");
+    glow.addColorStop(0.45, "rgba(11,20,40,0)");
+    glow.addColorStop(1, "rgba(59,130,246,0.08)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+  }
 }
 
 function drawTopAccentBar(ctx: CanvasRenderingContext2D): void {
@@ -107,7 +116,7 @@ export function buildMatchTargetsCard(
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
 
-  fillDarkBg(ctx);
+  fillDarkBg(ctx, period !== "REVIEW");
   drawTopAccentBar(ctx);
 
   const periodLabel = period === "HT" ? "Half Time" : period === "FT" ? "Full Time" : "Full Match";
