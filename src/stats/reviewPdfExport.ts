@@ -839,6 +839,24 @@ function makeReadablePanelKit(
 type PitchArea = { x: number; y: number; w: number; h: number };
 type InnerPitch = { x: number; y: number; w: number; h: number };
 
+/** Snapshot only: red ✕ with brighter red, thin dark outline for contrast on the brighter pitch. */
+const SNAPSHOT_RED_X = "#ff2d3d";
+function drawSnapshotRedX(ctx: CanvasRenderingContext2D, cx: number, cy: number, arm: number, lineWidth: number): void {
+  const strokeX = (): void => {
+    ctx.beginPath(); ctx.moveTo(cx - arm, cy - arm); ctx.lineTo(cx + arm, cy + arm); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + arm, cy - arm); ctx.lineTo(cx - arm, cy + arm); ctx.stroke();
+  };
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#0b1428";
+  ctx.lineWidth = lineWidth + 3;
+  strokeX();
+  ctx.strokeStyle = SNAPSHOT_RED_X;
+  ctx.lineWidth = lineWidth;
+  strokeX();
+  ctx.restore();
+}
+
 /** Snapshot only: same geometry, brighter white lines (alpha lifted) and slightly crisper strokes. */
 function sharpenMarking(mark: PitchMarking): PitchMarking {
   const lift = (c: string): string =>
@@ -8853,11 +8871,15 @@ function renderHtMarkers(
       ctx.restore();
 
       // Coloured ✕ on top
+      if (snapshotVisualStyle && kind !== "KICKOUT_CONCEDED") {
+        drawSnapshotRedX(ctx, cx, cy, sz * 1.15, Math.max(3.0, r * 0.38) * 1.25);
+      } else {
       ctx.strokeStyle = color;
       ctx.lineWidth   = Math.max(3.0, r * 0.38);
       ctx.lineCap     = "round";
       ctx.beginPath(); ctx.moveTo(cx - sz, cy - sz); ctx.lineTo(cx + sz, cy + sz); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx + sz, cy - sz); ctx.lineTo(cx - sz, cy + sz); ctx.stroke();
+      }
 
     } else if (kind === "SHOT" && isBlockedOrSavedAttempt(event)) {
       // Grey hollow ring — blocked / saved (one shared definition)
@@ -8974,9 +8996,13 @@ function drawShotProfileLegend(
     const half = SWATCH / 2;
     ctx.save();
     if (type === "WIDE") {
+      if (snapshotVisualStyle) {
+        drawSnapshotRedX(ctx, sx, cy, (half - 1) * 1.15, 3.5 * 1.25);
+      } else {
       ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(sx - half + 1, cy - half + 1); ctx.lineTo(sx + half - 1, cy + half - 1); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(sx + half - 1, cy - half + 1); ctx.lineTo(sx - half + 1, cy + half - 1); ctx.stroke();
+      }
     } else if (type === "BLOCKED") {
       ctx.beginPath(); ctx.arc(sx, cy, half - 1, 0, Math.PI * 2);
       ctx.strokeStyle = "#64748b"; ctx.lineWidth = 3; ctx.stroke();
@@ -12810,6 +12836,10 @@ function makeRestartBattlePage(
       ctx.fillStyle = "#ef4444";
       ctx.beginPath(); ctx.arc(cx, cy, r + 3, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
+      if (snapshotVisualStyle) {
+        drawSnapshotRedX(ctx, cx, cy, r * 0.82 * 1.15, Math.max(2.5, r * 0.35) * 1.25);
+        continue;
+      }
       ctx.strokeStyle = "#ef4444";
       ctx.lineWidth = Math.max(2.5, r * 0.35);
       const arm = r * 0.82;
