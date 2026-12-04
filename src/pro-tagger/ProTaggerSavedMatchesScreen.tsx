@@ -45,6 +45,24 @@ function fmtDate(ts: number): string {
   return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
+// Narrow phones (≤ 320 px): there is no room for the match text beside the action
+// column, so the card stacks and the actions sit in a row below the match info.
+// Wider screens keep the inline-style layout below untouched. !important is
+// needed only because the base layout is inline.
+export const SAVED_MATCH_NARROW_MAX_PX = 320;
+const RESPONSIVE_CSS = `
+@media (max-width: ${SAVED_MATCH_NARROW_MAX_PX}px) {
+  .ptsm-card { flex-direction: column !important; }
+  .ptsm-actions {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: stretch !important;
+    border-left: none !important;
+    border-top: 1px solid #17324a !important;
+  }
+  .ptsm-actions > * { flex: 1 1 auto !important; }
+}`;
+
 interface Props {
   onOpen:   (match: ProTaggerSavedMatch) => void;
   onReview: (match: ProTaggerSavedMatch) => void;
@@ -89,6 +107,7 @@ export function ProTaggerSavedMatchesScreen({ onOpen, onReview, onBack }: Props)
 
   return (
     <div style={S.shell}>
+      <style>{RESPONSIVE_CSS}</style>
       <VisionStadiumBackground variant="training" />
       <div style={S.contentWrap}>
       {/* Header */}
@@ -110,9 +129,9 @@ export function ProTaggerSavedMatchesScreen({ onOpen, onReview, onBack }: Props)
         )}
 
         {matches.map((m) => (
-          <div key={m.id} style={S.card}>
+          <div key={m.id} className="ptsm-card" style={S.card} data-testid="saved-match-card">
             {/* Teams + score */}
-            <div style={S.cardMain} onClick={() => onOpen(m)}>
+            <div style={S.cardMain} onClick={() => onOpen(m)} data-testid="saved-match-open">
               <div style={S.teams}>
                 <span style={S.teamName}>{m.homeTeamName}</span>
                 <span style={S.vs}>v</span>
@@ -129,7 +148,7 @@ export function ProTaggerSavedMatchesScreen({ onOpen, onReview, onBack }: Props)
             </div>
 
             {/* Review + Delete actions */}
-            <div style={S.cardActions}>
+            <div className="ptsm-actions" style={S.cardActions}>
               {confirmDeleteId === m.id ? (
                 <>
                   <button
@@ -185,6 +204,9 @@ export function ProTaggerSavedMatchesScreen({ onOpen, onReview, onBack }: Props)
     </div>
   );
 }
+
+// Comfortable touch target (WCAG 2.5.5 / Material 48dp minus padding) for every action control.
+const TOUCH_MIN = 44;
 
 const S: Record<string, CSSProperties> = {
   shell: {
@@ -292,9 +314,13 @@ const S: Record<string, CSSProperties> = {
     overflow: "hidden",
     display: "flex",
     alignItems: "stretch",
+    // The list is a scrolling flex column: without this an overflow:hidden card
+    // may shrink below its content and clip its buttons and metadata.
+    flexShrink: 0,
   },
   cardMain: {
     flex: 1,
+    minWidth: 0,
     padding: "12px 14px",
     cursor: "pointer",
     display: "flex",
@@ -305,11 +331,17 @@ const S: Record<string, CSSProperties> = {
     display: "flex",
     alignItems: "center",
     gap: 6,
+    minWidth: 0,
+    // Long names drop to their own line instead of squeezing a word mid-way.
+    flexWrap: "wrap" as const,
   },
   teamName: {
     fontSize: 14,
     fontWeight: 700,
     color: "#dce8f4",
+    // A word only breaks if it is longer than the whole line.
+    maxWidth: "100%",
+    overflowWrap: "break-word" as const,
   },
   vs: {
     fontSize: 11,
@@ -325,12 +357,14 @@ const S: Record<string, CSSProperties> = {
   metaItem: {
     fontSize: 11,
     color: "#7a95ad",
+    overflowWrap: "break-word" as const,
   },
   metaDot: {
     fontSize: 11,
     color: "#1c3a52",
   },
   scoreline: {
+    overflowWrap: "break-word" as const,
     fontSize: 12,
     color: "#58a6ff",
     fontWeight: 600,
@@ -346,6 +380,7 @@ const S: Record<string, CSSProperties> = {
     flexShrink: 0,
   },
   reviewBtn: {
+    minHeight: TOUCH_MIN,
     background: "transparent",
     border: "1px solid #1f6feb",
     borderRadius: 6,
@@ -358,6 +393,8 @@ const S: Record<string, CSSProperties> = {
     whiteSpace: "nowrap" as const,
   },
   deleteBtn: {
+    minHeight: TOUCH_MIN,
+    minWidth: TOUCH_MIN,
     background: "transparent",
     border: "none",
     color: "#5e7a8a",
@@ -368,6 +405,7 @@ const S: Record<string, CSSProperties> = {
     outline: "none",
   },
   repairBtn: {
+    minHeight: TOUCH_MIN,
     background: "transparent",
     border: "1px solid #9e6a03",
     borderRadius: 6,
@@ -380,6 +418,10 @@ const S: Record<string, CSSProperties> = {
     whiteSpace: "nowrap" as const,
   },
   repairedBadge: {
+    minHeight: TOUCH_MIN,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     fontSize: 10,
     fontWeight: 600,
     color: "#3fb950",
@@ -387,6 +429,7 @@ const S: Record<string, CSSProperties> = {
     whiteSpace: "nowrap" as const,
   },
   confirmDeleteBtn: {
+    minHeight: TOUCH_MIN,
     background: "#7f1d1d",
     border: "1px solid #991b1b",
     borderRadius: 6,
@@ -399,6 +442,7 @@ const S: Record<string, CSSProperties> = {
     whiteSpace: "nowrap" as const,
   },
   cancelDeleteBtn: {
+    minHeight: TOUCH_MIN,
     background: "transparent",
     border: "1px solid #1c3a52",
     borderRadius: 6,
