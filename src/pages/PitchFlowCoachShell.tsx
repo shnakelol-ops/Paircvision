@@ -455,8 +455,8 @@ const SHELL_CSS = `
 }
 
 .pf-home-icon-btn {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   border: 1px solid var(--pf-border);
   background: rgba(16,41,27,0.84);
@@ -698,10 +698,44 @@ const SHELL_CSS = `
 
 .pf-home-tile-name {
   display: block;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
-  letter-spacing: -0.2px;
+  letter-spacing: 0.4px;
   line-height: 1.15;
+}
+
+.pf-home-secondary-after { margin-top: 10px; }
+
+/* Homepage wordmark: matches the Event Stats graphics — Páirc #f8fafc, Vision #22c55e, weight 800, no gap. */
+.pf-wordmark .pf-title { color: #f8fafc; font-weight: 800; letter-spacing: 0; white-space: nowrap; }
+.pf-title-vision { color: #22c55e; }
+.pf-home-subtitle { color: #c3d1ca; font-size: 14px; font-weight: 600; margin-top: 6px; }
+.pf-home-tagline { margin: 2px 0 0; color: #c3d1ca; font-size: 13px; line-height: 1.35; }
+
+/* Homepage secondary text: >= 4.5:1 on the card colours (was #8FA099 / #65736C). */
+.pf-home-primary-sub { color: #c3d1ca; }
+.pf-home-secondary-btn small { color: #c3d1ca; font-size: 12px; font-weight: 600; }
+.pf-home-recent-empty { margin-top: 10px; color: #c3d1ca; font-size: 14px; }
+
+.pf-home-tour-btn {
+  background: none;
+  border: none;
+  color: #c3d1ca;
+  font: inherit;
+  font-size: 13px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+.pf-home-icon-btn:focus-visible,
+.pf-home-primary-btn:focus-visible,
+.pf-home-secondary-btn:focus-visible,
+.pf-home-recent-item:focus-visible,
+.pf-home-tour-btn:focus-visible {
+  outline: 2px solid var(--pf-primary);
+  outline-offset: 2px;
 }
 
 .pf-home-tile--green  { border-top: 2px solid rgba(34, 197, 94, 0.50);  box-shadow: 0 0 0 0.5px rgba(34, 197, 94, 0.08),  0 4px 14px rgba(0,0,0,0.20); }
@@ -1129,9 +1163,8 @@ function BoardPage({ onReplayTour }: { onReplayTour: () => void }) {
           <div className="pf-wordmark">
             <div className="pf-wordmark-brand">
               <img className="pf-logo" src="/pv-logo-icon.svg" alt="PáircVision symbol" />
-              <h1 className="pf-title">PáircVision</h1>
+              <h1 className="pf-title">Páirc<span className="pf-title-vision">Vision</span></h1>
             </div>
-            <span className="pf-title-accent" aria-hidden="true" />
           </div>
           <button
             type="button"
@@ -1143,7 +1176,8 @@ function BoardPage({ onReplayTour }: { onReplayTour: () => void }) {
             ⚙
           </button>
         </div>
-        <p className="pf-subtitle">Gaelic Games Coaching Hub</p>
+        <p className="pf-subtitle pf-home-subtitle">Your Gaelic Games Coaching Hub</p>
+        <p className="pf-home-tagline">Plan. Analyse. Improve.</p>
       </div>
 
       <p className="pf-section-title pf-home-section-title-actions">Plan</p>
@@ -1151,7 +1185,7 @@ function BoardPage({ onReplayTour }: { onReplayTour: () => void }) {
         <div className="pf-home-primary-wrap">
           <button type="button" className="pf-home-primary-btn" onClick={() => navigateTo("/vision-tactics/slate")}>
             <span className="pf-home-primary-label">Tactical Slate</span>
-            <span className="pf-home-primary-sub">Plan, explain and teach the game.</span>
+            <span className="pf-home-primary-sub">Draw tactics, animate movements and share your game plan.</span>
           </button>
         </div>
       </div>
@@ -1161,7 +1195,13 @@ function BoardPage({ onReplayTour }: { onReplayTour: () => void }) {
         <div className="pf-home-primary-wrap">
           <button type="button" className="pf-home-primary-btn" onClick={() => navigateTo("/pro-tagger")}>
             <span className="pf-home-primary-label">Event Stats</span>
-            <span className="pf-home-primary-sub">Live event capture with outcome-first tagging.</span>
+            <span className="pf-home-primary-sub">Track scores, kickouts, turnovers and match performance.</span>
+          </button>
+        </div>
+        <div className="pf-home-secondary-grid pf-home-secondary-grid--single pf-home-secondary-after">
+          <button type="button" className="pf-home-secondary-btn pf-home-tile--green" onClick={() => navigateTo("/pro-tagger?open=score-keeper")}>
+            <span className="pf-home-tile-name">Score Keeper</span>
+            <small>Keep score and share match updates.</small>
           </button>
         </div>
       </div>
@@ -1171,17 +1211,16 @@ function BoardPage({ onReplayTour }: { onReplayTour: () => void }) {
         <div className="pf-home-secondary-grid pf-home-secondary-grid--single">
           <button type="button" className="pf-home-secondary-btn pf-home-tile--purple" onClick={() => navigateTo("/notes")}>
             <span className="pf-home-tile-name">Notes</span>
-            <small>Keep yourself organised.</small>
+            <small>Keep your coaching ideas organised.</small>
           </button>
         </div>
       </div>
 
-      <p className="pf-section-title pf-home-section-title-recent">Recent Slates</p>
       <div className="pf-card pf-card-soft">
         <p className="pf-card-title">Recent Slates</p>
         {recentBoards.length <= 0 ? (
-          <p className="pf-card-text" style={{ marginTop: "10px" }}>
-            No saved slates yet. Save one in Tactical Slate to see it here.
+          <p className="pf-card-text pf-home-recent-empty">
+            No saved slates yet. Save one in Tactical Slate and it will appear here.
           </p>
         ) : (
           <div className="pf-list">
@@ -1189,7 +1228,7 @@ function BoardPage({ onReplayTour }: { onReplayTour: () => void }) {
               <button
                 key={board.id}
                 type="button"
-                className="pf-list-item pf-list-item-soft"
+                className="pf-list-item pf-list-item-soft pf-home-recent-item"
                 onClick={() => navigateToVisionBoard(board.id)}
                 title={board.name}
               >
@@ -1200,20 +1239,7 @@ function BoardPage({ onReplayTour }: { onReplayTour: () => void }) {
         )}
       </div>
       <div style={{ textAlign: "center", paddingTop: "4px", paddingBottom: "8px" }}>
-        <button
-          type="button"
-          style={{
-            background: "none",
-            border: "none",
-            color: "var(--pf-text-dim)",
-            fontSize: "12px",
-            cursor: "pointer",
-            padding: "8px 14px",
-            fontFamily: "inherit",
-            lineHeight: "1",
-          }}
-          onClick={onReplayTour}
-        >
+        <button type="button" className="pf-home-tour-btn" onClick={onReplayTour}>
           Take the Tour
         </button>
       </div>
