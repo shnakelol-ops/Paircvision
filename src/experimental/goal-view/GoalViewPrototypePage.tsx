@@ -477,12 +477,15 @@ export default function GoalViewPrototypePage() {
           type="button"
           style={recorder.recordPhase === "recording" ? BTN_ON : BTN}
           onClick={() => (recorder.recordPhase === "recording" ? recorder.stopRecording() : recorder.startCountdown())}
-          disabled={!recorder.canRecord()}
+          disabled={!recorder.canRecord() || recorder.recordPhase === "finalising"}
         >
-          {recorder.recordPhase === "countdown" ? `Rec in ${recorder.recordCountdown}` : recorder.recordPhase === "recording" ? `Stop (${recorder.recordElapsed}s)` : "Record"}
+          {recorder.recordPhase === "countdown" ? `Rec in ${recorder.recordCountdown}` : recorder.recordPhase === "recording" ? `Stop (${recorder.recordElapsed}s)` : recorder.recordPhase === "finalising" ? "Finalising…" : "Record"}
         </button>
-        {recorder.recordBlobUrl && (
+        {recorder.recordBlobUrl && recorder.recordPhase === "done" && (
           <a href={recorder.recordBlobUrl} download="goal-view-clip" style={{ ...BTN, textDecoration: "none" }}>Download clip</a>
+        )}
+        {recorder.recordFinaliseWarning && (
+          <span role="status" data-recording-finalise-warning="true" style={{ fontSize: 10, color: "rgba(255, 200, 110, 0.92)", maxWidth: 360 }}>⚠ {recorder.recordFinaliseWarning}</span>
         )}
       </div>}
 

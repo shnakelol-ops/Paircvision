@@ -9,6 +9,7 @@ import {
   getBestVideoMimeType,
   shareClipBlob,
 } from "../../shared/mediaClipExport";
+import { FINALISE_WARNING_MESSAGE, finaliseRecordedClip } from "../../shared/recordingFinaliser";
 
 // Coaching Clips V1 — a slideshow builder for annotated coaching images.
 // Each slide is a flattened still of the board (built on PR #210's
@@ -94,6 +95,10 @@ export type CoachingClipHandle = {
   exportProgress: number;
   exportUrl: string | null;
   exportError: string | null;
+  /** True while the rendered MP4 is being finalised (remuxed) — still within "rendering". */
+  exportFinalising: boolean;
+  /** Non-blocking warning when finalisation failed; the original clip is kept and usable. */
+  exportWarning: string | null;
   isSharing: boolean;
   canGenerateClip: () => boolean;
   generateClip: () => Promise<void>;
@@ -120,6 +125,11 @@ export function useCoachingClip(): CoachingClipHandle {
   const [exportMimeType, setExportMimeType] = useState("video/webm");
   const [exportError, setExportError] = useState<string | null>(null);
   const [isSharing, setIsSharing] = useState(false);
+  const [exportFinalising, setExportFinalising] = useState(false);
+  const [exportWarning, setExportWarning] = useState<string | null>(null);
+  const sharingRef = useRef(false);
+  // Bumped on reset/unmount so an in-flight finalisation can't publish a stale clip.
+  const exportSessionRef = useRef(0);
 
   const slidesRef = useRef<CoachingSlide[]>([]);
   const slideDurationRef = useRef<SlideDurationSeconds>(DEFAULT_SLIDE_DURATION_SECONDS);
@@ -162,11 +172,13 @@ export function useCoachingClip(): CoachingClipHandle {
     setExportUrl(null);
     setExportProgress(0);
     setExportError(null);
+    setExportWarning(null);
     setExportPhase("idle");
   }, [slides]);
 
   useEffect(() => {
     return () => {
+      exportSessionRef.current += 1;
       slidesRef.current.forEach((slide) => URL.revokeObjectURL(slide.url));
       if (exportUrlRef.current) URL.revokeObjectURL(exportUrlRef.current);
       const exportRecorder = exportRecorderRef.current;
@@ -263,6 +275,8 @@ export function useCoachingClip(): CoachingClipHandle {
     setExportPhase("rendering");
     setExportProgress(0);
     setExportError(null);
+    setExportWarning(null);
+    const session = exportSessionRef.current;
 
     let bitmaps: ImageBitmap[] = [];
 
@@ -333,20 +347,29 @@ export function useCoachingClip(): CoachingClipHandle {
 
       const recordingDone = new Promise<void>((resolve, reject) => {
         recorder.onstop = () => {
-          try {
+          const finish = async () => {
             const blobType = mimeType.split(";")[0]!.trim();
-            const blob = new Blob(chunks, { type: blobType });
-            const url = URL.createObjectURL(blob);
+            const rawBlob = new Blob(chunks, { type: blobType });
+            chunks.length = 0;
+            // Finalise before exposing the clip, so Preview, Save and Share all
+            // use the same standard MP4 (see recordingFinaliser.ts).
+            setExportFinalising(true);
+            const result = await finaliseRecordedClip(rawBlob);
+            setExportFinalising(false);
+            if (session !== exportSessionRef.current) return; // reset/unmounted meanwhile
+            if (result.status === "failed") {
+              console.warn("[PV CLIP] coaching clip finalisation failed; keeping original clip:", result.error);
+            }
+            const url = URL.createObjectURL(result.blob);
             exportUrlRef.current = url;
-            setExportBlob(blob);
+            setExportBlob(result.blob);
             setExportUrl(url);
             setExportMimeType(mimeType);
+            setExportWarning(result.status === "failed" ? FINALISE_WARNING_MESSAGE : null);
             setExportProgress(1);
             setExportPhase("done");
-            resolve();
-          } catch (err) {
-            reject(err instanceof Error ? err : new Error("Export failed"));
-          }
+          };
+          finish().then(resolve, (err: unknown) => reject(err instanceof Error ? err : new Error("Export failed")));
         };
         recorder.onerror = () => reject(new Error("Recording failed"));
       });
@@ -395,12 +418,13 @@ export function useCoachingClip(): CoachingClipHandle {
   };
 
   const saveClip = (): void => {
-    if (!exportBlob) return;
+    if (!exportBlob || exportPhaseRef.current !== "done") return;
     downloadClipBlob(exportBlob, exportMimeType, "paircvision-coaching-clip");
   };
 
   const shareClip = async (): Promise<void> => {
-    if (!exportBlob) return;
+    if (!exportBlob || exportPhaseRef.current !== "done" || sharingRef.current) return;
+    sharingRef.current = true;
     setIsSharing(true);
     try {
       await shareClipBlob({
@@ -410,11 +434,13 @@ export function useCoachingClip(): CoachingClipHandle {
         title: "PáircVision Coaching Clip",
       });
     } finally {
+      sharingRef.current = false;
       setIsSharing(false);
     }
   };
 
   const resetExport = (): void => {
+    exportSessionRef.current += 1;
     if (exportUrlRef.current) {
       URL.revokeObjectURL(exportUrlRef.current);
       exportUrlRef.current = null;
@@ -423,6 +449,7 @@ export function useCoachingClip(): CoachingClipHandle {
     setExportUrl(null);
     setExportProgress(0);
     setExportError(null);
+    setExportWarning(null);
     setExportPhase("idle");
   };
 
@@ -450,6 +477,8 @@ export function useCoachingClip(): CoachingClipHandle {
     exportProgress,
     exportUrl,
     exportError,
+    exportFinalising,
+    exportWarning,
     isSharing,
     canGenerateClip,
     generateClip,

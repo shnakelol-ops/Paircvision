@@ -93,6 +93,16 @@ describe("SlateFullViewController", () => {
     expect(screen.getByRole("button", { name: "Start recording" })).toBeTruthy();
   });
 
+  it("blocks starting another recording while the last clip is finalising", () => {
+    const { props } = setup({ recordPhase: "finalising" });
+    const button = screen.getByRole("button", { name: "Finalising video" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(props.onStartRecording).not.toHaveBeenCalled();
+    expect(props.onStopRecording).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Start recording" })).toBeNull();
+  });
+
   it("disables recording where the browser cannot capture the canvas", () => {
     const { props } = setup({ canRecord: false });
     const button = screen.getByRole("button", { name: "Start recording" }) as HTMLButtonElement;
