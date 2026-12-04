@@ -3042,6 +3042,7 @@ export default function TacticalPadLiteClean({
   const playbackSpeedMultiplierRef = useRef(playbackSpeedMultiplier);
   const boardBaselineSignatureRef = useRef<string | null>(null);
   const lastBoardDraftSignatureRef = useRef<string | null>(null);
+  const persistBoardDraftRef = useRef<(() => void) | null>(null);
   // Save/autosave playback guard: a ref (not just isPlaying/isPaused state) so
   // the autosave interval below — whose effect deps don't include play state —
   // always reads the current lock, never a stale one captured at setup time.
@@ -3089,7 +3090,10 @@ export default function TacticalPadLiteClean({
     if (draft) {
       setPendingRecoveredBoardDraft(cloneBoardStateForDraft(draft.boardState));
       setIsRecoveredBoardPromptVisible(false);
-      lastBoardDraftSignatureRef.current = serializeBoardState(draft.boardState);
+      const signature = serializeBoardState(withTokenSettingsDefault(draft.boardState, slateSurface));
+      if (signature) {
+        lastBoardDraftSignatureRef.current = signature + ":ta:" + JSON.stringify(draft.boardState.textAnnotations ?? []);
+      }
     } else if (isCorrupt) {
       showQuickBoardNotice("Recovered board draft was invalid and ignored.");
       clearQuickBoardDraft(boardStorageNamespace);
@@ -3388,6 +3392,7 @@ export default function TacticalPadLiteClean({
       },
       onPlaybackStateChange: (state) => {
         if (disposed) return;
+        isPlaybackLockedRef.current = state.isPlaying || state.isPaused;
         setIsPlaying(state.isPlaying);
         setIsPaused(state.isPaused);
       },
@@ -3468,9 +3473,9 @@ export default function TacticalPadLiteClean({
         boardBaselineSignatureRef.current = serializeBoardState(initialSnapshot);
         const query = new URLSearchParams(window.location.search);
         const boardIdFromQuery = query.get("boardId")?.trim() ?? "";
-        const hasRecoverableDraft = loadQuickBoardDraft(boardStorageNamespace).draft != null;
-        if (boardIdFromQuery.length > 0 && !hasRecoverableDraft) {
-          handleOpenSavedBoard(boardIdFromQuery);
+        if (boardIdFromQuery.length > 0) {
+          const hasPendingDraft = loadQuickBoardDraft(boardStorageNamespace).draft != null;
+          handleOpenSavedBoard(boardIdFromQuery, hasPendingDraft);
           query.delete("boardId");
           const nextQuery = query.toString();
           const nextUrl = `${window.location.pathname}${nextQuery.length > 0 ? `?${nextQuery}` : ""}${window.location.hash}`;
@@ -3559,20 +3564,23 @@ export default function TacticalPadLiteClean({
     surfaceRef.current?.setItems(items);
   }, [isStatsMode, isWhiteboardMode, items]);
 
-  useEffect(() => {
-    if (isStatsMode || isWhiteboardMode) return;
-    surfaceRef.current?.setTacticalTokenStyle(tacticalTokenStyle);
-  }, [isStatsMode, isWhiteboardMode, tacticalTokenStyle]);
+  const handlePlayerTokenStyleChange = (style: TacticalPlayerTokenStyle) => {
+    const surface = surfaceRef.current;
+    if (!surface) return;
+    surface.setTacticalTokenStyle(style);
+    setTacticalTokenStyle(style);
+    persistBoardDraftRef.current?.();
+  };
 
-  useEffect(() => {
-    if (isStatsMode || isWhiteboardMode) return;
-    surfaceRef.current?.setCompactPlayerTokens(isCompactPlayerTokens);
-  }, [isStatsMode, isWhiteboardMode, isCompactPlayerTokens]);
-
-  useEffect(() => {
-    if (isStatsMode || isWhiteboardMode) return;
-    surfaceRef.current?.setMiniPlayerTokens(isMiniPlayerTokens);
-  }, [isStatsMode, isWhiteboardMode, isMiniPlayerTokens]);
+  const handlePlayerTokenSizeChange = (size: PlayerTokenSize) => {
+    const surface = surfaceRef.current;
+    if (!surface) return;
+    const flags = playerTokenSizeFlags(size);
+    surface.setCompactPlayerTokens(flags.compact);
+    surface.setMiniPlayerTokens(flags.mini);
+    applyPlayerTokenSize(size);
+    persistBoardDraftRef.current?.();
+  };
 
   useEffect(() => {
     if (!actionsOpen) {
@@ -3604,7 +3612,10 @@ export default function TacticalPadLiteClean({
       const annotationsSig = JSON.stringify(currentAnnotations);
       const isDirty = boardBaselineSignatureRef.current !== signature
         || annotationsSig !== textAnnotationsBaselineRef.current;
-      if (!isDirty) return;
+      if (!isDirty) {
+        if (lastBoardDraftSignatureRef.current !== null) clearActiveBoardDraft();
+        return;
+      }
       const draftKey = signature + ":ta:" + annotationsSig;
       if (lastBoardDraftSignatureRef.current === draftKey) return;
       const snapshotFull = currentAnnotations.length > 0
@@ -3614,14 +3625,20 @@ export default function TacticalPadLiteClean({
       if (!persisted) return;
       lastBoardDraftSignatureRef.current = draftKey;
     };
-    const intervalId = window.setInterval(persistDraft, 1200);
-    const onBeforeUnload = () => {
-      persistDraft();
+    const persistWhenHidden = () => {
+      if (document.visibilityState === "hidden") persistDraft();
     };
-    window.addEventListener("beforeunload", onBeforeUnload);
+    persistBoardDraftRef.current = persistDraft;
+    const intervalId = window.setInterval(persistDraft, 1200);
+    document.addEventListener("visibilitychange", persistWhenHidden);
+    window.addEventListener("pagehide", persistDraft);
+    window.addEventListener("beforeunload", persistDraft);
     return () => {
+      persistBoardDraftRef.current = null;
       window.clearInterval(intervalId);
-      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("visibilitychange", persistWhenHidden);
+      window.removeEventListener("pagehide", persistDraft);
+      window.removeEventListener("beforeunload", persistDraft);
     };
   }, [isStatsMode, isWhiteboardMode, isBoardDraftCheckComplete, pendingRecoveredBoardDraft]);
 
@@ -3637,7 +3654,9 @@ export default function TacticalPadLiteClean({
     const currentSignature = captureCurrentBoardSignature();
     if (!currentSignature) return;
     const draftSignature = serializeBoardState(withTokenSettingsDefault(pendingRecoveredBoardDraft, slateSurface));
-    if (!draftSignature || draftSignature === currentSignature) {
+    const draftAnnotationsMatch = JSON.stringify(pendingRecoveredBoardDraft.textAnnotations ?? [])
+      === JSON.stringify(textAnnotationsRef.current);
+    if (!draftSignature || (draftSignature === currentSignature && draftAnnotationsMatch)) {
       clearActiveBoardDraft();
       setPendingRecoveredBoardDraft(null);
       setIsRecoveredBoardPromptVisible(false);
@@ -4124,12 +4143,12 @@ export default function TacticalPadLiteClean({
           })
           .filter((entry): entry is TacticalItem => entry != null)
       : [];
-  const withDiscardConfirm = (reason: "load" | "reset", action: () => void) => {
-    if (!shouldConfirmDiscard(reason, hasUnsavedBoardChanges())) { action(); return; }
-    const message =
-      reason === "load"
-        ? "Load this board and discard unsaved changes on the current board?"
-        : "Reset this board? Everything on it will be cleared.";
+  const withDiscardConfirm = (reason: "load" | "reset", action: () => void, hasPendingDraft = false) => {
+    if (!shouldConfirmDiscard(reason, hasPendingDraft || hasUnsavedBoardChanges())) { action(); return; }
+    const loadMessage = hasPendingDraft
+      ? "Load this board and discard the recovered draft?"
+      : "Load this board and discard unsaved changes on the current board?";
+    const message = reason === "load" ? loadMessage : "Reset this board? Everything on it will be cleared.";
     setConfirmSheet({
       message,
       confirmLabel: "Discard & Continue",
@@ -4241,6 +4260,7 @@ export default function TacticalPadLiteClean({
       // DOM text labels are flat-board positioned and hidden in (experimental)
       // Goal View, so a Goal View export leaves them out too.
       textAnnotations: goalViewActive ? [] : textAnnotationsRef.current,
+      topDown: !goalViewActive,
       ...(surfaceUsesDarkWatermark(slateSurface) ? { watermarkColor: BOARD_PNG_WATERMARK_DARK_COLOR } : {}),
     });
     if (!file) {
@@ -4318,11 +4338,9 @@ export default function TacticalPadLiteClean({
     setIsPlaying(false);
     setIsPaused(false);
     setLoadedBoardName("Recovered draft");
-    const draftSignature = serializeBoardState(withTokenSettingsDefault(draft, slateSurface));
-    boardBaselineSignatureRef.current = draftSignature;
-    textAnnotationsBaselineRef.current = JSON.stringify(recoveredAnnotations);
-    lastBoardDraftSignatureRef.current = draftSignature;
-    clearActiveBoardDraft();
+    syncTeamCounts();
+    // Keep the stored draft until the board is saved, discarded or superseded.
+    // Resuming alone does not make the recovered work safe to delete.
     setPendingRecoveredBoardDraft(null);
     setIsRecoveredBoardPromptVisible(false);
     showQuickBoardNotice("Recovered unsaved board");
@@ -4391,45 +4409,45 @@ export default function TacticalPadLiteClean({
       refreshSavedBoards();
     });
   };
-  const handleOpenSavedBoard = (boardId: string) => {
+  const handleOpenSavedBoard = (boardId: string, hasPendingDraft = pendingRecoveredBoardDraft !== null) => {
     const surface = surfaceRef.current;
     if (!surface) {
       showQuickBoardNotice("Board unavailable");
       return;
     }
-    withDiscardConfirm("load", () => {
     const saved = loadBoard(boardId, boardStorageNamespace);
     if (!saved) {
       showQuickBoardNotice("Board not found");
       refreshSavedBoards();
       return;
     }
-    const restored = restoreQuickBoardSnapshot(surface, saved.boardState);
-    if (!restored) {
-      showQuickBoardNotice("Load failed");
-      return;
-    }
-    // A reopened board opens on Move, matching the Draw panel: the draw tool
-    // saved with the board (still kept in its data) is not re-activated.
-    applyTacticalTool("move");
-    const loadedAnnotations = saved.boardState.textAnnotations ?? [];
-    setItems(extractItemsFromBoardState(saved.boardState));
-    setPhaseCount(Array.isArray(saved.boardState.phases) ? saved.boardState.phases.length : 0);
-    setTextAnnotations(loadedAnnotations);
-    setTextToolActive(false);
-    setIsPlaying(false);
-    setIsPaused(false);
-    setMyBoardsOpen(false);
-    setActionsOpen(false);
-    setQuickShareOpen(false);
-    boardBaselineSignatureRef.current = serializeBoardState(withTokenSettingsDefault(saved.boardState, slateSurface));
-    textAnnotationsBaselineRef.current = JSON.stringify(loadedAnnotations);
-    clearActiveBoardDraft();
-    setPendingRecoveredBoardDraft(null);
-    showQuickBoardNotice("Board loaded");
-    setLoadedBoardName(saved.name);
-    syncTeamCounts();
-    });
+    withDiscardConfirm("load", () => {
+      const restored = restoreQuickBoardSnapshot(surface, saved.boardState);
+      if (!restored) {
+        showQuickBoardNotice("Load failed");
+        return;
+      }
+      // A reopened board opens on Move, matching the Draw panel: the draw tool
+      // saved with the board (still kept in its data) is not re-activated.
+      applyTacticalTool("move");
+      const loadedAnnotations = saved.boardState.textAnnotations ?? [];
+      setItems(extractItemsFromBoardState(saved.boardState));
+      setPhaseCount(Array.isArray(saved.boardState.phases) ? saved.boardState.phases.length : 0);
+      setTextAnnotations(loadedAnnotations);
+      setTextToolActive(false);
+      setIsPlaying(false);
+      setIsPaused(false);
+      setMyBoardsOpen(false);
+      setActionsOpen(false);
+      setQuickShareOpen(false);
+      boardBaselineSignatureRef.current = serializeBoardState(withTokenSettingsDefault(saved.boardState, slateSurface));
+      textAnnotationsBaselineRef.current = JSON.stringify(loadedAnnotations);
+      clearActiveBoardDraft();
+      setPendingRecoveredBoardDraft(null);
+      showQuickBoardNotice("Board loaded");
+      setLoadedBoardName(saved.name);
+      syncTeamCounts();
+    }, hasPendingDraft);
   };
   const lastBoardSavedLabel =
     lastBoardSavedAtMillis != null ? formatBoardUpdatedAt(lastBoardSavedAtMillis) : null;
@@ -6654,8 +6672,8 @@ export default function TacticalPadLiteClean({
               size={playerTokenSize}
               open={playerTokensSubmenuOpen}
               onToggle={() => setPlayerTokensSubmenuOpen((open) => !open)}
-              onStyleChange={setTacticalTokenStyle}
-              onSizeChange={applyPlayerTokenSize}
+              onStyleChange={handlePlayerTokenStyleChange}
+              onSizeChange={handlePlayerTokenSizeChange}
             />
             {sport === "gaelic" ? (
               <div style={TOKEN_STYLE_MENU_SECTION_STYLE}>
