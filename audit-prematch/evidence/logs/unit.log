@@ -1,0 +1,716 @@
+
+ RUN  v4.1.9 /tmp/claude-0/s/741413362118/scratchpad/audit
+
+ ✓ src/pro-tagger/dashboard/matchMapRenderer.test.ts (42 tests) 157ms
+ ✓ src/stats/reporting/r1StatisticalAccuracy.test.ts (29 tests) 59ms
+ ✓ src/engine/pixi/slatePhaseFlow.test.ts (29 tests) 421ms
+ ✓ src/stats/discipline/c3LadiesDiscipline.test.ts (53 tests) 24ms
+ ✓ src/rapid-capture/rapid-capture-match-stats-parity.test.ts (16 tests) 61ms
+ ✓ src/internal-match-clipper/clip-export.test.ts (32 tests) 581ms
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+ ✓ src/internal-match-montage/MontageMode.test.tsx (20 tests) 2259ms
+ ✓ src/pro-tagger/dashboard/turnoverMapView.test.ts (34 tests) 208ms
+stdout | src/pages/TacticalPadLiteClean.browser.test.ts > Tactical Slate PNG raster and sharing > keeps all watermark pixels inside the 800 × 360 image at DPR 1
+PNG 800×360 right/bottom pixels: 6/8 → 56/19
+
+stdout | src/pages/TacticalPadLiteClean.browser.test.ts > Tactical Slate PNG raster and sharing > keeps all watermark pixels inside the 360 × 800 image at DPR 1
+PNG 360×800 right/bottom pixels: 14/16 → 25/40
+
+stdout | src/pages/TacticalPadLiteClean.browser.test.ts > Tactical Slate PNG raster and sharing > keeps all watermark pixels inside the 800 × 360 image at DPR 2
+PNG 1600×720 right/bottom pixels: 13/14 → 112/36
+
+stdout | src/pages/TacticalPadLiteClean.browser.test.ts > Tactical Slate PNG raster and sharing > keeps all watermark pixels inside the 360 × 800 image at DPR 2
+PNG 720×1600 right/bottom pixels: 28/32 → 51/80
+
+stdout | src/pages/TacticalPadLiteClean.browser.test.ts > Tactical Slate PNG raster and sharing > keeps all watermark pixels inside the 16 × 12 image at DPR 1
+PNG 16×12 right/bottom pixels: 0/2 → 1/1
+
+ ✓ src/internal-match-clipper/MatchClipperScreen.test.tsx (41 tests) 12680ms
+     ✓ renames, re-categorises, adjusts, reorders and removes clips — all persisted  489ms
+     ✓ batch export continues past a failed clip and reports it, then offers the ZIP of finished clips  430ms
+     ✓ cancelling a batch stops further clips and says so  358ms
+     ✓ sharing again reuses the same MP4 — no re-export  399ms
+     ✓ a natural pause exports successfully and shows the note instead of failing  318ms
+     ✓ adds one saved clip to a new named montage as a copy; V1 data is not written  377ms
+     ✓ switches modes without reopening the video; Clip mode keeps its clips, marks and position  805ms
+     ✓ Save Clip → Add to Montage → Open in Montage previews from the same open video  500ms
+     ✓ New Montage in Montage mode uses the open match and its saved clips; V1 clips unchanged  1695ms
+     ✓ a confirmed montage trim survives Montage → Match Clipper → Montage and a reload; the V1 clip keeps its times  884ms
+     ✓ creates the MP4 from the video already open, with the commentary track chosen in Clip mode; clip exports wait meanwhile  694ms
+ ✓ src/pages/TacticalPadLiteClean.fullView.test.tsx (20 tests) 4537ms
+     ✓ hides editor chrome and shows the controller, keeping watermark + board  587ms
+     ✓ runs the board on the Move tool in Full View and restores the editor tool on exit  609ms
+     ✓ does not force items/equipment to locked: item mode follows the normal editor rules  353ms
+     ✓ entry closes popovers/editors, cancels interaction and exits Shape Lock/Links selection  447ms
+ ✓ src/engine/pixi/routeFollowInterpolation.test.ts (38 tests) 17ms
+ ✓ src/engine/pixi/slatePlaybackTimeline.test.ts (18 tests) 1112ms
+     ✓ matches every frame of a jittery-frame-rate playback at 1×  310ms
+     ✓ matches every frame of a jittery-frame-rate playback at 0.25×  498ms
+ ✓ src/rapid-capture/rapid-capture-events.test.ts (69 tests) 2004ms
+     ✓ every current RAPID_BAR kind is covered by either a detail option set or player recognition  1954ms
+ ✓ src/engine/pixi/slateCarryPresentation.test.ts (22 tests) 106ms
+ ✓ src/experimental/goal-view/goalViewOrbit.test.ts (63 tests) 1794ms
+     ✓ the whole pitch and both goals stay in front of the camera within the tilt limits  1382ms
+ ✓ src/features/quickboard/storage/quickboard-surface.test.ts (26 tests) 28ms
+ ✓ src/pages/PitchFlowCoachShellNotes.test.ts (28 tests) 73ms
+ ✓ src/pro-tagger/dashboard/scoringMapView.test.ts (30 tests) 88ms
+ ✓ src/movement-board/playback/playback-orchestrator.test.ts (18 tests) 26ms
+ ✓ src/engine/pixi/slatePlayerContinuity.test.ts (29 tests) 281ms
+ ✓ src/pro-tagger/pro-tagger-coordinate-repair.test.ts (14 tests) 26ms
+ ✓ src/pro-tagger/dashboard/matchMapPerspective.test.ts (43 tests) 93ms
+ ✓ src/pro-tagger/pro-tagger-storage.test.ts (22 tests) 23ms
+ ✓ src/pro-tagger/crest/crest-store.test.ts (18 tests) 190ms
+ ✓ src/pro-tagger/crest/crest-image.test.ts (26 tests) 299ms
+ ✓ src/stats/reporting/eventStatsRedRepairs.test.ts (18 tests) 58ms
+ ✓ src/pro-tagger/dashboard/htFtDashboardView.test.ts (40 tests) 81ms
+stdout | src/engine/pixi/createVisionV3PlayerToken.test.ts > createVisionV3PlayerToken — crisp depth disc > draws the rim as its own unmasked, opaque, full-discRadius circle (regression lock for the invisible-rim masking bug)
+PixiJS Deprecation Warning: addChild: Only Containers will be allowed to add children in v8.0.0
+Deprecated since v8.0.0
+
+stderr | src/engine/pixi/createVisionV3PlayerToken.test.ts > createVisionV3PlayerToken — crisp depth disc > draws the rim as its own unmasked, opaque, full-discRadius circle (regression lock for the invisible-rim masking bug)
+      at createVisionV3PlayerToken (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/createVisionV3PlayerToken.ts:441:8)
+      at /tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/createVisionV3PlayerToken.test.ts:28:23
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+      at new Promise (<anonymous>)
+      at runWithCancel (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+
+ ✓ src/engine/pixi/createVisionV3PlayerToken.test.ts (19 tests) 133ms
+ ✓ src/stats/reporting/freesConcededByPlayer.test.ts (14 tests) 84ms
+ ✓ src/engine/pixi/freeBallPathLeak.test.ts (19 tests) 55ms
+ ✓ src/experimental/goal-view/goalViewSurround.test.ts (14 tests) 1632ms
+     ✓ keeps every surround polygon finite and inside the canvas (so it cannot enlarge an export), for every preset, Fit, angle and tilt  1298ms
+ ✓ src/stats/players/playerPossessionAttribution.test.ts (29 tests) 37ms
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+stdout | src/engine/pixi/kitPatternAccent.test.ts > kitPatternAccent — parity with Vision V3's own pattern geometry > plain: draws exactly Vision V3's shapes, colour and opacity
+PixiJS Deprecation Warning: addChild: Only Containers will be allowed to add children in v8.0.0
+Deprecated since v8.0.0
+
+stderr | src/engine/pixi/kitPatternAccent.test.ts > kitPatternAccent — parity with Vision V3's own pattern geometry > plain: draws exactly Vision V3's shapes, colour and opacity
+      at createVisionV3PlayerToken (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/createVisionV3PlayerToken.ts:441:8)
+      at visionV3Bands (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/kitPatternAccent.test.ts:103:23)
+      at /tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/kitPatternAccent.test.ts:127:22
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+      at new Promise (<anonymous>)
+      at runWithCancel (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+
+ ✓ src/engine/pixi/kitPatternAccent.test.ts (55 tests) 107ms
+stderr | src/pro-tagger/crest/crestIdentity.test.tsx > Squads: loading or saving a Saved Team links the squad to its id > Home and Away Saved Teams: each side carries its own team's actual id
+Removing a style property during rerender (borderBottomColor) when a conflicting property is set (borderBottom) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/pro-tagger/crest/crest-image.removal.test.ts (19 tests) 396ms
+stderr | src/pro-tagger/crest/crestIdentity.test.tsx > Squads: loading or saving a Saved Team links the squad to its id > a Club only opposition loaded from the library links its id
+Removing a style property during rerender (borderBottomColor) when a conflicting property is set (borderBottom) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+stderr | src/pro-tagger/crest/crestIdentity.test.tsx > Squads: loading or saving a Saved Team links the squad to its id > saving the current squad to the library links it to the new team's id
+Removing a style property during rerender (borderBottomColor) when a conflicting property is set (borderBottom) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/pro-tagger/turnoverOurPlayer.test.ts (25 tests) 31ms
+ ✓ src/pro-tagger/pro-tagger-review-zones-parity.test.ts (53 tests) 66ms
+ ✓ src/pro-tagger/crest/crestIdentity.test.tsx (12 tests) 3515ms
+     ✓ Home and Away Saved Teams: each side carries its own team's actual id  800ms
+     ✓ two Saved Teams with identical names stay distinct: the one loaded is the one linked  494ms
+     ✓ loading a different team replaces the link  507ms
+     ✓ setup → live → HT → FT → saved → restored → Review / Live Match Analysis  906ms
+ ✓ src/features/quickboard/drawing/angledZone.test.ts (21 tests) 19ms
+ ✓ src/features/quickboard/drawing/practiceAreas.test.ts (24 tests) 31ms
+ ✓ src/stats/players/influence.test.ts (13 tests) 16ms
+ ✓ src/backup/backup-roundtrip.test.ts (8 tests) 26ms
+ ✓ src/rapid-capture/rapid-capture-review-adapter.test.ts (21 tests) 11ms
+ ✓ src/engine/pixi/slatePassFlight.test.ts (17 tests) 58ms
+ ✓ src/experimental/goal-view/sequenceGoalView.test.tsx (23 tests) 351ms
+ ✓ src/pro-tagger/dashboard/crestRendering.test.ts (17 tests) 155ms
+ ✓ src/internal-match-montage/MontageExportPanel.test.tsx (9 tests) 370ms
+stdout | src/engine/pixi/bibToken.test.ts > flat Bib Token rendering > draws no label at all — number, initials and names stay hidden
+PixiJS Deprecation Warning: addChild: Only Containers will be allowed to add children in v8.0.0
+Deprecated since v8.0.0
+
+stderr | src/engine/pixi/bibToken.test.ts > flat Bib Token rendering > draws no label at all — number, initials and names stay hidden
+      at drawBibToken (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/createVisionV3PlayerToken.ts:278:10)
+      at createVisionV3PlayerToken (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/createVisionV3PlayerToken.ts:421:5)
+      at BibTokenRenderer (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/playerTokenRenderer.ts:181:3)
+      at /tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/bibToken.test.ts:142:25
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+      at new Promise (<anonymous>)
+
+ ✓ src/engine/pixi/bibToken.test.ts (36 tests) 32ms
+ ✓ src/pro-tagger/ProTaggerPlayerPicker.simplifiedJersey.test.ts (30 tests) 12ms
+ ✓ src/features/shared/imageShare.test.ts (24 tests) 21ms
+ ✓ src/rapid-capture/rapid-capture-storage.test.ts (28 tests) 20ms
+ ✓ src/stats/reporting/c2CamogieSidelineScoring.test.ts (15 tests) 33ms
+ ✓ src/internal-team-sheet/kit-image-processing.test.ts (25 tests) 183ms
+ ✓ src/features/shared/recordingFinaliser.test.ts (20 tests) 193ms
+ ✓ src/internal-team-sheet/KitUploadSheet.test.tsx (14 tests) 1857ms
+     ✓ tolerance changes the automatic result  365ms
+ ✓ src/pro-tagger/ProTaggerLineupJerseyTile.test.ts (32 tests) 15ms
+ ✓ src/internal-team-sheet/TeamSheetScreen.test.tsx (13 tests) 1576ms
+     ✓ an uploaded outfield kit is selected immediately for all 14 outfield players and persists after reload  302ms
+ ✓ src/backup/backup-acceptance.test.ts (5 tests) 12ms
+ ✓ src/stats/ledger/scoreLedger.test.ts (12 tests) 15ms
+stderr | src/pro-tagger/jerseyDesignerV2.workflow.test.tsx > Jersey Design panel > six pattern buttons drawn in the team's own colours; choices combine and preview immediately
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/stats/snapshotComposition.test.ts (11 tests) 101ms
+stderr | src/pro-tagger/jerseyDesignerV2.workflow.test.tsx > Jersey Design panel > Home and Away kits are independent
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+Removing a style property during rerender (borderBottomColor) when a conflicting property is set (borderBottom) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+Removing a style property during rerender (borderBottomColor) when a conflicting property is set (borderBottom) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/engine/pixi/ballRouteSmoothing.test.ts (11 tests) 14ms
+stderr | src/pro-tagger/jerseyDesignerV2.workflow.test.tsx > Save Team → Load Team → Go To Game → Picker → Close → Reload > the kit survives every step of the workflow
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/pro-tagger/jerseyDesignerV2.workflow.test.tsx (9 tests) 2097ms
+     ✓ six pattern buttons drawn in the team's own colours; choices combine and preview immediately  416ms
+     ✓ Home and Away kits are independent  477ms
+     ✓ the kit survives every step of the workflow  675ms
+ ✓ src/stats/pdf-a4/halfMaps.pages.test.ts (4 tests) 48ms
+ ✓ src/pages/TacticalPadLiteClean.drawTools.test.ts (19 tests) 26ms
+ ✓ src/features/quickboard/drawing/angledZoneHatch.test.ts (20 tests) 49ms
+ ✓ src/components/player-kit/PlayerKitEditor.test.tsx (19 tests) 488ms
+stdout | src/movement-board/tokens/createCleanTokenAdapters.test.ts > createVisionV3Token — PR2B token-size calibration > renders at Standard Slate's exact effective disc radius, not the naive (56% larger) size
+PixiJS Deprecation Warning: addChild: Only Containers will be allowed to add children in v8.0.0
+Deprecated since v8.0.0
+
+stderr | src/movement-board/tokens/createCleanTokenAdapters.test.ts > createVisionV3Token — PR2B token-size calibration > renders at Standard Slate's exact effective disc radius, not the naive (56% larger) size
+      at createVisionV3PlayerToken (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/createVisionV3PlayerToken.ts:441:8)
+      at createVisionV3Token (/tmp/claude-0/s/741413362118/scratchpad/audit/src/movement-board/tokens/createCleanTokenAdapters.ts:174:29)
+      at /tmp/claude-0/s/741413362118/scratchpad/audit/src/movement-board/tokens/createCleanTokenAdapters.test.ts:38:23
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+      at new Promise (<anonymous>)
+      at runWithCancel (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+
+ ✓ src/movement-board/tokens/createCleanTokenAdapters.test.ts (12 tests) 31ms
+ ✓ src/stats/reporting/reportLanguageGuard.test.ts (10 tests) 194ms
+ ✓ src/pro-tagger/dashboard/MatchAnalysisPreview.crest.test.tsx (11 tests) 773ms
+ ✓ src/stats/reporting/pdfScoreCrests.test.ts (15 tests) 14ms
+ ✓ src/stats/pdf-a4/checkpoint1Pages.test.ts (8 tests) 45ms
+ ✓ src/stats/reporting/oppositionScoreChannel.test.ts (19 tests) 57ms
+stderr | src/pro-tagger/ProTaggerSquadScreen.crest.test.tsx > Club only Saved Teams > Save Team → Add crest saves an opposition club with no squad admin and files the crest under its new id
+Removing a style property during rerender (borderBottomColor) when a conflicting property is set (borderBottom) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+stderr | src/pro-tagger/ProTaggerSquadScreen.crest.test.tsx > Club only Saved Teams > a club-only Saved Team is compatible with Match Stats storage
+Removing a style property during rerender (borderBottomColor) when a conflicting property is set (borderBottom) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/pro-tagger/ProTaggerSquadScreen.crest.test.tsx (7 tests) 3280ms
+     ✓ upload, failed replace, replace, failed remove and remove never write Saved Teams  1548ms
+     ✓ the team is deleted from Saved Teams, the crest stays in the crest store  498ms
+     ✓ Save Team → Add crest saves an opposition club with no squad admin and files the crest under its new id  438ms
+ ✓ src/pro-tagger/ProTaggerJersey.test.tsx (56 tests) 573ms
+stdout | src/engine/pixi/slateTokenArtScale.test.ts > 'Pixi' — Slate supersampled art (artScale) > draws every shape at exactly K times the legacy geometry (on-board size unchanged), strokes and floors included
+PixiJS Deprecation Warning: addChild: Only Containers will be allowed to add children in v8.0.0
+Deprecated since v8.0.0
+
+stderr | src/engine/pixi/slateTokenArtScale.test.ts > 'Pixi' — Slate supersampled art (artScale) > draws every shape at exactly K times the legacy geometry (on-board size unchanged), strokes and floors included
+      at createKitPatternLayer (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/kitPatternAccent.ts:117:9)
+      at createCleanTacticalPlayerToken (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/createCleanTacticalPlayerToken.ts:152:24)
+      at make (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/slateTokenArtScale.test.ts:69:18)
+      at /tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/slateTokenArtScale.test.ts:130:29
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+      at new Promise (<anonymous>)
+
+ ✓ src/engine/pixi/slateTokenArtScale.test.ts (26 tests) 193ms
+ ✓ src/pro-tagger/pro-tagger-adapter.test.ts (27 tests) 11ms
+ ✓ src/stats/reporting/quickReviewSegmentBreakdown.test.ts (16 tests) 8ms
+ ✓ src/pro-tagger/pro-tagger-storage.protection.test.ts (17 tests) 19ms
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+ ✓ src/pro-tagger/dashboard/dashboardEntryPoints.test.tsx (14 tests) 1527ms
+ ✓ src/pro-tagger/dashboard/htFtDashboardRenderer.test.ts (12 tests) 77ms
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+ ✓ src/features/quickboard/notices/boardNotices.test.tsx (18 tests) 194ms
+ ✓ src/pro-tagger/ProTaggerReviewScreen.playerCorrection.test.ts (13 tests) 9ms
+ ✓ src/engine/pixi/shapeLinks.test.ts (25 tests) 11ms
+ ✓ src/stats/reporting/matchReport.test.ts (17 tests) 19ms
+ ✓ src/pro-tagger/eventStatsP0Integration.test.ts (7 tests) 12ms
+ ✓ src/engine/pixi/multiBallLivePositionSync.test.ts (18 tests) 8ms
+ ✓ src/pro-tagger/crest/CrestSheet.test.tsx (15 tests) 834ms
+ ✓ src/engine/pixi/freeMultiBall.test.ts (16 tests) 12ms
+ ✓ src/stats/reporting/quickReviewSegmentBreakdown.fullTime.test.ts (10 tests) 15ms
+stdout | src/core/stats/draw-stats-zone-overlay.test.ts > drawStatsZoneOverlay — no style argument renders with default alphas > omitting style produces the same rect fill/stroke alphas as explicitly passing DEFAULT_ZONE_OVERLAY_STYLE
+PixiJS Deprecation Warning: addChild: Only Containers will be allowed to add children in v8.0.0
+Deprecated since v8.0.0
+
+stderr | src/core/stats/draw-stats-zone-overlay.test.ts > drawStatsZoneOverlay — no style argument renders with default alphas > omitting style produces the same rect fill/stroke alphas as explicitly passing DEFAULT_ZONE_OVERLAY_STYLE
+      at drawZoneCountBadge (/tmp/claude-0/s/741413362118/scratchpad/audit/src/core/stats/draw-stats-zone-overlay.ts:168:9)
+      at drawStatsZoneOverlay (/tmp/claude-0/s/741413362118/scratchpad/audit/src/core/stats/draw-stats-zone-overlay.ts:191:5)
+      at /tmp/claude-0/s/741413362118/scratchpad/audit/src/core/stats/draw-stats-zone-overlay.test.ts:117:5
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+      at new Promise (<anonymous>)
+      at runWithCancel (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+
+ ✓ src/core/stats/draw-stats-zone-overlay.test.ts (9 tests) 21ms
+ ✓ src/stats/reporting/pdfTurnoverTerritory.test.ts (10 tests) 41ms
+ ✓ src/stats/reporting/ballylandersGalbally2026-11-07.acceptance.test.ts (7 tests) 227ms
+ ✓ src/pro-tagger/ProTaggerLiveScreen.storageProtection.test.tsx (13 tests) 10062ms
+     ✓ unreadable store: no 'Event saved', the 'Save blocked' warning shows, and the stored value is untouched  798ms
+     ✓ the warning stays while saves keep failing and clears only when the Event Stats save succeeds  1309ms
+     ✓ Save Match with an unreadable Match Stats archive: match saved, archive untouched, coach told the copy is missing  733ms
+     ✓ Save & Finish with unreadable Event Stats storage: blocked, the match is not ended, storage untouched  833ms
+     ✓ Save & Finish with an unreadable Match Stats archive: match saved, coach told, then the match ends  598ms
+     ✓ fully saved match: Home leaves at once, no confirmation  653ms
+     ✓ after a failed save, Home asks first; Stay in Match keeps every event and changes nothing  1395ms
+     ✓ Leave Anyway leaves only on that explicit tap  757ms
+     ✓ once a later save succeeds, Home no longer asks  613ms
+     ✓ Home retries the save first: if storage is available again it saves and leaves without asking  489ms
+     ✓ a failed Undo is protected the same way  693ms
+     ✓ a failed Half Time is protected from the half-time screen's Options → Home  556ms
+     ✓ a failed Full Time is protected from the full-time screen's Options → Home  632ms
+ ✓ src/features/quickboard/drawing/tacticalZoneStyle.test.ts (23 tests) 65ms
+ ✓ src/pro-tagger/pro-tagger-discipline.test.ts (22 tests) 24ms
+ ✓ src/pro-tagger/ProTaggerLiveScreen.clockLifecycle.test.ts (10 tests) 19ms
+ ✓ src/stats/reporting/pdfShotProfilePlacedBalls.test.ts (11 tests) 27ms
+ ✓ src/pro-tagger/pro-tagger-families.test.ts (22 tests) 17ms
+ ✓ src/score-keeper/scoreKeeperGraphic.test.ts (12 tests) 23ms
+ ✓ src/StatsModeSurface.saved-match-persistence.test.ts (7 tests) 15ms
+ ✓ src/backup/backup-restore.test.ts (11 tests) 13ms
+ ✓ src/stats/reporting/snapshotShotProfile.test.ts (10 tests) 218ms
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+ ✓ src/stats/reporting/pdfScoreCrests.export.test.ts (16 tests) 1249ms
+ ✓ src/stats/reporting/surfaceParity.test.ts (20 tests) 23ms
+ ✓ src/tactical-lite/pixi/gaelicPitchGoals.test.ts (14 tests) 18ms
+stderr | src/score-keeper/ScoreKeeperScreen.test.tsx > Score Keeper capture > Match Timeline opens at half-time, reflects Undo, and filters to scores
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/score-keeper/ScoreKeeperScreen.test.tsx (14 tests) 1739ms
+     ✓ Match Timeline opens at half-time, reflects Undo, and filters to scores  321ms
+ ✓ src/features/shared/useCanvasRecorder.finalise.test.tsx (7 tests) 49ms
+ ✓ src/engine/pixi/slateTapPass.test.ts (15 tests) 29ms
+ ✓ src/stats/chains/kickout-phase.test.ts (20 tests) 17ms
+ ✓ src/stats/reporting/quickReviewMatchOverview.test.ts (7 tests) 38ms
+ ✓ src/backup/backup-domains.test.ts (22 tests) 20ms
+ ✓ src/pro-tagger/ProTaggerPlayerPicker.visualAlignment.test.ts (21 tests) 17ms
+ ✓ src/stats/reporting/adare-mungret.test.ts (10 tests) 109ms
+ ✓ src/stats/reporting/eventStatsRedRepairs.pdf.test.ts (7 tests) 51ms
+ ✓ src/pro-tagger/ProTaggerPlayerPicker.pitchBackground.test.ts (20 tests) 11ms
+ ✓ src/pro-tagger/ProTaggerLineupFormation.test.ts (18 tests) 11ms
+ ✓ src/pro-tagger/pro-tagger-team-labels.test.ts (18 tests) 15ms
+ ✓ src/StatsModeSurface.savedSquadsCollision.test.tsx (12 tests) 813ms
+     ✓ keeps every Event Stats team and legacy squad when Match Stats saves a squad  343ms
+ ✓ src/stats/chains/review-prompts.test.ts (13 tests) 11ms
+ ✓ src/internal-matchday-pack/matchday-cover-renderer.test.ts (34 tests) 81ms
+ ✓ src/StatsModeSurface.unknown-event-kind.test.ts (10 tests) 16ms
+ ✓ src/rapid-capture/rapid-review-zones-parity.test.ts (42 tests) 47ms
+ ✓ src/movement-board/ball/pass-trajectory.test.ts (13 tests) 15ms
+ ✓ src/pro-tagger/ProTaggerPlayerPicker.numberLegibility.test.ts (26 tests) 18ms
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+ ✓ src/pro-tagger/ProTaggerLiveScreen.persistence.test.tsx (8 tests) 4757ms
+     ✓ stores a completed event at once, with the current clock, before any timer runs  502ms
+     ✓ stores each of five rapid events — none waits on, or cancels, another  1178ms
+     ✓ stores Undo, Half Time, Start Second Half and Full Time at once  1022ms
+     ✓ stores the latest clock when the app is backgrounded (visibilitychange → hidden, pagehide)  315ms
+     ✓ reopens on the last stored state, paused, and resumes only when the coach taps Resume  443ms
+     ✓ never claims an event was saved when the write fails, and keeps it in memory for the next successful write  627ms
+     ✓ registers the background listeners once and removes them on unmount  369ms
+ ✓ src/internal-matchday-pack/MatchdayPackScreen.test.tsx (9 tests) 5781ms
+     ✓ renders the real cover component with sensible defaults and enables Save/Share once ready  432ms
+     ✓ feeds every fixture field into the cover and persists it locally  789ms
+     ✓ restores saved details when reopened  763ms
+     ✓ doesn't save without both club names, and says why  1163ms
+     ✓ offers each club only its own jerseys, including Kit Builder uploads  1293ms
+     ✓ saves the rendered PNG through the shared Save Image helper  320ms
+     ✓ opens the shared Share sheet  332ms
+     ✓ never writes Team Sheet data  681ms
+ ✓ src/pro-tagger/crest/crest-artwork.test.ts (13 tests) 23ms
+ ✓ src/pro-tagger/dashboard/MatchAnalysisPreview.test.tsx (9 tests) 538ms
+ ✓ src/pro-tagger/pro-tagger-review-edit.test.ts (17 tests) 18ms
+ ✓ src/rapid-capture/RapidCaptureLitePage.clockLifecycle.test.ts (5 tests) 11ms
+ ✓ src/movement-board/movement/frame-rate-invariance.test.ts (7 tests) 21ms
+ ✓ src/stats/chains/evidence-gates.test.ts (23 tests) 15ms
+ ✓ src/movement-board/movement/basic-route-follow.test.ts (12 tests) 12ms
+ ✓ src/stats/pdf-a4/chainPages.test.ts (5 tests) 134ms
+ ✓ src/engine/pixi/drawRoutePlayerStart.test.ts (4 tests) 17ms
+ ✓ src/pro-tagger/c1SportCaptureRepairs.test.ts (17 tests) 22ms
+ ✓ src/rapid-capture/rapid-match-import.test.ts (11 tests) 9ms
+ ✓ src/movement-board/playback/fixed-reception-frame-rate-regression.test.ts (7 tests) 41ms
+ ✓ src/internal-team-sheet/team-sheet-kit-idb.test.ts (8 tests) 83ms
+ ✓ src/pages/TacticalPadLiteClean.browser.test.ts (8 tests) 70079ms
+     ✓ keeps all watermark pixels inside the 800 × 360 image at DPR 1  1215ms
+     ✓ keeps all watermark pixels inside the 360 × 800 image at DPR 1  446ms
+     ✓ keeps all watermark pixels inside the 800 × 360 image at DPR 2  543ms
+     ✓ keeps all watermark pixels inside the 360 × 800 image at DPR 2  525ms
+     ✓ shares the same PNG bytes that Save Image downloads from the real Slate  13773ms
+     ✓ reopens numbered and Bib choices, and an explicitly requested board wins over a stale draft  31716ms
+     ✓ persists immediately and after backgrounding, and survives two immediate recoveries  19630ms
+ ✓ src/stats/reporting/fullReviewPageOrder.test.ts (4 tests) 141ms
+ ✓ src/features/vision-tactics/TacticalPlaySurface.drawTools.test.ts (12 tests) 8ms
+ ✓ src/core/stats/saved-match.test.ts (13 tests) 21ms
+ ✓ src/rapid-capture/rapid-match-state.test.ts (24 tests) 7ms
+ ✓ src/stats/players/influence.teamAttribution.test.ts (7 tests) 12ms
+ ✓ src/internal-matchday-pack/matchday-cover-assets.test.ts (16 tests) 167ms
+ ✓ src/features/vision-tactics/teamKit.test.ts (19 tests) 8ms
+ ✓ src/stats/review-selectors.symmetricTeamFilter.test.ts (10 tests) 13ms
+ ✓ src/engine/pixi/gaaGoalItem.test.ts (13 tests) 17ms
+ ✓ src/stats/restarts/restartMetrics.test.ts (9 tests) 7ms
+ ✓ src/stats/snapshotExport.test.ts (4 tests) 108ms
+ ✓ src/engine/pixi/tacticalSlateDefaultPlayers.test.ts (12 tests) 14ms
+ ✓ src/features/quickboard/drawing/angledZoneGeometry.test.ts (18 tests) 13ms
+ ✓ src/stats/reporting/pdfShotProfileZones.test.ts (5 tests) 90ms
+ ✓ src/stats/reporting/scoringBreakdownSplit.test.ts (10 tests) 14ms
+ ✓ src/internal-match-montage/montage-ops.test.ts (10 tests) 15ms
+ ✓ src/stats/reporting/snapshotDashboardModel.test.ts (5 tests) 13ms
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+stdout | src/engine/pixi/playerPresentation.test.ts > token labels > Vision V3 draws the number exactly as before
+PixiJS Deprecation Warning: addChild: Only Containers will be allowed to add children in v8.0.0
+Deprecated since v8.0.0
+
+stderr | src/engine/pixi/playerPresentation.test.ts > token labels > Vision V3 draws the number exactly as before
+      at createVisionV3PlayerToken (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/createVisionV3PlayerToken.ts:441:8)
+      at /tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/playerPresentation.test.ts:114:23
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+      at new Promise (<anonymous>)
+      at runWithCancel (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+
+ ✓ src/engine/pixi/playerPresentation.test.ts (12 tests) 31ms
+ ✓ src/pages/TacticalPadLiteClean.contextualBar.test.ts (12 tests) 7ms
+ ✓ src/stats/reporting/coreIntelligenceBoundary.test.ts (5 tests) 11ms
+ ✓ src/pro-tagger/ProTaggerLiveScreen.resetPersistence.test.ts (6 tests) 11ms
+ ✓ src/stats/ex2ShareSummaryCard.test.ts (7 tests) 21ms
+stderr | src/pro-tagger/ProTaggerLiveScreen.restartOwnerReset.test.tsx > THEIR K/O applies to one capture only, then the toggle returns to OUR K/O > THEIR K/O is stored for the restart it was selected for; the next restart is ours again
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/components/draw-tools/DrawToolPanel.test.tsx (13 tests) 134ms
+ ✓ src/stats/reviewPdfExport.playerIdentity.test.ts (3 tests) 8ms
+ ✓ src/internal-matchday-pack/matchday-pack-storage.test.ts (11 tests) 28ms
+stderr | src/pro-tagger/ProTaggerLiveScreen.restartOwnerReset.test.tsx > THEIR K/O applies to one capture only, then the toggle returns to OUR K/O > repeated opposition kickouts never make THEIR K/O the default (no remembered or predicted owner)
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/engine/pixi/routeSampling.test.ts (5 tests) 15ms
+stderr | src/pro-tagger/ProTaggerLiveScreen.restartOwnerReset.test.tsx > THEIR K/O applies to one capture only, then the toggle returns to OUR K/O > a cancelled capture also returns the toggle to OUR K/O
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/pages/tacticalSlateSurface.test.ts (19 tests) 13ms
+ ✓ src/features/vision-tactics/PlayerActionSheet.migration.test.ts (8 tests) 47ms
+stderr | src/pro-tagger/ProTaggerLiveScreen.restartOwnerReset.test.tsx > THEIR K/O applies to one capture only, then the toggle returns to OUR K/O > a THEIR K/O selection left unused at half time does not carry into the second half
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+stderr | src/pro-tagger/ProTaggerLiveScreen.restartOwnerReset.test.tsx > Puckout wording, same reset (hurling and camogie) > hurling: THEIR P/O for one capture, then OUR P/O again
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/pro-tagger/ProTaggerSavedMatchesScreen.layout.test.tsx (8 tests) 642ms
+stderr | src/pro-tagger/ProTaggerLiveScreen.restartOwnerReset.test.tsx > Puckout wording, same reset (hurling and camogie) > camogie: THEIR P/O for one capture, then OUR P/O again
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/stats/pdf-a4/halfMaps.test.ts (12 tests) 13ms
+stderr | src/pro-tagger/ProTaggerLiveScreen.restartOwnerReset.test.tsx > No extra capture step > a restart needs exactly tile → player → pitch: no owner prompt or confirmation appears
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/pro-tagger/ProTaggerLiveScreen.restartOwnerReset.test.tsx (8 tests) 7589ms
+     ✓ a restart captured without touching the toggle is stored as our own kickout  962ms
+     ✓ THEIR K/O is stored for the restart it was selected for; the next restart is ours again  808ms
+     ✓ repeated opposition kickouts never make THEIR K/O the default (no remembered or predicted owner)  2055ms
+     ✓ a cancelled capture also returns the toggle to OUR K/O  880ms
+     ✓ a THEIR K/O selection left unused at half time does not carry into the second half  1030ms
+     ✓ hurling: THEIR P/O for one capture, then OUR P/O again  615ms
+     ✓ camogie: THEIR P/O for one capture, then OUR P/O again  774ms
+     ✓ a restart needs exactly tile → player → pitch: no owner prompt or confirmation appears  463ms
+ ✓ src/stats/zones/zone-orientation.test.ts (15 tests) 28ms
+ ✓ src/stats/reporting/quickReviewMatchOverview.provenance.test.ts (8 tests) 28ms
+ ✓ src/stats/reporting/ballylandersGalbally.realMatch.test.ts (9 tests) 8ms
+ ✓ src/tactical-lite/pixi/tacticalPitchTheme.test.ts (14 tests) 15ms
+ ✓ src/features/quickboard/clips/useCoachingClip.finalise.test.tsx (2 tests) 41ms
+ ✓ src/stats/reporting/turnoverHowWon.test.ts (4 tests) 27ms
+ ✓ src/stats/reporting/intelligenceSummaryPart3.test.ts (8 tests) 19ms
+ ✓ src/pages/tacticalSlateOrientation.test.ts (12 tests) 9ms
+ ✓ src/internal-match-montage/montage-preview.test.ts (8 tests) 21ms
+ ✓ src/pro-tagger/ProTaggerLiveScreen.turnoverKickoutCounts.test.ts (7 tests) 9ms
+ ✓ src/backup/backup-build.test.ts (11 tests) 14ms
+ ✓ src/stats/reporting/playerContributionsSplit.test.ts (7 tests) 21ms
+ ✓ src/pro-tagger/pro-tagger-team-storage.test.ts (15 tests) 33ms
+ ✓ src/stats/reporting/fullReviewChapterCopy.test.ts (4 tests) 114ms
+ ✓ src/backup/backup-validate.test.ts (17 tests) 581ms
+     ✓ excessively large payload  531ms
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+ ✓ src/pro-tagger/crest/pdf-crests.test.ts (8 tests) 19ms
+stderr | src/pro-tagger/crest/pdfCrestEntryPoints.test.tsx > Review screen PDF buttons > Full Review PDF: crests by Saved Team id, passed to the exporter, released after
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+stderr | src/pro-tagger/crest/pdfCrestEntryPoints.test.tsx > Review screen PDF buttons > HT Snapshot PDF: crests by Saved Team id, passed to the exporter, released after
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+stderr | src/pro-tagger/crest/pdfCrestEntryPoints.test.tsx > Review screen PDF buttons > FT Snapshot PDF: crests by Saved Team id, passed to the exporter, released after
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+stderr | src/pro-tagger/crest/pdfCrestEntryPoints.test.tsx > Review screen PDF buttons > an older match without Saved Team ids exports exactly as before (no lookup, no crests)
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/pro-tagger/crest/pdfCrestEntryPoints.test.tsx (7 tests) 896ms
+ ✓ src/pro-tagger/ProTaggerLiveScreen.halfTimePersistence.test.ts (9 tests) 5ms
+ ✓ src/features/quickboard/drawing/practiceAreaSnapping.test.ts (13 tests) 9ms
+ ✓ src/stats/chains/chain-patterns.test.ts (4 tests) 6ms
+ ✓ src/stats/reporting/pdfMapMarkers.test.ts (5 tests) 20ms
+ ✓ src/internal-team-sheet/team-sheet-storage.test.ts (16 tests) 29ms
+ ✓ src/pro-tagger/ProTaggerSavedMatchesScreen.browser.test.ts (7 tests) 13376ms
+     ✓ '320 portrait': no clipping, overlap or horizontal overflow; Review opens the right match  3061ms
+     ✓ '360 portrait': no clipping, overlap or horizontal overflow; Review opens the right match  1615ms
+     ✓ '375 portrait': no clipping, overlap or horizontal overflow; Review opens the right match  1680ms
+     ✓ '390 portrait': no clipping, overlap or horizontal overflow; Review opens the right match  1668ms
+     ✓ '412 portrait (Samsung)': no clipping, overlap or horizontal overflow; Review opens the right match  1555ms
+     ✓ 'landscape 780x360': no clipping, overlap or horizontal overflow; Review opens the right match  1747ms
+     ✓ 'desktop 1280x800': no clipping, overlap or horizontal overflow; Review opens the right match  1645ms
+ ✓ src/features/quickboard/drawing/practiceAreaGeometry.test.ts (19 tests) 12ms
+ ✓ src/features/quickboard/presentation/SlateFullViewController.test.tsx (11 tests) 396ms
+ ✓ src/pro-tagger/quickReviewShotsReconciliation.test.ts (4 tests) 12ms
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+ ✓ src/stats/reporting/abkDesmondsStSenans.test.ts (5 tests) 7ms
+stderr | src/score-keeper/scoreKeeperEntry.test.tsx > Event Stats home > Score Keeper → New → simplified setup → straight to capture, saved separately
+Removing a style property during rerender (borderColor) when a conflicting property is set (border) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+
+ ✓ src/internal-match-montage/montage-export.test.ts (8 tests) 12ms
+ ✓ src/score-keeper/scoreKeeperEntry.test.tsx (5 tests) 793ms
+     ✓ Score Keeper → New → simplified setup → straight to capture, saved separately  331ms
+ ✓ src/engine/pixi/shapeLockTranslation.test.ts (8 tests) 6ms
+ ✓ src/stats/reporting/oppositionSplit.test.ts (7 tests) 15ms
+ ✓ src/internal-team-sheet/useKitImageSrc.test.tsx (5 tests) 453ms
+ ✓ src/experimental/goal-view/slateGoalView.test.ts (7 tests) 10ms
+ ✓ src/stats/ip1IntelligencePackTerminology.test.ts (7 tests) 32ms
+ ✓ src/tactics/pitch/rugby-post-markings.test.ts (6 tests) 11ms
+ ✓ src/pro-tagger/pro-tagger-storage.discipline-restart.test.ts (2 tests) 6ms
+ ✓ src/internal-team-sheet/team-sheet-kit-store.test.ts (8 tests) 18ms
+ ✓ src/score-keeper/score-keeper-storage.test.ts (11 tests) 19ms
+ ✓ src/pro-tagger/pro-tagger-map-nearby.test.ts (7 tests) 42ms
+ ✓ src/pro-tagger/ProTaggerPitchView.test.ts (8 tests) 5ms
+ ✓ src/stats/pdf-a4/halfMaps.realMatch.test.ts (5 tests) 11ms
+ ✓ src/tactics/pitch/gaa-goal-markings.test.ts (6 tests) 17ms
+ ✓ src/pro-tagger/pro-tagger-score.test.ts (7 tests) 13ms
+ ✓ src/experimental/goal-view/goalViewCamera.test.ts (16 tests) 7ms
+ ✓ src/experimental/goal-view/goalViewGoalGeometry.test.ts (12 tests) 22ms
+ ✓ src/stats/coachingBrief.test.ts (5 tests) 19ms
+ ✓ src/pro-tagger/pro-tagger-live-persistence.test.ts (9 tests) 11ms
+ ✓ src/stats/reporting/reportProvenance.test.ts (11 tests) 8ms
+ ✓ src/features/quickboard/drawing/greenDrawingColour.test.ts (21 tests) 15ms
+ ✓ src/pro-tagger/dashboard/HtFtDashboardPreview.test.tsx (6 tests) 314ms
+ ✓ src/pro-tagger/ProTaggerLineupPitchBackground.test.ts (8 tests) 6ms
+ ✓ src/stats/reporting/playerInfluenceHeading.test.ts (4 tests) 26ms
+ ✓ src/features/quickboard/drawing/angledZoneEditorToggle.test.ts (10 tests) 6ms
+ ✓ src/stats/reporting/chainIntelligenceTurnoverLabel.test.ts (2 tests) 11ms
+ ✓ src/pro-tagger/ProTaggerPage.directionFlow.test.ts (9 tests) 6ms
+ ✓ src/stats/reporting/zoneAnalysisPopulationLabels.test.ts (2 tests) 12ms
+ ✓ src/stats/player-display.test.ts (10 tests) 8ms
+ ✓ src/components/PitchWatermark.test.tsx (7 tests) 108ms
+ ✓ src/internal-matchday-pack/matchday-cover-text.test.ts (11 tests) 25ms
+ ✓ src/internal-match-clipper/clip-share.test.ts (8 tests) 20ms
+ ✓ src/pro-tagger/pro-tagger-event-map-outcome-color.test.ts (15 tests) 7ms
+ ✓ src/score-keeper/score-keeper-timeline.test.ts (8 tests) 14ms
+ ✓ src/pro-tagger/QuickReviewPage3.fullTime.test.tsx (3 tests) 298ms
+ ✓ src/features/quickboard/presentation/fullViewPresentation.test.ts (13 tests) 8ms
+ ✓ src/features/vision-tactics/tacticalPlayStorage.drawings.test.ts (6 tests) 9ms
+ ✓ src/score-keeper/score-keeper-stats.test.ts (8 tests) 13ms
+ ✓ src/stats/reporting/watchLabelPopulation.test.ts (1 test) 9ms
+ ✓ src/features/quickboard/storage/quickboard-storage.test.ts (5 tests) 9ms
+ ✓ src/stats/chains/chain-engine.test.ts (4 tests) 6ms
+ ✓ src/internal-match-clipper/clip-storage.test.ts (9 tests) 10ms
+ ✓ src/stats/reporting/scoringBreakdownFormat.test.ts (12 tests) 9ms
+ ✓ src/features/vision-tactics/TacticalPlaySurface.kitEditor.test.ts (9 tests) 9ms
+ ✓ src/internal-matchday-pack/matchday-pack-form.test.ts (10 tests) 8ms
+ ✓ src/features/vision-tactics/tacticalPlayUi.test.ts (19 tests) 7ms
+ ✓ src/internal-match-clipper/timestamp-parse.test.ts (13 tests) 13ms
+ ✓ src/movement-board/shell/flushDeferredPasses.test.ts (7 tests) 6ms
+ ✓ src/pro-tagger/dashboard/ex1ScoringMapAttribution.test.ts (8 tests) 21ms
+ ✓ src/features/quickboard/drawing/practiceAreaEditorToggle.test.ts (9 tests) 6ms
+ ✓ src/internal-match-clipper/mp4-scan.test.ts (9 tests) 162ms
+ ✓ src/movement-board/tokens/token-layer.test.ts (11 tests) 6ms
+ ✓ src/experimental/goal-view/sequenceGoalView.orbitRace.test.tsx (4 tests) 85ms
+ ✓ src/stats/reviewPdfExport.discipline.test.ts (4 tests) 7ms
+ ✓ src/pro-tagger/ProTaggerDirectionScreen.test.ts (8 tests) 8ms
+ ✓ src/pages/TacticalPadLiteClean.kitEditor.test.ts (10 tests) 5ms
+ ✓ src/stats/IntelligencePackPreview.test.ts (3 tests) 15ms
+ ✓ src/movement-board/routes/route-visibility.test.ts (10 tests) 6ms
+ ✓ src/stats/reporting/quickReviewSegmentBreakdown.provenance.test.ts (3 tests) 7ms
+ ✓ src/features/vision-tactics/PlayerActionSheet.canonical-actions.test.ts (4 tests) 16ms
+ ✓ src/experimental/goal-view/sequenceGoalView.fallback.test.tsx (3 tests) 205ms
+ ✓ src/pro-tagger/ProTaggerSquadScreen.directionRemoved.test.ts (6 tests) 7ms
+ ✓ src/rapid-capture/rapid-report-capability.test.ts (6 tests) 11ms
+ ✓ src/pro-tagger/jersey-kit.test.ts (18 tests) 6ms
+ ✓ src/pro-tagger/ProTaggerFamilyGrid.turnoverSections.test.tsx (14 tests) 1943ms
+ ✓ src/stats/reporting/ballylanders-frcaseys-fixture.test.ts (3 tests) 15ms
+stdout | src/engine/pixi/tacticalSlateKitPatterns.test.ts > Tactical Slate kit patterns — renderers > vision-v3 renders every one of the six patterns without throwing
+PixiJS Deprecation Warning: addChild: Only Containers will be allowed to add children in v8.0.0
+Deprecated since v8.0.0
+
+stderr | src/engine/pixi/tacticalSlateKitPatterns.test.ts > Tactical Slate kit patterns — renderers > vision-v3 renders every one of the six patterns without throwing
+      at createVisionV3PlayerToken (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/createVisionV3PlayerToken.ts:441:8)
+      at VisionV3Renderer (/tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/playerTokenRenderer.ts:155:3)
+      at /tmp/claude-0/s/741413362118/scratchpad/audit/src/engine/pixi/tacticalSlateKitPatterns.test.ts:57:27
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+      at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+      at new Promise (<anonymous>)
+      at runWithCancel (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+
+ ✓ src/engine/pixi/tacticalSlateKitPatterns.test.ts (8 tests) 33ms
+ ✓ src/engine/pixi/phaseCursor.test.ts (7 tests) 6ms
+ ✓ src/pro-tagger/pro-tagger-lineup-geometry.test.ts (6 tests) 12ms
+ ✓ src/pro-tagger/ProTaggerSquadScreen.nameEditorToggle.test.ts (6 tests) 6ms
+ ✓ src/internal-match-clipper/zip-store.test.ts (4 tests) 794ms
+     ✓ writes an archive an independent reader can verify byte for byte  789ms
+ ✓ src/pro-tagger/ProTaggerLiveScreen.autosaveFailure.test.ts (5 tests) 8ms
+ ✓ src/features/quickboard/drawing/tacticalDrawingController.test.ts (3 tests) 12ms
+ ✓ src/stats/reporting/sportPresentationRepairs.test.ts (8 tests) 5ms
+ ✓ src/pro-tagger/ProTaggerSquadScreen.saveFailureMessage.test.tsx (3 tests) 851ms
+     ✓ unreadable storage shows the save-failure message, not 'Library is full', and is not overwritten  367ms
+ ✓ src/pro-tagger/ProTaggerPage.resumeTargets.test.ts (3 tests) 4ms
+ ✓ src/features/quickboard/export/recordingWatermark.test.ts (5 tests) 6ms
+ ✓ src/pro-tagger/QuickReviewPage1.wording.test.ts (4 tests) 4ms
+ ✓ src/features/quickboard/drawing/tacticalDrawingStore.test.ts (5 tests) 6ms
+ ✓ src/stats/statsSegments.test.ts (5 tests) 7ms
+ ✓ src/stats/matchIntelligenceSummary.test.ts (2 tests) 8ms
+ ✓ src/movement-board/ball/carried-ball-position.test.ts (5 tests) 7ms
+ ✓ src/stats/reporting/splitPercentages.test.ts (7 tests) 103ms
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at createColoredCanvas (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:7:26)
+    at canUseNewCanvasBlendModes (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs:17:21)
+    at file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs:11:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at VitestModuleEvaluator.runExternalModule (file:///tmp/claude-0/s/741413362118/scratchpad/audit/node_modules/vitest/dist/module-evaluator.js:80:21) undefined
+ ✓ src/core/pitch/pitch-config.test.ts (4 tests) 6ms
+ ✓ src/internal-match-clipper/audio-level.test.ts (6 tests) 17ms
+ ✓ src/stats/reporting/turnoverMetrics.test.ts (5 tests) 4ms
+ ✓ src/engine/pixi/orientation.test.ts (4 tests) 5ms
+ ✓ src/pages/TacticalPadLiteClean.resetConfirm.test.ts (4 tests) 5ms
+ ✓ src/pages/PlayerTokensSelector.test.tsx (4 tests) 254ms
+ ✓ src/stats/reporting/rendererAudit.test.ts (7 tests) 11ms
+ ✓ src/pro-tagger/QuickReviewPage1.pluralize.test.ts (4 tests) 7ms
+ ✓ src/pages/TacticalPadLiteClean.tacticalSequenceEntry.test.ts (2 tests) 5ms
+ ✓ src/internal-team-sheet/kit-image-codec.test.ts (3 tests) 5ms
+ ✓ src/internal-match-clipper/clip-files.test.ts (2 tests) 4ms
+ ✓ src/pages/TacticalPadLiteClean.fullViewSignature.test.ts (2 tests) 6ms
+ ✓ src/pages/TacticalPadLiteClean.practiceAreaRecording.test.ts (4 tests) 4ms
+ ✓ src/features/quickboard/export/board-png-export.watermark.test.ts (2 tests) 3ms
+ ✓ src/movement-board/coordinates/viewport.orientation.test.ts (89 tests) 70ms
+ ✓ src/engine/pixi/createWorldViewport.orientation.test.ts (89 tests) 77ms
+ ✓ src/engine/pixi/resolveTacticalSlateSport.test.ts (2 tests) 5ms
+
+ Test Files  298 passed (298)
+      Tests  4116 passed (4116)
+   Start at  10:38:13
+   Duration  112.54s (transform 21.67s, setup 0ms, import 80.95s, tests 178.22s, environment 29.13s)
+
+JSON report written to /tmp/claude-0/s/741413362118/scratchpad/reg/vitest.json
+exit 0

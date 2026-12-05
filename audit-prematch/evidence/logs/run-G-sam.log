@@ -1,0 +1,25 @@
+[G] match started 
+[G] substitution {"team":"FOR","out":7,"in":16,"pass":true}
+[G] captured Quick Review HT {"countsRows":19,"panes":3}
+[G] exported HT-snapshot-live {"file":"runs/G-sam/pdf/G-HT-snapshot-live.pdf","suggested":"Ardmore_TEST_v_Kilbrin_TEST_ht_snapshot.pdf","pages":5}
+[G] second half started 
+[G] substitution {"team":"OPP","out":6,"in":17,"pass":true}
+[G] substitution {"team":"FOR","out":11,"in":17,"pass":true}
+[G] substitution {"team":"FOR","out":14,"in":18,"pass":true}
+[G] substitution {"team":"OPP","out":12,"in":16,"pass":true}
+[G] captured Quick Review FT {"countsRows":19,"panes":3}
+[G] exported FT-snapshot-live {"file":"runs/G-sam/pdf/G-FT-snapshot-live.pdf","suggested":"Ardmore_TEST_v_Kilbrin_TEST_ft_snapshot.pdf","pages":8}
+[G] exported FullReview-live {"file":"runs/G-sam/pdf/G-FullReview-live.pdf","suggested":"Ardmore_TEST_v_Kilbrin_TEST_review.pdf","pages":46}
+[G] full time + saved 
+[G] exported HT-snapshot-reopened {"file":"runs/G-sam/pdf/G-HT-snapshot-reopened.pdf","suggested":"Ardmore_TEST_v_Kilbrin_TEST_ht_snapshot.pdf","pages":5}
+[G] exported FT-snapshot-reopened {"file":"runs/G-sam/pdf/G-FT-snapshot-reopened.pdf","suggested":"Ardmore_TEST_v_Kilbrin_TEST_ft_snapshot.pdf","pages":8}
+[G] exported FullReview-reopened {"file":"runs/G-sam/pdf/G-FullReview-reopened.pdf","suggested":"Ardmore_TEST_v_Kilbrin_TEST_review.pdf","pages":46}
+[G] exported FT-snapshot-reopened2 {"file":"runs/G-sam/pdf/G-FT-snapshot-reopened2.pdf","suggested":"Ardmore_TEST_v_Kilbrin_TEST_ft_snapshot.pdf","pages":8}
+[G] done 
+run-match exit 0
+G HT (stored at half-time, first-half events): 85 events, 498 fields, 0 mismatches
+G FT (stored at full time): 164 events, 954 fields, 0 mismatches
+G Final (after Review edits/deletes, reopened): 164 events, 954 fields, 0 mismatches
+verify exit 0
+{"match":"G","total":657,"pass":627,"fail":1,"missing":0,"unverified":23,"limitation":6}
+compare exit 0

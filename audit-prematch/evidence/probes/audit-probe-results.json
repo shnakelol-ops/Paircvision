@@ -1,0 +1,317 @@
+[
+ {
+  "id": "P1.close-tab.0ms",
+  "name": "kill/close-tab 0 ms after the 7th committed event: all 7 events survive, last one intact",
+  "pass": true,
+  "detail": {
+   "stored": 7,
+   "expected": 7,
+   "lastKind": "TURNOVER_LOST"
+  }
+ },
+ {
+  "id": "P1.close-tab.60ms",
+  "name": "kill/close-tab 60 ms after the 7th committed event: all 7 events survive, last one intact",
+  "pass": true,
+  "detail": {
+   "stored": 7,
+   "expected": 7,
+   "lastKind": "TURNOVER_LOST"
+  }
+ },
+ {
+  "id": "P1.close-tab.300ms",
+  "name": "kill/close-tab 300 ms after the 7th committed event: all 7 events survive, last one intact",
+  "pass": true,
+  "detail": {
+   "stored": 7,
+   "expected": 7,
+   "lastKind": "TURNOVER_LOST"
+  }
+ },
+ {
+  "id": "P1.reload.0ms",
+  "name": "kill/reload 0 ms after the 7th committed event: all 7 events survive, last one intact",
+  "pass": true,
+  "detail": {
+   "stored": 7,
+   "expected": 7,
+   "lastKind": "TURNOVER_LOST"
+  }
+ },
+ {
+  "id": "P1.reload.60ms",
+  "name": "kill/reload 60 ms after the 7th committed event: all 7 events survive, last one intact",
+  "pass": true,
+  "detail": {
+   "stored": 7,
+   "expected": 7,
+   "lastKind": "TURNOVER_LOST"
+  }
+ },
+ {
+  "id": "P1.reload.300ms",
+  "name": "kill/reload 300 ms after the 7th committed event: all 7 events survive, last one intact",
+  "pass": true,
+  "detail": {
+   "stored": 7,
+   "expected": 7,
+   "lastKind": "TURNOVER_LOST"
+  }
+ },
+ {
+  "id": "P1.context-kill.0ms",
+  "name": "kill/context-kill 0 ms after the 7th committed event: all 7 events survive, last one intact",
+  "pass": true,
+  "detail": {
+   "stored": 7,
+   "expected": 7,
+   "lastKind": "TURNOVER_LOST"
+  }
+ },
+ {
+  "id": "P1.context-kill.60ms",
+  "name": "kill/context-kill 60 ms after the 7th committed event: all 7 events survive, last one intact",
+  "pass": true,
+  "detail": {
+   "stored": 7,
+   "expected": 7,
+   "lastKind": "TURNOVER_LOST"
+  }
+ },
+ {
+  "id": "P1.context-kill.300ms",
+  "name": "kill/context-kill 300 ms after the 7th committed event: all 7 events survive, last one intact",
+  "pass": true,
+  "detail": {
+   "stored": 7,
+   "expected": 7,
+   "lastKind": "TURNOVER_LOST"
+  }
+ },
+ {
+  "id": "P2.double-tap-pitch",
+  "name": "two taps on the pitch 30 ms apart create exactly one event",
+  "pass": true,
+  "detail": {
+   "stored": 1
+  }
+ },
+ {
+  "id": "P2.double-tap-tile.30ms",
+  "name": "double tap on a family tile 30 ms apart then the coach intends \"No player\": exactly one event and no player silently attributed",
+  "pass": false,
+  "detail": {
+   "events": 1,
+   "pickerStillOpenAfter2ndTap": false,
+   "playerIdStored": "9c77d392-6a82-4d11-858a-7df78167b084",
+   "playerNumber": 2
+  }
+ },
+ {
+  "id": "P2.double-tap-tile.150ms",
+  "name": "double tap on a family tile 150 ms apart then the coach intends \"No player\": exactly one event and no player silently attributed",
+  "pass": false,
+  "detail": {
+   "events": 1,
+   "pickerStillOpenAfter2ndTap": false,
+   "playerIdStored": "3d366b25-060b-45c7-a538-03adeb97eafb",
+   "playerNumber": 2
+  }
+ },
+ {
+  "id": "P2.double-tap-tile.300ms",
+  "name": "double tap on a family tile 300 ms apart then the coach intends \"No player\": exactly one event and no player silently attributed",
+  "pass": false,
+  "detail": {
+   "events": 1,
+   "pickerStillOpenAfter2ndTap": false,
+   "playerIdStored": "6edb2178-52de-4b1b-99ff-53d7a3954e48",
+   "playerNumber": 2
+  }
+ },
+ {
+  "id": "P2.back-to-back",
+  "name": "8 events entered with no wait between them (taps inside the saved-feedback window): none lost, none duplicated",
+  "pass": true,
+  "detail": {
+   "attempted": 8,
+   "stored": 8,
+   "tapsRetried": 7
+  }
+ },
+ {
+  "id": "P2.unique-ids",
+  "name": "every stored event has a unique id",
+  "pass": true,
+  "detail": {
+   "events": 9,
+   "unique": 9
+  }
+ },
+ {
+  "id": "P3.reopen-x6",
+  "name": "saved match opened 6 times (reload between): stored events byte-identical to the saved record each time",
+  "pass": true,
+  "detail": {
+   "headlineScores": [
+    "0-09 v 1-06"
+   ]
+  }
+ },
+ {
+  "id": "P4.export",
+  "name": "exported JSON holds every stored event unchanged",
+  "pass": true,
+  "detail": {
+   "exported": 204,
+   "stored": 204
+  }
+ },
+ {
+  "id": "P4.import",
+  "name": "JSON imported into a fresh profile: every event identical, match name and score unchanged",
+  "pass": true,
+  "detail": {
+   "events": 204
+  }
+ },
+ {
+  "id": "P5.S23.1",
+  "name": "Galaxy S23 (SM-S911B) 360x780, 1 saved match(es): 3 Review / Repair / Delete buttons, none overlapping, none clipped, none off-screen, none under 36 px tall, no sideways scroll",
+  "pass": true,
+  "detail": {
+   "buttons": 3,
+   "overlaps": 0,
+   "offscreenX": 0,
+   "clipped": 0,
+   "minH": 44,
+   "minW": 95.71875,
+   "docScrollW": 360,
+   "vw": 360
+  }
+ },
+ {
+  "id": "P5.S23.1.hit",
+  "name": "Galaxy S23 (SM-S911B) 360x780, 1: the last card's Review button is the element actually under its centre point (nothing overlaps it)",
+  "pass": true,
+  "detail": {
+   "under": "Review match"
+  }
+ },
+ {
+  "id": "P5.S23.6",
+  "name": "Galaxy S23 (SM-S911B) 360x780, 6 saved match(es): 18 Review / Repair / Delete buttons, none overlapping, none clipped, none off-screen, none under 36 px tall, no sideways scroll",
+  "pass": true,
+  "detail": {
+   "buttons": 18,
+   "overlaps": 0,
+   "offscreenX": 0,
+   "clipped": 0,
+   "minH": 44,
+   "minW": 95.71875,
+   "docScrollW": 360,
+   "vw": 360
+  }
+ },
+ {
+  "id": "P5.S23.6.hit",
+  "name": "Galaxy S23 (SM-S911B) 360x780, 6: the last card's Review button is the element actually under its centre point (nothing overlaps it)",
+  "pass": true,
+  "detail": {
+   "under": "Review match"
+  }
+ },
+ {
+  "id": "P5.S23.21",
+  "name": "Galaxy S23 (SM-S911B) 360x780, 21 saved match(es): 63 Review / Repair / Delete buttons, none overlapping, none clipped, none off-screen, none under 36 px tall, no sideways scroll",
+  "pass": true,
+  "detail": {
+   "buttons": 63,
+   "overlaps": 0,
+   "offscreenX": 0,
+   "clipped": 0,
+   "minH": 44,
+   "minW": 95.71875,
+   "docScrollW": 360,
+   "vw": 360
+  }
+ },
+ {
+  "id": "P5.S23.21.hit",
+  "name": "Galaxy S23 (SM-S911B) 360x780, 21: the last card's Review button is the element actually under its centre point (nothing overlaps it)",
+  "pass": true,
+  "detail": {
+   "under": "Review match"
+  }
+ },
+ {
+  "id": "P5.A54.1",
+  "name": "Galaxy A54 (SM-A546B) 412x915, 1 saved match(es): 3 Review / Repair / Delete buttons, none overlapping, none clipped, none off-screen, none under 36 px tall, no sideways scroll",
+  "pass": true,
+  "detail": {
+   "buttons": 3,
+   "overlaps": 0,
+   "offscreenX": 0,
+   "clipped": 0,
+   "minH": 44,
+   "minW": 95.71875,
+   "docScrollW": 412,
+   "vw": 412
+  }
+ },
+ {
+  "id": "P5.A54.1.hit",
+  "name": "Galaxy A54 (SM-A546B) 412x915, 1: the last card's Review button is the element actually under its centre point (nothing overlaps it)",
+  "pass": true,
+  "detail": {
+   "under": "Review match"
+  }
+ },
+ {
+  "id": "P5.A54.6",
+  "name": "Galaxy A54 (SM-A546B) 412x915, 6 saved match(es): 18 Review / Repair / Delete buttons, none overlapping, none clipped, none off-screen, none under 36 px tall, no sideways scroll",
+  "pass": true,
+  "detail": {
+   "buttons": 18,
+   "overlaps": 0,
+   "offscreenX": 0,
+   "clipped": 0,
+   "minH": 44,
+   "minW": 95.71875,
+   "docScrollW": 412,
+   "vw": 412
+  }
+ },
+ {
+  "id": "P5.A54.6.hit",
+  "name": "Galaxy A54 (SM-A546B) 412x915, 6: the last card's Review button is the element actually under its centre point (nothing overlaps it)",
+  "pass": true,
+  "detail": {
+   "under": "Review match"
+  }
+ },
+ {
+  "id": "P5.A54.21",
+  "name": "Galaxy A54 (SM-A546B) 412x915, 21 saved match(es): 63 Review / Repair / Delete buttons, none overlapping, none clipped, none off-screen, none under 36 px tall, no sideways scroll",
+  "pass": true,
+  "detail": {
+   "buttons": 63,
+   "overlaps": 0,
+   "offscreenX": 0,
+   "clipped": 0,
+   "minH": 44,
+   "minW": 95.71875,
+   "docScrollW": 412,
+   "vw": 412
+  }
+ },
+ {
+  "id": "P5.A54.21.hit",
+  "name": "Galaxy A54 (SM-A546B) 412x915, 21: the last card's Review button is the element actually under its centre point (nothing overlaps it)",
+  "pass": true,
+  "detail": {
+   "under": "Review match"
+  }
+ }
+]

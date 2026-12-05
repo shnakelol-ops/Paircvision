@@ -1,0 +1,28 @@
+[H] match started 
+[H] substitution {"team":"FOR","out":8,"in":16,"pass":true}
+[H] substitution {"team":"OPP","out":13,"in":16,"pass":true}
+[H] captured Quick Review HT {"countsRows":19,"panes":3}
+[H] exported HT-snapshot-live {"file":"runs/H/pdf/H-HT-snapshot-live.pdf","suggested":"Corrn_TEST_v_Drumlish_TEST_ht_snapshot.pdf","pages":5}
+[H] second half started 
+[H] substitution {"team":"FOR","out":12,"in":17,"pass":true}
+[H] substitution {"team":"OPP","out":7,"in":17,"pass":true}
+[H] substitution {"team":"FOR","out":15,"in":18,"pass":true}
+[H] substitution {"team":"OPP","out":11,"in":18,"pass":true}
+[H] substitution {"team":"FOR","out":9,"in":19,"pass":true}
+[H] substitution {"team":"OPP","out":9,"in":19,"pass":true}
+[H] captured Quick Review FT {"countsRows":19,"panes":3}
+[H] exported FT-snapshot-live {"file":"runs/H/pdf/H-FT-snapshot-live.pdf","suggested":"Corrn_TEST_v_Drumlish_TEST_ft_snapshot.pdf","pages":8}
+[H] exported FullReview-live {"file":"runs/H/pdf/H-FullReview-live.pdf","suggested":"Corrn_TEST_v_Drumlish_TEST_review.pdf","pages":50}
+[H] full time + saved 
+[H] exported HT-snapshot-reopened {"file":"runs/H/pdf/H-HT-snapshot-reopened.pdf","suggested":"Corrn_TEST_v_Drumlish_TEST_ht_snapshot.pdf","pages":5}
+[H] exported FT-snapshot-reopened {"file":"runs/H/pdf/H-FT-snapshot-reopened.pdf","suggested":"Corrn_TEST_v_Drumlish_TEST_ft_snapshot.pdf","pages":8}
+[H] exported FullReview-reopened {"file":"runs/H/pdf/H-FullReview-reopened.pdf","suggested":"Corrn_TEST_v_Drumlish_TEST_review.pdf","pages":50}
+[H] exported FT-snapshot-reopened2 {"file":"runs/H/pdf/H-FT-snapshot-reopened2.pdf","suggested":"Corrn_TEST_v_Drumlish_TEST_ft_snapshot.pdf","pages":8}
+[H] done 
+run-match exit 0
+H HT (stored at half-time, first-half events): 106 events, 616 fields, 0 mismatches
+H FT (stored at full time): 227 events, 1324 fields, 0 mismatches
+H Final (after Review edits/deletes, reopened): 227 events, 1324 fields, 0 mismatches
+verify exit 0
+{"match":"H","total":676,"pass":642,"fail":0,"missing":0,"unverified":25,"limitation":9}
+compare exit 0

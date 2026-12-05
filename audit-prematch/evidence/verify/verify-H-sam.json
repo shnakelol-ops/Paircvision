@@ -1,0 +1,51 @@
+{
+ "match": "H",
+ "stages": [
+  {
+   "stage": "HT (stored at half-time, first-half events)",
+   "events": 106,
+   "stored": 106,
+   "fieldsChecked": 616,
+   "mismatches": [],
+   "notEntered": 0
+  },
+  {
+   "stage": "FT (stored at full time)",
+   "events": 227,
+   "stored": 227,
+   "fieldsChecked": 1324,
+   "mismatches": [
+    {
+     "id": "H-107",
+     "field": "clock",
+     "expected": 2,
+     "actual": 3,
+     "kind": "SHOT",
+     "tags": [
+      "SHORT"
+     ]
+    }
+   ],
+   "notEntered": 0
+  },
+  {
+   "stage": "Final (after Review edits/deletes, reopened)",
+   "events": 227,
+   "stored": 227,
+   "fieldsChecked": 1324,
+   "mismatches": [
+    {
+     "id": "H-107",
+     "field": "clock",
+     "expected": 2,
+     "actual": 3,
+     "kind": "SHOT",
+     "tags": [
+      "SHORT"
+     ]
+    }
+   ],
+   "notEntered": 0
+  }
+ ]
+}

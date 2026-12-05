@@ -1,0 +1,8 @@
+## TypeScript known-errors baseline
+
+**This is not a clean type check.** tsc -b reports 53 errors; 53 are recorded as known pre-existing errors.
+
+- New errors: **0**
+- Resolved errors still listed in the baseline: **0**
+- Baseline entries added by this change: **0**
+exit 0

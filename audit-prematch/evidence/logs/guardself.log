@@ -1,0 +1,131 @@
+TAP version 13
+# Subtest: the committed workflows pass
+ok 1 - the committed workflows pass
+  ---
+  duration_ms: 3.548685
+  type: 'test'
+  ...
+# Subtest: planted: the export audit step removed
+ok 2 - planted: the export audit step removed
+  ---
+  duration_ms: 0.61378
+  type: 'test'
+  ...
+# Subtest: planted: the export audit allowed to continue after failing (continue-on-error)
+ok 3 - planted: the export audit allowed to continue after failing (continue-on-error)
+  ---
+  duration_ms: 0.338547
+  type: 'test'
+  ...
+# Subtest: planted: the export audit skipped (if: false) or its command neutralised
+ok 4 - planted: the export audit skipped (if: false) or its command neutralised
+  ---
+  duration_ms: 0.350649
+  type: 'test'
+  ...
+# Subtest: planted: the result verification removed, and a job-level condition
+ok 5 - planted: the result verification removed, and a job-level condition
+  ---
+  duration_ms: 1.292659
+  type: 'test'
+  ...
+# Subtest: planted: the guard or the structure check removed from ci.yml; a required job renamed
+ok 6 - planted: the guard or the structure check removed from ci.yml; a required job renamed
+  ---
+  duration_ms: 0.826845
+  type: 'test'
+  ...
+# Subtest: planted: unauthorised change to the protection system is detected; ordinary changes are not
+ok 7 - planted: unauthorised change to the protection system is detected; ordinary changes are not
+  ---
+  duration_ms: 0.433709
+  type: 'test'
+  ...
+# Subtest: an unchanged run passes
+ok 8 - an unchanged run passes
+  ---
+  duration_ms: 2.442773
+  type: 'test'
+  ...
+# Subtest: added tests are accepted, as a notice
+ok 9 - added tests are accepted, as a notice
+  ---
+  duration_ms: 0.429246
+  type: 'test'
+  ...
+# Subtest: a new protected file missing from the manifest fails; existing entries are still checked
+ok 10 - a new protected file missing from the manifest fails; existing entries are still checked
+  ---
+  duration_ms: 0.268728
+  type: 'test'
+  ...
+# Subtest: a new protected file registered in the manifest passes
+ok 11 - a new protected file registered in the manifest passes
+  ---
+  duration_ms: 1.659755
+  type: 'test'
+  ...
+# Subtest: a deleted test file fails (not executed, and its baseline tests missing)
+ok 12 - a deleted test file fails (not executed, and its baseline tests missing)
+  ---
+  duration_ms: 0.373019
+  type: 'test'
+  ...
+# Subtest: a removed test fails, even when another test is added to keep the count
+ok 13 - a removed test fails, even when another test is added to keep the count
+  ---
+  duration_ms: 0.14152
+  type: 'test'
+  ...
+# Subtest: one of two identically named tests removed fails
+ok 14 - one of two identically named tests removed fails
+  ---
+  duration_ms: 0.230812
+  type: 'test'
+  ...
+# Subtest: skipped, todo and failed tests fail
+ok 15 - skipped, todo and failed tests fail
+  ---
+  duration_ms: 0.294001
+  type: 'test'
+  ...
+# Subtest: source markers: skip / only / todo / skipIf / xit are caught; ordinary code is not
+ok 16 - source markers: skip / only / todo / skipIf / xit are caught; ordinary code is not
+  ---
+  duration_ms: 0.327815
+  type: 'test'
+  ...
+# Subtest: a changed or deleted protected expectation fails
+ok 17 - a changed or deleted protected expectation fails
+  ---
+  duration_ms: 0.329312
+  type: 'test'
+  ...
+# Subtest: an incomplete run (unsuccessful, or fewer tests than the baseline) fails
+ok 18 - an incomplete run (unsuccessful, or fewer tests than the baseline) fails
+  ---
+  duration_ms: 0.144715
+  type: 'test'
+  ...
+# Subtest: baseline removals and manifest changes made in a PR are listed for review, not silently accepted
+ok 19 - baseline removals and manifest changes made in a PR are listed for review, not silently accepted
+  ---
+  duration_ms: 0.146211
+  type: 'test'
+  ...
+# Subtest: baseline and manifest round-trip; malformed files throw
+ok 20 - baseline and manifest round-trip; malformed files throw
+  ---
+  duration_ms: 0.737324
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75.943872
+exit 0

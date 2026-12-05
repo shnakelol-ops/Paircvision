@@ -1,0 +1,4102 @@
+{
+ "matchId": "G",
+ "title": "Audit A — Standard championship (SYNTHETIC TEST DATA)",
+ "sport": "football",
+ "homeTeam": "Ardmore TEST",
+ "awayTeam": "Kilbrin TEST",
+ "venue": "SYNTHETIC TEST DATA - Audit Park A",
+ "matchType": "Championship",
+ "halfMinutes": 30,
+ "attackDirection": "right",
+ "squads": {
+  "FOR": [
+   {
+    "number": 1,
+    "name": "G Home 1"
+   },
+   {
+    "number": 2,
+    "name": "G Home 2"
+   },
+   {
+    "number": 3,
+    "name": "G Home 3"
+   },
+   {
+    "number": 4,
+    "name": "G Home 4"
+   },
+   {
+    "number": 5,
+    "name": "G Home 5"
+   },
+   {
+    "number": 6,
+    "name": "G Home 6"
+   },
+   {
+    "number": 7,
+    "name": "G Home 7"
+   },
+   {
+    "number": 8,
+    "name": "G Home 8"
+   },
+   {
+    "number": 9,
+    "name": "G Home 9"
+   },
+   {
+    "number": 10,
+    "name": "G Home 10"
+   },
+   {
+    "number": 11,
+    "name": "G Home 11"
+   },
+   {
+    "number": 12,
+    "name": "G Home 12"
+   },
+   {
+    "number": 13,
+    "name": "G Home 13"
+   },
+   {
+    "number": 14,
+    "name": "G Home 14"
+   },
+   {
+    "number": 15,
+    "name": "G Home 15"
+   },
+   {
+    "number": 16,
+    "name": "G Home 16"
+   },
+   {
+    "number": 17,
+    "name": "G Home 17"
+   },
+   {
+    "number": 18,
+    "name": "G Home 18"
+   },
+   {
+    "number": 19,
+    "name": "G Home 19"
+   },
+   {
+    "number": 20,
+    "name": "G Home 20"
+   }
+  ],
+  "OPP": [
+   {
+    "number": 1,
+    "name": "G Away 1"
+   },
+   {
+    "number": 2,
+    "name": "G Away 2"
+   },
+   {
+    "number": 3,
+    "name": "G Away 3"
+   },
+   {
+    "number": 4,
+    "name": "G Away 4"
+   },
+   {
+    "number": 5,
+    "name": "G Away 5"
+   },
+   {
+    "number": 6,
+    "name": "G Away 6"
+   },
+   {
+    "number": 7,
+    "name": "G Away 7"
+   },
+   {
+    "number": 8,
+    "name": "G Away 8"
+   },
+   {
+    "number": 9,
+    "name": "G Away 9"
+   },
+   {
+    "number": 10,
+    "name": "G Away 10"
+   },
+   {
+    "number": 11,
+    "name": "G Away 11"
+   },
+   {
+    "number": 12,
+    "name": "G Away 12"
+   },
+   {
+    "number": 13,
+    "name": "G Away 13"
+   },
+   {
+    "number": 14,
+    "name": "G Away 14"
+   },
+   {
+    "number": 15,
+    "name": "G Away 15"
+   },
+   {
+    "number": 16,
+    "name": "G Away 16"
+   },
+   {
+    "number": 17,
+    "name": "G Away 17"
+   },
+   {
+    "number": 18,
+    "name": "G Away 18"
+   },
+   {
+    "number": 19,
+    "name": "G Away 19"
+   },
+   {
+    "number": 20,
+    "name": "G Away 20"
+   }
+  ]
+ },
+ "summary": {
+  "synthetic": "SYNTHETIC TEST DATA — authored for the pre-match Guardian audit",
+  "generatorSeed": 71016,
+  "tagSteps": 164,
+  "liveEvents": 164,
+  "finalEventsAfterReviewOps": 164,
+  "byFamily": {
+   "WIDE": 13,
+   "RESTART": 40,
+   "SHOT": 7,
+   "TURNOVER": 36,
+   "FREE": 26,
+   "SIDELINE": 8,
+   "POINT": 20,
+   "TWO_POINT": 3,
+   "GOAL": 3,
+   "FORTY_FIVE": 5,
+   "DISCIPLINE": 3
+  }
+ },
+ "steps": [
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-001",
+    "half": 1,
+    "clock": 4,
+    "family": "WIDE",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.771,
+    "ny": 0.259,
+    "truth": {
+     "action": "wide",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "THROW_IN",
+      "id": null
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-002",
+    "half": 1,
+    "clock": 15,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 8
+    },
+    "nx": 0.808,
+    "ny": 0.783,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-003",
+    "half": 1,
+    "clock": 30,
+    "family": "SHOT",
+    "row": "FOR",
+    "tile": "Short",
+    "player": {
+     "team": "FOR",
+     "number": 11
+    },
+    "nx": 0.869,
+    "ny": 0.506,
+    "truth": {
+     "action": "shot",
+     "team": "FOR",
+     "source": "Short",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-002"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-004",
+    "half": 1,
+    "clock": 43,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Clean",
+    "player": {
+     "team": "OPP",
+     "number": 6
+    },
+    "nx": 0.716,
+    "ny": 0.212,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-005",
+    "half": 1,
+    "clock": 69,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "HP Error",
+    "player": {
+     "team": "FOR",
+     "number": 5
+    },
+    "nx": 0.284,
+    "ny": 0.876,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "HP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-006",
+    "half": 1,
+    "clock": 91,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Tackle",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.684,
+    "ny": 0.684,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Tackle"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-007",
+    "half": 1,
+    "clock": 117,
+    "family": "SHOT",
+    "row": "OPP",
+    "tile": "Short",
+    "player": {
+     "team": "OPP",
+     "number": 15
+    },
+    "nx": 0.123,
+    "ny": 0.409,
+    "truth": {
+     "action": "shot",
+     "team": "OPP",
+     "source": "Short",
+     "origin": {
+      "type": "TURNOVER",
+      "id": "G-006"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-008",
+    "half": 1,
+    "clock": 134,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 11
+    },
+    "nx": 0.208,
+    "ny": 0.761,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-009",
+    "half": 1,
+    "clock": 160,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 8
+    },
+    "nx": 0.255,
+    "ny": 0.466,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-010",
+    "half": 1,
+    "clock": 181,
+    "family": "SIDELINE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 2
+    },
+    "nx": 0.528,
+    "ny": 0.98,
+    "truth": {
+     "action": "sideline",
+     "winner": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-011",
+    "half": 1,
+    "clock": 198,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 14
+    },
+    "nx": 0.844,
+    "ny": 0.72,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-012",
+    "half": 1,
+    "clock": 212,
+    "family": "WIDE",
+    "row": "FOR",
+    "tile": "Free",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.808,
+    "ny": 0.361,
+    "truth": {
+     "action": "wide",
+     "team": "FOR",
+     "source": "Free",
+     "origin": {
+      "type": "FREE",
+      "id": "G-011"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-013",
+    "half": 1,
+    "clock": 241,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Clean",
+    "player": {
+     "team": "OPP",
+     "number": 10
+    },
+    "nx": 0.529,
+    "ny": 0.408,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-014",
+    "half": 1,
+    "clock": 284,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Overcarried",
+    "player": {
+     "team": "FOR",
+     "number": 3
+    },
+    "nx": 0.734,
+    "ny": 0.594,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Overcarried"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-015",
+    "half": 1,
+    "clock": 300,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 14
+    },
+    "nx": 0.808,
+    "ny": 0.365,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-016",
+    "half": 1,
+    "clock": 309,
+    "family": "POINT",
+    "row": "FOR",
+    "tile": "Free",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.899,
+    "ny": 0.266,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Free",
+     "origin": {
+      "type": "FREE",
+      "id": "G-015"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-017",
+    "half": 1,
+    "clock": 321,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Foul",
+    "player": null,
+    "nx": 0.621,
+    "ny": 0.369,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Foul"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-018",
+    "half": 1,
+    "clock": 337,
+    "family": "POINT",
+    "row": "OPP",
+    "tile": "Play",
+    "player": null,
+    "nx": 0.136,
+    "ny": 0.595,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-017"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-019",
+    "half": 1,
+    "clock": 366,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 12
+    },
+    "nx": 0.279,
+    "ny": 0.585,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-020",
+    "half": 1,
+    "clock": 373,
+    "family": "SHOT",
+    "row": "FOR",
+    "tile": "Block/Save",
+    "player": {
+     "team": "FOR",
+     "number": 13
+    },
+    "nx": 0.939,
+    "ny": 0.48,
+    "truth": {
+     "action": "shot",
+     "team": "FOR",
+     "source": "Block/Save",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-019"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-021",
+    "half": 1,
+    "clock": 390,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Clean",
+    "player": {
+     "team": "OPP",
+     "number": 9
+    },
+    "nx": 0.6,
+    "ny": 0.701,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-022",
+    "half": 1,
+    "clock": 404,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 6
+    },
+    "nx": 0.266,
+    "ny": 0.721,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-023",
+    "half": 1,
+    "clock": 421,
+    "family": "POINT",
+    "row": "OPP",
+    "tile": "Free",
+    "player": {
+     "team": "OPP",
+     "number": 10
+    },
+    "nx": 0.268,
+    "ny": 0.649,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Free",
+     "origin": {
+      "type": "FREE",
+      "id": "G-022"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-024",
+    "half": 1,
+    "clock": 448,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Break",
+    "player": {
+     "team": "FOR",
+     "number": 6
+    },
+    "nx": 0.336,
+    "ny": 0.213,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-025",
+    "half": 1,
+    "clock": 464,
+    "family": "POINT",
+    "row": "FOR",
+    "tile": "Mark",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.858,
+    "ny": 0.16,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Mark",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-024"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-026",
+    "half": 1,
+    "clock": 475,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Clean",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.814,
+    "ny": 0.538,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-027",
+    "half": 1,
+    "clock": 509,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Interception",
+    "player": {
+     "team": "FOR",
+     "number": 7
+    },
+    "nx": 0.223,
+    "ny": 0.768,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Interception"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-028",
+    "half": 1,
+    "clock": 524,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Tackle",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.513,
+    "ny": 0.126,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Tackle"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-029",
+    "half": 1,
+    "clock": 541,
+    "family": "WIDE",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 15
+    },
+    "nx": 0.294,
+    "ny": 0.603,
+    "truth": {
+     "action": "wide",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "TURNOVER",
+      "id": "G-028"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-030",
+    "half": 1,
+    "clock": 567,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 12
+    },
+    "nx": 0.294,
+    "ny": 0.381,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-031",
+    "half": 1,
+    "clock": 580,
+    "family": "SIDELINE",
+    "row": "OPP",
+    "tile": "Won",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.361,
+    "ny": 0.98,
+    "truth": {
+     "action": "sideline",
+     "winner": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-032",
+    "half": 1,
+    "clock": 608,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 11
+    },
+    "nx": 0.699,
+    "ny": 0.643,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-033",
+    "half": 1,
+    "clock": 630,
+    "family": "WIDE",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.827,
+    "ny": 0.583,
+    "truth": {
+     "action": "wide",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "FREE",
+      "id": "G-032"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-034",
+    "half": 1,
+    "clock": 647,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Break",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.513,
+    "ny": 0.32,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "FOR",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-035",
+    "half": 1,
+    "clock": 662,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 6
+    },
+    "nx": 0.286,
+    "ny": 0.371,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-036",
+    "half": 1,
+    "clock": 688,
+    "family": "TWO_POINT",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 9
+    },
+    "nx": 0.379,
+    "ny": 0.754,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "FREE",
+      "id": "G-035"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-037",
+    "half": 1,
+    "clock": 699,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Break",
+    "player": {
+     "team": "OPP",
+     "number": 9
+    },
+    "nx": 0.32,
+    "ny": 0.512,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "OPP",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-038",
+    "half": 1,
+    "clock": 716,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "KP Error",
+    "player": {
+     "team": "FOR",
+     "number": 8
+    },
+    "nx": 0.792,
+    "ny": 0.347,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "KP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-039",
+    "half": 1,
+    "clock": 725,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.869,
+    "ny": 0.677,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-040",
+    "half": 1,
+    "clock": 732,
+    "family": "POINT",
+    "row": "FOR",
+    "tile": "Free",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.887,
+    "ny": 0.582,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Free",
+     "origin": {
+      "type": "FREE",
+      "id": "G-039"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-041",
+    "half": 1,
+    "clock": 758,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Clean",
+    "player": {
+     "team": "OPP",
+     "number": 10
+    },
+    "nx": 0.751,
+    "ny": 0.26,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-042",
+    "half": 1,
+    "clock": 782,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "KP Error",
+    "player": {
+     "team": "FOR",
+     "number": 7
+    },
+    "nx": 0.584,
+    "ny": 0.765,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "KP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-043",
+    "half": 1,
+    "clock": 825,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "KP Error",
+    "player": {
+     "team": "FOR",
+     "number": 12
+    },
+    "nx": 0.469,
+    "ny": 0.336,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "KP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-044",
+    "half": 1,
+    "clock": 859,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 11
+    },
+    "nx": 0.52,
+    "ny": 0.405,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-045",
+    "half": 1,
+    "clock": 870,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "HP Error",
+    "player": {
+     "team": "FOR",
+     "number": 8
+    },
+    "nx": 0.194,
+    "ny": 0.372,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "HP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-046",
+    "half": 1,
+    "clock": 907,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 14
+    },
+    "nx": 0.503,
+    "ny": 0.869,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-047",
+    "half": 1,
+    "clock": 948,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Interception",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.787,
+    "ny": 0.159,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Interception"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-048",
+    "half": 1,
+    "clock": 995,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.584,
+    "ny": 0.466,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-049",
+    "half": 1,
+    "clock": 1042,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "KP Error",
+    "player": {
+     "team": "FOR",
+     "number": 13
+    },
+    "nx": 0.475,
+    "ny": 0.545,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "KP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-050",
+    "half": 1,
+    "clock": 1090,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Tackle",
+    "player": {
+     "team": "FOR",
+     "number": 8
+    },
+    "nx": 0.75,
+    "ny": 0.699,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Tackle"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-051",
+    "half": 1,
+    "clock": 1100,
+    "family": "POINT",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 11
+    },
+    "nx": 0.775,
+    "ny": 0.855,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "TURNOVER",
+      "id": "G-050"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-052",
+    "half": 1,
+    "clock": 1111,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 7
+    },
+    "nx": 0.617,
+    "ny": 0.306,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-053",
+    "half": 1,
+    "clock": 1123,
+    "family": "TWO_POINT",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 7
+    },
+    "nx": 0.673,
+    "ny": 0.861,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-052"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-054",
+    "half": 1,
+    "clock": 1153,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Foul",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.802,
+    "ny": 0.749,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Foul"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-055",
+    "half": 1,
+    "clock": 1177,
+    "family": "POINT",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 11
+    },
+    "nx": 0.125,
+    "ny": 0.64,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-054"
+     }
+    }
+   }
+  },
+  {
+   "op": "sub",
+   "half": 1,
+   "clock": 1200,
+   "team": "FOR",
+   "out": 7,
+   "in": 16
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-056",
+    "half": 1,
+    "clock": 1204,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Foul",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.486,
+    "ny": 0.645,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "OPP",
+     "method": "Foul"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-057",
+    "half": 1,
+    "clock": 1219,
+    "family": "GOAL",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 15
+    },
+    "nx": 0.089,
+    "ny": 0.486,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-056"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-058",
+    "half": 1,
+    "clock": 1231,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 12
+    },
+    "nx": 0.227,
+    "ny": 0.739,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-059",
+    "half": 1,
+    "clock": 1256,
+    "family": "SIDELINE",
+    "row": "OPP",
+    "tile": "Won",
+    "player": {
+     "team": "OPP",
+     "number": 13
+    },
+    "nx": 0.434,
+    "ny": 0.98,
+    "truth": {
+     "action": "sideline",
+     "winner": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-060",
+    "half": 1,
+    "clock": 1274,
+    "family": "SHOT",
+    "row": "OPP",
+    "tile": "Post",
+    "player": {
+     "team": "OPP",
+     "number": 14
+    },
+    "nx": 0.186,
+    "ny": 0.666,
+    "truth": {
+     "action": "shot",
+     "team": "OPP",
+     "source": "Post",
+     "origin": {
+      "type": "SIDELINE",
+      "id": "G-059"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-061",
+    "half": 1,
+    "clock": 1287,
+    "family": "FORTY_FIVE",
+    "row": "OPP",
+    "tile": "Won",
+    "player": {
+     "team": "OPP",
+     "number": 7
+    },
+    "nx": 0.3,
+    "ny": 0.688,
+    "truth": {
+     "action": "fortyFive",
+     "winner": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-062",
+    "half": 1,
+    "clock": 1306,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "HP Error",
+    "player": {
+     "team": "FOR",
+     "number": 3
+    },
+    "nx": 0.816,
+    "ny": 0.453,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "HP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-063",
+    "half": 1,
+    "clock": 1320,
+    "family": "POINT",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.868,
+    "ny": 0.552,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "TURNOVER",
+      "id": "G-062"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-064",
+    "half": 1,
+    "clock": 1346,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Foul",
+    "player": {
+     "team": "OPP",
+     "number": 7
+    },
+    "nx": 0.692,
+    "ny": 0.747,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Foul"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-065",
+    "half": 1,
+    "clock": 1373,
+    "family": "SIDELINE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.422,
+    "ny": 0.02,
+    "truth": {
+     "action": "sideline",
+     "winner": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-066",
+    "half": 1,
+    "clock": 1395,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Overcarried",
+    "player": {
+     "team": "FOR",
+     "number": 11
+    },
+    "nx": 0.356,
+    "ny": 0.357,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Overcarried"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-067",
+    "half": 1,
+    "clock": 1406,
+    "family": "POINT",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.18,
+    "ny": 0.773,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "TURNOVER",
+      "id": "G-066"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-068",
+    "half": 1,
+    "clock": 1435,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Break",
+    "player": {
+     "team": "FOR",
+     "number": 12
+    },
+    "nx": 0.205,
+    "ny": 0.494,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-069",
+    "half": 1,
+    "clock": 1460,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 2
+    },
+    "nx": 0.29,
+    "ny": 0.312,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-070",
+    "half": 1,
+    "clock": 1463,
+    "family": "DISCIPLINE",
+    "row": "FOR",
+    "tile": "Yellow",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.537,
+    "ny": 0.609,
+    "truth": {
+     "action": "card",
+     "team": "FOR",
+     "card": "Yellow"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-071",
+    "half": 1,
+    "clock": 1498,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Tackle",
+    "player": {
+     "team": "FOR",
+     "number": 3
+    },
+    "nx": 0.854,
+    "ny": 0.845,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Tackle"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-072",
+    "half": 1,
+    "clock": 1519,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 5
+    },
+    "nx": 0.3,
+    "ny": 0.247,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-073",
+    "half": 1,
+    "clock": 1552,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Overcarried",
+    "player": {
+     "team": "FOR",
+     "number": 6
+    },
+    "nx": 0.248,
+    "ny": 0.109,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Overcarried"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-074",
+    "half": 1,
+    "clock": 1579,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Overcarried",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.686,
+    "ny": 0.739,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Overcarried"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-075",
+    "half": 1,
+    "clock": 1593,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 3
+    },
+    "nx": 0.238,
+    "ny": 0.534,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-076",
+    "half": 1,
+    "clock": 1614,
+    "family": "WIDE",
+    "row": "OPP",
+    "tile": "Free",
+    "player": {
+     "team": "OPP",
+     "number": 11
+    },
+    "nx": 0.187,
+    "ny": 0.456,
+    "truth": {
+     "action": "wide",
+     "team": "OPP",
+     "source": "Free",
+     "origin": {
+      "type": "FREE",
+      "id": "G-075"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-077",
+    "half": 1,
+    "clock": 1631,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 8
+    },
+    "nx": 0.221,
+    "ny": 0.342,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-078",
+    "half": 1,
+    "clock": 1657,
+    "family": "POINT",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.825,
+    "ny": 0.848,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-077"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-079",
+    "half": 1,
+    "clock": 1672,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Break",
+    "player": {
+     "team": "OPP",
+     "number": 11
+    },
+    "nx": 0.756,
+    "ny": 0.535,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-080",
+    "half": 1,
+    "clock": 1686,
+    "family": "WIDE",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 14
+    },
+    "nx": 0.161,
+    "ny": 0.25,
+    "truth": {
+     "action": "wide",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-079"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-081",
+    "half": 1,
+    "clock": 1705,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Break",
+    "player": {
+     "team": "FOR",
+     "number": 10
+    },
+    "nx": 0.469,
+    "ny": 0.245,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-082",
+    "half": 1,
+    "clock": 1739,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "HP Error",
+    "player": null,
+    "nx": 0.801,
+    "ny": 0.816,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "HP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-083",
+    "half": 1,
+    "clock": 1761,
+    "family": "WIDE",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 10
+    },
+    "nx": 0.334,
+    "ny": 0.835,
+    "truth": {
+     "action": "wide",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "TURNOVER",
+      "id": "G-082"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-084",
+    "half": 1,
+    "clock": 1788,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": null,
+    "nx": 0.498,
+    "ny": 0.231,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-085",
+    "half": 1,
+    "clock": 1797,
+    "family": "GOAL",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 13
+    },
+    "nx": 0.911,
+    "ny": 0.528,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-084"
+     }
+    }
+   }
+  },
+  {
+   "op": "halftime",
+   "clock": 1800
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-086",
+    "half": 2,
+    "clock": 4,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "KP Error",
+    "player": {
+     "team": "FOR",
+     "number": 3
+    },
+    "nx": 0.297,
+    "ny": 0.138,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "KP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-087",
+    "half": 2,
+    "clock": 22,
+    "family": "SHOT",
+    "row": "FOR",
+    "tile": "Post",
+    "player": {
+     "team": "FOR",
+     "number": 14
+    },
+    "nx": 0.196,
+    "ny": 0.426,
+    "truth": {
+     "action": "shot",
+     "team": "FOR",
+     "source": "Post",
+     "origin": {
+      "type": "TURNOVER",
+      "id": "G-086"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-088",
+    "half": 2,
+    "clock": 32,
+    "family": "FORTY_FIVE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 2
+    },
+    "nx": 0.3,
+    "ny": 0.589,
+    "truth": {
+     "action": "fortyFive",
+     "winner": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-089",
+    "half": 2,
+    "clock": 49,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.1,
+    "ny": 0.475,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-090",
+    "half": 2,
+    "clock": 56,
+    "family": "GOAL",
+    "row": "FOR",
+    "tile": "Penalty",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.097,
+    "ny": 0.555,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Penalty",
+     "origin": {
+      "type": "FREE",
+      "id": "G-089"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-091",
+    "half": 2,
+    "clock": 87,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 9
+    },
+    "nx": 0.306,
+    "ny": 0.72,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-092",
+    "half": 2,
+    "clock": 110,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Overcarried",
+    "player": {
+     "team": "FOR",
+     "number": 12
+    },
+    "nx": 0.122,
+    "ny": 0.311,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Overcarried"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-093",
+    "half": 2,
+    "clock": 136,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 14
+    },
+    "nx": 0.488,
+    "ny": 0.579,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-094",
+    "half": 2,
+    "clock": 172,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Tackle",
+    "player": {
+     "team": "FOR",
+     "number": 12
+    },
+    "nx": 0.265,
+    "ny": 0.339,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Tackle"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-095",
+    "half": 2,
+    "clock": 222,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Overcarried",
+    "player": {
+     "team": "FOR",
+     "number": 2
+    },
+    "nx": 0.575,
+    "ny": 0.308,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Overcarried"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-096",
+    "half": 2,
+    "clock": 266,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 5
+    },
+    "nx": 0.765,
+    "ny": 0.164,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-097",
+    "half": 2,
+    "clock": 314,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Tackle",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.867,
+    "ny": 0.124,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Tackle"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-098",
+    "half": 2,
+    "clock": 331,
+    "family": "WIDE",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.288,
+    "ny": 0.917,
+    "truth": {
+     "action": "wide",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "TURNOVER",
+      "id": "G-097"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-099",
+    "half": 2,
+    "clock": 346,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Clean",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.236,
+    "ny": 0.428,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-100",
+    "half": 2,
+    "clock": 372,
+    "family": "WIDE",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 12
+    },
+    "nx": 0.842,
+    "ny": 0.5,
+    "truth": {
+     "action": "wide",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-099"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-101",
+    "half": 2,
+    "clock": 397,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Break",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.703,
+    "ny": 0.245,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "OPP",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-102",
+    "half": 2,
+    "clock": 413,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Interception",
+    "player": {
+     "team": "FOR",
+     "number": 5
+    },
+    "nx": 0.39,
+    "ny": 0.498,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Interception"
+    }
+   }
+  },
+  {
+   "op": "sub",
+   "half": 2,
+   "clock": 420,
+   "team": "OPP",
+   "out": 6,
+   "in": 17
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-103",
+    "half": 2,
+    "clock": 465,
+    "family": "SIDELINE",
+    "row": "OPP",
+    "tile": "Won",
+    "player": {
+     "team": "OPP",
+     "number": 9
+    },
+    "nx": 0.561,
+    "ny": 0.02,
+    "truth": {
+     "action": "sideline",
+     "winner": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-104",
+    "half": 2,
+    "clock": 475,
+    "family": "POINT",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 17
+    },
+    "nx": 0.738,
+    "ny": 0.599,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "SIDELINE",
+      "id": "G-103"
+     }
+    }
+   }
+  },
+  {
+   "op": "sub",
+   "half": 2,
+   "clock": 480,
+   "team": "FOR",
+   "out": 11,
+   "in": 17
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-105",
+    "half": 2,
+    "clock": 511,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 9
+    },
+    "nx": 0.758,
+    "ny": 0.438,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-106",
+    "half": 2,
+    "clock": 523,
+    "family": "POINT",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 12
+    },
+    "nx": 0.222,
+    "ny": 0.82,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-105"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-107",
+    "half": 2,
+    "clock": 546,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Break",
+    "player": {
+     "team": "FOR",
+     "number": 17
+    },
+    "nx": 0.37,
+    "ny": 0.461,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "FOR",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-108",
+    "half": 2,
+    "clock": 563,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 12
+    },
+    "nx": 0.25,
+    "ny": 0.588,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-109",
+    "half": 2,
+    "clock": 566,
+    "family": "DISCIPLINE",
+    "row": "OPP",
+    "tile": "Yellow",
+    "player": {
+     "team": "OPP",
+     "number": 3
+    },
+    "nx": 0.174,
+    "ny": 0.594,
+    "truth": {
+     "action": "card",
+     "team": "OPP",
+     "card": "Yellow"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-110",
+    "half": 2,
+    "clock": 588,
+    "family": "TWO_POINT",
+    "row": "FOR",
+    "tile": "Free",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.308,
+    "ny": 0.168,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Free",
+     "origin": {
+      "type": "FREE",
+      "id": "G-108"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-111",
+    "half": 2,
+    "clock": 611,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Break",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.45,
+    "ny": 0.404,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-112",
+    "half": 2,
+    "clock": 625,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "KP Error",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.712,
+    "ny": 0.325,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "KP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-113",
+    "half": 2,
+    "clock": 663,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "KP Error",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.496,
+    "ny": 0.207,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "KP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-114",
+    "half": 2,
+    "clock": 683,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 3
+    },
+    "nx": 0.829,
+    "ny": 0.745,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-115",
+    "half": 2,
+    "clock": 707,
+    "family": "POINT",
+    "row": "OPP",
+    "tile": "Free",
+    "player": {
+     "team": "OPP",
+     "number": 10
+    },
+    "nx": 0.742,
+    "ny": 0.555,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Free",
+     "origin": {
+      "type": "FREE",
+      "id": "G-114"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-116",
+    "half": 2,
+    "clock": 733,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.775,
+    "ny": 0.591,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-117",
+    "half": 2,
+    "clock": 757,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "KP Error",
+    "player": {
+     "team": "FOR",
+     "number": 17
+    },
+    "nx": 0.343,
+    "ny": 0.798,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "KP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-118",
+    "half": 2,
+    "clock": 788,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.189,
+    "ny": 0.83,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-119",
+    "half": 2,
+    "clock": 809,
+    "family": "POINT",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.137,
+    "ny": 0.54,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "FREE",
+      "id": "G-118"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-120",
+    "half": 2,
+    "clock": 829,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Foul",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.413,
+    "ny": 0.555,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Foul"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-121",
+    "half": 2,
+    "clock": 843,
+    "family": "FORTY_FIVE",
+    "row": "OPP",
+    "tile": "Won",
+    "player": {
+     "team": "OPP",
+     "number": 17
+    },
+    "nx": 0.69,
+    "ny": 0.425,
+    "truth": {
+     "action": "fortyFive",
+     "winner": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-122",
+    "half": 2,
+    "clock": 857,
+    "family": "WIDE",
+    "row": "OPP",
+    "tile": "45",
+    "player": {
+     "team": "OPP",
+     "number": 14
+    },
+    "nx": 0.69,
+    "ny": 0.385,
+    "truth": {
+     "action": "wide",
+     "team": "OPP",
+     "source": "45",
+     "origin": {
+      "type": "FORTY_FIVE",
+      "id": "G-121"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-123",
+    "half": 2,
+    "clock": 876,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 8
+    },
+    "nx": 0.535,
+    "ny": 0.73,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "sub",
+   "half": 2,
+   "clock": 900,
+   "team": "FOR",
+   "out": 14,
+   "in": 18
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-124",
+    "half": 2,
+    "clock": 920,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "HP Error",
+    "player": {
+     "team": "FOR",
+     "number": 17
+    },
+    "nx": 0.537,
+    "ny": 0.67,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "HP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-125",
+    "half": 2,
+    "clock": 972,
+    "family": "SIDELINE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 17
+    },
+    "nx": 0.481,
+    "ny": 0.98,
+    "truth": {
+     "action": "sideline",
+     "winner": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-126",
+    "half": 2,
+    "clock": 995,
+    "family": "WIDE",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 17
+    },
+    "nx": 0.331,
+    "ny": 0.453,
+    "truth": {
+     "action": "wide",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "SIDELINE",
+      "id": "G-125"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-127",
+    "half": 2,
+    "clock": 1027,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Break",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.287,
+    "ny": 0.35,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "FOR",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-128",
+    "half": 2,
+    "clock": 1070,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Interception",
+    "player": {
+     "team": "FOR",
+     "number": 12
+    },
+    "nx": 0.744,
+    "ny": 0.352,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Interception"
+    }
+   }
+  },
+  {
+   "op": "sub",
+   "half": 2,
+   "clock": 1080,
+   "team": "OPP",
+   "out": 12,
+   "in": 16
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-129",
+    "half": 2,
+    "clock": 1088,
+    "family": "FORTY_FIVE",
+    "row": "OPP",
+    "tile": "Won",
+    "player": {
+     "team": "OPP",
+     "number": 17
+    },
+    "nx": 0.69,
+    "ny": 0.325,
+    "truth": {
+     "action": "fortyFive",
+     "winner": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-130",
+    "half": 2,
+    "clock": 1108,
+    "family": "POINT",
+    "row": "OPP",
+    "tile": "45",
+    "player": {
+     "team": "OPP",
+     "number": 16
+    },
+    "nx": 0.69,
+    "ny": 0.452,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "45",
+     "origin": {
+      "type": "FORTY_FIVE",
+      "id": "G-129"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-131",
+    "half": 2,
+    "clock": 1123,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 9
+    },
+    "nx": 0.527,
+    "ny": 0.231,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-132",
+    "half": 2,
+    "clock": 1174,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Interception",
+    "player": {
+     "team": "FOR",
+     "number": 8
+    },
+    "nx": 0.161,
+    "ny": 0.106,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Interception"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-133",
+    "half": 2,
+    "clock": 1221,
+    "family": "SIDELINE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 13
+    },
+    "nx": 0.271,
+    "ny": 0.02,
+    "truth": {
+     "action": "sideline",
+     "winner": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-134",
+    "half": 2,
+    "clock": 1237,
+    "family": "POINT",
+    "row": "FOR",
+    "tile": "Play",
+    "player": {
+     "team": "FOR",
+     "number": 9
+    },
+    "nx": 0.097,
+    "ny": 0.274,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Play",
+     "origin": {
+      "type": "SIDELINE",
+      "id": "G-133"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-135",
+    "half": 2,
+    "clock": 1256,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Clean",
+    "player": {
+     "team": "OPP",
+     "number": 16
+    },
+    "nx": 0.218,
+    "ny": 0.344,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-136",
+    "half": 2,
+    "clock": 1278,
+    "family": "POINT",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 16
+    },
+    "nx": 0.88,
+    "ny": 0.729,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-135"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-137",
+    "half": 2,
+    "clock": 1292,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Clean",
+    "player": {
+     "team": "FOR",
+     "number": 17
+    },
+    "nx": 0.708,
+    "ny": 0.465,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-138",
+    "half": 2,
+    "clock": 1316,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Overcarried",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.477,
+    "ny": 0.356,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Overcarried"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-139",
+    "half": 2,
+    "clock": 1324,
+    "family": "SHOT",
+    "row": "OPP",
+    "tile": "Block/Save",
+    "player": {
+     "team": "OPP",
+     "number": 11
+    },
+    "nx": 0.86,
+    "ny": 0.675,
+    "truth": {
+     "action": "shot",
+     "team": "OPP",
+     "source": "Block/Save",
+     "origin": {
+      "type": "TURNOVER",
+      "id": "G-138"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-140",
+    "half": 2,
+    "clock": 1330,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Interception",
+    "player": {
+     "team": "FOR",
+     "number": 18
+    },
+    "nx": 0.77,
+    "ny": 0.532,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Interception"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-141",
+    "half": 2,
+    "clock": 1340,
+    "family": "FORTY_FIVE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 17
+    },
+    "nx": 0.31,
+    "ny": 0.62,
+    "truth": {
+     "action": "fortyFive",
+     "winner": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-142",
+    "half": 2,
+    "clock": 1351,
+    "family": "WIDE",
+    "row": "FOR",
+    "tile": "45",
+    "player": {
+     "team": "FOR",
+     "number": 1
+    },
+    "nx": 0.31,
+    "ny": 0.255,
+    "truth": {
+     "action": "wide",
+     "team": "FOR",
+     "source": "45",
+     "origin": {
+      "type": "FORTY_FIVE",
+      "id": "G-141"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-143",
+    "half": 2,
+    "clock": 1367,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Break",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.31,
+    "ny": 0.31,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-144",
+    "half": 2,
+    "clock": 1374,
+    "family": "WIDE",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 15
+    },
+    "nx": 0.781,
+    "ny": 0.236,
+    "truth": {
+     "action": "wide",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-143"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-145",
+    "half": 2,
+    "clock": 1392,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Break",
+    "player": {
+     "team": "OPP",
+     "number": 9
+    },
+    "nx": 0.625,
+    "ny": 0.326,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "OPP",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-146",
+    "half": 2,
+    "clock": 1406,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 6
+    },
+    "nx": 0.796,
+    "ny": 0.613,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-147",
+    "half": 2,
+    "clock": 1418,
+    "family": "POINT",
+    "row": "OPP",
+    "tile": "Free",
+    "player": {
+     "team": "OPP",
+     "number": 10
+    },
+    "nx": 0.765,
+    "ny": 0.86,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Free",
+     "origin": {
+      "type": "FREE",
+      "id": "G-146"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-148",
+    "half": 2,
+    "clock": 1439,
+    "family": "RESTART",
+    "row": "FOR",
+    "tile": "Break",
+    "player": {
+     "team": "FOR",
+     "number": 17
+    },
+    "nx": 0.634,
+    "ny": 0.352,
+    "owner": "FOR",
+    "truth": {
+     "action": "restart",
+     "owner": "FOR",
+     "winner": "FOR",
+     "method": "Break"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-149",
+    "half": 2,
+    "clock": 1486,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.848,
+    "ny": 0.241,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-150",
+    "half": 2,
+    "clock": 1500,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Interception",
+    "player": {
+     "team": "FOR",
+     "number": 18
+    },
+    "nx": 0.748,
+    "ny": 0.676,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Interception"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-151",
+    "half": 2,
+    "clock": 1525,
+    "family": "SIDELINE",
+    "row": "OPP",
+    "tile": "Won",
+    "player": {
+     "team": "OPP",
+     "number": 16
+    },
+    "nx": 0.613,
+    "ny": 0.02,
+    "truth": {
+     "action": "sideline",
+     "winner": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-152",
+    "half": 2,
+    "clock": 1572,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 17
+    },
+    "nx": 0.279,
+    "ny": 0.583,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-153",
+    "half": 2,
+    "clock": 1593,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 18
+    },
+    "nx": 0.508,
+    "ny": 0.638,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-154",
+    "half": 2,
+    "clock": 1614,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 18
+    },
+    "nx": 0.417,
+    "ny": 0.338,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-155",
+    "half": 2,
+    "clock": 1617,
+    "family": "DISCIPLINE",
+    "row": "OPP",
+    "tile": "Sin Bin",
+    "player": {
+     "team": "OPP",
+     "number": 8
+    },
+    "nx": 0.434,
+    "ny": 0.753,
+    "truth": {
+     "action": "card",
+     "team": "OPP",
+     "card": "Sin Bin"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-156",
+    "half": 2,
+    "clock": 1633,
+    "family": "SHOT",
+    "row": "FOR",
+    "tile": "Block/Save",
+    "player": {
+     "team": "FOR",
+     "number": 13
+    },
+    "nx": 0.097,
+    "ny": 0.484,
+    "truth": {
+     "action": "shot",
+     "team": "FOR",
+     "source": "Block/Save",
+     "origin": {
+      "type": "FREE",
+      "id": "G-154"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-157",
+    "half": 2,
+    "clock": 1644,
+    "family": "TURNOVER",
+    "row": "OPP",
+    "tile": "Interception",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.304,
+    "ny": 0.236,
+    "truth": {
+     "action": "turnover",
+     "winner": "OPP",
+     "loser": "FOR",
+     "method": "Interception"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-158",
+    "half": 2,
+    "clock": 1670,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "Overcarried",
+    "player": null,
+    "nx": 0.611,
+    "ny": 0.901,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "Overcarried"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-159",
+    "half": 2,
+    "clock": 1708,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Conceded",
+    "player": {
+     "team": "FOR",
+     "number": 17
+    },
+    "nx": 0.709,
+    "ny": 0.743,
+    "truth": {
+     "action": "free",
+     "awardedTo": "OPP"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-160",
+    "half": 2,
+    "clock": 1742,
+    "family": "TURNOVER",
+    "row": "FOR",
+    "tile": "HP Error",
+    "player": {
+     "team": "FOR",
+     "number": 16
+    },
+    "nx": 0.776,
+    "ny": 0.639,
+    "truth": {
+     "action": "turnover",
+     "winner": "FOR",
+     "loser": "OPP",
+     "method": "HP Error"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-161",
+    "half": 2,
+    "clock": 1750,
+    "family": "FREE",
+    "row": "FOR",
+    "tile": "Won",
+    "player": {
+     "team": "FOR",
+     "number": 15
+    },
+    "nx": 0.22,
+    "ny": 0.301,
+    "truth": {
+     "action": "free",
+     "awardedTo": "FOR"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-162",
+    "half": 2,
+    "clock": 1760,
+    "family": "POINT",
+    "row": "FOR",
+    "tile": "Free",
+    "player": {
+     "team": "FOR",
+     "number": 1
+    },
+    "nx": 0.271,
+    "ny": 0.155,
+    "truth": {
+     "action": "score",
+     "team": "FOR",
+     "source": "Free",
+     "origin": {
+      "type": "FREE",
+      "id": "G-161"
+     }
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-163",
+    "half": 2,
+    "clock": 1776,
+    "family": "RESTART",
+    "row": "OPP",
+    "tile": "Clean",
+    "player": {
+     "team": "OPP",
+     "number": 16
+    },
+    "nx": 0.373,
+    "ny": 0.34,
+    "owner": "OPP",
+    "truth": {
+     "action": "restart",
+     "owner": "OPP",
+     "winner": "OPP",
+     "method": "Clean"
+    }
+   }
+  },
+  {
+   "op": "tag",
+   "ev": {
+    "id": "G-164",
+    "half": 2,
+    "clock": 1797,
+    "family": "POINT",
+    "row": "OPP",
+    "tile": "Play",
+    "player": {
+     "team": "OPP",
+     "number": 16
+    },
+    "nx": 0.806,
+    "ny": 0.64,
+    "truth": {
+     "action": "score",
+     "team": "OPP",
+     "source": "Play",
+     "origin": {
+      "type": "RESTART",
+      "id": "G-163"
+     }
+    }
+   }
+  },
+  {
+   "op": "fulltime",
+   "clock": 1800
+  }
+ ],
+ "reviewOps": []
+}

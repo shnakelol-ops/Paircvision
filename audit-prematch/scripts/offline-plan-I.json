@@ -1,0 +1,1 @@
+{"about":"Audit C offline run: extra close/reload steps inserted after the given tap counts (stat-neutral)","match":"I","insert":[{"afterTap":45,"op":"close"},{"afterTap":120,"op":"reload"},{"afterTap":170,"op":"close"}]}

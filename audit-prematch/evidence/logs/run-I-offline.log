@@ -1,0 +1,46 @@
+[I] offline: installed, server stopped, browser offline {"port":5299,"serverUpBeforeInstall":true,"negativeLoadedOnline":true,"swActive":true,"controlled":true,"precache":{"caches":1,"entries":42},"serverStopped":true,"networkResponsesWhileOffline":0,"failedRequestsWhileOffline":[],"negativeControl":{"navigationFailed":true,"error":"page.reload: net::ERR_INTERNET_DISCONNECTED"}}
+[I] match started 
+[I] undo {"undoes":"I-006-WRONG"}
+[I] undo {"undoes":"I-023-WRONG"}
+[I] reload + resume {"clockBefore":501,"clockAfter":501,"events":30}
+[I] undo {"undoes":"I-042-WRONG"}
+[I] tab closed + app reopened {"clockBefore":775,"clockAfter":775,"stored":42}
+[I] pause/resume {"beforePress":1031,"before":1031,"afterPause":1031,"realSeconds":90}
+[I] undo {"undoes":"I-064-WRONG"}
+[I] tab closed + app reopened {"clockBefore":1366,"clockAfter":1366,"stored":76}
+[I] undo {"undoes":"I-091-WRONG"}
+[I] undo {"undoes":"I-100-WRONG"}
+[I] substitution {"team":"FOR","out":10,"in":16,"pass":true}
+[I] captured Quick Review HT {"countsRows":19,"panes":3}
+[I] exported HT-snapshot-live {"file":"runs/I-offline/pdf/I-HT-snapshot-live.pdf","suggested":"Glenfarne_TEST_v_Slievenamon_TEST_ht_snapshot.pdf","pages":5}
+[I] second half started 
+[I] substitution {"team":"OPP","out":5,"in":16,"pass":true}
+[I] undo {"undoes":"I-103-WRONG"}
+[I] storage writes now fail {"stored":105}
+[I] storage restored {"storedWhileFailing":105,"strip":"Save failed — storage full. Back up and delete old matches.","leaveDialog":true}
+[I] reload + resume {"clockBefore":192,"clockAfter":192,"events":113}
+[I] undo {"undoes":"I-119-WRONG"}
+[I] substitution {"team":"FOR","out":16,"in":17,"pass":true}
+[I] reload + resume {"clockBefore":603,"clockAfter":603,"events":134}
+[I] substitution {"team":"OPP","out":16,"in":18,"pass":true}
+[I] undo {"undoes":"I-151-WRONG"}
+[I] tab closed + app reopened {"clockBefore":1043,"clockAfter":1043,"stored":160}
+[I] tab closed + app reopened {"clockBefore":1056,"clockAfter":1056,"stored":161}
+[I] substitution {"team":"FOR","out":13,"in":16,"pass":true}
+[I] undo {"undoes":"I-201-WRONG"}
+[I] captured Quick Review FT {"countsRows":19,"panes":3}
+[I] exported FT-snapshot-live {"file":"runs/I-offline/pdf/I-FT-snapshot-live.pdf","suggested":"Glenfarne_TEST_v_Slievenamon_TEST_ft_snapshot.pdf","pages":8}
+[I] exported FullReview-live {"file":"runs/I-offline/pdf/I-FullReview-live.pdf","suggested":"Glenfarne_TEST_v_Slievenamon_TEST_review.pdf","pages":48}
+[I] full time + Save & Finish (offline) {"feedback":null,"leftToHome":true,"storedState":"FULL_TIME","storedEvents":204,"expectedEvents":204}
+[I] exported HT-snapshot-reopened {"file":"runs/I-offline/pdf/I-HT-snapshot-reopened.pdf","suggested":"Glenfarne_TEST_v_Slievenamon_TEST_ht_snapshot.pdf","pages":5}
+[I] exported FT-snapshot-reopened {"file":"runs/I-offline/pdf/I-FT-snapshot-reopened.pdf","suggested":"Glenfarne_TEST_v_Slievenamon_TEST_ft_snapshot.pdf","pages":8}
+[I] exported FullReview-reopened {"file":"runs/I-offline/pdf/I-FullReview-reopened.pdf","suggested":"Glenfarne_TEST_v_Slievenamon_TEST_review.pdf","pages":48}
+[I] exported FT-snapshot-reopened2 {"file":"runs/I-offline/pdf/I-FT-snapshot-reopened2.pdf","suggested":"Glenfarne_TEST_v_Slievenamon_TEST_ft_snapshot.pdf","pages":8}
+[I] done 
+run-match exit 0
+I HT (stored at half-time, first-half events): 102 events, 568 fields, 0 mismatches
+I FT (stored at full time): 204 events, 1138 fields, 0 mismatches
+I Final (after Review edits/deletes, reopened): 204 events, 1138 fields, 0 mismatches
+verify exit 0
+{"match":"I","total":652,"pass":622,"fail":0,"missing":0,"unverified":24,"limitation":6}
+compare exit 0
