@@ -71,8 +71,16 @@ function findInProgressMatch(): ProTaggerSavedMatch | null {
   return selectMostRecentInProgressMatch(readProTaggerMatches());
 }
 
+/** Exported for tests. Only the exact `open=score-keeper` query opens Score Keeper; anything else is the normal home. */
+export function initialPhaseFromLocation(): "home" | "score-keeper" {
+  if (typeof window === "undefined") return "home";
+  return new URLSearchParams(window.location.search).get("open") === "score-keeper" ? "score-keeper" : "home";
+}
+
 export default function ProTaggerPage() {
-  const [phase, setPhase]               = useState<AppPhase>("home");
+  // Homepage deep link: /pro-tagger?open=score-keeper lands on the existing Score Keeper home
+  // (the same screen the Event Stats → Score Keeper button opens). Nothing else changes.
+  const [phase, setPhase]               = useState<AppPhase>(initialPhaseFromLocation);
   const [draftSession, setDraftSession] = useState<ProTaggerSession | null>(null);
   const [restoreState, setRestoreState] = useState<RestoreState | undefined>(undefined);
   const [savedCount, setSavedCount]     = useState(() => readProTaggerMatches().length);
