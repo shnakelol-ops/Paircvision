@@ -1,0 +1,931 @@
+// Internal Montage Maker — /internal/montage-maker (Internal launcher only).
+// Videos, images and title cards from the phone's gallery → one H.264/AAC MP4
+// made on this phone; nothing is uploaded. Save / Share reuse the Match
+// Clipper helpers (clip-share.ts) and the shared downloadClipBlob, unchanged.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { makeClipFile, shareClipFile, shareOutcomeMessage, shareSupport } from "../internal-match-clipper/clip-share";
+import { downloadClipBlob } from "../features/shared/mediaClipExport";
+import {
+  CAPTION_MAX_LENGTH,
+  DEFAULT_IMAGE_SECONDS,
+  FIT,
+  FORMATS,
+  IMAGE_SECONDS_CHOICES,
+  MAX_CROP,
+  MAX_ITEMS,
+  MAX_MONTAGE_SECONDS,
+  MIN_VIDEO_SECONDS,
+  NO_CROP,
+  TITLE_SECONDS_CHOICES,
+  checkProject,
+  clampCrop,
+  emptyProject,
+  formatBytes,
+  formatClock,
+  formatSeconds,
+  hasCrop,
+  itemSeconds,
+  musicWindow,
+  panFraming,
+  placeItem,
+  zoomFramingAt,
+  planTimeline,
+  resolveFraming,
+  maxZoom,
+  type AudioSettings,
+  type Background,
+  type CaptionColour,
+  type CaptionPosition,
+  type CaptionPreset,
+  type CaptionSize,
+  type CaptionStyle,
+  type FrameMode,
+  type Framing,
+  type Crop,
+  type MediaItem,
+  type MontageProject,
+  type MusicTrack,
+  type OutputFormat,
+  type TitleCard,
+  type VideoItem,
+} from "./montage-plan";
+import { takeInterruptedRun } from "./montage-storage";
+import { drawBackground, drawCaption, drawWatermark } from "./montage-compose";
+import { loadCoverFonts } from "../internal-matchday-pack/matchday-cover-fonts";
+import { forgetMusicPreview, playMusicPreview, type MusicPlayback } from "./music-preview";
+import type { Capabilities, ProbedImage, ProbedMusic, ProbedVideo, RenderProgress, RenderRequest, RenderResult } from "./montage-render";
+
+export interface MakerEngine {
+  probe(): Promise<Capabilities>;
+  probeVideo(file: File): Promise<ProbedVideo>;
+  probeImage(file: File): Promise<ProbedImage>;
+  probeMusic(file: File): Promise<ProbedMusic>;
+  previewFrame(project: MontageProject, segIndex: number): Promise<Blob | null>;
+  render(req: RenderRequest, onProgress: (p: RenderProgress) => void, signal: AbortSignal): Promise<RenderResult>;
+  playMusic(music: MusicTrack, audio: AudioSettings, montageSeconds: number): Promise<MusicPlayback>;
+  cleanup(): Promise<unknown>;
+  takeInterruptedRun(): number | null;
+}
+
+const lib = () => import("./montage-render");
+const realEngine: MakerEngine = {
+  probe: async () => (await lib()).probeCapabilities(),
+  probeVideo: async (f) => (await lib()).probeVideo(f),
+  probeImage: async (f) => (await lib()).probeImage(f),
+  probeMusic: async (f) => (await lib()).probeMusic(f),
+  previewFrame: async (p, i) => (await lib()).previewFrame(p, i),
+  render: async (req, onProgress, signal) => (await lib()).renderMontage(req, onProgress, signal),
+  playMusic: playMusicPreview,
+  cleanup: async () => (await lib()).cleanupExports(),
+  takeInterruptedRun,
+};
+
+const PHASE_LABEL: Record<RenderProgress["phase"], string> = {
+  preparing: "Preparing",
+  audio: "Mixing sound",
+  video: "Encoding video",
+  finalising: "Finishing MP4",
+  verifying: "Checking MP4",
+};
+
+const yesNo = (v: boolean | null) => (v === null ? "unknown" : v ? "yes" : "no");
+
+export function capabilityLines(c: Capabilities): string[] {
+  return [
+    `WebCodecs: ${yesNo(c.webCodecs)} · OfflineAudioContext: ${yesNo(c.offlineAudio)} · OPFS: ${yesNo(c.opfs)}`,
+    `H.264 portrait 1080×1920: ${yesNo(c.avc.portrait)} · hardware: ${yesNo(c.avcPortraitHardware)}`,
+    `H.264 square 1080×1080: ${yesNo(c.avc.square)} · landscape 1920×1080: ${yesNo(c.avc.landscape)}`,
+    `AAC encoder (native): ${yesNo(c.aacNative)}`,
+    `Device memory: ${c.deviceMemoryGb ?? "?"} GB · CPU cores: ${c.cores ?? "?"}`,
+    `Browser: ${c.userAgent}`,
+  ];
+}
+
+export function chooseLayout(format: OutputFormat, caps: Capabilities | null): "native" | "rotated" | null {
+  if (!caps) return null;
+  if (caps.avc[format]) return "native";
+  if (format === "portrait" && caps.avc.landscape) return "rotated";
+  return null;
+}
+
+export function reportText(caps: Capabilities | null, project: MontageProject, result: RenderResult | null, error: string | null): string {
+  const lines = ["PáircCreations report", new Date().toISOString(), ""];
+  if (caps) lines.push(...capabilityLines(caps), "");
+  const t = planTimeline(project);
+  lines.push(`Project: ${FORMATS[project.format].label}, ${project.items.length} items, ${t.seconds.toFixed(2)} s, background ${project.background}, branding ${project.branding ? "on" : "off"}`);
+  const cs = project.captionStyle;
+  lines.push(`Captions: ${cs.preset}, ${cs.size}, ${cs.position}, ${cs.colour}`);
+  if (project.opening.enabled) lines.push(`Opening title: ${project.opening.seconds} s`);
+  for (const it of project.items) {
+    if (it.kind === "video") lines.push(`Video ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}, rot ${it.rotation}, ${it.codec ?? "?"}) ${(it.trimStart - it.sourceStart).toFixed(1)}–${(it.trimEnd - it.sourceStart).toFixed(1)} s, sound ${it.hasAudio ? (it.keepAudio ? "kept" : "muted") : "none"}${frameNote(it)}`);
+    else lines.push(`Image ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}) ${it.seconds} s${frameNote(it)}`);
+  }
+  if (project.closing.enabled) lines.push(`Closing title: ${project.closing.seconds} s`);
+  const a = project.audio;
+  lines.push(`Sound: video ${Math.round(a.videoVolume * 100)}%, music ${a.music ? `${a.music.file.name} (${formatBytes(a.music.file.size)}, ${a.music.duration.toFixed(1)} s) from ${a.music.start.toFixed(1)} s at ${Math.round(a.musicVolume * 100)}%, loop ${a.music.loop ? "on" : "off"}` : "none"}, fade in ${a.fadeIn ? "on" : "off"}, fade out ${a.fadeOut ? "on" : "off"}`);
+  if (error) lines.push("", `Error: ${error}`);
+  if (result) {
+    const tm = result.timings;
+    lines.push(
+      "",
+      `Output: ${formatBytes(result.blob.size)}, ${result.timeline.seconds.toFixed(2)} s, ${result.layout} layout, stored in ${result.storage}`,
+      `Encoder: ${result.encoderConfig ?? "?"}`,
+      ...result.audioNotes.map((n) => `Audio: ${n}`),
+      `Time: total ${formatSeconds(tm.totalMs)} (sound ${formatSeconds(tm.audioMs)}, video ${formatSeconds(tm.videoMs)}, finish ${formatSeconds(tm.finaliseMs)}, check ${formatSeconds(tm.verifyMs)})`,
+      `JS heap peak: ${result.heapPeakBytes === null ? "not reported" : formatBytes(result.heapPeakBytes)}`,
+      "Checks:",
+      ...result.checks.map((c) => `  ${c.pass ? "PASS" : "FAIL"} ${c.name}: ${c.detail}`),
+    );
+  }
+  return lines.join("\n");
+}
+
+let nextId = 1;
+const newId = () => `m${nextId++}`;
+
+function stamp(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+export default function MontageMakerScreen({ engine = realEngine }: { engine?: MakerEngine }) {
+  const [caps, setCaps] = useState<Capabilities | null>(null);
+  const [capsError, setCapsError] = useState<string | null>(null);
+  const [project, setProject] = useState<MontageProject>(emptyProject);
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [adding, setAdding] = useState<string | null>(null);
+  const [addErrors, setAddErrors] = useState<string[]>([]);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ key: string; url: string | null; busy: boolean } | null>(null);
+  const [progress, setProgress] = useState<RenderProgress | null>(null);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [result, setResult] = useState<RenderResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [shareMessage, setShareMessage] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [interrupted, setInterrupted] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const [musicPreview, setMusicPreview] = useState<"off" | "loading" | "playing">("off");
+  const [musicError, setMusicError] = useState<string | null>(null);
+  const playbackRef = useRef<{ playback: MusicPlayback | null } | null>(null);
+  const thumbsRef = useRef(thumbs);
+  thumbsRef.current = thumbs;
+  const busy = progress !== null;
+
+  useEffect(() => {
+    let live = true;
+    setInterrupted(engine.takeInterruptedRun());
+    void engine.cleanup().catch(() => undefined);
+    engine.probe().then(
+      (c) => live && setCaps(c),
+      (e) => live && setCapsError(String((e as Error)?.message ?? e)),
+    );
+    return () => {
+      live = false;
+      abortRef.current?.abort();
+      Object.values(thumbsRef.current).forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, [engine]);
+
+  const timeline = useMemo(() => planTimeline(project), [project]);
+  const problems = useMemo(() => checkProject(project), [project]);
+  const layout = chooseLayout(project.format, caps);
+  const withAudio = !!caps?.aacNative;
+  const canCreate = !busy && !adding && problems.length === 0 && !!layout;
+
+  const previewUrl = useMemo(() => (result ? URL.createObjectURL(result.blob) : null), [result]);
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+  const shareFile = useMemo(() => (result ? makeClipFile(result.blob, `PaircVision-montage-${stamp()}.mp4`) : null), [result]);
+  useEffect(() => () => { if (preview?.url) URL.revokeObjectURL(preview.url); }, [preview?.url]);
+
+  const edit = useCallback((fn: (p: MontageProject) => MontageProject) => {
+    setProject(fn);
+    setResult(null);
+    setPreview(null);
+  }, []);
+
+  const updateItem = (id: string, patch: Partial<VideoItem> | Partial<MediaItem>) =>
+    edit((p) => ({ ...p, items: p.items.map((it) => (it.id === id ? ({ ...it, ...patch } as MediaItem) : it)) }));
+
+  const addFiles = async (files: File[]) => {
+    const errs: string[] = [];
+    let total = planTimeline(project).seconds;
+    let count = project.items.length;
+    for (const file of files) {
+      if (count >= MAX_ITEMS) { errs.push(`Up to ${MAX_ITEMS} items — ${file.name} not added.`); continue; }
+      setAdding(file.name);
+      const isVideo = file.type.startsWith("video/") || /\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(file.name);
+      try {
+        const id = newId();
+        let item: MediaItem;
+        let thumb: Blob | null;
+        if (isVideo) {
+          const v = await engine.probeVideo(file);
+          const room = Math.max(3, MAX_MONTAGE_SECONDS - total);
+          const end = Math.min(v.sourceEnd, v.sourceStart + room);
+          item = { id, kind: "video", file, caption: "", width: v.width, height: v.height, sourceStart: v.sourceStart, sourceEnd: v.sourceEnd, trimStart: v.sourceStart, trimEnd: end, hasAudio: v.hasAudio, keepAudio: v.hasAudio, rotation: v.rotation, codec: v.codec, crop: NO_CROP, framing: FIT };
+          if (end < v.sourceEnd - 0.05) errs.push(`${file.name}: trimmed to the first ${formatClock(end - v.sourceStart)} to fit ${formatClock(MAX_MONTAGE_SECONDS)}. Adjust under Edit.`);
+          thumb = v.thumbnail;
+        } else {
+          const im = await engine.probeImage(file);
+          item = { id, kind: "image", file: im.file, caption: "", width: im.width, height: im.height, seconds: DEFAULT_IMAGE_SECONDS, crop: NO_CROP, framing: FIT };
+          thumb = im.thumbnail;
+        }
+        total += itemSeconds(item);
+        count++;
+        if (thumb) {
+          const url = URL.createObjectURL(thumb);
+          setThumbs((t) => ({ ...t, [id]: url }));
+        }
+        edit((p) => ({ ...p, items: [...p.items, item] }));
+      } catch (e) {
+        errs.push(String((e as Error)?.message ?? e));
+      }
+    }
+    setAdding(null);
+    setAddErrors(errs);
+  };
+
+  const move = (id: string, delta: -1 | 1) =>
+    edit((p) => {
+      const i = p.items.findIndex((it) => it.id === id);
+      const j = i + delta;
+      if (i < 0 || j < 0 || j >= p.items.length) return p;
+      const items = [...p.items];
+      [items[i], items[j]] = [items[j], items[i]];
+      return { ...p, items };
+    });
+
+  const remove = (id: string) => {
+    const url = thumbs[id];
+    if (url) URL.revokeObjectURL(url);
+    setThumbs((t) => { const n = { ...t }; delete n[id]; return n; });
+    edit((p) => ({ ...p, items: p.items.filter((it) => it.id !== id) }));
+  };
+
+  const showPreview = async (key: string, segIndex: number) => {
+    setPreview({ key, url: null, busy: true });
+    try {
+      const blob = await engine.previewFrame(project, segIndex);
+      setPreview({ key, url: blob ? URL.createObjectURL(blob) : null, busy: false });
+    } catch {
+      setPreview({ key, url: null, busy: false });
+    }
+  };
+  const segIndexOf = (key: string) => timeline.segments.findIndex((s) => (s.kind === "title" ? s.which === key : s.itemId === key));
+
+  const stopMusic = useCallback(() => {
+    playbackRef.current?.playback?.stop();
+    playbackRef.current = null;
+    setMusicPreview("off");
+  }, []);
+
+  const playMusic = async (track: MusicTrack) => {
+    stopMusic();
+    const run: { playback: MusicPlayback | null } = { playback: null };
+    playbackRef.current = run;
+    setMusicError(null);
+    setMusicPreview("loading");
+    try {
+      const playback = await engine.playMusic(track, project.audio, timeline.seconds);
+      if (playbackRef.current !== run) { playback.stop(); return; }
+      run.playback = playback;
+      setMusicPreview("playing");
+      void playback.ended.then(() => { if (playbackRef.current === run) stopMusic(); });
+    } catch (e) {
+      if (playbackRef.current === run) { stopMusic(); setMusicError(String((e as Error)?.message ?? e)); }
+    }
+  };
+
+  useEffect(() => {
+    const hide = () => { if (document.visibilityState === "hidden") stopMusic(); };
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", stopMusic);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", stopMusic);
+      stopMusic();
+      forgetMusicPreview();
+    };
+  }, [stopMusic]);
+
+  const pickMusic = async (file: File | null) => {
+    if (!file) return;
+    setAdding(file.name);
+    try {
+      const m = await engine.probeMusic(file);
+      edit((p) => ({ ...p, audio: { ...p.audio, music: { file: m.file, duration: m.duration, start: 0, loop: false } } }));
+      setAddErrors([]);
+    } catch (e) {
+      setAddErrors([String((e as Error)?.message ?? e)]);
+    } finally {
+      setAdding(null);
+    }
+  };
+
+  const create = useCallback(async () => {
+    if (!layout) return;
+    stopMusic();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setResult(null);
+    setError(null);
+    setShareMessage(null);
+    setProgress({ phase: "preparing", fraction: 0 });
+    const started = performance.now();
+    const timer = window.setInterval(() => setElapsedMs(performance.now() - started), 250);
+    const nav = navigator as Navigator & { wakeLock?: { request(t: "screen"): Promise<{ release(): Promise<void> }> } };
+    const lock = await nav.wakeLock?.request("screen").catch(() => null);
+    try {
+      setResult(await engine.render({ project, layout, withAudio }, setProgress, controller.signal));
+    } catch (e) {
+      const err = e as { message?: string; cancelled?: boolean };
+      setError(err?.cancelled ? "Cancelled — nothing was kept. Tap Create MP4 to try again." : String(err?.message ?? e));
+    } finally {
+      window.clearInterval(timer);
+      setElapsedMs(performance.now() - started);
+      setProgress(null);
+      abortRef.current = null;
+      await lock?.release().catch(() => undefined);
+    }
+  }, [engine, project, layout, withAudio, stopMusic]);
+
+  const share = async () => {
+    if (!shareFile) return;
+    setShareMessage(shareOutcomeMessage(await shareClipFile(shareFile)));
+  };
+
+  const copyReport = async () => {
+    await navigator.clipboard?.writeText(reportText(caps, project, result, error)).then(() => setCopied(true), () => setCopied(false));
+  };
+
+  const allPass = result?.checks.every((c) => c.pass) ?? false;
+  const a = project.audio;
+  const setAudio = (patch: Partial<MontageProject["audio"]>) => edit((p) => ({ ...p, audio: { ...p.audio, ...patch } }));
+  const music = a.music;
+  const lock = busy || !!adding;
+  const overLimit = timeline.seconds > MAX_MONTAGE_SECONDS;
+  // Any change to what the music would sound like (or the montage length) stops the preview; tap Play again to hear it.
+  useEffect(() => stopMusic, [a.music, a.musicVolume, a.fadeIn, a.fadeOut, timeline.seconds, stopMusic]);
+
+  return (
+    <main style={S.page}>
+      <a href="/internal" style={S.back}>← Internal</a>
+      <h1 style={S.h1}>PáircCreations</h1>
+      <p style={S.muted}>Videos, screenshots and titles → one MP4, made on this phone. Nothing is uploaded.</p>
+      {interrupted !== null && <p style={S.warn} role="alert">The last render was stopped before it finished (the phone may have closed the page). Nothing was kept; try again.</p>}
+
+      <div style={S.sticky} data-testid="total">
+        <span style={overLimit ? S.badText : undefined}>Total {formatClock(timeline.seconds)}</span>
+        <span style={S.mutedInline}> / {formatClock(MAX_MONTAGE_SECONDS)} · {project.items.length} item{project.items.length === 1 ? "" : "s"} · {FORMATS[project.format].label}</span>
+      </div>
+
+      <Card title="Media">
+        <label style={S.addBtn}>
+          + Add videos and images
+          <input
+            type="file"
+            accept="video/*,image/*"
+            multiple
+            hidden
+            disabled={lock}
+            aria-label="Add videos and images"
+            onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ""; void addFiles(files); }}
+          />
+        </label>
+        {adding && <p style={S.muted} role="status">Reading {adding}…</p>}
+        {addErrors.map((m) => <p key={m} style={S.warn}>{m}</p>)}
+        {project.items.length === 0 && <p style={S.muted}>Pick any mix of videos and images from the gallery. They play in the order shown; use ↑ ↓ to rearrange.</p>}
+        <ol style={S.items}>
+          {project.items.map((it, idx) => (
+            <li key={it.id} style={S.item} data-testid="item">
+              <div style={S.itemRow}>
+                <div style={S.thumbBox}>
+                  {thumbs[it.id] ? <img src={thumbs[it.id]} alt="" style={S.thumb} /> : <span style={S.mutedInline}>{it.kind}</span>}
+                  <span style={S.badge}>{it.kind === "video" ? "▶" : "IMG"}</span>
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={S.itemName}>{idx + 1}. {it.file.name}</div>
+                  <div style={S.mutedInline}>
+                    {it.kind === "video" ? "Video" : "Image"} · {formatClock(itemSeconds(it))}
+                    {it.kind === "video" && (it.hasAudio ? (it.keepAudio ? " · sound on" : " · muted") : " · no sound")}
+                    {it.framing.mode !== "fit" && ` · ${it.framing.mode === "fill" ? "Fill" : "Custom"}`}
+                    {hasCrop(it.crop) && " · cropped"}
+                    {it.caption.trim() && " · caption"}
+                  </div>
+                </div>
+                <div style={S.itemBtns}>
+                  <button type="button" style={S.icon} aria-label={`Move ${it.file.name} up`} disabled={lock || idx === 0} onClick={() => move(it.id, -1)}>↑</button>
+                  <button type="button" style={S.icon} aria-label={`Move ${it.file.name} down`} disabled={lock || idx === project.items.length - 1} onClick={() => move(it.id, 1)}>↓</button>
+                  <button type="button" style={S.icon} aria-label={`Remove ${it.file.name}`} disabled={lock} onClick={() => remove(it.id)}>✕</button>
+                </div>
+              </div>
+              <button type="button" style={openId === it.id ? S.pillOn : S.pill} disabled={lock} aria-expanded={openId === it.id} onClick={() => setOpenId(openId === it.id ? null : it.id)}>{openId === it.id ? "Done" : "Edit"}</button>
+              {openId === it.id && (
+                <div style={S.editor}>
+                  {it.kind === "video" ? <VideoTrim item={it} onChange={(patch) => updateItem(it.id, patch)} /> : (
+                    <>
+                      <label style={S.field}>Show for
+                        <select value={it.seconds} aria-label="Image duration" style={S.select} onChange={(e) => updateItem(it.id, { seconds: Number(e.target.value) })}>
+                          {IMAGE_SECONDS_CHOICES.map((s) => <option key={s} value={s}>{s} s</option>)}
+                        </select>
+                      </label>
+                    </>
+                  )}
+                  <FramingEditor item={it} format={project.format} background={project.background} branding={project.branding} captionStyle={project.captionStyle} disabled={lock} onChange={(patch) => updateItem(it.id, patch)} />
+                  <label style={S.field}>Caption
+                    <input type="text" value={it.caption} maxLength={CAPTION_MAX_LENGTH} placeholder="Optional text on this item" aria-label="Caption" style={S.text} onChange={(e) => updateItem(it.id, { caption: e.target.value })} />
+                  </label>
+                  <PreviewButton k={it.id} preview={preview} onShow={() => void showPreview(it.id, segIndexOf(it.id))} />
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </Card>
+
+      <Card title="Titles">
+        <TitleEditor label="Opening title" card={project.opening} onChange={(opening) => edit((p) => ({ ...p, opening }))} preview={<PreviewButton k="opening" preview={preview} onShow={() => void showPreview("opening", segIndexOf("opening"))} />} />
+        <TitleEditor label="Closing title" card={project.closing} onChange={(closing) => edit((p) => ({ ...p, closing }))} preview={<PreviewButton k="closing" preview={preview} onShow={() => void showPreview("closing", segIndexOf("closing"))} />} />
+      </Card>
+
+      <Card title="Captions">
+        <CaptionStyleEditor
+          style={project.captionStyle}
+          sample={project.items.find((i) => i.caption.trim())?.caption ?? ""}
+          format={project.format}
+          background={project.background}
+          branding={project.branding}
+          disabled={lock}
+          onChange={(captionStyle) => edit((p) => ({ ...p, captionStyle }))}
+        />
+      </Card>
+
+      <Card title="Look">
+        <div style={S.segmented} role="group" aria-label="Output shape">
+          {(Object.keys(FORMATS) as OutputFormat[]).map((f) => (
+            <button key={f} type="button" aria-pressed={project.format === f} style={project.format === f ? S.segOn : S.segOff} disabled={lock} onClick={() => edit((p) => ({ ...p, format: f }))}>
+              {FORMATS[f].label}
+            </button>
+          ))}
+        </div>
+        <p style={S.muted}>{FORMATS[project.format].width}×{FORMATS[project.format].height}, 30 fps, H.264. Each item is shown whole (Fit) unless you change its framing under Edit; spare space gets the background.</p>
+        {caps && !layout && <p style={S.bad}>This phone cannot encode {FORMATS[project.format].label}. Choose another shape.</p>}
+        <label style={S.check}><input type="checkbox" checked={project.background === "brand"} onChange={(e) => edit((p) => ({ ...p, background: e.target.checked ? "brand" : "black" }))} /> PáircVision navy background (off = black)</label>
+        <label style={S.check}><input type="checkbox" checked={project.branding} onChange={(e) => edit((p) => ({ ...p, branding: e.target.checked }))} /> PáircVision watermark in the corner</label>
+      </Card>
+
+      <Card title="Sound">
+        <label style={S.field}>Original video sound {Math.round(a.videoVolume * 100)}%
+          <input type="range" min={0} max={100} step={5} value={Math.round(a.videoVolume * 100)} aria-label="Original video sound volume" onChange={(e) => setAudio({ videoVolume: Number(e.target.value) / 100 })} />
+        </label>
+        <button type="button" style={S.link} disabled={lock} onClick={() => edit((p) => ({ ...p, items: p.items.map((it) => (it.kind === "video" ? { ...it, keepAudio: false } : it)) }))}>Mute all videos</button>
+        <div style={S.musicBox}>
+          {!music ? (
+            <label style={S.addBtnSmall}>
+              + Add music from phone
+              <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav" hidden disabled={lock} aria-label="Add music" onChange={(e) => { const f = e.target.files?.[0] ?? null; e.target.value = ""; void pickMusic(f); }} />
+            </label>
+          ) : (
+            <>
+              <div style={S.itemRow}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={S.itemName}>♪ {music.file.name}</div>
+                  <div style={S.mutedInline}>{formatClock(music.duration)} · {formatBytes(music.file.size)}</div>
+                </div>
+                <button type="button" style={S.icon} aria-label="Remove music" disabled={lock} onClick={() => { stopMusic(); forgetMusicPreview(); setAudio({ music: null }); }}>✕</button>
+              </div>
+              <label style={S.field}>Start music at {formatClock(music.start)}
+                <input type="range" min={0} max={Math.max(0, Math.floor((music.duration - 1) * 2) / 2)} step={0.5} value={music.start} aria-label="Music start" onChange={(e) => setAudio({ music: { ...music, start: Number(e.target.value) } })} />
+              </label>
+              <label style={S.field}>Music volume {Math.round(a.musicVolume * 100)}%
+                <input type="range" min={0} max={100} step={5} value={Math.round(a.musicVolume * 100)} aria-label="Music volume" onChange={(e) => setAudio({ musicVolume: Number(e.target.value) / 100 })} />
+              </label>
+              <label style={S.check}><input type="checkbox" checked={music.loop} onChange={(e) => setAudio({ music: { ...music, loop: e.target.checked } })} /> Loop if the music is shorter than the montage</label>
+              <label style={S.check}><input type="checkbox" checked={a.fadeIn} onChange={(e) => setAudio({ fadeIn: e.target.checked })} /> Fade music in</label>
+              <label style={S.check}><input type="checkbox" checked={a.fadeOut} onChange={(e) => setAudio({ fadeOut: e.target.checked })} /> Fade music out</label>
+              {musicPreview === "off" ? (
+                <button type="button" style={S.secondary} disabled={lock || timeline.seconds < 0.5} onClick={() => void playMusic(music)}>▶ Play preview</button>
+              ) : (
+                <button type="button" style={S.secondary} onClick={stopMusic}>{musicPreview === "loading" ? "Loading… (tap to stop)" : "■ Stop preview"}</button>
+              )}
+              {musicPreview === "playing" && <p style={S.muted} role="status">Playing from {formatClock(music.start)} for {formatClock(musicWindow(music, timeline.seconds).playSeconds)}, as it will sound in the MP4 (music only).</p>}
+              {musicError && <p style={S.warn}>{musicError}</p>}
+              <p style={S.muted}>
+                {music.loop || music.duration - music.start >= timeline.seconds
+                  ? `Music plays under the whole montage and stops at ${formatClock(timeline.seconds)}.`
+                  : `Music ends at ${formatClock(music.duration - music.start)}, before the montage ends. Turn on Loop or start earlier.`}
+              </p>
+            </>
+          )}
+        </div>
+        {caps && !caps.aacNative && <p style={S.warn}>This browser has no AAC encoder, so the MP4 will have no sound.</p>}
+      </Card>
+
+      <Card title="Create MP4">
+        {problems.filter((p) => !(p.field === "items" && project.items.length === 0)).map((p) => <p key={p.field + p.message} style={S.bad}>{p.message}</p>)}
+        {layout === "rotated" && <p style={S.muted}>Encoding portrait as rotated landscape frames (plays as portrait).</p>}
+        <button type="button" style={{ ...S.primary, ...S.wide, ...(canCreate ? null : S.dim) }} disabled={!canCreate} onClick={() => void create()}>{busy ? "Creating MP4…" : "Create MP4"}</button>
+        {busy && progress && (
+          <div style={S.progressBox}>
+            <div style={S.barOuter}><div style={{ ...S.barInner, width: `${Math.round(progress.fraction * 100)}%` }} /></div>
+            <p style={S.progressText} role="status"><strong>{Math.round(progress.fraction * 100)}%</strong> · {PHASE_LABEL[progress.phase]} · {formatSeconds(elapsedMs)}</p>
+            <p style={S.muted}>Keep this screen open until it finishes.</p>
+            <button type="button" style={S.secondary} onClick={() => abortRef.current?.abort()}>Cancel</button>
+          </div>
+        )}
+        {error && <p style={S.bad} role="alert">{error}</p>}
+      </Card>
+
+      {result && previewUrl && (
+        <Card title={allPass ? "Finished MP4 — checked" : "Finished MP4 — check FAILED"}>
+          <video src={previewUrl} controls playsInline style={S.video} />
+          <p style={S.muted}>{formatBytes(result.blob.size)} · {formatClock(result.timeline.seconds)} · made in {formatSeconds(result.timings.totalMs)}{result.audioIncluded ? "" : " · no sound"}</p>
+          <div style={S.row}>
+            <button type="button" style={S.primary} onClick={() => downloadClipBlob(result.blob, "video/mp4", "PaircVision-montage")}>Save MP4</button>
+            {shareFile && shareSupport(shareFile).ok && <button type="button" style={S.secondary} onClick={() => void share()}>Share</button>}
+          </div>
+          {shareMessage && <p style={S.muted}>{shareMessage}</p>}
+          <details style={{ marginTop: 10 }}>
+            <summary style={S.summary}>Checks and sound details</summary>
+            <ul style={S.list} data-testid="checks">
+              {result.checks.map((c) => <li key={c.name} style={c.pass ? S.good : S.bad}>{c.pass ? "✓" : "✗"} {c.name}: {c.detail}</li>)}
+            </ul>
+            <ul style={S.list}>{result.audioNotes.map((n) => <li key={n}>{n}</li>)}</ul>
+          </details>
+        </Card>
+      )}
+
+      <details style={S.card}>
+        <summary style={S.summary}>Diagnostics and report</summary>
+        {capsError && <p style={S.bad}>Could not check the encoder: {capsError}</p>}
+        {!caps && !capsError && <p style={S.muted}>Checking…</p>}
+        {caps && <ul style={S.list} data-testid="capabilities">{capabilityLines(caps).map((l) => <li key={l}>{l}</li>)}</ul>}
+        <div style={S.row}>
+          <button type="button" style={S.secondary} onClick={() => void copyReport()}>Copy report</button>
+          {copied && <span style={S.mutedInline}>Copied</span>}
+        </div>
+        <pre style={S.pre}>{reportText(caps, project, result, error)}</pre>
+      </details>
+    </main>
+  );
+}
+
+function Card({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section style={S.card}>
+      <h2 style={S.h2}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function PreviewButton({ k, preview, onShow }: { k: string; preview: { key: string; url: string | null; busy: boolean } | null; onShow: () => void }) {
+  const mine = preview?.key === k ? preview : null;
+  return (
+    <div>
+      <button type="button" style={S.link} onClick={onShow} disabled={mine?.busy}>{mine?.busy ? "Drawing…" : "Preview frame"}</button>
+      {mine?.url && <img src={mine.url} alt="Frame preview" style={S.framePreview} />}
+    </div>
+  );
+}
+
+function VideoTrim({ item, onChange }: { item: VideoItem; onChange: (patch: Partial<VideoItem>) => void }) {
+  const length = item.sourceEnd - item.sourceStart;
+  const start = item.trimStart - item.sourceStart;
+  const end = item.trimEnd - item.sourceStart;
+  const round = (v: number) => Math.round(v * 10) / 10;
+  return (
+    <>
+      <label style={S.field}>Start {formatClock(start)}
+        <input type="range" min={0} max={round(length)} step={0.1} value={round(start)} aria-label="Trim start"
+          onChange={(e) => { const s = Math.min(Number(e.target.value), end - MIN_VIDEO_SECONDS); onChange({ trimStart: item.sourceStart + Math.max(0, s) }); }} />
+      </label>
+      <label style={S.field}>End {formatClock(end)}
+        <input type="range" min={0} max={round(length)} step={0.1} value={round(end)} aria-label="Trim end"
+          onChange={(e) => { const v = Math.max(Number(e.target.value), start + MIN_VIDEO_SECONDS); onChange({ trimEnd: item.sourceStart + Math.min(length, v) }); }} />
+      </label>
+      <p style={S.mutedInline}>Using {formatClock(end - start)} of {formatClock(length)}</p>
+      {item.hasAudio ? (
+        <label style={S.check}><input type="checkbox" checked={item.keepAudio} onChange={(e) => onChange({ keepAudio: e.target.checked })} /> Keep this video's sound</label>
+      ) : <p style={S.mutedInline}>This video has no sound.</p>}
+    </>
+  );
+}
+
+function frameNote(it: MediaItem): string {
+  const f = it.framing;
+  const mode = f.mode === "custom" ? ` custom ${Math.round(f.zoom * 100)}% at ${f.x.toFixed(2)},${f.y.toFixed(2)}` : f.mode === "fill" ? " fill" : "";
+  const c = it.crop;
+  return `${mode}${hasCrop(c) ? ` cropped T${Math.round(c.top * 100)} B${Math.round(c.bottom * 100)} L${Math.round(c.left * 100)} R${Math.round(c.right * 100)}%` : ""}`;
+}
+
+const FRAME_MODES: { mode: FrameMode; label: string }[] = [
+  { mode: "fit", label: "Fit" },
+  { mode: "fill", label: "Fill" },
+  { mode: "custom", label: "Custom" },
+];
+
+/**
+ * Fit / Fill / Custom framing with a live preview in the output shape. Uses the same placeItem() geometry as the
+ * renderer, so the MP4 matches. One finger drags, two fingers pinch; either switches the item to Custom.
+ */
+function FramingEditor({ item, format, background, branding, captionStyle, disabled, onChange }: {
+  item: MediaItem;
+  format: OutputFormat;
+  background: Background;
+  branding: boolean;
+  captionStyle: CaptionStyle;
+  disabled: boolean;
+  onChange: (patch: { framing?: Framing; crop?: Crop }) => void;
+}) {
+  const { width: W, height: H } = FORMATS[format];
+  const { src, dest } = placeItem(item, W, H);
+  const resolved = resolveFraming(item.framing, src.width, src.height, W, H);
+  const zMax = maxZoom(src.width, src.height, W, H);
+  const [url, setUrl] = useState<string | null>(null);
+  const [resets, setResets] = useState(0);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const latest = useRef(item.framing);
+  latest.current = item.framing;
+
+  useEffect(() => {
+    const u = URL.createObjectURL(item.file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [item.file]);
+
+  const setFraming = (framing: Framing) => {
+    latest.current = framing;
+    onChange({ framing });
+  };
+  const pickMode = (mode: FrameMode) => {
+    if (mode === "custom") setFraming({ ...resolved, mode: "custom" });
+    else setFraming({ ...FIT, mode });
+  };
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const pts = pointers.current;
+    const prev = pts.get(e.pointerId);
+    const box = boxRef.current;
+    if (!prev || !box || disabled) return;
+    const rect = box.getBoundingClientRect();
+    const k = W / Math.max(1, rect.width || W);
+    const before = [...pts.values()];
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const after = [...pts.values()];
+    let f = resolveFraming(latest.current, src.width, src.height, W, H);
+    f = { ...f, mode: "custom" };
+    if (after.length >= 2) {
+      const dist = (p: { x: number; y: number }[]) => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      const ratio = dist(before) > 0 ? dist(after) / dist(before) : 1;
+      const mid = (p: { x: number; y: number }[]) => ({ x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 });
+      const m0 = mid(before), m1 = mid(after);
+      f = zoomFramingAt(f, ratio, (m0.x - rect.left) * k, (m0.y - rect.top) * k, (m1.x - m0.x) * k, (m1.y - m0.y) * k, src.width, src.height, W, H);
+    } else {
+      f = panFraming(f, (e.clientX - prev.x) * k, (e.clientY - prev.y) * k, src.width, src.height, W, H);
+    }
+    setFraming(f);
+  };
+  const onPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
+    pointers.current.delete(e.pointerId);
+  };
+
+  const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+  const mediaStyle: CSSProperties = {
+    position: "absolute",
+    left: pct(-src.x, src.width),
+    top: pct(-src.y, src.height),
+    width: pct(item.width, src.width),
+    height: pct(item.height, src.height),
+    maxWidth: "none",
+    objectFit: "fill",
+    pointerEvents: "none",
+    userSelect: "none",
+  };
+  return (
+    <div style={S.framing}>
+      <div style={S.fieldLabel}>Framing</div>
+      <div style={S.segmented} role="group" aria-label="Framing">
+        {FRAME_MODES.map(({ mode, label }) => (
+          <button key={mode} type="button" aria-pressed={item.framing.mode === mode} style={item.framing.mode === mode ? S.segOn : S.segOff} disabled={disabled} onClick={() => pickMode(mode)}>{label}</button>
+        ))}
+      </div>
+      <div
+        ref={boxRef}
+        data-testid="framing-preview"
+        aria-label="Framing preview: drag to move, pinch to zoom"
+        style={{ ...S.frameBox, aspectRatio: `${W} / ${H}`, maxWidth: W >= H ? "100%" : `${Math.round((260 * W) / H)}px`, background: background === "black" ? "#000" : "linear-gradient(#0b1428, #050a16)" }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+      >
+        <div data-testid="framing-media" style={{ position: "absolute", overflow: "hidden", left: pct(dest.x, W), top: pct(dest.y, H), width: pct(dest.width, W), height: pct(dest.height, H) }}>
+          {url && (item.kind === "video"
+            ? <video src={url} muted playsInline preload="auto" style={mediaStyle} onLoadedMetadata={(e) => { e.currentTarget.currentTime = item.trimStart + (item.trimEnd - item.trimStart) / 2; }} />
+            : <img src={url} alt="" draggable={false} style={mediaStyle} />)}
+        </div>
+        <CanvasLayer W={W} H={H} background={null} branding={branding} caption={item.caption} captionStyle={captionStyle} style={S.overlay} />
+      </div>
+      {item.framing.mode === "custom" && (
+        <label style={S.field}>Zoom {Math.round(resolved.zoom * 100)}%
+          <input type="range" min={100} max={Math.round(zMax * 100)} step={5} value={Math.round(resolved.zoom * 100)} aria-label="Zoom" disabled={disabled}
+            onChange={(e) => setFraming(zoomFramingAt(resolved, Number(e.target.value) / 100 / resolved.zoom, W / 2, H / 2, 0, 0, src.width, src.height, W, H))} />
+        </label>
+      )}
+      <p style={S.muted}>Drag to move, pinch to zoom. Watermark and captions stay fixed to the video frame.</p>
+      <CropEditor key={resets} crop={item.crop} onChange={(crop) => onChange({ crop })} />
+      <button type="button" style={S.link} disabled={disabled || (item.framing.mode === "fit" && !hasCrop(item.crop))} onClick={() => { setResets((n) => n + 1); onChange({ framing: FIT, crop: NO_CROP }); }}>Reset framing</button>
+    </div>
+  );
+}
+
+/**
+ * Draws the watermark and caption with the renderer's own drawing code at the output size (scaled down), so the
+ * on-screen preview shows exactly what goes into the MP4.
+ */
+function CanvasLayer({ W, H, background, branding, caption, captionStyle, style, label }: {
+  W: number;
+  H: number;
+  background: Background | null;
+  branding: boolean;
+  caption: string;
+  captionStyle: CaptionStyle;
+  style: CSSProperties;
+  label?: string;
+}) {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void loadCoverFonts().then(() => live && setFontsReady(true), () => undefined);
+    return () => { live = false; };
+  }, []);
+  const k = 720 / Math.max(W, H);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d") ?? null;
+    if (!canvas || !ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    if (background) drawBackground(ctx, W, H, background);
+    if (branding) drawWatermark(ctx, W, H);
+    drawCaption(ctx, caption, W, H, captionStyle);
+  }, [W, H, k, background, branding, caption, captionStyle, fontsReady]);
+  return <canvas ref={ref} width={Math.round(W * k)} height={Math.round(H * k)} style={style} role={label ? "img" : undefined} aria-label={label} data-testid={label ? "caption-preview" : undefined} />;
+}
+
+const CAPTION_PRESETS: { value: CaptionPreset; label: string }[] = [
+  { value: "standard", label: "Standard" },
+  { value: "bold", label: "Sports Bold" },
+  { value: "banner", label: "Analysis Banner" },
+  { value: "signature", label: "PáircVision Signature" },
+];
+const CAPTION_SIZES: { value: CaptionSize; label: string }[] = [{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }];
+const CAPTION_POSITIONS: { value: CaptionPosition; label: string }[] = [{ value: "top", label: "Top" }, { value: "middle", label: "Middle" }, { value: "bottom", label: "Bottom" }];
+const CAPTION_COLOURS: { value: CaptionColour; label: string }[] = [{ value: "white", label: "White" }, { value: "green", label: "Green" }, { value: "whiteGreen", label: "White & Green" }];
+
+function Choice<T extends string>({ label, options, value, disabled, onPick, grid }: { label: string; options: { value: T; label: string }[]; value: T; disabled: boolean; onPick: (v: T) => void; grid?: boolean }) {
+  return (
+    <div style={S.field}>
+      <span style={S.fieldLabel}>{label}</span>
+      <div style={grid ? S.choiceGrid : S.segmented} role="group" aria-label={`Caption ${label.toLowerCase()}`}>
+        {options.map((o) => (
+          <button key={o.value} type="button" aria-pressed={value === o.value} style={value === o.value ? S.segOn : S.segOff} disabled={disabled} onClick={() => onPick(o.value)}>{o.label}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CaptionStyleEditor({ style, sample, format, background, branding, disabled, onChange }: {
+  style: CaptionStyle;
+  sample: string;
+  format: OutputFormat;
+  background: Background;
+  branding: boolean;
+  disabled: boolean;
+  onChange: (s: CaptionStyle) => void;
+}) {
+  const { width: W, height: H } = FORMATS[format];
+  const set = (patch: Partial<CaptionStyle>) => onChange({ ...style, ...patch });
+  return (
+    <div style={S.editorFlat}>
+      <p style={S.muted}>One style for every caption. Type each caption under Edit on the item.</p>
+      <Choice label="Style" options={CAPTION_PRESETS} value={style.preset} disabled={disabled} onPick={(preset) => set({ preset })} grid />
+      <Choice label="Size" options={CAPTION_SIZES} value={style.size} disabled={disabled} onPick={(size) => set({ size })} />
+      <Choice label="Position" options={CAPTION_POSITIONS} value={style.position} disabled={disabled} onPick={(position) => set({ position })} />
+      <Choice label="Colour" options={CAPTION_COLOURS} value={style.colour} disabled={disabled} onPick={(colour) => set({ colour })} />
+      <CanvasLayer W={W} H={H} background={background} branding={branding} caption={sample || "Kickout plan: win the break"} captionStyle={style} label="Caption preview"
+        style={{ ...S.captionPreview, aspectRatio: `${W} / ${H}`, maxWidth: W >= H ? "100%" : `${Math.round((300 * W) / H)}px` }} />
+      <p style={S.mutedInline}>{sample ? "Showing your first caption, as drawn in the MP4." : "Sample text, as drawn in the MP4."}</p>
+    </div>
+  );
+}
+
+function CropEditor({ crop, onChange }: { crop: Crop; onChange: (c: Crop) => void }) {
+  const [open, setOpen] = useState(hasCrop(crop));
+  const side = (key: keyof Crop, label: string) => (
+    <label style={S.field} key={key}>{label} {Math.round(crop[key] * 100)}%
+      <input type="range" min={0} max={Math.round(MAX_CROP * 100)} step={1} value={Math.round(crop[key] * 100)} aria-label={`Crop ${label.toLowerCase()}`}
+        onChange={(e) => onChange(clampCrop({ ...crop, [key]: Number(e.target.value) / 100 }))} />
+    </label>
+  );
+  return (
+    <div>
+      <label style={S.check}><input type="checkbox" checked={open} onChange={(e) => { setOpen(e.target.checked); if (!e.target.checked) onChange(NO_CROP); }} /> Crop edges (remove bars or margins)</label>
+      {open && <div style={S.cropGrid}>{side("top", "Top")}{side("bottom", "Bottom")}{side("left", "Left")}{side("right", "Right")}</div>}
+    </div>
+  );
+}
+
+function TitleEditor({ label, card, onChange, preview }: { label: string; card: TitleCard; onChange: (c: TitleCard) => void; preview: ReactNode }) {
+  return (
+    <div style={S.titleBox}>
+      <label style={S.check}><input type="checkbox" checked={card.enabled} onChange={(e) => onChange({ ...card, enabled: e.target.checked })} /> {label}</label>
+      {card.enabled && (
+        <>
+          <input type="text" value={card.text} maxLength={60} placeholder="Title" aria-label={`${label} text`} style={S.text} onChange={(e) => onChange({ ...card, text: e.target.value })} />
+          <input type="text" value={card.subtitle} maxLength={80} placeholder="Second line (optional)" aria-label={`${label} second line`} style={S.text} onChange={(e) => onChange({ ...card, subtitle: e.target.value })} />
+          <label style={S.field}>Show for
+            <select value={card.seconds} aria-label={`${label} duration`} style={S.select} onChange={(e) => onChange({ ...card, seconds: Number(e.target.value) })}>
+              {TITLE_SECONDS_CHOICES.map((s) => <option key={s} value={s}>{s} s</option>)}
+            </select>
+          </label>
+          {preview}
+        </>
+      )}
+    </div>
+  );
+}
+
+const S: Record<string, CSSProperties> = {
+  page: { minHeight: "100vh", background: "#0b1428", color: "#e2e8f0", padding: "16px 14px 64px", fontFamily: "system-ui, sans-serif", maxWidth: 640, margin: "0 auto", accentColor: "#22c55e" },
+  back: { color: "#94a3b8", textDecoration: "none", fontSize: 14 },
+  h1: { fontSize: 22, margin: "10px 0 4px" },
+  h2: { fontSize: 16, margin: "0 0 8px" },
+  muted: { color: "#94a3b8", fontSize: 13, margin: "6px 0" },
+  mutedInline: { color: "#94a3b8", fontSize: 12 },
+  warn: { color: "#fbbf24", fontSize: 13, margin: "6px 0" },
+  bad: { color: "#ef4444", fontSize: 13, margin: "6px 0" },
+  badText: { color: "#ef4444" },
+  good: { color: "#4ade80" },
+  sticky: { position: "sticky", top: 0, zIndex: 2, background: "#0b1428", padding: "8px 0", borderBottom: "1px solid #1e2b4a", fontWeight: 700, fontSize: 15 },
+  card: { background: "#111c36", border: "1px solid #1e2b4a", borderRadius: 12, padding: 14, marginTop: 14 },
+  list: { margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.6, wordBreak: "break-word" },
+  addBtn: { display: "block", textAlign: "center", background: "#16a34a", color: "#fff", borderRadius: 10, padding: "14px 18px", fontSize: 16, fontWeight: 700, cursor: "pointer" },
+  addBtnSmall: { display: "block", textAlign: "center", background: "#1e2b4a", color: "#e2e8f0", borderRadius: 10, padding: "12px 16px", fontSize: 15, cursor: "pointer" },
+  items: { listStyle: "none", margin: "10px 0 0", padding: 0 },
+  item: { borderTop: "1px solid #1e2b4a", padding: "10px 0" },
+  itemRow: { display: "flex", gap: 10, alignItems: "center" },
+  itemName: { fontWeight: 600, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  itemBtns: { display: "flex", gap: 6 },
+  thumbBox: { position: "relative", width: 60, height: 60, borderRadius: 8, background: "#050a16", border: "1px solid #1e2b4a", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 },
+  thumb: { width: "100%", height: "100%", objectFit: "cover" },
+  badge: { position: "absolute", left: 3, bottom: 3, background: "rgba(5,10,22,0.8)", color: "#e2e8f0", fontSize: 9, fontWeight: 700, borderRadius: 4, padding: "1px 4px" },
+  pill: { alignSelf: "flex-start", background: "none", border: "1px solid #16a34a", color: "#4ade80", borderRadius: 999, fontSize: 14, fontWeight: 600, padding: "6px 16px", marginTop: 8 },
+  pillOn: { alignSelf: "flex-start", background: "#16a34a", border: "1px solid #16a34a", color: "#fff", borderRadius: 999, fontSize: 14, fontWeight: 600, padding: "6px 16px", marginTop: 8 },
+  select: { background: "#050a16", color: "#e2e8f0", border: "1px solid #1e2b4a", borderRadius: 8, padding: "10px", fontSize: 15 },
+  overlay: { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" },
+  captionPreview: { display: "block", width: "100%", margin: "4px auto 0", borderRadius: 6, border: "1px solid #1e2b4a" },
+  choiceGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 },
+  editorFlat: { display: "flex", flexDirection: "column", gap: 10 },
+  wide: { width: "100%" },
+  dim: { opacity: 0.5 },
+  progressBox: { marginTop: 12, background: "#0b1428", borderRadius: 10, padding: 12 },
+  progressText: { color: "#e2e8f0", fontSize: 14, margin: "8px 0 4px" },
+  icon: { width: 40, height: 40, borderRadius: 8, border: 0, background: "#1e2b4a", color: "#e2e8f0", fontSize: 18 },
+  link: { background: "none", border: 0, color: "#4ade80", fontSize: 14, padding: "8px 0", textAlign: "left" },
+  editor: { background: "#0b1428", borderRadius: 8, padding: 12, marginTop: 8, display: "flex", flexDirection: "column", gap: 10 },
+  field: { display: "flex", flexDirection: "column", gap: 4, fontSize: 13 },
+  check: { display: "flex", gap: 8, alignItems: "center", fontSize: 14, padding: "6px 0" },
+  text: { background: "#050a16", color: "#e2e8f0", border: "1px solid #1e2b4a", borderRadius: 8, padding: "10px", fontSize: 15, marginTop: 4 },
+  framing: { display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid #1e2b4a", paddingTop: 8 },
+  fieldLabel: { fontSize: 13, fontWeight: 600 },
+  frameBox: { position: "relative", width: "100%", margin: "0 auto", overflow: "hidden", borderRadius: 6, border: "1px solid #1e2b4a", touchAction: "none", containerType: "inline-size", cursor: "grab" },
+  cropGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 },
+  titleBox: { display: "flex", flexDirection: "column", gap: 6, padding: "6px 0", borderTop: "1px solid #1e2b4a" },
+  framePreview: { display: "block", maxWidth: "100%", maxHeight: 360, borderRadius: 6, border: "1px solid #1e2b4a" },
+  musicBox: { marginTop: 10, display: "flex", flexDirection: "column", gap: 6 },
+  segmented: { display: "flex", gap: 6, flexWrap: "wrap" },
+  segOn: { flex: 1, background: "#16a34a", color: "#fff", border: 0, borderRadius: 8, padding: "10px 8px", fontSize: 14, fontWeight: 700 },
+  segOff: { flex: 1, background: "#1e2b4a", color: "#e2e8f0", border: 0, borderRadius: 8, padding: "10px 8px", fontSize: 14 },
+  primary: { background: "#16a34a", color: "#fff", border: 0, borderRadius: 10, padding: "12px 18px", fontSize: 16, fontWeight: 700 },
+  secondary: { background: "#1e2b4a", color: "#e2e8f0", border: 0, borderRadius: 10, padding: "12px 18px", fontSize: 15 },
+  row: { display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap", alignItems: "center" },
+  barOuter: { height: 10, background: "#1e2b4a", borderRadius: 5, overflow: "hidden" },
+  barInner: { height: "100%", background: "#4ade80" },
+  video: { width: "100%", maxHeight: "60vh", background: "#000", borderRadius: 8 },
+  summary: { fontWeight: 600, fontSize: 15, cursor: "pointer" },
+  pre: { whiteSpace: "pre-wrap", fontSize: 11, color: "#94a3b8", marginTop: 10, wordBreak: "break-word" },
+};
