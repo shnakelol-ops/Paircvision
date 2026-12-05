@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const TOUR_KEY = "paircvision_guided_tour_v1";
 
@@ -8,27 +8,32 @@ const STEPS: TourStep[] = [
   {
     icon: "🏟",
     title: "Welcome to PáircVision",
-    body: "PáircVision is built for Gaelic games coaches. Plan your tactics, capture matches live, and keep the notes that matter — all in one place.",
+    body: "A free coaching hub for Gaelic games. No sign-up needed: pick a tool and start.",
   },
   {
     icon: "🎨",
     title: "Plan — Tactical Slate",
-    body: "Build tactical plans with players, arrows, movement, phases and visual coaching tools.",
+    body: "Draw tactics, animate player movements and share your game plan.",
   },
   {
     icon: "🔬",
     title: "Capture & Understand — Event Stats",
-    body: "Live event capture with outcome-first tagging. Record players, team context and outcomes as they happen — PáircVision builds halftime snapshots and full match reports automatically.",
+    body: "Track scores, kickouts, turnovers and match performance. Half-time and full-time snapshots and match reports are built for you.",
+  },
+  {
+    icon: "🥅",
+    title: "Score Keeper",
+    body: "Just need the score? Keep score during a match and share match updates.",
   },
   {
     icon: "📁",
     title: "Remember — Notes",
-    body: "Keep coaching notes and general observations organised across your season.",
+    body: "Keep your coaching ideas organised across your season.",
   },
   {
-    icon: "📤",
-    title: "Export, Share & Feedback",
-    body: "Export match reports and share clips directly from PáircVision. If anything is unclear or broken, use the feedback option at any time — your feedback is how we improve the product.",
+    icon: "💾",
+    title: "Save, share and back up",
+    body: "Your work is saved on this device only. Share boards, snapshots and reports when you are ready, and back up in Settings (⚙) under Backup & Restore. Clearing browser data removes saved work.",
   },
 ];
 
@@ -40,6 +45,11 @@ export default function GuidedTour() {
     return !window.localStorage.getItem(TOUR_KEY);
   });
   const [stepIndex, setStepIndex] = useState(0);
+  const nextRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (visible) nextRef.current?.focus();
+  }, [visible, stepIndex]);
 
   if (!visible) return null;
 
@@ -63,28 +73,40 @@ export default function GuidedTour() {
 
   return (
     <div style={S.backdrop}>
-      <div style={S.card} role="dialog" aria-modal="true" aria-label={step.title}>
-        <div style={S.dots}>
+      <style>{TOUR_CSS}</style>
+      <div className="pv-tour-card" style={S.card} role="dialog" aria-modal="true" aria-labelledby="pv-tour-title">
+        <div className="pv-tour-dots" style={S.dots} aria-hidden="true">
           {STEPS.map((_, i) => (
             <span key={i} style={i === stepIndex ? S.dotActive : S.dot} />
           ))}
         </div>
-        <span style={S.icon} aria-hidden="true">{step.icon}</span>
-        <h2 style={S.title}>{step.title}</h2>
+        <span className="pv-tour-icon" style={S.icon} aria-hidden="true">{step.icon}</span>
+        <h2 id="pv-tour-title" style={S.title}>{step.title}</h2>
         <p style={S.body}>{step.body}</p>
         <div style={S.row}>
-          <button type="button" style={S.skipBtn} onClick={dismiss}>
+          <button type="button" className="pv-tour-btn" style={S.skipBtn} onClick={dismiss}>
             Skip
           </button>
-          <button type="button" style={S.nextBtn} onClick={next}>
+          <button type="button" ref={nextRef} className="pv-tour-btn" style={S.nextBtn} onClick={next}>
             {isLast ? "Done" : "Next"}
           </button>
         </div>
-        <p style={S.counter}>{stepIndex + 1} of {TOTAL}</p>
+        <p className="pv-tour-counter" style={S.counter}>{stepIndex + 1} of {TOTAL}</p>
       </div>
     </div>
   );
 }
+
+// Landscape / short screens: tighter spacing, no icon, scrollable card so Skip and Next stay reachable.
+const TOUR_CSS = `
+.pv-tour-card { max-height: 100%; overflow-y: auto; box-sizing: border-box; }
+.pv-tour-btn:focus-visible { outline: 2px solid #7CFF72; outline-offset: 2px; }
+@media (max-height: 480px) {
+  .pv-tour-card { padding: 14px 18px 12px !important; max-width: 480px !important; }
+  .pv-tour-icon { display: none !important; }
+  .pv-tour-dots { margin-bottom: 10px !important; }
+}
+`;
 
 const S = {
   backdrop: {
@@ -158,7 +180,7 @@ const S = {
   body: {
     margin: "0 0 20px",
     fontSize: "14px",
-    color: "#8FA099",
+    color: "#C3D1CA",
     textAlign: "center",
     lineHeight: "1.52",
     fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
@@ -173,14 +195,16 @@ const S = {
   skipBtn: {
     borderRadius: "12px",
     border: "1px solid #275C3B",
-    padding: "11px 18px",
+    padding: "0 18px",
+    minHeight: "48px",
+    minWidth: "48px",
     fontSize: "14px",
     fontWeight: 650,
     cursor: "pointer",
     lineHeight: "1",
     fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
     background: "rgba(16,41,27,0.84)",
-    color: "#8FA099",
+    color: "#C3D1CA",
     flexShrink: 0,
   } as React.CSSProperties,
 
@@ -188,7 +212,9 @@ const S = {
     flex: 1,
     borderRadius: "12px",
     border: "1px solid #275C3B",
-    padding: "11px 18px",
+    padding: "0 18px",
+    minHeight: "48px",
+    minWidth: "48px",
     fontSize: "14px",
     fontWeight: 650,
     cursor: "pointer",
@@ -201,8 +227,8 @@ const S = {
 
   counter: {
     margin: "12px 0 0",
-    fontSize: "11px",
-    color: "rgba(143,160,153,0.6)",
+    fontSize: "12px",
+    color: "#A9B8B1",
     fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
   } as React.CSSProperties,
 };
