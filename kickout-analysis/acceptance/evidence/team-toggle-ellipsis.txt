@@ -1,0 +1,5 @@
+Team toggle (existing control, unchanged): names that do not fit are ellipsised with "…".
+Measured on match I (Glenfarne TEST / Slievenamon TEST) with the real app, same toggle on each tab:
+412 wide  Scoring / Turnovers / Kickouts : "Slievenamon TEST" clipped on all three, button width 135 px
+360 wide  Scoring / Turnovers / Kickouts : both names clipped on all three, button width 109 px
+So the Kickouts tab matches the existing tabs exactly; it neither adds nor removes clipping.

@@ -28,7 +28,17 @@ import { NO_CRESTS, crestsKey, loadMatchCrests, type LoadedMatchCrests, type Mat
 import { renderHtFtDashboardPng } from "./htFtDashboardRenderer";
 import { buildHtFtDashboardView, dashboardAvailability, dashboardFilename, type DashboardPeriod } from "./htFtDashboardView";
 import type { MapTeamSide, MatchMapSource } from "./matchMapPerspective";
-import { mapFilename, renderScoringMapPng, renderTurnoverMapPng, type AnalysisPage } from "./matchMapRenderer";
+import { getRestartTerm } from "../pro-tagger-families";
+import { buildKickoutMapView, KICKOUT_HALF_LABEL, type KickoutHalf } from "./kickoutMapView";
+import {
+  KICKOUT_MAP_HEIGHT,
+  kickoutFilename,
+  mapFilename,
+  renderKickoutMapPng,
+  renderScoringMapPng,
+  renderTurnoverMapPng,
+  type AnalysisPage,
+} from "./matchMapRenderer";
 import { buildScoringMapView } from "./scoringMapView";
 import { buildTurnoverMapView } from "./turnoverMapView";
 
@@ -36,12 +46,14 @@ export type MatchAnalysisRenderers = {
   dashboard: typeof renderHtFtDashboardPng;
   scoring: typeof renderScoringMapPng;
   turnovers: typeof renderTurnoverMapPng;
+  kickouts: typeof renderKickoutMapPng;
 };
 
 const DEFAULT_RENDERERS: MatchAnalysisRenderers = {
   dashboard: renderHtFtDashboardPng,
   scoring: renderScoringMapPng,
   turnovers: renderTurnoverMapPng,
+  kickouts: renderKickoutMapPng,
 };
 
 export type MatchAnalysisPreviewProps = {
@@ -56,16 +68,21 @@ export type MatchAnalysisPreviewProps = {
 /** Upper bound on waiting for crests before drawing with monograms (the loader has its own, shorter, timeouts). */
 export const CREST_SNAPSHOT_TIMEOUT_MS = 5000;
 
-const PAGES: readonly { id: AnalysisPage; label: string }[] = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "scoring", label: "Scoring" },
-  { id: "turnovers", label: "Turnovers" },
-];
+/** The fourth tab says Kickouts (Puckouts in hurling and camogie). */
+function pagesFor(source: MatchMapSource): readonly { id: AnalysisPage; label: string }[] {
+  return [
+    { id: "dashboard", label: "Dashboard" },
+    { id: "scoring", label: "Scoring" },
+    { id: "turnovers", label: "Turnovers" },
+    { id: "kickouts", label: `${getRestartTerm(source.sport)}s` },
+  ];
+}
 
 const PAGE_TITLES: Record<AnalysisPage, string> = {
   dashboard: "Dashboard",
   scoring: "Scoring Map",
   turnovers: "Turnover Map",
+  kickouts: "Kickout Analysis",
 };
 
 type Rendered = { file: File; url: string };
@@ -82,6 +99,8 @@ export function analysisPageJob(
   side: MapTeamSide,
   renderers: MatchAnalysisRenderers,
   crests: MatchCrests = NO_CRESTS,
+  /** Kickout Analysis only: one half at a time, never combined. */
+  half: KickoutHalf = "1H",
 ): { key: string; filename: string; render: () => Promise<File> } {
   const crestKey = crestsKey(crests);
   if (page === "dashboard") {
@@ -99,6 +118,15 @@ export function analysisPageJob(
       key: `scoring:${scope}:${side}:${crestKey}`,
       filename: mapFilename(view, "scoring"),
       render: () => renderers.scoring(view, undefined, crest),
+    };
+  }
+  if (page === "kickouts") {
+    const view = buildKickoutMapView(source, side, half);
+    const crest = view.team.role === "HOME" ? crests.home : crests.away;
+    return {
+      key: `kickouts:${half}:${side}:${crestKey}`,
+      filename: kickoutFilename(view),
+      render: () => renderers.kickouts(view, undefined, crest),
     };
   }
   const view = buildTurnoverMapView(source, side, scope);
@@ -176,6 +204,8 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
   const [scope, setScope] = useState<DashboardPeriod>(available.ft ? "FT" : "HT");
   // Shared by Scoring and Turnovers: changing page never resets the team.
   const [side, setSide] = useState<MapTeamSide>("FOR");
+  // Kickout Analysis shows one half at a time; the second half exists only at full time.
+  const [half, setHalf] = useState<KickoutHalf>("1H");
   const [state, setState] = useState<PreviewState>({ phase: "rendering" });
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -191,8 +221,8 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
   }, []);
 
   const job = useMemo(
-    () => (crests ? analysisPageJob(source, page, scope, side, r, crests) : null),
-    [source, page, scope, side, r, crests],
+    () => (crests ? analysisPageJob(source, page, scope, side, r, crests, half) : null),
+    [source, page, scope, side, r, crests, half],
   );
 
   const canRender = available.ht;
@@ -228,8 +258,8 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
   }, [job, canRender]);
 
   const teamName = side === "FOR" ? source.homeTeamName : source.awayTeamName;
-  const scopeWord = scope === "HT" ? "Half-Time" : "Full-Time";
-  const pageTitle = PAGE_TITLES[page];
+  const scopeWord = page === "kickouts" ? KICKOUT_HALF_LABEL[half].toLowerCase().replace(/^./, (c) => c.toUpperCase()) : scope === "HT" ? "Half-Time" : "Full-Time";
+  const pageTitle = page === "kickouts" ? `${getRestartTerm(source.sport)} Analysis` : PAGE_TITLES[page];
   const shareTitle = `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · ${pageTitle}${page === "dashboard" ? "" : ` · ${teamName}`}`;
   const altText = page === "dashboard" ? `${scope} Dashboard: ${shareTitle}` : `${pageTitle}, ${teamName}, ${scopeWord}`;
 
@@ -258,12 +288,12 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
 
       <div style={S.controls}>
         <div style={S.segment} role="tablist" aria-label="Page">
-          {PAGES.map((p) => (
+          {pagesFor(source).map((p) => (
             <button
               key={p.id}
               role="tab"
               aria-selected={page === p.id}
-              style={{ ...S.segBtn, ...(page === p.id ? S.segBtnOn : {}) }}
+              style={{ ...S.segBtn, ...S.tabBtn, ...(page === p.id ? S.segBtnOn : {}) }}
               onClick={() => setPage(p.id)}
             >
               {p.label}
@@ -272,6 +302,26 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
         </div>
 
         <div style={S.row}>
+          {page === "kickouts" ? (
+            <div style={S.segmentSmall} role="group" aria-label="Half">
+              {(["1H", "2H"] as const).map((h) => {
+                const enabled = h === "1H" ? available.ht : available.ft;
+                return (
+                  <button
+                    key={h}
+                    aria-label={h === "1H" ? "1st half" : "2nd half"}
+                    aria-pressed={half === h}
+                    disabled={!enabled}
+                    title={enabled ? undefined : "Available once the match is marked Full Time"}
+                    style={{ ...S.segBtn, ...(half === h ? S.segBtnOn : {}), ...(enabled ? {} : S.segBtnOff) }}
+                    onClick={() => enabled && setHalf(h)}
+                  >
+                    {h}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
           <div style={S.segmentSmall} role="group" aria-label="Half">
             {(["HT", "FT"] as const).map((s) => {
               const enabled = s === "HT" ? available.ht : available.ft;
@@ -289,6 +339,7 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
               );
             })}
           </div>
+          )}
 
           {page !== "dashboard" && (
             <div style={S.segmentTeams} role="group" aria-label="Team">
@@ -313,7 +364,7 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
       <div style={S.body}>
         {state.phase === "rendering" && <span style={S.status}>Creating {pageTitle.toLowerCase()}…</span>}
         {state.phase === "error" && <span style={{ ...S.status, color: "#f85149" }}>{state.message}</span>}
-        {state.phase === "ready" && <img src={state.url} alt={altText} style={S.image} />}
+        {state.phase === "ready" && <img src={state.url} alt={altText} style={page === "kickouts" ? { ...S.image, aspectRatio: `1080 / ${KICKOUT_MAP_HEIGHT}` } : S.image} />}
       </div>
 
       <div style={S.actions}>
@@ -361,6 +412,7 @@ const S: Record<string, CSSProperties> = {
   },
   segBtnOn: { background: "#1f6f3f", color: "#ffffff" },
   segBtnOff: { opacity: 0.35, cursor: "default" },
+  tabBtn: { fontSize: 13, padding: "6px 4px", minWidth: 0 },
   teamBtn: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   body: { flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 },
   image: {

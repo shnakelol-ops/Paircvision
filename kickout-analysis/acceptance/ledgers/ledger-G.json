@@ -1,0 +1,6251 @@
+{
+ "matchId": "G",
+ "title": "Audit A — Standard championship (SYNTHETIC TEST DATA)",
+ "sport": "football",
+ "homeTeam": "Ardmore TEST",
+ "awayTeam": "Kilbrin TEST",
+ "generatedBy": "audit/event-stats-red-repairs/scripts/reference-kickout-phase.mjs over reference.mjs (no src/ imports) — authoritative kickout-origin definition",
+ "eventCounts": {
+  "total": 164,
+  "h1": 85,
+  "h2": 79
+ },
+ "FULL": {
+  "eventCount": 164,
+  "FOR": {
+   "score": {
+    "goals": 2,
+    "points": 14,
+    "total": 20,
+    "text": "2-14",
+    "scores": 14
+   },
+   "scoresCount": 14,
+   "goals": 2,
+   "pointScores": 10,
+   "twoPointScores": 2,
+   "attempts": 24,
+   "wides": 6,
+   "shotsNotScoredNotWide": 4,
+   "shotShort": 1,
+   "shotBlockSave": 2,
+   "shotPost": 1,
+   "conversion": {
+    "num": 14,
+    "den": 24,
+    "pct": 58,
+    "definition": "scores ÷ all attempts (goals + points + 2-pointers + wides + short/blocked/saved/post shots)"
+   },
+   "ownRestarts": {
+    "taken": 19,
+    "retained": 15,
+    "lost": 4,
+    "retention": {
+     "num": 15,
+     "den": 19,
+     "pct": 79,
+     "definition": "FOR own kickouts/puckouts retained ÷ FOR own kickouts/puckouts taken"
+    }
+   },
+   "oppRestarts": {
+    "taken": 21,
+    "won": 6,
+    "lost": 15,
+    "winRate": {
+     "num": 6,
+     "den": 21,
+     "pct": 29,
+     "definition": "opposition kickouts/puckouts won by FOR ÷ opposition kickouts/puckouts taken"
+    }
+   },
+   "restartShare": {
+    "num": 21,
+    "den": 40,
+    "pct": 53,
+    "definition": "all restarts won by FOR ÷ all restarts taken by both teams"
+   },
+   "restartsWon": 21,
+   "restartsLost": 19,
+   "ownRestartMethods": {
+    "retainedClean": 11,
+    "retainedBreak": 4,
+    "retainedFoul": 0,
+    "lostClean": 0,
+    "lostBreak": 3,
+    "lostFoul": 1
+   },
+   "directBreakdown": {
+    "fromPlay": {
+     "scores": 8,
+     "goals": 1,
+     "value": 11,
+     "text": "1-08 (11 pts)"
+    },
+    "placed": {
+     "scores": 6,
+     "goals": 1,
+     "value": 9,
+     "text": "1-06 (9 pts)",
+     "attempts": 8
+    },
+    "unattributed": {
+     "scores": 0,
+     "goals": 0,
+     "value": 0,
+     "text": "0-00 (0 pts)"
+    }
+   },
+   "bySource": {
+    "45": {
+     "attempts": 1,
+     "scores": 0,
+     "misses": 1
+    },
+    "65": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Play": {
+     "attempts": 12,
+     "scores": 8,
+     "misses": 4
+    },
+    "Free": {
+     "attempts": 5,
+     "scores": 4,
+     "misses": 1
+    },
+    "Mark": {
+     "attempts": 1,
+     "scores": 1,
+     "misses": 0
+    },
+    "Penalty": {
+     "attempts": 1,
+     "scores": 1,
+     "misses": 0
+    },
+    "Unclassified": {
+     "attempts": 4,
+     "scores": 0,
+     "misses": 4
+    }
+   },
+   "twoPointBySource": {
+    "fromPlayFreeMark": 2,
+    "from45": 0
+   },
+   "restartMethods": {
+    "wonClean": 14,
+    "wonBreak": 7,
+    "wonFoul": 0,
+    "lostClean": 8,
+    "lostBreak": 6,
+    "lostFoul": 5
+   },
+   "turnoversWon": 18,
+   "turnoversLost": 18,
+   "turnoverShare": {
+    "num": 18,
+    "den": 36,
+    "pct": 50,
+    "definition": "turnovers won by FOR ÷ all turnovers"
+   },
+   "turnoverMethodsWon": {
+    "Tackle": 3,
+    "Interception": 4,
+    "HP Error": 3,
+    "KP Error": 4,
+    "Overcarried": 4
+   },
+   "turnoverMethodsLost": {
+    "Tackle": 3,
+    "Interception": 4,
+    "HP Error": 3,
+    "KP Error": 4,
+    "Overcarried": 4
+   },
+   "freesWon": 14,
+   "freesConceded": 12,
+   "placed": {
+    "attempts": 8,
+    "scores": 6,
+    "pointsValue": 9,
+    "misses": 2,
+    "conversion": {
+     "num": 6,
+     "den": 8,
+     "pct": 75,
+     "definition": "placed-ball scores ÷ placed-ball attempts (source Free / Penalty / Mark / 45 / 65)"
+    }
+   },
+   "fortyFivesWon": 2,
+   "sidelinesWon": 4,
+   "cards": {
+    "yellow": 1,
+    "sinBin": 0,
+    "red": 0
+   },
+   "turnoversWonOwnHalf": 10,
+   "turnoversWonOppHalf": 8,
+   "turnoversLostOwnHalf": 6,
+   "turnoversLostOppHalf": 12
+  },
+  "OPP": {
+   "score": {
+    "goals": 1,
+    "points": 12,
+    "total": 15,
+    "text": "1-12",
+    "scores": 12
+   },
+   "scoresCount": 12,
+   "goals": 1,
+   "pointScores": 10,
+   "twoPointScores": 1,
+   "attempts": 22,
+   "wides": 7,
+   "shotsNotScoredNotWide": 3,
+   "shotShort": 1,
+   "shotBlockSave": 1,
+   "shotPost": 1,
+   "conversion": {
+    "num": 12,
+    "den": 22,
+    "pct": 55,
+    "definition": "scores ÷ all attempts (goals + points + 2-pointers + wides + short/blocked/saved/post shots)"
+   },
+   "ownRestarts": {
+    "taken": 21,
+    "retained": 15,
+    "lost": 6,
+    "retention": {
+     "num": 15,
+     "den": 21,
+     "pct": 71,
+     "definition": "OPP own kickouts/puckouts retained ÷ OPP own kickouts/puckouts taken"
+    }
+   },
+   "oppRestarts": {
+    "taken": 19,
+    "won": 4,
+    "lost": 15,
+    "winRate": {
+     "num": 4,
+     "den": 19,
+     "pct": 21,
+     "definition": "opposition kickouts/puckouts won by OPP ÷ opposition kickouts/puckouts taken"
+    }
+   },
+   "restartShare": {
+    "num": 19,
+    "den": 40,
+    "pct": 48,
+    "definition": "all restarts won by OPP ÷ all restarts taken by both teams"
+   },
+   "restartsWon": 19,
+   "restartsLost": 21,
+   "ownRestartMethods": {
+    "retainedClean": 8,
+    "retainedBreak": 3,
+    "retainedFoul": 4,
+    "lostClean": 3,
+    "lostBreak": 3,
+    "lostFoul": 0
+   },
+   "directBreakdown": {
+    "fromPlay": {
+     "scores": 8,
+     "goals": 1,
+     "value": 11,
+     "text": "1-08 (11 pts)"
+    },
+    "placed": {
+     "scores": 4,
+     "goals": 0,
+     "value": 4,
+     "text": "0-04 (4 pts)",
+     "attempts": 6
+    },
+    "unattributed": {
+     "scores": 0,
+     "goals": 0,
+     "value": 0,
+     "text": "0-00 (0 pts)"
+    }
+   },
+   "bySource": {
+    "45": {
+     "attempts": 2,
+     "scores": 1,
+     "misses": 1
+    },
+    "65": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Play": {
+     "attempts": 13,
+     "scores": 8,
+     "misses": 5
+    },
+    "Free": {
+     "attempts": 4,
+     "scores": 3,
+     "misses": 1
+    },
+    "Mark": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Penalty": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Unclassified": {
+     "attempts": 3,
+     "scores": 0,
+     "misses": 3
+    }
+   },
+   "twoPointBySource": {
+    "fromPlayFreeMark": 1,
+    "from45": 0
+   },
+   "restartMethods": {
+    "wonClean": 8,
+    "wonBreak": 6,
+    "wonFoul": 5,
+    "lostClean": 14,
+    "lostBreak": 7,
+    "lostFoul": 0
+   },
+   "turnoversWon": 18,
+   "turnoversLost": 18,
+   "turnoverShare": {
+    "num": 18,
+    "den": 36,
+    "pct": 50,
+    "definition": "turnovers won by OPP ÷ all turnovers"
+   },
+   "turnoverMethodsWon": {
+    "Tackle": 3,
+    "Interception": 4,
+    "HP Error": 3,
+    "KP Error": 4,
+    "Overcarried": 4
+   },
+   "turnoverMethodsLost": {
+    "Tackle": 3,
+    "Interception": 4,
+    "HP Error": 3,
+    "KP Error": 4,
+    "Overcarried": 4
+   },
+   "freesWon": 12,
+   "freesConceded": 14,
+   "placed": {
+    "attempts": 6,
+    "scores": 4,
+    "pointsValue": 4,
+    "misses": 2,
+    "conversion": {
+     "num": 4,
+     "den": 6,
+     "pct": 67,
+     "definition": "placed-ball scores ÷ placed-ball attempts (source Free / Penalty / Mark / 45 / 65)"
+    }
+   },
+   "fortyFivesWon": 3,
+   "sidelinesWon": 4,
+   "cards": {
+    "yellow": 1,
+    "sinBin": 1,
+    "red": 0
+   },
+   "turnoversWonOwnHalf": 12,
+   "turnoversWonOppHalf": 6,
+   "turnoversLostOwnHalf": 8,
+   "turnoversLostOppHalf": 10
+  },
+  "margin": 5,
+  "longestRun": {
+   "FOR": 3,
+   "OPP": 2
+  },
+  "scoringRuns": [
+   {
+    "team": "OPP",
+    "scores": 2,
+    "value": 2,
+    "startHalf": 1,
+    "startMin": 5,
+    "endHalf": 1,
+    "endMin": 7
+   },
+   {
+    "team": "FOR",
+    "scores": 3,
+    "value": 4,
+    "startHalf": 1,
+    "startMin": 12,
+    "endHalf": 1,
+    "endMin": 18
+   },
+   {
+    "team": "OPP",
+    "scores": 2,
+    "value": 4,
+    "startHalf": 1,
+    "startMin": 19,
+    "endHalf": 1,
+    "endMin": 20
+   },
+   {
+    "team": "FOR",
+    "scores": 3,
+    "value": 7,
+    "startHalf": 1,
+    "startMin": 27,
+    "endHalf": 2,
+    "endMin": 0
+   },
+   {
+    "team": "FOR",
+    "scores": 2,
+    "value": 3,
+    "startHalf": 2,
+    "startMin": 8,
+    "endHalf": 2,
+    "endMin": 9
+   },
+   {
+    "team": "OPP",
+    "scores": 2,
+    "value": 2,
+    "startHalf": 2,
+    "startMin": 21,
+    "endHalf": 2,
+    "endMin": 23
+   }
+  ],
+  "chains": {
+   "FOR": {
+    "restartWonToScore": {
+     "num": 6,
+     "den": 21,
+     "pct": 29,
+     "definition": "FOR restarts won whose possession produced a FOR score ÷ restarts won"
+    },
+    "restartWonToAttempt": {
+     "num": 8,
+     "den": 21,
+     "pct": 38,
+     "definition": "FOR restarts won whose possession produced a FOR attempt ÷ restarts won"
+    },
+    "restartWonNoAttempt": 13,
+    "restartWonScoreBreakdown": {
+     "goals": 1,
+     "points": 3,
+     "twoPointers": 2,
+     "value": 10,
+     "count": 6
+    },
+    "restartLostToScoreAgainst": {
+     "num": 7,
+     "den": 19,
+     "pct": 37,
+     "definition": "restarts lost by FOR whose possession produced an opposition score ÷ restarts lost"
+    },
+    "restartLostScoreBreakdown": {
+     "goals": 1,
+     "points": 6,
+     "twoPointers": 0,
+     "value": 9,
+     "count": 7
+    },
+    "ownRestartLostScoreBreakdown": {
+     "goals": 1,
+     "points": 1,
+     "twoPointers": 0,
+     "value": 4,
+     "count": 2
+    },
+    "avgSecsToScoreWon": 20,
+    "turnoverWonToScore": {
+     "num": 5,
+     "den": 18,
+     "pct": 28,
+     "definition": "FOR turnovers won whose next decisive FOR action (≤60 s) is a score ÷ turnovers won"
+    },
+    "turnoverWonToAttempt": {
+     "num": 8,
+     "den": 18,
+     "pct": 44,
+     "definition": "FOR turnovers won whose next decisive action is an attempt ÷ turnovers won"
+    },
+    "turnoverWonAttemptNoScore": {
+     "num": 3,
+     "den": 18,
+     "pct": 17,
+     "definition": "attempt but no score ÷ turnovers won"
+    },
+    "turnoverWonScoreBreakdown": {
+     "goals": 0,
+     "points": 5,
+     "twoPointers": 0,
+     "value": 5,
+     "count": 5
+    },
+    "turnoverLostToScoreAgainst": {
+     "num": 3,
+     "den": 18,
+     "pct": 17,
+     "definition": "turnovers lost by FOR followed by an opposition score ÷ turnovers lost"
+    },
+    "turnoverLostToAttemptAgainst": {
+     "num": 8,
+     "den": 18,
+     "pct": 44,
+     "definition": "turnovers lost followed by an opposition attempt ÷ turnovers lost"
+    },
+    "turnoverLostScoreBreakdown": {
+     "goals": 0,
+     "points": 3,
+     "twoPointers": 0,
+     "value": 3,
+     "count": 3
+    },
+    "origins": {
+     "restartOrigin": {
+      "goals": 1,
+      "points": 3,
+      "twoPointers": 2,
+      "value": 10,
+      "count": 6
+     },
+     "turnoverOrigin": {
+      "goals": 0,
+      "points": 5,
+      "twoPointers": 0,
+      "value": 5,
+      "count": 5
+     }
+    }
+   },
+   "OPP": {
+    "restartWonToScore": {
+     "num": 7,
+     "den": 19,
+     "pct": 37,
+     "definition": "OPP restarts won whose possession produced a OPP score ÷ restarts won"
+    },
+    "restartWonToAttempt": {
+     "num": 11,
+     "den": 19,
+     "pct": 58,
+     "definition": "OPP restarts won whose possession produced a OPP attempt ÷ restarts won"
+    },
+    "restartWonNoAttempt": 8,
+    "restartWonScoreBreakdown": {
+     "goals": 1,
+     "points": 6,
+     "twoPointers": 0,
+     "value": 9,
+     "count": 7
+    },
+    "restartLostToScoreAgainst": {
+     "num": 6,
+     "den": 21,
+     "pct": 29,
+     "definition": "restarts lost by OPP whose possession produced an opposition score ÷ restarts lost"
+    },
+    "restartLostScoreBreakdown": {
+     "goals": 1,
+     "points": 3,
+     "twoPointers": 2,
+     "value": 10,
+     "count": 6
+    },
+    "ownRestartLostScoreBreakdown": {
+     "goals": 0,
+     "points": 0,
+     "twoPointers": 2,
+     "value": 4,
+     "count": 2
+    },
+    "avgSecsToScoreWon": 22,
+    "turnoverWonToScore": {
+     "num": 3,
+     "den": 18,
+     "pct": 17,
+     "definition": "OPP turnovers won whose next decisive OPP action (≤60 s) is a score ÷ turnovers won"
+    },
+    "turnoverWonToAttempt": {
+     "num": 8,
+     "den": 18,
+     "pct": 44,
+     "definition": "OPP turnovers won whose next decisive action is an attempt ÷ turnovers won"
+    },
+    "turnoverWonAttemptNoScore": {
+     "num": 5,
+     "den": 18,
+     "pct": 28,
+     "definition": "attempt but no score ÷ turnovers won"
+    },
+    "turnoverWonScoreBreakdown": {
+     "goals": 0,
+     "points": 3,
+     "twoPointers": 0,
+     "value": 3,
+     "count": 3
+    },
+    "turnoverLostToScoreAgainst": {
+     "num": 5,
+     "den": 18,
+     "pct": 28,
+     "definition": "turnovers lost by OPP followed by an opposition score ÷ turnovers lost"
+    },
+    "turnoverLostToAttemptAgainst": {
+     "num": 8,
+     "den": 18,
+     "pct": 44,
+     "definition": "turnovers lost followed by an opposition attempt ÷ turnovers lost"
+    },
+    "turnoverLostScoreBreakdown": {
+     "goals": 0,
+     "points": 5,
+     "twoPointers": 0,
+     "value": 5,
+     "count": 5
+    },
+    "origins": {
+     "restartOrigin": {
+      "goals": 1,
+      "points": 6,
+      "twoPointers": 0,
+      "value": 9,
+      "count": 7
+     },
+     "turnoverOrigin": {
+      "goals": 0,
+      "points": 3,
+      "twoPointers": 0,
+      "value": 3,
+      "count": 3
+     }
+    }
+   },
+   "turnoverDetail": [
+    {
+     "id": "G-005",
+     "winner": "FOR",
+     "next": "G-006",
+     "score": false
+    },
+    {
+     "id": "G-006",
+     "winner": "OPP",
+     "next": "G-007",
+     "score": false
+    },
+    {
+     "id": "G-014",
+     "winner": "FOR",
+     "next": "G-016",
+     "score": true
+    },
+    {
+     "id": "G-027",
+     "winner": "FOR",
+     "next": "G-028",
+     "score": false
+    },
+    {
+     "id": "G-028",
+     "winner": "OPP",
+     "next": "G-029",
+     "score": false
+    },
+    {
+     "id": "G-038",
+     "winner": "FOR",
+     "next": "G-040",
+     "score": true
+    },
+    {
+     "id": "G-042",
+     "winner": "FOR",
+     "next": "G-043",
+     "score": false
+    },
+    {
+     "id": "G-043",
+     "winner": "OPP",
+     "next": "G-045",
+     "score": false
+    },
+    {
+     "id": "G-045",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-047",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-049",
+     "winner": "OPP",
+     "next": "G-050",
+     "score": false
+    },
+    {
+     "id": "G-050",
+     "winner": "FOR",
+     "next": "G-051",
+     "score": true
+    },
+    {
+     "id": "G-062",
+     "winner": "FOR",
+     "next": "G-063",
+     "score": true
+    },
+    {
+     "id": "G-066",
+     "winner": "OPP",
+     "next": "G-067",
+     "score": true
+    },
+    {
+     "id": "G-071",
+     "winner": "FOR",
+     "next": "G-073",
+     "score": false
+    },
+    {
+     "id": "G-073",
+     "winner": "FOR",
+     "next": "G-074",
+     "score": false
+    },
+    {
+     "id": "G-074",
+     "winner": "OPP",
+     "next": "G-076",
+     "score": false
+    },
+    {
+     "id": "G-082",
+     "winner": "OPP",
+     "next": "G-083",
+     "score": false
+    },
+    {
+     "id": "G-086",
+     "winner": "FOR",
+     "next": "G-087",
+     "score": false
+    },
+    {
+     "id": "G-092",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-094",
+     "winner": "OPP",
+     "next": "G-095",
+     "score": false
+    },
+    {
+     "id": "G-095",
+     "winner": "FOR",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-097",
+     "winner": "FOR",
+     "next": "G-098",
+     "score": false
+    },
+    {
+     "id": "G-102",
+     "winner": "FOR",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-112",
+     "winner": "FOR",
+     "next": "G-113",
+     "score": false
+    },
+    {
+     "id": "G-113",
+     "winner": "OPP",
+     "next": "G-115",
+     "score": true
+    },
+    {
+     "id": "G-117",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-124",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-128",
+     "winner": "OPP",
+     "next": "G-130",
+     "score": true
+    },
+    {
+     "id": "G-132",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-138",
+     "winner": "OPP",
+     "next": "G-139",
+     "score": false
+    },
+    {
+     "id": "G-140",
+     "winner": "FOR",
+     "next": "G-142",
+     "score": false
+    },
+    {
+     "id": "G-150",
+     "winner": "FOR",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-157",
+     "winner": "OPP",
+     "next": "G-158",
+     "score": false
+    },
+    {
+     "id": "G-158",
+     "winner": "FOR",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-160",
+     "winner": "FOR",
+     "next": "G-162",
+     "score": true
+    }
+   ]
+  },
+  "origins": {
+   "rows": {
+    "FROM_PLAY": {
+     "FOR": 2,
+     "OPP": 3,
+     "FORn": 2,
+     "OPPn": 2
+    },
+    "PLACED": {
+     "FOR": 9,
+     "OPP": 4,
+     "FORn": 6,
+     "OPPn": 4
+    },
+    "RESTART": {
+     "FOR": 7,
+     "OPP": 7,
+     "FORn": 4,
+     "OPPn": 5
+    },
+    "TURNOVER": {
+     "FOR": 2,
+     "OPP": 1,
+     "FORn": 2,
+     "OPPn": 1
+    },
+    "UNATTRIBUTED": {
+     "FOR": 0,
+     "OPP": 0,
+     "FORn": 0,
+     "OPPn": 0
+    }
+   },
+   "perScore": [
+    {
+     "id": "G-016",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-018",
+     "team": "OPP",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-023",
+     "team": "OPP",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-025",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-036",
+     "team": "OPP",
+     "row": "FROM_PLAY"
+    },
+    {
+     "id": "G-040",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-051",
+     "team": "FOR",
+     "row": "TURNOVER"
+    },
+    {
+     "id": "G-053",
+     "team": "FOR",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-055",
+     "team": "OPP",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-057",
+     "team": "OPP",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-063",
+     "team": "FOR",
+     "row": "TURNOVER"
+    },
+    {
+     "id": "G-067",
+     "team": "OPP",
+     "row": "TURNOVER"
+    },
+    {
+     "id": "G-078",
+     "team": "FOR",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-085",
+     "team": "FOR",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-090",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-104",
+     "team": "OPP",
+     "row": "FROM_PLAY"
+    },
+    {
+     "id": "G-106",
+     "team": "FOR",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-110",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-115",
+     "team": "OPP",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-119",
+     "team": "FOR",
+     "row": "FROM_PLAY"
+    },
+    {
+     "id": "G-130",
+     "team": "OPP",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-134",
+     "team": "FOR",
+     "row": "FROM_PLAY"
+    },
+    {
+     "id": "G-136",
+     "team": "OPP",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-147",
+     "team": "OPP",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-162",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-164",
+     "team": "OPP",
+     "row": "RESTART"
+    }
+   ]
+  },
+  "possession": {
+   "restartWon": {
+    "count": 21,
+    "goals": 1,
+    "points": 4,
+    "wides": 2,
+    "shots": 7,
+    "scores": 5
+   },
+   "restartLost": {
+    "count": 19,
+    "goals": 1,
+    "points": 4,
+    "wides": 4,
+    "shots": 9,
+    "scores": 5
+   },
+   "turnoverWon": {
+    "count": 18,
+    "goals": 0,
+    "points": 2,
+    "wides": 3,
+    "shots": 5,
+    "scores": 2
+   },
+   "turnoverLost": {
+    "count": 18,
+    "goals": 0,
+    "points": 2,
+    "wides": 3,
+    "shots": 5,
+    "scores": 2
+   },
+   "freeWon": {
+    "count": 14,
+    "goals": 1,
+    "points": 5,
+    "wides": 2,
+    "shots": 8,
+    "scores": 6
+   },
+   "freeConceded": {
+    "count": 12,
+    "goals": 0,
+    "points": 4,
+    "wides": 1,
+    "shots": 5,
+    "scores": 4
+   }
+  }
+ },
+ "H1": {
+  "eventCount": 85,
+  "FOR": {
+   "score": {
+    "goals": 1,
+    "points": 8,
+    "total": 11,
+    "text": "1-08",
+    "scores": 8
+   },
+   "scoresCount": 8,
+   "goals": 1,
+   "pointScores": 6,
+   "twoPointScores": 1,
+   "attempts": 13,
+   "wides": 3,
+   "shotsNotScoredNotWide": 2,
+   "shotShort": 1,
+   "shotBlockSave": 1,
+   "shotPost": 0,
+   "conversion": {
+    "num": 8,
+    "den": 13,
+    "pct": 62,
+    "definition": "scores ÷ all attempts (goals + points + 2-pointers + wides + short/blocked/saved/post shots)"
+   },
+   "ownRestarts": {
+    "taken": 11,
+    "retained": 9,
+    "lost": 2,
+    "retention": {
+     "num": 9,
+     "den": 11,
+     "pct": 82,
+     "definition": "FOR own kickouts/puckouts retained ÷ FOR own kickouts/puckouts taken"
+    }
+   },
+   "oppRestarts": {
+    "taken": 12,
+    "won": 3,
+    "lost": 9,
+    "winRate": {
+     "num": 3,
+     "den": 12,
+     "pct": 25,
+     "definition": "opposition kickouts/puckouts won by FOR ÷ opposition kickouts/puckouts taken"
+    }
+   },
+   "restartShare": {
+    "num": 12,
+    "den": 23,
+    "pct": 52,
+    "definition": "all restarts won by FOR ÷ all restarts taken by both teams"
+   },
+   "restartsWon": 12,
+   "restartsLost": 11,
+   "ownRestartMethods": {
+    "retainedClean": 6,
+    "retainedBreak": 3,
+    "retainedFoul": 0,
+    "lostClean": 0,
+    "lostBreak": 1,
+    "lostFoul": 1
+   },
+   "directBreakdown": {
+    "fromPlay": {
+     "scores": 5,
+     "goals": 1,
+     "value": 8,
+     "text": "1-05 (8 pts)"
+    },
+    "placed": {
+     "scores": 3,
+     "goals": 0,
+     "value": 3,
+     "text": "0-03 (3 pts)",
+     "attempts": 4
+    },
+    "unattributed": {
+     "scores": 0,
+     "goals": 0,
+     "value": 0,
+     "text": "0-00 (0 pts)"
+    }
+   },
+   "bySource": {
+    "45": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "65": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Play": {
+     "attempts": 7,
+     "scores": 5,
+     "misses": 2
+    },
+    "Free": {
+     "attempts": 3,
+     "scores": 2,
+     "misses": 1
+    },
+    "Mark": {
+     "attempts": 1,
+     "scores": 1,
+     "misses": 0
+    },
+    "Penalty": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Unclassified": {
+     "attempts": 2,
+     "scores": 0,
+     "misses": 2
+    }
+   },
+   "twoPointBySource": {
+    "fromPlayFreeMark": 1,
+    "from45": 0
+   },
+   "restartMethods": {
+    "wonClean": 8,
+    "wonBreak": 4,
+    "wonFoul": 0,
+    "lostClean": 5,
+    "lostBreak": 2,
+    "lostFoul": 4
+   },
+   "turnoversWon": 9,
+   "turnoversLost": 9,
+   "turnoverShare": {
+    "num": 9,
+    "den": 18,
+    "pct": 50,
+    "definition": "turnovers won by FOR ÷ all turnovers"
+   },
+   "turnoverMethodsWon": {
+    "Tackle": 2,
+    "Interception": 1,
+    "HP Error": 2,
+    "KP Error": 2,
+    "Overcarried": 2
+   },
+   "turnoverMethodsLost": {
+    "Tackle": 2,
+    "Interception": 1,
+    "HP Error": 2,
+    "KP Error": 2,
+    "Overcarried": 2
+   },
+   "freesWon": 7,
+   "freesConceded": 6,
+   "placed": {
+    "attempts": 4,
+    "scores": 3,
+    "pointsValue": 3,
+    "misses": 1,
+    "conversion": {
+     "num": 3,
+     "den": 4,
+     "pct": 75,
+     "definition": "placed-ball scores ÷ placed-ball attempts (source Free / Penalty / Mark / 45 / 65)"
+    }
+   },
+   "fortyFivesWon": 0,
+   "sidelinesWon": 2,
+   "cards": {
+    "yellow": 1,
+    "sinBin": 0,
+    "red": 0
+   },
+   "turnoversWonOwnHalf": 3,
+   "turnoversWonOppHalf": 6,
+   "turnoversLostOwnHalf": 4,
+   "turnoversLostOppHalf": 5
+  },
+  "OPP": {
+   "score": {
+    "goals": 1,
+    "points": 6,
+    "total": 9,
+    "text": "1-06",
+    "scores": 6
+   },
+   "scoresCount": 6,
+   "goals": 1,
+   "pointScores": 4,
+   "twoPointScores": 1,
+   "attempts": 12,
+   "wides": 4,
+   "shotsNotScoredNotWide": 2,
+   "shotShort": 1,
+   "shotBlockSave": 0,
+   "shotPost": 1,
+   "conversion": {
+    "num": 6,
+    "den": 12,
+    "pct": 50,
+    "definition": "scores ÷ all attempts (goals + points + 2-pointers + wides + short/blocked/saved/post shots)"
+   },
+   "ownRestarts": {
+    "taken": 12,
+    "retained": 9,
+    "lost": 3,
+    "retention": {
+     "num": 9,
+     "den": 12,
+     "pct": 75,
+     "definition": "OPP own kickouts/puckouts retained ÷ OPP own kickouts/puckouts taken"
+    }
+   },
+   "oppRestarts": {
+    "taken": 11,
+    "won": 2,
+    "lost": 9,
+    "winRate": {
+     "num": 2,
+     "den": 11,
+     "pct": 18,
+     "definition": "opposition kickouts/puckouts won by OPP ÷ opposition kickouts/puckouts taken"
+    }
+   },
+   "restartShare": {
+    "num": 11,
+    "den": 23,
+    "pct": 48,
+    "definition": "all restarts won by OPP ÷ all restarts taken by both teams"
+   },
+   "restartsWon": 11,
+   "restartsLost": 12,
+   "ownRestartMethods": {
+    "retainedClean": 5,
+    "retainedBreak": 1,
+    "retainedFoul": 3,
+    "lostClean": 2,
+    "lostBreak": 1,
+    "lostFoul": 0
+   },
+   "directBreakdown": {
+    "fromPlay": {
+     "scores": 5,
+     "goals": 1,
+     "value": 8,
+     "text": "1-05 (8 pts)"
+    },
+    "placed": {
+     "scores": 1,
+     "goals": 0,
+     "value": 1,
+     "text": "0-01 (1 pts)",
+     "attempts": 2
+    },
+    "unattributed": {
+     "scores": 0,
+     "goals": 0,
+     "value": 0,
+     "text": "0-00 (0 pts)"
+    }
+   },
+   "bySource": {
+    "45": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "65": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Play": {
+     "attempts": 8,
+     "scores": 5,
+     "misses": 3
+    },
+    "Free": {
+     "attempts": 2,
+     "scores": 1,
+     "misses": 1
+    },
+    "Mark": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Penalty": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Unclassified": {
+     "attempts": 2,
+     "scores": 0,
+     "misses": 2
+    }
+   },
+   "twoPointBySource": {
+    "fromPlayFreeMark": 1,
+    "from45": 0
+   },
+   "restartMethods": {
+    "wonClean": 5,
+    "wonBreak": 2,
+    "wonFoul": 4,
+    "lostClean": 8,
+    "lostBreak": 4,
+    "lostFoul": 0
+   },
+   "turnoversWon": 9,
+   "turnoversLost": 9,
+   "turnoverShare": {
+    "num": 9,
+    "den": 18,
+    "pct": 50,
+    "definition": "turnovers won by OPP ÷ all turnovers"
+   },
+   "turnoverMethodsWon": {
+    "Tackle": 2,
+    "Interception": 1,
+    "HP Error": 2,
+    "KP Error": 2,
+    "Overcarried": 2
+   },
+   "turnoverMethodsLost": {
+    "Tackle": 2,
+    "Interception": 1,
+    "HP Error": 2,
+    "KP Error": 2,
+    "Overcarried": 2
+   },
+   "freesWon": 6,
+   "freesConceded": 7,
+   "placed": {
+    "attempts": 2,
+    "scores": 1,
+    "pointsValue": 1,
+    "misses": 1,
+    "conversion": {
+     "num": 1,
+     "den": 2,
+     "pct": 50,
+     "definition": "placed-ball scores ÷ placed-ball attempts (source Free / Penalty / Mark / 45 / 65)"
+    }
+   },
+   "fortyFivesWon": 1,
+   "sidelinesWon": 2,
+   "cards": {
+    "yellow": 0,
+    "sinBin": 0,
+    "red": 0
+   },
+   "turnoversWonOwnHalf": 5,
+   "turnoversWonOppHalf": 4,
+   "turnoversLostOwnHalf": 6,
+   "turnoversLostOppHalf": 3
+  },
+  "margin": 2,
+  "longestRun": {
+   "FOR": 3,
+   "OPP": 2
+  },
+  "scoringRuns": [
+   {
+    "team": "OPP",
+    "scores": 2,
+    "value": 2,
+    "startHalf": 1,
+    "startMin": 5,
+    "endHalf": 1,
+    "endMin": 7
+   },
+   {
+    "team": "FOR",
+    "scores": 3,
+    "value": 4,
+    "startHalf": 1,
+    "startMin": 12,
+    "endHalf": 1,
+    "endMin": 18
+   },
+   {
+    "team": "OPP",
+    "scores": 2,
+    "value": 4,
+    "startHalf": 1,
+    "startMin": 19,
+    "endHalf": 1,
+    "endMin": 20
+   },
+   {
+    "team": "FOR",
+    "scores": 2,
+    "value": 4,
+    "startHalf": 1,
+    "startMin": 27,
+    "endHalf": 1,
+    "endMin": 29
+   }
+  ],
+  "chains": {
+   "FOR": {
+    "restartWonToScore": {
+     "num": 4,
+     "den": 12,
+     "pct": 33,
+     "definition": "FOR restarts won whose possession produced a FOR score ÷ restarts won"
+    },
+    "restartWonToAttempt": {
+     "num": 6,
+     "den": 12,
+     "pct": 50,
+     "definition": "FOR restarts won whose possession produced a FOR attempt ÷ restarts won"
+    },
+    "restartWonNoAttempt": 6,
+    "restartWonScoreBreakdown": {
+     "goals": 1,
+     "points": 2,
+     "twoPointers": 1,
+     "value": 7,
+     "count": 4
+    },
+    "restartLostToScoreAgainst": {
+     "num": 4,
+     "den": 11,
+     "pct": 36,
+     "definition": "restarts lost by FOR whose possession produced an opposition score ÷ restarts lost"
+    },
+    "restartLostScoreBreakdown": {
+     "goals": 1,
+     "points": 3,
+     "twoPointers": 0,
+     "value": 6,
+     "count": 4
+    },
+    "ownRestartLostScoreBreakdown": {
+     "goals": 1,
+     "points": 0,
+     "twoPointers": 0,
+     "value": 3,
+     "count": 1
+    },
+    "avgSecsToScoreWon": 16,
+    "turnoverWonToScore": {
+     "num": 4,
+     "den": 9,
+     "pct": 44,
+     "definition": "FOR turnovers won whose next decisive FOR action (≤60 s) is a score ÷ turnovers won"
+    },
+    "turnoverWonToAttempt": {
+     "num": 4,
+     "den": 9,
+     "pct": 44,
+     "definition": "FOR turnovers won whose next decisive action is an attempt ÷ turnovers won"
+    },
+    "turnoverWonAttemptNoScore": {
+     "num": 0,
+     "den": 9,
+     "pct": 0,
+     "definition": "attempt but no score ÷ turnovers won"
+    },
+    "turnoverWonScoreBreakdown": {
+     "goals": 0,
+     "points": 4,
+     "twoPointers": 0,
+     "value": 4,
+     "count": 4
+    },
+    "turnoverLostToScoreAgainst": {
+     "num": 1,
+     "den": 9,
+     "pct": 11,
+     "definition": "turnovers lost by FOR followed by an opposition score ÷ turnovers lost"
+    },
+    "turnoverLostToAttemptAgainst": {
+     "num": 5,
+     "den": 9,
+     "pct": 56,
+     "definition": "turnovers lost followed by an opposition attempt ÷ turnovers lost"
+    },
+    "turnoverLostScoreBreakdown": {
+     "goals": 0,
+     "points": 1,
+     "twoPointers": 0,
+     "value": 1,
+     "count": 1
+    },
+    "origins": {
+     "restartOrigin": {
+      "goals": 1,
+      "points": 2,
+      "twoPointers": 1,
+      "value": 7,
+      "count": 4
+     },
+     "turnoverOrigin": {
+      "goals": 0,
+      "points": 4,
+      "twoPointers": 0,
+      "value": 4,
+      "count": 4
+     }
+    }
+   },
+   "OPP": {
+    "restartWonToScore": {
+     "num": 4,
+     "den": 11,
+     "pct": 36,
+     "definition": "OPP restarts won whose possession produced a OPP score ÷ restarts won"
+    },
+    "restartWonToAttempt": {
+     "num": 5,
+     "den": 11,
+     "pct": 45,
+     "definition": "OPP restarts won whose possession produced a OPP attempt ÷ restarts won"
+    },
+    "restartWonNoAttempt": 6,
+    "restartWonScoreBreakdown": {
+     "goals": 1,
+     "points": 3,
+     "twoPointers": 0,
+     "value": 6,
+     "count": 4
+    },
+    "restartLostToScoreAgainst": {
+     "num": 4,
+     "den": 12,
+     "pct": 33,
+     "definition": "restarts lost by OPP whose possession produced an opposition score ÷ restarts lost"
+    },
+    "restartLostScoreBreakdown": {
+     "goals": 1,
+     "points": 2,
+     "twoPointers": 1,
+     "value": 7,
+     "count": 4
+    },
+    "ownRestartLostScoreBreakdown": {
+     "goals": 0,
+     "points": 0,
+     "twoPointers": 1,
+     "value": 2,
+     "count": 1
+    },
+    "avgSecsToScoreWon": 22,
+    "turnoverWonToScore": {
+     "num": 1,
+     "den": 9,
+     "pct": 11,
+     "definition": "OPP turnovers won whose next decisive OPP action (≤60 s) is a score ÷ turnovers won"
+    },
+    "turnoverWonToAttempt": {
+     "num": 5,
+     "den": 9,
+     "pct": 56,
+     "definition": "OPP turnovers won whose next decisive action is an attempt ÷ turnovers won"
+    },
+    "turnoverWonAttemptNoScore": {
+     "num": 4,
+     "den": 9,
+     "pct": 44,
+     "definition": "attempt but no score ÷ turnovers won"
+    },
+    "turnoverWonScoreBreakdown": {
+     "goals": 0,
+     "points": 1,
+     "twoPointers": 0,
+     "value": 1,
+     "count": 1
+    },
+    "turnoverLostToScoreAgainst": {
+     "num": 4,
+     "den": 9,
+     "pct": 44,
+     "definition": "turnovers lost by OPP followed by an opposition score ÷ turnovers lost"
+    },
+    "turnoverLostToAttemptAgainst": {
+     "num": 4,
+     "den": 9,
+     "pct": 44,
+     "definition": "turnovers lost followed by an opposition attempt ÷ turnovers lost"
+    },
+    "turnoverLostScoreBreakdown": {
+     "goals": 0,
+     "points": 4,
+     "twoPointers": 0,
+     "value": 4,
+     "count": 4
+    },
+    "origins": {
+     "restartOrigin": {
+      "goals": 1,
+      "points": 3,
+      "twoPointers": 0,
+      "value": 6,
+      "count": 4
+     },
+     "turnoverOrigin": {
+      "goals": 0,
+      "points": 1,
+      "twoPointers": 0,
+      "value": 1,
+      "count": 1
+     }
+    }
+   },
+   "turnoverDetail": [
+    {
+     "id": "G-005",
+     "winner": "FOR",
+     "next": "G-006",
+     "score": false
+    },
+    {
+     "id": "G-006",
+     "winner": "OPP",
+     "next": "G-007",
+     "score": false
+    },
+    {
+     "id": "G-014",
+     "winner": "FOR",
+     "next": "G-016",
+     "score": true
+    },
+    {
+     "id": "G-027",
+     "winner": "FOR",
+     "next": "G-028",
+     "score": false
+    },
+    {
+     "id": "G-028",
+     "winner": "OPP",
+     "next": "G-029",
+     "score": false
+    },
+    {
+     "id": "G-038",
+     "winner": "FOR",
+     "next": "G-040",
+     "score": true
+    },
+    {
+     "id": "G-042",
+     "winner": "FOR",
+     "next": "G-043",
+     "score": false
+    },
+    {
+     "id": "G-043",
+     "winner": "OPP",
+     "next": "G-045",
+     "score": false
+    },
+    {
+     "id": "G-045",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-047",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-049",
+     "winner": "OPP",
+     "next": "G-050",
+     "score": false
+    },
+    {
+     "id": "G-050",
+     "winner": "FOR",
+     "next": "G-051",
+     "score": true
+    },
+    {
+     "id": "G-062",
+     "winner": "FOR",
+     "next": "G-063",
+     "score": true
+    },
+    {
+     "id": "G-066",
+     "winner": "OPP",
+     "next": "G-067",
+     "score": true
+    },
+    {
+     "id": "G-071",
+     "winner": "FOR",
+     "next": "G-073",
+     "score": false
+    },
+    {
+     "id": "G-073",
+     "winner": "FOR",
+     "next": "G-074",
+     "score": false
+    },
+    {
+     "id": "G-074",
+     "winner": "OPP",
+     "next": "G-076",
+     "score": false
+    },
+    {
+     "id": "G-082",
+     "winner": "OPP",
+     "next": "G-083",
+     "score": false
+    }
+   ]
+  },
+  "origins": {
+   "rows": {
+    "FROM_PLAY": {
+     "FOR": 0,
+     "OPP": 2,
+     "FORn": 0,
+     "OPPn": 1
+    },
+    "PLACED": {
+     "FOR": 3,
+     "OPP": 1,
+     "FORn": 3,
+     "OPPn": 1
+    },
+    "RESTART": {
+     "FOR": 6,
+     "OPP": 5,
+     "FORn": 3,
+     "OPPn": 3
+    },
+    "TURNOVER": {
+     "FOR": 2,
+     "OPP": 1,
+     "FORn": 2,
+     "OPPn": 1
+    },
+    "UNATTRIBUTED": {
+     "FOR": 0,
+     "OPP": 0,
+     "FORn": 0,
+     "OPPn": 0
+    }
+   },
+   "perScore": [
+    {
+     "id": "G-016",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-018",
+     "team": "OPP",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-023",
+     "team": "OPP",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-025",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-036",
+     "team": "OPP",
+     "row": "FROM_PLAY"
+    },
+    {
+     "id": "G-040",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-051",
+     "team": "FOR",
+     "row": "TURNOVER"
+    },
+    {
+     "id": "G-053",
+     "team": "FOR",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-055",
+     "team": "OPP",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-057",
+     "team": "OPP",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-063",
+     "team": "FOR",
+     "row": "TURNOVER"
+    },
+    {
+     "id": "G-067",
+     "team": "OPP",
+     "row": "TURNOVER"
+    },
+    {
+     "id": "G-078",
+     "team": "FOR",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-085",
+     "team": "FOR",
+     "row": "RESTART"
+    }
+   ]
+  },
+  "possession": {
+   "restartWon": {
+    "count": 12,
+    "goals": 1,
+    "points": 3,
+    "wides": 2,
+    "shots": 6,
+    "scores": 4
+   },
+   "restartLost": {
+    "count": 11,
+    "goals": 1,
+    "points": 2,
+    "wides": 1,
+    "shots": 4,
+    "scores": 3
+   },
+   "turnoverWon": {
+    "count": 9,
+    "goals": 0,
+    "points": 2,
+    "wides": 0,
+    "shots": 2,
+    "scores": 2
+   },
+   "turnoverLost": {
+    "count": 9,
+    "goals": 0,
+    "points": 1,
+    "wides": 3,
+    "shots": 4,
+    "scores": 1
+   },
+   "freeWon": {
+    "count": 7,
+    "goals": 0,
+    "points": 2,
+    "wides": 2,
+    "shots": 4,
+    "scores": 2
+   },
+   "freeConceded": {
+    "count": 6,
+    "goals": 0,
+    "points": 2,
+    "wides": 1,
+    "shots": 3,
+    "scores": 2
+   }
+  }
+ },
+ "H2": {
+  "eventCount": 79,
+  "FOR": {
+   "score": {
+    "goals": 1,
+    "points": 6,
+    "total": 9,
+    "text": "1-06",
+    "scores": 6
+   },
+   "scoresCount": 6,
+   "goals": 1,
+   "pointScores": 4,
+   "twoPointScores": 1,
+   "attempts": 11,
+   "wides": 3,
+   "shotsNotScoredNotWide": 2,
+   "shotShort": 0,
+   "shotBlockSave": 1,
+   "shotPost": 1,
+   "conversion": {
+    "num": 6,
+    "den": 11,
+    "pct": 55,
+    "definition": "scores ÷ all attempts (goals + points + 2-pointers + wides + short/blocked/saved/post shots)"
+   },
+   "ownRestarts": {
+    "taken": 8,
+    "retained": 6,
+    "lost": 2,
+    "retention": {
+     "num": 6,
+     "den": 8,
+     "pct": 75,
+     "definition": "FOR own kickouts/puckouts retained ÷ FOR own kickouts/puckouts taken"
+    }
+   },
+   "oppRestarts": {
+    "taken": 9,
+    "won": 3,
+    "lost": 6,
+    "winRate": {
+     "num": 3,
+     "den": 9,
+     "pct": 33,
+     "definition": "opposition kickouts/puckouts won by FOR ÷ opposition kickouts/puckouts taken"
+    }
+   },
+   "restartShare": {
+    "num": 9,
+    "den": 17,
+    "pct": 53,
+    "definition": "all restarts won by FOR ÷ all restarts taken by both teams"
+   },
+   "restartsWon": 9,
+   "restartsLost": 8,
+   "ownRestartMethods": {
+    "retainedClean": 5,
+    "retainedBreak": 1,
+    "retainedFoul": 0,
+    "lostClean": 0,
+    "lostBreak": 2,
+    "lostFoul": 0
+   },
+   "directBreakdown": {
+    "fromPlay": {
+     "scores": 3,
+     "goals": 0,
+     "value": 3,
+     "text": "0-03 (3 pts)"
+    },
+    "placed": {
+     "scores": 3,
+     "goals": 1,
+     "value": 6,
+     "text": "1-03 (6 pts)",
+     "attempts": 4
+    },
+    "unattributed": {
+     "scores": 0,
+     "goals": 0,
+     "value": 0,
+     "text": "0-00 (0 pts)"
+    }
+   },
+   "bySource": {
+    "45": {
+     "attempts": 1,
+     "scores": 0,
+     "misses": 1
+    },
+    "65": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Play": {
+     "attempts": 5,
+     "scores": 3,
+     "misses": 2
+    },
+    "Free": {
+     "attempts": 2,
+     "scores": 2,
+     "misses": 0
+    },
+    "Mark": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Penalty": {
+     "attempts": 1,
+     "scores": 1,
+     "misses": 0
+    },
+    "Unclassified": {
+     "attempts": 2,
+     "scores": 0,
+     "misses": 2
+    }
+   },
+   "twoPointBySource": {
+    "fromPlayFreeMark": 1,
+    "from45": 0
+   },
+   "restartMethods": {
+    "wonClean": 6,
+    "wonBreak": 3,
+    "wonFoul": 0,
+    "lostClean": 3,
+    "lostBreak": 4,
+    "lostFoul": 1
+   },
+   "turnoversWon": 9,
+   "turnoversLost": 9,
+   "turnoverShare": {
+    "num": 9,
+    "den": 18,
+    "pct": 50,
+    "definition": "turnovers won by FOR ÷ all turnovers"
+   },
+   "turnoverMethodsWon": {
+    "Tackle": 1,
+    "Interception": 3,
+    "HP Error": 1,
+    "KP Error": 2,
+    "Overcarried": 2
+   },
+   "turnoverMethodsLost": {
+    "Tackle": 1,
+    "Interception": 3,
+    "HP Error": 1,
+    "KP Error": 2,
+    "Overcarried": 2
+   },
+   "freesWon": 7,
+   "freesConceded": 6,
+   "placed": {
+    "attempts": 4,
+    "scores": 3,
+    "pointsValue": 6,
+    "misses": 1,
+    "conversion": {
+     "num": 3,
+     "den": 4,
+     "pct": 75,
+     "definition": "placed-ball scores ÷ placed-ball attempts (source Free / Penalty / Mark / 45 / 65)"
+    }
+   },
+   "fortyFivesWon": 2,
+   "sidelinesWon": 2,
+   "cards": {
+    "yellow": 0,
+    "sinBin": 0,
+    "red": 0
+   },
+   "turnoversWonOwnHalf": 7,
+   "turnoversWonOppHalf": 2,
+   "turnoversLostOwnHalf": 2,
+   "turnoversLostOppHalf": 7
+  },
+  "OPP": {
+   "score": {
+    "goals": 0,
+    "points": 6,
+    "total": 6,
+    "text": "0-06",
+    "scores": 6
+   },
+   "scoresCount": 6,
+   "goals": 0,
+   "pointScores": 6,
+   "twoPointScores": 0,
+   "attempts": 10,
+   "wides": 3,
+   "shotsNotScoredNotWide": 1,
+   "shotShort": 0,
+   "shotBlockSave": 1,
+   "shotPost": 0,
+   "conversion": {
+    "num": 6,
+    "den": 10,
+    "pct": 60,
+    "definition": "scores ÷ all attempts (goals + points + 2-pointers + wides + short/blocked/saved/post shots)"
+   },
+   "ownRestarts": {
+    "taken": 9,
+    "retained": 6,
+    "lost": 3,
+    "retention": {
+     "num": 6,
+     "den": 9,
+     "pct": 67,
+     "definition": "OPP own kickouts/puckouts retained ÷ OPP own kickouts/puckouts taken"
+    }
+   },
+   "oppRestarts": {
+    "taken": 8,
+    "won": 2,
+    "lost": 6,
+    "winRate": {
+     "num": 2,
+     "den": 8,
+     "pct": 25,
+     "definition": "opposition kickouts/puckouts won by OPP ÷ opposition kickouts/puckouts taken"
+    }
+   },
+   "restartShare": {
+    "num": 8,
+    "den": 17,
+    "pct": 47,
+    "definition": "all restarts won by OPP ÷ all restarts taken by both teams"
+   },
+   "restartsWon": 8,
+   "restartsLost": 9,
+   "ownRestartMethods": {
+    "retainedClean": 3,
+    "retainedBreak": 2,
+    "retainedFoul": 1,
+    "lostClean": 1,
+    "lostBreak": 2,
+    "lostFoul": 0
+   },
+   "directBreakdown": {
+    "fromPlay": {
+     "scores": 3,
+     "goals": 0,
+     "value": 3,
+     "text": "0-03 (3 pts)"
+    },
+    "placed": {
+     "scores": 3,
+     "goals": 0,
+     "value": 3,
+     "text": "0-03 (3 pts)",
+     "attempts": 4
+    },
+    "unattributed": {
+     "scores": 0,
+     "goals": 0,
+     "value": 0,
+     "text": "0-00 (0 pts)"
+    }
+   },
+   "bySource": {
+    "45": {
+     "attempts": 2,
+     "scores": 1,
+     "misses": 1
+    },
+    "65": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Play": {
+     "attempts": 5,
+     "scores": 3,
+     "misses": 2
+    },
+    "Free": {
+     "attempts": 2,
+     "scores": 2,
+     "misses": 0
+    },
+    "Mark": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Penalty": {
+     "attempts": 0,
+     "scores": 0,
+     "misses": 0
+    },
+    "Unclassified": {
+     "attempts": 1,
+     "scores": 0,
+     "misses": 1
+    }
+   },
+   "twoPointBySource": {
+    "fromPlayFreeMark": 0,
+    "from45": 0
+   },
+   "restartMethods": {
+    "wonClean": 3,
+    "wonBreak": 4,
+    "wonFoul": 1,
+    "lostClean": 6,
+    "lostBreak": 3,
+    "lostFoul": 0
+   },
+   "turnoversWon": 9,
+   "turnoversLost": 9,
+   "turnoverShare": {
+    "num": 9,
+    "den": 18,
+    "pct": 50,
+    "definition": "turnovers won by OPP ÷ all turnovers"
+   },
+   "turnoverMethodsWon": {
+    "Tackle": 1,
+    "Interception": 3,
+    "HP Error": 1,
+    "KP Error": 2,
+    "Overcarried": 2
+   },
+   "turnoverMethodsLost": {
+    "Tackle": 1,
+    "Interception": 3,
+    "HP Error": 1,
+    "KP Error": 2,
+    "Overcarried": 2
+   },
+   "freesWon": 6,
+   "freesConceded": 7,
+   "placed": {
+    "attempts": 4,
+    "scores": 3,
+    "pointsValue": 3,
+    "misses": 1,
+    "conversion": {
+     "num": 3,
+     "den": 4,
+     "pct": 75,
+     "definition": "placed-ball scores ÷ placed-ball attempts (source Free / Penalty / Mark / 45 / 65)"
+    }
+   },
+   "fortyFivesWon": 2,
+   "sidelinesWon": 2,
+   "cards": {
+    "yellow": 1,
+    "sinBin": 1,
+    "red": 0
+   },
+   "turnoversWonOwnHalf": 7,
+   "turnoversWonOppHalf": 2,
+   "turnoversLostOwnHalf": 2,
+   "turnoversLostOppHalf": 7
+  },
+  "margin": 3,
+  "longestRun": {
+   "FOR": 2,
+   "OPP": 2
+  },
+  "scoringRuns": [
+   {
+    "team": "FOR",
+    "scores": 2,
+    "value": 3,
+    "startHalf": 2,
+    "startMin": 8,
+    "endHalf": 2,
+    "endMin": 9
+   },
+   {
+    "team": "OPP",
+    "scores": 2,
+    "value": 2,
+    "startHalf": 2,
+    "startMin": 21,
+    "endHalf": 2,
+    "endMin": 23
+   }
+  ],
+  "chains": {
+   "FOR": {
+    "restartWonToScore": {
+     "num": 2,
+     "den": 9,
+     "pct": 22,
+     "definition": "FOR restarts won whose possession produced a FOR score ÷ restarts won"
+    },
+    "restartWonToAttempt": {
+     "num": 2,
+     "den": 9,
+     "pct": 22,
+     "definition": "FOR restarts won whose possession produced a FOR attempt ÷ restarts won"
+    },
+    "restartWonNoAttempt": 7,
+    "restartWonScoreBreakdown": {
+     "goals": 0,
+     "points": 1,
+     "twoPointers": 1,
+     "value": 3,
+     "count": 2
+    },
+    "restartLostToScoreAgainst": {
+     "num": 3,
+     "den": 8,
+     "pct": 38,
+     "definition": "restarts lost by FOR whose possession produced an opposition score ÷ restarts lost"
+    },
+    "restartLostScoreBreakdown": {
+     "goals": 0,
+     "points": 3,
+     "twoPointers": 0,
+     "value": 3,
+     "count": 3
+    },
+    "ownRestartLostScoreBreakdown": {
+     "goals": 0,
+     "points": 1,
+     "twoPointers": 0,
+     "value": 1,
+     "count": 1
+    },
+    "avgSecsToScoreWon": 27,
+    "turnoverWonToScore": {
+     "num": 1,
+     "den": 9,
+     "pct": 11,
+     "definition": "FOR turnovers won whose next decisive FOR action (≤60 s) is a score ÷ turnovers won"
+    },
+    "turnoverWonToAttempt": {
+     "num": 4,
+     "den": 9,
+     "pct": 44,
+     "definition": "FOR turnovers won whose next decisive action is an attempt ÷ turnovers won"
+    },
+    "turnoverWonAttemptNoScore": {
+     "num": 3,
+     "den": 9,
+     "pct": 33,
+     "definition": "attempt but no score ÷ turnovers won"
+    },
+    "turnoverWonScoreBreakdown": {
+     "goals": 0,
+     "points": 1,
+     "twoPointers": 0,
+     "value": 1,
+     "count": 1
+    },
+    "turnoverLostToScoreAgainst": {
+     "num": 2,
+     "den": 9,
+     "pct": 22,
+     "definition": "turnovers lost by FOR followed by an opposition score ÷ turnovers lost"
+    },
+    "turnoverLostToAttemptAgainst": {
+     "num": 3,
+     "den": 9,
+     "pct": 33,
+     "definition": "turnovers lost followed by an opposition attempt ÷ turnovers lost"
+    },
+    "turnoverLostScoreBreakdown": {
+     "goals": 0,
+     "points": 2,
+     "twoPointers": 0,
+     "value": 2,
+     "count": 2
+    },
+    "origins": {
+     "restartOrigin": {
+      "goals": 0,
+      "points": 1,
+      "twoPointers": 1,
+      "value": 3,
+      "count": 2
+     },
+     "turnoverOrigin": {
+      "goals": 0,
+      "points": 1,
+      "twoPointers": 0,
+      "value": 1,
+      "count": 1
+     }
+    }
+   },
+   "OPP": {
+    "restartWonToScore": {
+     "num": 3,
+     "den": 8,
+     "pct": 38,
+     "definition": "OPP restarts won whose possession produced a OPP score ÷ restarts won"
+    },
+    "restartWonToAttempt": {
+     "num": 6,
+     "den": 8,
+     "pct": 75,
+     "definition": "OPP restarts won whose possession produced a OPP attempt ÷ restarts won"
+    },
+    "restartWonNoAttempt": 2,
+    "restartWonScoreBreakdown": {
+     "goals": 0,
+     "points": 3,
+     "twoPointers": 0,
+     "value": 3,
+     "count": 3
+    },
+    "restartLostToScoreAgainst": {
+     "num": 2,
+     "den": 9,
+     "pct": 22,
+     "definition": "restarts lost by OPP whose possession produced an opposition score ÷ restarts lost"
+    },
+    "restartLostScoreBreakdown": {
+     "goals": 0,
+     "points": 1,
+     "twoPointers": 1,
+     "value": 3,
+     "count": 2
+    },
+    "ownRestartLostScoreBreakdown": {
+     "goals": 0,
+     "points": 0,
+     "twoPointers": 1,
+     "value": 2,
+     "count": 1
+    },
+    "avgSecsToScoreWon": 23,
+    "turnoverWonToScore": {
+     "num": 2,
+     "den": 9,
+     "pct": 22,
+     "definition": "OPP turnovers won whose next decisive OPP action (≤60 s) is a score ÷ turnovers won"
+    },
+    "turnoverWonToAttempt": {
+     "num": 3,
+     "den": 9,
+     "pct": 33,
+     "definition": "OPP turnovers won whose next decisive action is an attempt ÷ turnovers won"
+    },
+    "turnoverWonAttemptNoScore": {
+     "num": 1,
+     "den": 9,
+     "pct": 11,
+     "definition": "attempt but no score ÷ turnovers won"
+    },
+    "turnoverWonScoreBreakdown": {
+     "goals": 0,
+     "points": 2,
+     "twoPointers": 0,
+     "value": 2,
+     "count": 2
+    },
+    "turnoverLostToScoreAgainst": {
+     "num": 1,
+     "den": 9,
+     "pct": 11,
+     "definition": "turnovers lost by OPP followed by an opposition score ÷ turnovers lost"
+    },
+    "turnoverLostToAttemptAgainst": {
+     "num": 4,
+     "den": 9,
+     "pct": 44,
+     "definition": "turnovers lost followed by an opposition attempt ÷ turnovers lost"
+    },
+    "turnoverLostScoreBreakdown": {
+     "goals": 0,
+     "points": 1,
+     "twoPointers": 0,
+     "value": 1,
+     "count": 1
+    },
+    "origins": {
+     "restartOrigin": {
+      "goals": 0,
+      "points": 3,
+      "twoPointers": 0,
+      "value": 3,
+      "count": 3
+     },
+     "turnoverOrigin": {
+      "goals": 0,
+      "points": 2,
+      "twoPointers": 0,
+      "value": 2,
+      "count": 2
+     }
+    }
+   },
+   "turnoverDetail": [
+    {
+     "id": "G-086",
+     "winner": "FOR",
+     "next": "G-087",
+     "score": false
+    },
+    {
+     "id": "G-092",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-094",
+     "winner": "OPP",
+     "next": "G-095",
+     "score": false
+    },
+    {
+     "id": "G-095",
+     "winner": "FOR",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-097",
+     "winner": "FOR",
+     "next": "G-098",
+     "score": false
+    },
+    {
+     "id": "G-102",
+     "winner": "FOR",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-112",
+     "winner": "FOR",
+     "next": "G-113",
+     "score": false
+    },
+    {
+     "id": "G-113",
+     "winner": "OPP",
+     "next": "G-115",
+     "score": true
+    },
+    {
+     "id": "G-117",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-124",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-128",
+     "winner": "OPP",
+     "next": "G-130",
+     "score": true
+    },
+    {
+     "id": "G-132",
+     "winner": "OPP",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-138",
+     "winner": "OPP",
+     "next": "G-139",
+     "score": false
+    },
+    {
+     "id": "G-140",
+     "winner": "FOR",
+     "next": "G-142",
+     "score": false
+    },
+    {
+     "id": "G-150",
+     "winner": "FOR",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-157",
+     "winner": "OPP",
+     "next": "G-158",
+     "score": false
+    },
+    {
+     "id": "G-158",
+     "winner": "FOR",
+     "next": null,
+     "score": false
+    },
+    {
+     "id": "G-160",
+     "winner": "FOR",
+     "next": "G-162",
+     "score": true
+    }
+   ]
+  },
+  "origins": {
+   "rows": {
+    "FROM_PLAY": {
+     "FOR": 2,
+     "OPP": 1,
+     "FORn": 2,
+     "OPPn": 1
+    },
+    "PLACED": {
+     "FOR": 6,
+     "OPP": 3,
+     "FORn": 3,
+     "OPPn": 3
+    },
+    "RESTART": {
+     "FOR": 1,
+     "OPP": 2,
+     "FORn": 1,
+     "OPPn": 2
+    },
+    "TURNOVER": {
+     "FOR": 0,
+     "OPP": 0,
+     "FORn": 0,
+     "OPPn": 0
+    },
+    "UNATTRIBUTED": {
+     "FOR": 0,
+     "OPP": 0,
+     "FORn": 0,
+     "OPPn": 0
+    }
+   },
+   "perScore": [
+    {
+     "id": "G-090",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-104",
+     "team": "OPP",
+     "row": "FROM_PLAY"
+    },
+    {
+     "id": "G-106",
+     "team": "FOR",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-110",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-115",
+     "team": "OPP",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-119",
+     "team": "FOR",
+     "row": "FROM_PLAY"
+    },
+    {
+     "id": "G-130",
+     "team": "OPP",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-134",
+     "team": "FOR",
+     "row": "FROM_PLAY"
+    },
+    {
+     "id": "G-136",
+     "team": "OPP",
+     "row": "RESTART"
+    },
+    {
+     "id": "G-147",
+     "team": "OPP",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-162",
+     "team": "FOR",
+     "row": "PLACED"
+    },
+    {
+     "id": "G-164",
+     "team": "OPP",
+     "row": "RESTART"
+    }
+   ]
+  },
+  "possession": {
+   "restartWon": {
+    "count": 9,
+    "goals": 0,
+    "points": 1,
+    "wides": 0,
+    "shots": 1,
+    "scores": 1
+   },
+   "restartLost": {
+    "count": 8,
+    "goals": 0,
+    "points": 2,
+    "wides": 3,
+    "shots": 5,
+    "scores": 2
+   },
+   "turnoverWon": {
+    "count": 9,
+    "goals": 0,
+    "points": 0,
+    "wides": 3,
+    "shots": 3,
+    "scores": 0
+   },
+   "turnoverLost": {
+    "count": 9,
+    "goals": 0,
+    "points": 1,
+    "wides": 0,
+    "shots": 1,
+    "scores": 1
+   },
+   "freeWon": {
+    "count": 7,
+    "goals": 1,
+    "points": 3,
+    "wides": 0,
+    "shots": 4,
+    "scores": 4
+   },
+   "freeConceded": {
+    "count": 6,
+    "goals": 0,
+    "points": 2,
+    "wides": 0,
+    "shots": 2,
+    "scores": 2
+   }
+  }
+ },
+ "segments": {
+  "1": {
+   "FOR": {
+    "score": "0-02",
+    "total": 2,
+    "attempts": 6,
+    "wides": 2,
+    "turnoversWon": 3,
+    "turnoversLost": 2,
+    "turnoversWonOwnHalf": 2,
+    "turnoversWonOppHalf": 1,
+    "turnoversLostOwnHalf": 0,
+    "turnoversLostOppHalf": 2,
+    "ownRestarts": "4/4"
+   },
+   "OPP": {
+    "score": "0-02",
+    "total": 2,
+    "attempts": 4,
+    "wides": 1,
+    "turnoversWon": 2,
+    "turnoversLost": 3,
+    "turnoversWonOwnHalf": 2,
+    "turnoversWonOppHalf": 0,
+    "turnoversLostOwnHalf": 1,
+    "turnoversLostOppHalf": 2,
+    "ownRestarts": "5/6"
+   }
+  },
+  "2": {
+   "FOR": {
+    "score": "0-04",
+    "total": 4,
+    "attempts": 4,
+    "wides": 1,
+    "turnoversWon": 3,
+    "turnoversLost": 4,
+    "turnoversWonOwnHalf": 0,
+    "turnoversWonOppHalf": 3,
+    "turnoversLostOwnHalf": 3,
+    "turnoversLostOppHalf": 1,
+    "ownRestarts": "0/1"
+   },
+   "OPP": {
+    "score": "0-03",
+    "total": 3,
+    "attempts": 2,
+    "wides": 0,
+    "turnoversWon": 4,
+    "turnoversLost": 3,
+    "turnoversWonOwnHalf": 1,
+    "turnoversWonOppHalf": 3,
+    "turnoversLostOwnHalf": 3,
+    "turnoversLostOppHalf": 0,
+    "ownRestarts": "2/4"
+   }
+  },
+  "3": {
+   "FOR": {
+    "score": "1-02",
+    "total": 5,
+    "attempts": 3,
+    "wides": 0,
+    "turnoversWon": 3,
+    "turnoversLost": 3,
+    "turnoversWonOwnHalf": 1,
+    "turnoversWonOppHalf": 2,
+    "turnoversLostOwnHalf": 1,
+    "turnoversLostOppHalf": 2,
+    "ownRestarts": "5/6"
+   },
+   "OPP": {
+    "score": "1-01",
+    "total": 4,
+    "attempts": 6,
+    "wides": 3,
+    "turnoversWon": 3,
+    "turnoversLost": 3,
+    "turnoversWonOwnHalf": 2,
+    "turnoversWonOppHalf": 1,
+    "turnoversLostOwnHalf": 2,
+    "turnoversLostOppHalf": 1,
+    "ownRestarts": "2/2"
+   }
+  },
+  "4": {
+   "FOR": {
+    "score": "1-03",
+    "total": 6,
+    "attempts": 5,
+    "wides": 1,
+    "turnoversWon": 4,
+    "turnoversLost": 2,
+    "turnoversWonOwnHalf": 2,
+    "turnoversWonOppHalf": 2,
+    "turnoversLostOwnHalf": 0,
+    "turnoversLostOppHalf": 2,
+    "ownRestarts": "1/2"
+   },
+   "OPP": {
+    "score": "0-01",
+    "total": 1,
+    "attempts": 2,
+    "wides": 1,
+    "turnoversWon": 2,
+    "turnoversLost": 4,
+    "turnoversWonOwnHalf": 2,
+    "turnoversWonOppHalf": 0,
+    "turnoversLostOwnHalf": 2,
+    "turnoversLostOppHalf": 2,
+    "ownRestarts": "1/3"
+   }
+  },
+  "5": {
+   "FOR": {
+    "score": "0-01",
+    "total": 1,
+    "attempts": 2,
+    "wides": 1,
+    "turnoversWon": 1,
+    "turnoversLost": 5,
+    "turnoversWonOwnHalf": 1,
+    "turnoversWonOppHalf": 0,
+    "turnoversLostOwnHalf": 2,
+    "turnoversLostOppHalf": 3,
+    "ownRestarts": "3/3"
+   },
+   "OPP": {
+    "score": "0-02",
+    "total": 2,
+    "attempts": 3,
+    "wides": 1,
+    "turnoversWon": 5,
+    "turnoversLost": 1,
+    "turnoversWonOwnHalf": 3,
+    "turnoversWonOppHalf": 2,
+    "turnoversLostOwnHalf": 0,
+    "turnoversLostOppHalf": 1,
+    "ownRestarts": "2/3"
+   }
+  },
+  "6": {
+   "FOR": {
+    "score": "0-02",
+    "total": 2,
+    "attempts": 4,
+    "wides": 1,
+    "turnoversWon": 4,
+    "turnoversLost": 2,
+    "turnoversWonOwnHalf": 4,
+    "turnoversWonOppHalf": 0,
+    "turnoversLostOwnHalf": 0,
+    "turnoversLostOppHalf": 2,
+    "ownRestarts": "2/3"
+   },
+   "OPP": {
+    "score": "0-03",
+    "total": 3,
+    "attempts": 5,
+    "wides": 1,
+    "turnoversWon": 2,
+    "turnoversLost": 4,
+    "turnoversWonOwnHalf": 2,
+    "turnoversWonOppHalf": 0,
+    "turnoversLostOwnHalf": 0,
+    "turnoversLostOppHalf": 4,
+    "ownRestarts": "3/3"
+   }
+  }
+ },
+ "players": [
+  {
+   "team": "FOR",
+   "number": 1,
+   "actions": 2,
+   "goals": 0,
+   "pointsValue": 1,
+   "totalValue": 1,
+   "attempts": 2,
+   "wides": 1,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 2,
+   "actions": 4,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 0,
+   "wides": 0,
+   "toWon": 1,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 1,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 1,
+   "sidelinesWon": 1
+  },
+  {
+   "team": "FOR",
+   "number": 3,
+   "actions": 6,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 0,
+   "wides": 0,
+   "toWon": 4,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 2,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 5,
+   "actions": 4,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 0,
+   "wides": 0,
+   "toWon": 2,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 2,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 6,
+   "actions": 5,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 0,
+   "wides": 0,
+   "toWon": 1,
+   "toLost": 0,
+   "koWon": 1,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 3,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 7,
+   "actions": 4,
+   "goals": 0,
+   "pointsValue": 2,
+   "totalValue": 2,
+   "attempts": 1,
+   "wides": 0,
+   "toWon": 2,
+   "toLost": 0,
+   "koWon": 1,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 8,
+   "actions": 8,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 0,
+   "wides": 0,
+   "toWon": 2,
+   "toLost": 2,
+   "koWon": 3,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 1,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 9,
+   "actions": 4,
+   "goals": 0,
+   "pointsValue": 1,
+   "totalValue": 1,
+   "attempts": 1,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 3,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 10,
+   "actions": 11,
+   "goals": 0,
+   "pointsValue": 4,
+   "totalValue": 4,
+   "attempts": 6,
+   "wides": 2,
+   "toWon": 0,
+   "toLost": 3,
+   "koWon": 2,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 11,
+   "actions": 6,
+   "goals": 0,
+   "pointsValue": 1,
+   "totalValue": 1,
+   "attempts": 2,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 1,
+   "koWon": 1,
+   "koLost": 0,
+   "freesWon": 2,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 12,
+   "actions": 10,
+   "goals": 0,
+   "pointsValue": 1,
+   "totalValue": 1,
+   "attempts": 1,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 4,
+   "koWon": 4,
+   "koLost": 0,
+   "freesWon": 1,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 13,
+   "actions": 5,
+   "goals": 1,
+   "pointsValue": 0,
+   "totalValue": 3,
+   "attempts": 3,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 1,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 1
+  },
+  {
+   "team": "FOR",
+   "number": 14,
+   "actions": 5,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 1,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 4,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 15,
+   "actions": 11,
+   "goals": 0,
+   "pointsValue": 2,
+   "totalValue": 2,
+   "attempts": 3,
+   "wides": 1,
+   "toWon": 0,
+   "toLost": 3,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 5,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "FOR",
+   "number": 16,
+   "actions": 12,
+   "goals": 1,
+   "pointsValue": 2,
+   "totalValue": 5,
+   "attempts": 3,
+   "wides": 1,
+   "toWon": 3,
+   "toLost": 1,
+   "koWon": 2,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 1,
+   "yellow": 1,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 1
+  },
+  {
+   "team": "FOR",
+   "number": 17,
+   "actions": 10,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 1,
+   "wides": 1,
+   "toWon": 0,
+   "toLost": 2,
+   "koWon": 3,
+   "koLost": 0,
+   "freesWon": 1,
+   "freesConceded": 1,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 1,
+   "sidelinesWon": 1
+  },
+  {
+   "team": "FOR",
+   "number": 18,
+   "actions": 4,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 0,
+   "wides": 0,
+   "toWon": 2,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 1,
+   "freesConceded": 1,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "OPP",
+   "number": 3,
+   "actions": 1,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 0,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 1,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "OPP",
+   "number": 6,
+   "actions": 1,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 0,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 1,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "OPP",
+   "number": 7,
+   "actions": 2,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 0,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 1,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 1,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "OPP",
+   "number": 8,
+   "actions": 11,
+   "goals": 0,
+   "pointsValue": 1,
+   "totalValue": 1,
+   "attempts": 1,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 8,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 1,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 1
+  },
+  {
+   "team": "OPP",
+   "number": 9,
+   "actions": 5,
+   "goals": 0,
+   "pointsValue": 2,
+   "totalValue": 2,
+   "attempts": 1,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 3,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 1
+  },
+  {
+   "team": "OPP",
+   "number": 10,
+   "actions": 6,
+   "goals": 0,
+   "pointsValue": 3,
+   "totalValue": 3,
+   "attempts": 4,
+   "wides": 1,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 2,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "OPP",
+   "number": 11,
+   "actions": 4,
+   "goals": 0,
+   "pointsValue": 1,
+   "totalValue": 1,
+   "attempts": 3,
+   "wides": 1,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 1,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "OPP",
+   "number": 12,
+   "actions": 1,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 1,
+   "wides": 1,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "OPP",
+   "number": 13,
+   "actions": 1,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 0,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 1
+  },
+  {
+   "team": "OPP",
+   "number": 14,
+   "actions": 3,
+   "goals": 0,
+   "pointsValue": 0,
+   "totalValue": 0,
+   "attempts": 3,
+   "wides": 2,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "OPP",
+   "number": 15,
+   "actions": 4,
+   "goals": 1,
+   "pointsValue": 0,
+   "totalValue": 3,
+   "attempts": 4,
+   "wides": 2,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 0
+  },
+  {
+   "team": "OPP",
+   "number": 16,
+   "actions": 6,
+   "goals": 0,
+   "pointsValue": 3,
+   "totalValue": 3,
+   "attempts": 3,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 2,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 0,
+   "sidelinesWon": 1
+  },
+  {
+   "team": "OPP",
+   "number": 17,
+   "actions": 3,
+   "goals": 0,
+   "pointsValue": 1,
+   "totalValue": 1,
+   "attempts": 1,
+   "wides": 0,
+   "toWon": 0,
+   "toLost": 0,
+   "koWon": 0,
+   "koLost": 0,
+   "freesWon": 0,
+   "freesConceded": 0,
+   "yellow": 0,
+   "sinBin": 0,
+   "red": 0,
+   "fortyFivesWon": 2,
+   "sidelinesWon": 0
+  }
+ ],
+ "truthOrigins": {
+  "G-001": "THROW_IN",
+  "G-003": "RESTART",
+  "G-007": "TURNOVER",
+  "G-012": "FREE",
+  "G-016": "FREE",
+  "G-018": "RESTART",
+  "G-020": "RESTART",
+  "G-023": "FREE",
+  "G-025": "RESTART",
+  "G-029": "TURNOVER",
+  "G-033": "FREE",
+  "G-036": "FREE",
+  "G-040": "FREE",
+  "G-051": "TURNOVER",
+  "G-053": "RESTART",
+  "G-055": "RESTART",
+  "G-057": "RESTART",
+  "G-060": "SIDELINE",
+  "G-063": "TURNOVER",
+  "G-067": "TURNOVER",
+  "G-076": "FREE",
+  "G-078": "RESTART",
+  "G-080": "RESTART",
+  "G-083": "TURNOVER",
+  "G-085": "RESTART",
+  "G-087": "TURNOVER",
+  "G-090": "FREE",
+  "G-098": "TURNOVER",
+  "G-100": "RESTART",
+  "G-104": "SIDELINE",
+  "G-106": "RESTART",
+  "G-110": "FREE",
+  "G-115": "FREE",
+  "G-119": "FREE",
+  "G-122": "FORTY_FIVE",
+  "G-126": "SIDELINE",
+  "G-130": "FORTY_FIVE",
+  "G-134": "SIDELINE",
+  "G-136": "RESTART",
+  "G-139": "TURNOVER",
+  "G-142": "FORTY_FIVE",
+  "G-144": "RESTART",
+  "G-147": "FREE",
+  "G-156": "FREE",
+  "G-162": "FREE",
+  "G-164": "RESTART"
+ },
+ "facts": [
+  {
+   "id": "G-001",
+   "half": 1,
+   "clock": 4,
+   "nx": 0.771,
+   "ny": 0.259,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "wide",
+   "team": "FOR",
+   "source": "Play",
+   "placed": false,
+   "_seq": 0
+  },
+  {
+   "id": "G-002",
+   "half": 1,
+   "clock": 15,
+   "nx": 0.808,
+   "ny": 0.783,
+   "player": {
+    "team": "FOR",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 1
+  },
+  {
+   "id": "G-003",
+   "half": 1,
+   "clock": 30,
+   "nx": 0.869,
+   "ny": 0.506,
+   "player": {
+    "team": "FOR",
+    "number": 11
+   },
+   "type": "shot",
+   "team": "FOR",
+   "outcome": "Short",
+   "source": null,
+   "placed": false,
+   "_seq": 2
+  },
+  {
+   "id": "G-004",
+   "half": 1,
+   "clock": 43,
+   "nx": 0.716,
+   "ny": 0.212,
+   "player": {
+    "team": "OPP",
+    "number": 6
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Clean",
+   "_seq": 3
+  },
+  {
+   "id": "G-005",
+   "half": 1,
+   "clock": 69,
+   "nx": 0.284,
+   "ny": 0.876,
+   "player": {
+    "team": "FOR",
+    "number": 5
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "HP Error",
+   "_seq": 4
+  },
+  {
+   "id": "G-006",
+   "half": 1,
+   "clock": 91,
+   "nx": 0.684,
+   "ny": 0.684,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Tackle",
+   "_seq": 5
+  },
+  {
+   "id": "G-007",
+   "half": 1,
+   "clock": 117,
+   "nx": 0.123,
+   "ny": 0.409,
+   "player": {
+    "team": "OPP",
+    "number": 15
+   },
+   "type": "shot",
+   "team": "OPP",
+   "outcome": "Short",
+   "source": null,
+   "placed": false,
+   "_seq": 6
+  },
+  {
+   "id": "G-008",
+   "half": 1,
+   "clock": 134,
+   "nx": 0.208,
+   "ny": 0.761,
+   "player": {
+    "team": "FOR",
+    "number": 11
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 7
+  },
+  {
+   "id": "G-009",
+   "half": 1,
+   "clock": 160,
+   "nx": 0.255,
+   "ny": 0.466,
+   "player": {
+    "team": "FOR",
+    "number": 8
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 8
+  },
+  {
+   "id": "G-010",
+   "half": 1,
+   "clock": 181,
+   "nx": 0.528,
+   "ny": 0.98,
+   "player": {
+    "team": "FOR",
+    "number": 2
+   },
+   "type": "sideline",
+   "winner": "FOR",
+   "_seq": 9
+  },
+  {
+   "id": "G-011",
+   "half": 1,
+   "clock": 198,
+   "nx": 0.844,
+   "ny": 0.72,
+   "player": {
+    "team": "FOR",
+    "number": 14
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 10
+  },
+  {
+   "id": "G-012",
+   "half": 1,
+   "clock": 212,
+   "nx": 0.808,
+   "ny": 0.361,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "wide",
+   "team": "FOR",
+   "source": "Free",
+   "placed": true,
+   "_seq": 11
+  },
+  {
+   "id": "G-013",
+   "half": 1,
+   "clock": 241,
+   "nx": 0.529,
+   "ny": 0.408,
+   "player": {
+    "team": "OPP",
+    "number": 10
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Clean",
+   "_seq": 12
+  },
+  {
+   "id": "G-014",
+   "half": 1,
+   "clock": 284,
+   "nx": 0.734,
+   "ny": 0.594,
+   "player": {
+    "team": "FOR",
+    "number": 3
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Overcarried",
+   "_seq": 13
+  },
+  {
+   "id": "G-015",
+   "half": 1,
+   "clock": 300,
+   "nx": 0.808,
+   "ny": 0.365,
+   "player": {
+    "team": "FOR",
+    "number": 14
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 14
+  },
+  {
+   "id": "G-016",
+   "half": 1,
+   "clock": 309,
+   "nx": 0.899,
+   "ny": 0.266,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 1,
+   "goal": false,
+   "source": "Free",
+   "placed": true,
+   "_seq": 15
+  },
+  {
+   "id": "G-017",
+   "half": 1,
+   "clock": 321,
+   "nx": 0.621,
+   "ny": 0.369,
+   "player": null,
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Foul",
+   "_seq": 16
+  },
+  {
+   "id": "G-018",
+   "half": 1,
+   "clock": 337,
+   "nx": 0.136,
+   "ny": 0.595,
+   "player": null,
+   "type": "score",
+   "team": "OPP",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 17
+  },
+  {
+   "id": "G-019",
+   "half": 1,
+   "clock": 366,
+   "nx": 0.279,
+   "ny": 0.585,
+   "player": {
+    "team": "FOR",
+    "number": 12
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 18
+  },
+  {
+   "id": "G-020",
+   "half": 1,
+   "clock": 373,
+   "nx": 0.939,
+   "ny": 0.48,
+   "player": {
+    "team": "FOR",
+    "number": 13
+   },
+   "type": "shot",
+   "team": "FOR",
+   "outcome": "Block/Save",
+   "source": null,
+   "placed": false,
+   "_seq": 19
+  },
+  {
+   "id": "G-021",
+   "half": 1,
+   "clock": 390,
+   "nx": 0.6,
+   "ny": 0.701,
+   "player": {
+    "team": "OPP",
+    "number": 9
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Clean",
+   "_seq": 20
+  },
+  {
+   "id": "G-022",
+   "half": 1,
+   "clock": 404,
+   "nx": 0.266,
+   "ny": 0.721,
+   "player": {
+    "team": "FOR",
+    "number": 6
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 21
+  },
+  {
+   "id": "G-023",
+   "half": 1,
+   "clock": 421,
+   "nx": 0.268,
+   "ny": 0.649,
+   "player": {
+    "team": "OPP",
+    "number": 10
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 1,
+   "goal": false,
+   "source": "Free",
+   "placed": true,
+   "_seq": 22
+  },
+  {
+   "id": "G-024",
+   "half": 1,
+   "clock": 448,
+   "nx": 0.336,
+   "ny": 0.213,
+   "player": {
+    "team": "FOR",
+    "number": 6
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Break",
+   "_seq": 23
+  },
+  {
+   "id": "G-025",
+   "half": 1,
+   "clock": 464,
+   "nx": 0.858,
+   "ny": 0.16,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 1,
+   "goal": false,
+   "source": "Mark",
+   "placed": true,
+   "_seq": 24
+  },
+  {
+   "id": "G-026",
+   "half": 1,
+   "clock": 475,
+   "nx": 0.814,
+   "ny": 0.538,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Clean",
+   "_seq": 25
+  },
+  {
+   "id": "G-027",
+   "half": 1,
+   "clock": 509,
+   "nx": 0.223,
+   "ny": 0.768,
+   "player": {
+    "team": "FOR",
+    "number": 7
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Interception",
+   "_seq": 26
+  },
+  {
+   "id": "G-028",
+   "half": 1,
+   "clock": 524,
+   "nx": 0.513,
+   "ny": 0.126,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Tackle",
+   "_seq": 27
+  },
+  {
+   "id": "G-029",
+   "half": 1,
+   "clock": 541,
+   "nx": 0.294,
+   "ny": 0.603,
+   "player": {
+    "team": "OPP",
+    "number": 15
+   },
+   "type": "wide",
+   "team": "OPP",
+   "source": "Play",
+   "placed": false,
+   "_seq": 28
+  },
+  {
+   "id": "G-030",
+   "half": 1,
+   "clock": 567,
+   "nx": 0.294,
+   "ny": 0.381,
+   "player": {
+    "team": "FOR",
+    "number": 12
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 29
+  },
+  {
+   "id": "G-031",
+   "half": 1,
+   "clock": 580,
+   "nx": 0.361,
+   "ny": 0.98,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "sideline",
+   "winner": "OPP",
+   "_seq": 30
+  },
+  {
+   "id": "G-032",
+   "half": 1,
+   "clock": 608,
+   "nx": 0.699,
+   "ny": 0.643,
+   "player": {
+    "team": "FOR",
+    "number": 11
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 31
+  },
+  {
+   "id": "G-033",
+   "half": 1,
+   "clock": 630,
+   "nx": 0.827,
+   "ny": 0.583,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "wide",
+   "team": "FOR",
+   "source": "Play",
+   "placed": false,
+   "_seq": 32
+  },
+  {
+   "id": "G-034",
+   "half": 1,
+   "clock": 647,
+   "nx": 0.513,
+   "ny": 0.32,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "FOR",
+   "method": "Break",
+   "_seq": 33
+  },
+  {
+   "id": "G-035",
+   "half": 1,
+   "clock": 662,
+   "nx": 0.286,
+   "ny": 0.371,
+   "player": {
+    "team": "FOR",
+    "number": 6
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 34
+  },
+  {
+   "id": "G-036",
+   "half": 1,
+   "clock": 688,
+   "nx": 0.379,
+   "ny": 0.754,
+   "player": {
+    "team": "OPP",
+    "number": 9
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 2,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 35
+  },
+  {
+   "id": "G-037",
+   "half": 1,
+   "clock": 699,
+   "nx": 0.32,
+   "ny": 0.512,
+   "player": {
+    "team": "OPP",
+    "number": 9
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "OPP",
+   "method": "Break",
+   "_seq": 36
+  },
+  {
+   "id": "G-038",
+   "half": 1,
+   "clock": 716,
+   "nx": 0.792,
+   "ny": 0.347,
+   "player": {
+    "team": "FOR",
+    "number": 8
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "KP Error",
+   "_seq": 37
+  },
+  {
+   "id": "G-039",
+   "half": 1,
+   "clock": 725,
+   "nx": 0.869,
+   "ny": 0.677,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 38
+  },
+  {
+   "id": "G-040",
+   "half": 1,
+   "clock": 732,
+   "nx": 0.887,
+   "ny": 0.582,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 1,
+   "goal": false,
+   "source": "Free",
+   "placed": true,
+   "_seq": 39
+  },
+  {
+   "id": "G-041",
+   "half": 1,
+   "clock": 758,
+   "nx": 0.751,
+   "ny": 0.26,
+   "player": {
+    "team": "OPP",
+    "number": 10
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Clean",
+   "_seq": 40
+  },
+  {
+   "id": "G-042",
+   "half": 1,
+   "clock": 782,
+   "nx": 0.584,
+   "ny": 0.765,
+   "player": {
+    "team": "FOR",
+    "number": 7
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "KP Error",
+   "_seq": 41
+  },
+  {
+   "id": "G-043",
+   "half": 1,
+   "clock": 825,
+   "nx": 0.469,
+   "ny": 0.336,
+   "player": {
+    "team": "FOR",
+    "number": 12
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "KP Error",
+   "_seq": 42
+  },
+  {
+   "id": "G-044",
+   "half": 1,
+   "clock": 859,
+   "nx": 0.52,
+   "ny": 0.405,
+   "player": {
+    "team": "FOR",
+    "number": 11
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 43
+  },
+  {
+   "id": "G-045",
+   "half": 1,
+   "clock": 870,
+   "nx": 0.194,
+   "ny": 0.372,
+   "player": {
+    "team": "FOR",
+    "number": 8
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "HP Error",
+   "_seq": 44
+  },
+  {
+   "id": "G-046",
+   "half": 1,
+   "clock": 907,
+   "nx": 0.503,
+   "ny": 0.869,
+   "player": {
+    "team": "FOR",
+    "number": 14
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 45
+  },
+  {
+   "id": "G-047",
+   "half": 1,
+   "clock": 948,
+   "nx": 0.787,
+   "ny": 0.159,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Interception",
+   "_seq": 46
+  },
+  {
+   "id": "G-048",
+   "half": 1,
+   "clock": 995,
+   "nx": 0.584,
+   "ny": 0.466,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 47
+  },
+  {
+   "id": "G-049",
+   "half": 1,
+   "clock": 1042,
+   "nx": 0.475,
+   "ny": 0.545,
+   "player": {
+    "team": "FOR",
+    "number": 13
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "KP Error",
+   "_seq": 48
+  },
+  {
+   "id": "G-050",
+   "half": 1,
+   "clock": 1090,
+   "nx": 0.75,
+   "ny": 0.699,
+   "player": {
+    "team": "FOR",
+    "number": 8
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Tackle",
+   "_seq": 49
+  },
+  {
+   "id": "G-051",
+   "half": 1,
+   "clock": 1100,
+   "nx": 0.775,
+   "ny": 0.855,
+   "player": {
+    "team": "FOR",
+    "number": 11
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 50
+  },
+  {
+   "id": "G-052",
+   "half": 1,
+   "clock": 1111,
+   "nx": 0.617,
+   "ny": 0.306,
+   "player": {
+    "team": "FOR",
+    "number": 7
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 51
+  },
+  {
+   "id": "G-053",
+   "half": 1,
+   "clock": 1123,
+   "nx": 0.673,
+   "ny": 0.861,
+   "player": {
+    "team": "FOR",
+    "number": 7
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 2,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 52
+  },
+  {
+   "id": "G-054",
+   "half": 1,
+   "clock": 1153,
+   "nx": 0.802,
+   "ny": 0.749,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Foul",
+   "_seq": 53
+  },
+  {
+   "id": "G-055",
+   "half": 1,
+   "clock": 1177,
+   "nx": 0.125,
+   "ny": 0.64,
+   "player": {
+    "team": "OPP",
+    "number": 11
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 54
+  },
+  {
+   "id": "G-056",
+   "half": 1,
+   "clock": 1204,
+   "nx": 0.486,
+   "ny": 0.645,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "OPP",
+   "method": "Foul",
+   "_seq": 55
+  },
+  {
+   "id": "G-057",
+   "half": 1,
+   "clock": 1219,
+   "nx": 0.089,
+   "ny": 0.486,
+   "player": {
+    "team": "OPP",
+    "number": 15
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 3,
+   "goal": true,
+   "source": "Play",
+   "placed": false,
+   "_seq": 56
+  },
+  {
+   "id": "G-058",
+   "half": 1,
+   "clock": 1231,
+   "nx": 0.227,
+   "ny": 0.739,
+   "player": {
+    "team": "FOR",
+    "number": 12
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 57
+  },
+  {
+   "id": "G-059",
+   "half": 1,
+   "clock": 1256,
+   "nx": 0.434,
+   "ny": 0.98,
+   "player": {
+    "team": "OPP",
+    "number": 13
+   },
+   "type": "sideline",
+   "winner": "OPP",
+   "_seq": 58
+  },
+  {
+   "id": "G-060",
+   "half": 1,
+   "clock": 1274,
+   "nx": 0.186,
+   "ny": 0.666,
+   "player": {
+    "team": "OPP",
+    "number": 14
+   },
+   "type": "shot",
+   "team": "OPP",
+   "outcome": "Post",
+   "source": null,
+   "placed": false,
+   "_seq": 59
+  },
+  {
+   "id": "G-061",
+   "half": 1,
+   "clock": 1287,
+   "nx": 0.3,
+   "ny": 0.688,
+   "player": {
+    "team": "OPP",
+    "number": 7
+   },
+   "type": "fortyFive",
+   "winner": "OPP",
+   "_seq": 60
+  },
+  {
+   "id": "G-062",
+   "half": 1,
+   "clock": 1306,
+   "nx": 0.816,
+   "ny": 0.453,
+   "player": {
+    "team": "FOR",
+    "number": 3
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "HP Error",
+   "_seq": 61
+  },
+  {
+   "id": "G-063",
+   "half": 1,
+   "clock": 1320,
+   "nx": 0.868,
+   "ny": 0.552,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 62
+  },
+  {
+   "id": "G-064",
+   "half": 1,
+   "clock": 1346,
+   "nx": 0.692,
+   "ny": 0.747,
+   "player": {
+    "team": "OPP",
+    "number": 7
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Foul",
+   "_seq": 63
+  },
+  {
+   "id": "G-065",
+   "half": 1,
+   "clock": 1373,
+   "nx": 0.422,
+   "ny": 0.02,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "sideline",
+   "winner": "FOR",
+   "_seq": 64
+  },
+  {
+   "id": "G-066",
+   "half": 1,
+   "clock": 1395,
+   "nx": 0.356,
+   "ny": 0.357,
+   "player": {
+    "team": "FOR",
+    "number": 11
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Overcarried",
+   "_seq": 65
+  },
+  {
+   "id": "G-067",
+   "half": 1,
+   "clock": 1406,
+   "nx": 0.18,
+   "ny": 0.773,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 66
+  },
+  {
+   "id": "G-068",
+   "half": 1,
+   "clock": 1435,
+   "nx": 0.205,
+   "ny": 0.494,
+   "player": {
+    "team": "FOR",
+    "number": 12
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Break",
+   "_seq": 67
+  },
+  {
+   "id": "G-069",
+   "half": 1,
+   "clock": 1460,
+   "nx": 0.29,
+   "ny": 0.312,
+   "player": {
+    "team": "FOR",
+    "number": 2
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 68
+  },
+  {
+   "id": "G-070",
+   "half": 1,
+   "clock": 1463,
+   "nx": 0.537,
+   "ny": 0.609,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "card",
+   "team": "FOR",
+   "card": "Yellow",
+   "_seq": 69
+  },
+  {
+   "id": "G-071",
+   "half": 1,
+   "clock": 1498,
+   "nx": 0.854,
+   "ny": 0.845,
+   "player": {
+    "team": "FOR",
+    "number": 3
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Tackle",
+   "_seq": 70
+  },
+  {
+   "id": "G-072",
+   "half": 1,
+   "clock": 1519,
+   "nx": 0.3,
+   "ny": 0.247,
+   "player": {
+    "team": "FOR",
+    "number": 5
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 71
+  },
+  {
+   "id": "G-073",
+   "half": 1,
+   "clock": 1552,
+   "nx": 0.248,
+   "ny": 0.109,
+   "player": {
+    "team": "FOR",
+    "number": 6
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Overcarried",
+   "_seq": 72
+  },
+  {
+   "id": "G-074",
+   "half": 1,
+   "clock": 1579,
+   "nx": 0.686,
+   "ny": 0.739,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Overcarried",
+   "_seq": 73
+  },
+  {
+   "id": "G-075",
+   "half": 1,
+   "clock": 1593,
+   "nx": 0.238,
+   "ny": 0.534,
+   "player": {
+    "team": "FOR",
+    "number": 3
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 74
+  },
+  {
+   "id": "G-076",
+   "half": 1,
+   "clock": 1614,
+   "nx": 0.187,
+   "ny": 0.456,
+   "player": {
+    "team": "OPP",
+    "number": 11
+   },
+   "type": "wide",
+   "team": "OPP",
+   "source": "Free",
+   "placed": true,
+   "_seq": 75
+  },
+  {
+   "id": "G-077",
+   "half": 1,
+   "clock": 1631,
+   "nx": 0.221,
+   "ny": 0.342,
+   "player": {
+    "team": "FOR",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 76
+  },
+  {
+   "id": "G-078",
+   "half": 1,
+   "clock": 1657,
+   "nx": 0.825,
+   "ny": 0.848,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 77
+  },
+  {
+   "id": "G-079",
+   "half": 1,
+   "clock": 1672,
+   "nx": 0.756,
+   "ny": 0.535,
+   "player": {
+    "team": "OPP",
+    "number": 11
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Break",
+   "_seq": 78
+  },
+  {
+   "id": "G-080",
+   "half": 1,
+   "clock": 1686,
+   "nx": 0.161,
+   "ny": 0.25,
+   "player": {
+    "team": "OPP",
+    "number": 14
+   },
+   "type": "wide",
+   "team": "OPP",
+   "source": "Play",
+   "placed": false,
+   "_seq": 79
+  },
+  {
+   "id": "G-081",
+   "half": 1,
+   "clock": 1705,
+   "nx": 0.469,
+   "ny": 0.245,
+   "player": {
+    "team": "FOR",
+    "number": 10
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Break",
+   "_seq": 80
+  },
+  {
+   "id": "G-082",
+   "half": 1,
+   "clock": 1739,
+   "nx": 0.801,
+   "ny": 0.816,
+   "player": null,
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "HP Error",
+   "_seq": 81
+  },
+  {
+   "id": "G-083",
+   "half": 1,
+   "clock": 1761,
+   "nx": 0.334,
+   "ny": 0.835,
+   "player": {
+    "team": "OPP",
+    "number": 10
+   },
+   "type": "wide",
+   "team": "OPP",
+   "source": "Play",
+   "placed": false,
+   "_seq": 82
+  },
+  {
+   "id": "G-084",
+   "half": 1,
+   "clock": 1788,
+   "nx": 0.498,
+   "ny": 0.231,
+   "player": null,
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 83
+  },
+  {
+   "id": "G-085",
+   "half": 1,
+   "clock": 1797,
+   "nx": 0.911,
+   "ny": 0.528,
+   "player": {
+    "team": "FOR",
+    "number": 13
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 3,
+   "goal": true,
+   "source": "Play",
+   "placed": false,
+   "_seq": 84
+  },
+  {
+   "id": "G-086",
+   "half": 2,
+   "clock": 4,
+   "nx": 0.297,
+   "ny": 0.138,
+   "player": {
+    "team": "FOR",
+    "number": 3
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "KP Error",
+   "_seq": 85
+  },
+  {
+   "id": "G-087",
+   "half": 2,
+   "clock": 22,
+   "nx": 0.196,
+   "ny": 0.426,
+   "player": {
+    "team": "FOR",
+    "number": 14
+   },
+   "type": "shot",
+   "team": "FOR",
+   "outcome": "Post",
+   "source": null,
+   "placed": false,
+   "_seq": 86
+  },
+  {
+   "id": "G-088",
+   "half": 2,
+   "clock": 32,
+   "nx": 0.3,
+   "ny": 0.589,
+   "player": {
+    "team": "FOR",
+    "number": 2
+   },
+   "type": "fortyFive",
+   "winner": "FOR",
+   "_seq": 87
+  },
+  {
+   "id": "G-089",
+   "half": 2,
+   "clock": 49,
+   "nx": 0.1,
+   "ny": 0.475,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 88
+  },
+  {
+   "id": "G-090",
+   "half": 2,
+   "clock": 56,
+   "nx": 0.097,
+   "ny": 0.555,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 3,
+   "goal": true,
+   "source": "Penalty",
+   "placed": true,
+   "_seq": 89
+  },
+  {
+   "id": "G-091",
+   "half": 2,
+   "clock": 87,
+   "nx": 0.306,
+   "ny": 0.72,
+   "player": {
+    "team": "FOR",
+    "number": 9
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 90
+  },
+  {
+   "id": "G-092",
+   "half": 2,
+   "clock": 110,
+   "nx": 0.122,
+   "ny": 0.311,
+   "player": {
+    "team": "FOR",
+    "number": 12
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Overcarried",
+   "_seq": 91
+  },
+  {
+   "id": "G-093",
+   "half": 2,
+   "clock": 136,
+   "nx": 0.488,
+   "ny": 0.579,
+   "player": {
+    "team": "FOR",
+    "number": 14
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 92
+  },
+  {
+   "id": "G-094",
+   "half": 2,
+   "clock": 172,
+   "nx": 0.265,
+   "ny": 0.339,
+   "player": {
+    "team": "FOR",
+    "number": 12
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Tackle",
+   "_seq": 93
+  },
+  {
+   "id": "G-095",
+   "half": 2,
+   "clock": 222,
+   "nx": 0.575,
+   "ny": 0.308,
+   "player": {
+    "team": "FOR",
+    "number": 2
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Overcarried",
+   "_seq": 94
+  },
+  {
+   "id": "G-096",
+   "half": 2,
+   "clock": 266,
+   "nx": 0.765,
+   "ny": 0.164,
+   "player": {
+    "team": "FOR",
+    "number": 5
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 95
+  },
+  {
+   "id": "G-097",
+   "half": 2,
+   "clock": 314,
+   "nx": 0.867,
+   "ny": 0.124,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Tackle",
+   "_seq": 96
+  },
+  {
+   "id": "G-098",
+   "half": 2,
+   "clock": 331,
+   "nx": 0.288,
+   "ny": 0.917,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "wide",
+   "team": "FOR",
+   "source": "Play",
+   "placed": false,
+   "_seq": 97
+  },
+  {
+   "id": "G-099",
+   "half": 2,
+   "clock": 346,
+   "nx": 0.236,
+   "ny": 0.428,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Clean",
+   "_seq": 98
+  },
+  {
+   "id": "G-100",
+   "half": 2,
+   "clock": 372,
+   "nx": 0.842,
+   "ny": 0.5,
+   "player": {
+    "team": "OPP",
+    "number": 12
+   },
+   "type": "wide",
+   "team": "OPP",
+   "source": "Play",
+   "placed": false,
+   "_seq": 99
+  },
+  {
+   "id": "G-101",
+   "half": 2,
+   "clock": 397,
+   "nx": 0.703,
+   "ny": 0.245,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "OPP",
+   "method": "Break",
+   "_seq": 100
+  },
+  {
+   "id": "G-102",
+   "half": 2,
+   "clock": 413,
+   "nx": 0.39,
+   "ny": 0.498,
+   "player": {
+    "team": "FOR",
+    "number": 5
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Interception",
+   "_seq": 101
+  },
+  {
+   "id": "G-103",
+   "half": 2,
+   "clock": 465,
+   "nx": 0.561,
+   "ny": 0.02,
+   "player": {
+    "team": "OPP",
+    "number": 9
+   },
+   "type": "sideline",
+   "winner": "OPP",
+   "_seq": 102
+  },
+  {
+   "id": "G-104",
+   "half": 2,
+   "clock": 475,
+   "nx": 0.738,
+   "ny": 0.599,
+   "player": {
+    "team": "OPP",
+    "number": 17
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 103
+  },
+  {
+   "id": "G-105",
+   "half": 2,
+   "clock": 511,
+   "nx": 0.758,
+   "ny": 0.438,
+   "player": {
+    "team": "FOR",
+    "number": 9
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 104
+  },
+  {
+   "id": "G-106",
+   "half": 2,
+   "clock": 523,
+   "nx": 0.222,
+   "ny": 0.82,
+   "player": {
+    "team": "FOR",
+    "number": 12
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 105
+  },
+  {
+   "id": "G-107",
+   "half": 2,
+   "clock": 546,
+   "nx": 0.37,
+   "ny": 0.461,
+   "player": {
+    "team": "FOR",
+    "number": 17
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "FOR",
+   "method": "Break",
+   "_seq": 106
+  },
+  {
+   "id": "G-108",
+   "half": 2,
+   "clock": 563,
+   "nx": 0.25,
+   "ny": 0.588,
+   "player": {
+    "team": "FOR",
+    "number": 12
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 107
+  },
+  {
+   "id": "G-109",
+   "half": 2,
+   "clock": 566,
+   "nx": 0.174,
+   "ny": 0.594,
+   "player": {
+    "team": "OPP",
+    "number": 3
+   },
+   "type": "card",
+   "team": "OPP",
+   "card": "Yellow",
+   "_seq": 108
+  },
+  {
+   "id": "G-110",
+   "half": 2,
+   "clock": 588,
+   "nx": 0.308,
+   "ny": 0.168,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 2,
+   "goal": false,
+   "source": "Free",
+   "placed": true,
+   "_seq": 109
+  },
+  {
+   "id": "G-111",
+   "half": 2,
+   "clock": 611,
+   "nx": 0.45,
+   "ny": 0.404,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Break",
+   "_seq": 110
+  },
+  {
+   "id": "G-112",
+   "half": 2,
+   "clock": 625,
+   "nx": 0.712,
+   "ny": 0.325,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "KP Error",
+   "_seq": 111
+  },
+  {
+   "id": "G-113",
+   "half": 2,
+   "clock": 663,
+   "nx": 0.496,
+   "ny": 0.207,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "KP Error",
+   "_seq": 112
+  },
+  {
+   "id": "G-114",
+   "half": 2,
+   "clock": 683,
+   "nx": 0.829,
+   "ny": 0.745,
+   "player": {
+    "team": "FOR",
+    "number": 3
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 113
+  },
+  {
+   "id": "G-115",
+   "half": 2,
+   "clock": 707,
+   "nx": 0.742,
+   "ny": 0.555,
+   "player": {
+    "team": "OPP",
+    "number": 10
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 1,
+   "goal": false,
+   "source": "Free",
+   "placed": true,
+   "_seq": 114
+  },
+  {
+   "id": "G-116",
+   "half": 2,
+   "clock": 733,
+   "nx": 0.775,
+   "ny": 0.591,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 115
+  },
+  {
+   "id": "G-117",
+   "half": 2,
+   "clock": 757,
+   "nx": 0.343,
+   "ny": 0.798,
+   "player": {
+    "team": "FOR",
+    "number": 17
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "KP Error",
+   "_seq": 116
+  },
+  {
+   "id": "G-118",
+   "half": 2,
+   "clock": 788,
+   "nx": 0.189,
+   "ny": 0.83,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 117
+  },
+  {
+   "id": "G-119",
+   "half": 2,
+   "clock": 809,
+   "nx": 0.137,
+   "ny": 0.54,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 118
+  },
+  {
+   "id": "G-120",
+   "half": 2,
+   "clock": 829,
+   "nx": 0.413,
+   "ny": 0.555,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Foul",
+   "_seq": 119
+  },
+  {
+   "id": "G-121",
+   "half": 2,
+   "clock": 843,
+   "nx": 0.69,
+   "ny": 0.425,
+   "player": {
+    "team": "OPP",
+    "number": 17
+   },
+   "type": "fortyFive",
+   "winner": "OPP",
+   "_seq": 120
+  },
+  {
+   "id": "G-122",
+   "half": 2,
+   "clock": 857,
+   "nx": 0.69,
+   "ny": 0.385,
+   "player": {
+    "team": "OPP",
+    "number": 14
+   },
+   "type": "wide",
+   "team": "OPP",
+   "source": "45",
+   "placed": true,
+   "_seq": 121
+  },
+  {
+   "id": "G-123",
+   "half": 2,
+   "clock": 876,
+   "nx": 0.535,
+   "ny": 0.73,
+   "player": {
+    "team": "FOR",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 122
+  },
+  {
+   "id": "G-124",
+   "half": 2,
+   "clock": 920,
+   "nx": 0.537,
+   "ny": 0.67,
+   "player": {
+    "team": "FOR",
+    "number": 17
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "HP Error",
+   "_seq": 123
+  },
+  {
+   "id": "G-125",
+   "half": 2,
+   "clock": 972,
+   "nx": 0.481,
+   "ny": 0.98,
+   "player": {
+    "team": "FOR",
+    "number": 17
+   },
+   "type": "sideline",
+   "winner": "FOR",
+   "_seq": 124
+  },
+  {
+   "id": "G-126",
+   "half": 2,
+   "clock": 995,
+   "nx": 0.331,
+   "ny": 0.453,
+   "player": {
+    "team": "FOR",
+    "number": 17
+   },
+   "type": "wide",
+   "team": "FOR",
+   "source": "Play",
+   "placed": false,
+   "_seq": 125
+  },
+  {
+   "id": "G-127",
+   "half": 2,
+   "clock": 1027,
+   "nx": 0.287,
+   "ny": 0.35,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "FOR",
+   "method": "Break",
+   "_seq": 126
+  },
+  {
+   "id": "G-128",
+   "half": 2,
+   "clock": 1070,
+   "nx": 0.744,
+   "ny": 0.352,
+   "player": {
+    "team": "FOR",
+    "number": 12
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Interception",
+   "_seq": 127
+  },
+  {
+   "id": "G-129",
+   "half": 2,
+   "clock": 1088,
+   "nx": 0.69,
+   "ny": 0.325,
+   "player": {
+    "team": "OPP",
+    "number": 17
+   },
+   "type": "fortyFive",
+   "winner": "OPP",
+   "_seq": 128
+  },
+  {
+   "id": "G-130",
+   "half": 2,
+   "clock": 1108,
+   "nx": 0.69,
+   "ny": 0.452,
+   "player": {
+    "team": "OPP",
+    "number": 16
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 1,
+   "goal": false,
+   "source": "45",
+   "placed": true,
+   "_seq": 129
+  },
+  {
+   "id": "G-131",
+   "half": 2,
+   "clock": 1123,
+   "nx": 0.527,
+   "ny": 0.231,
+   "player": {
+    "team": "FOR",
+    "number": 9
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 130
+  },
+  {
+   "id": "G-132",
+   "half": 2,
+   "clock": 1174,
+   "nx": 0.161,
+   "ny": 0.106,
+   "player": {
+    "team": "FOR",
+    "number": 8
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Interception",
+   "_seq": 131
+  },
+  {
+   "id": "G-133",
+   "half": 2,
+   "clock": 1221,
+   "nx": 0.271,
+   "ny": 0.02,
+   "player": {
+    "team": "FOR",
+    "number": 13
+   },
+   "type": "sideline",
+   "winner": "FOR",
+   "_seq": 132
+  },
+  {
+   "id": "G-134",
+   "half": 2,
+   "clock": 1237,
+   "nx": 0.097,
+   "ny": 0.274,
+   "player": {
+    "team": "FOR",
+    "number": 9
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 133
+  },
+  {
+   "id": "G-135",
+   "half": 2,
+   "clock": 1256,
+   "nx": 0.218,
+   "ny": 0.344,
+   "player": {
+    "team": "OPP",
+    "number": 16
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Clean",
+   "_seq": 134
+  },
+  {
+   "id": "G-136",
+   "half": 2,
+   "clock": 1278,
+   "nx": 0.88,
+   "ny": 0.729,
+   "player": {
+    "team": "OPP",
+    "number": 16
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 135
+  },
+  {
+   "id": "G-137",
+   "half": 2,
+   "clock": 1292,
+   "nx": 0.708,
+   "ny": 0.465,
+   "player": {
+    "team": "FOR",
+    "number": 17
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Clean",
+   "_seq": 136
+  },
+  {
+   "id": "G-138",
+   "half": 2,
+   "clock": 1316,
+   "nx": 0.477,
+   "ny": 0.356,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Overcarried",
+   "_seq": 137
+  },
+  {
+   "id": "G-139",
+   "half": 2,
+   "clock": 1324,
+   "nx": 0.86,
+   "ny": 0.675,
+   "player": {
+    "team": "OPP",
+    "number": 11
+   },
+   "type": "shot",
+   "team": "OPP",
+   "outcome": "Block/Save",
+   "source": null,
+   "placed": false,
+   "_seq": 138
+  },
+  {
+   "id": "G-140",
+   "half": 2,
+   "clock": 1330,
+   "nx": 0.77,
+   "ny": 0.532,
+   "player": {
+    "team": "FOR",
+    "number": 18
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Interception",
+   "_seq": 139
+  },
+  {
+   "id": "G-141",
+   "half": 2,
+   "clock": 1340,
+   "nx": 0.31,
+   "ny": 0.62,
+   "player": {
+    "team": "FOR",
+    "number": 17
+   },
+   "type": "fortyFive",
+   "winner": "FOR",
+   "_seq": 140
+  },
+  {
+   "id": "G-142",
+   "half": 2,
+   "clock": 1351,
+   "nx": 0.31,
+   "ny": 0.255,
+   "player": {
+    "team": "FOR",
+    "number": 1
+   },
+   "type": "wide",
+   "team": "FOR",
+   "source": "45",
+   "placed": true,
+   "_seq": 141
+  },
+  {
+   "id": "G-143",
+   "half": 2,
+   "clock": 1367,
+   "nx": 0.31,
+   "ny": 0.31,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Break",
+   "_seq": 142
+  },
+  {
+   "id": "G-144",
+   "half": 2,
+   "clock": 1374,
+   "nx": 0.781,
+   "ny": 0.236,
+   "player": {
+    "team": "OPP",
+    "number": 15
+   },
+   "type": "wide",
+   "team": "OPP",
+   "source": "Play",
+   "placed": false,
+   "_seq": 143
+  },
+  {
+   "id": "G-145",
+   "half": 2,
+   "clock": 1392,
+   "nx": 0.625,
+   "ny": 0.326,
+   "player": {
+    "team": "OPP",
+    "number": 9
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "OPP",
+   "method": "Break",
+   "_seq": 144
+  },
+  {
+   "id": "G-146",
+   "half": 2,
+   "clock": 1406,
+   "nx": 0.796,
+   "ny": 0.613,
+   "player": {
+    "team": "FOR",
+    "number": 6
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 145
+  },
+  {
+   "id": "G-147",
+   "half": 2,
+   "clock": 1418,
+   "nx": 0.765,
+   "ny": 0.86,
+   "player": {
+    "team": "OPP",
+    "number": 10
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 1,
+   "goal": false,
+   "source": "Free",
+   "placed": true,
+   "_seq": 146
+  },
+  {
+   "id": "G-148",
+   "half": 2,
+   "clock": 1439,
+   "nx": 0.634,
+   "ny": 0.352,
+   "player": {
+    "team": "FOR",
+    "number": 17
+   },
+   "type": "restart",
+   "owner": "FOR",
+   "winner": "FOR",
+   "method": "Break",
+   "_seq": 147
+  },
+  {
+   "id": "G-149",
+   "half": 2,
+   "clock": 1486,
+   "nx": 0.848,
+   "ny": 0.241,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 148
+  },
+  {
+   "id": "G-150",
+   "half": 2,
+   "clock": 1500,
+   "nx": 0.748,
+   "ny": 0.676,
+   "player": {
+    "team": "FOR",
+    "number": 18
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Interception",
+   "_seq": 149
+  },
+  {
+   "id": "G-151",
+   "half": 2,
+   "clock": 1525,
+   "nx": 0.613,
+   "ny": 0.02,
+   "player": {
+    "team": "OPP",
+    "number": 16
+   },
+   "type": "sideline",
+   "winner": "OPP",
+   "_seq": 150
+  },
+  {
+   "id": "G-152",
+   "half": 2,
+   "clock": 1572,
+   "nx": 0.279,
+   "ny": 0.583,
+   "player": {
+    "team": "FOR",
+    "number": 17
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 151
+  },
+  {
+   "id": "G-153",
+   "half": 2,
+   "clock": 1593,
+   "nx": 0.508,
+   "ny": 0.638,
+   "player": {
+    "team": "FOR",
+    "number": 18
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 152
+  },
+  {
+   "id": "G-154",
+   "half": 2,
+   "clock": 1614,
+   "nx": 0.417,
+   "ny": 0.338,
+   "player": {
+    "team": "FOR",
+    "number": 18
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 153
+  },
+  {
+   "id": "G-155",
+   "half": 2,
+   "clock": 1617,
+   "nx": 0.434,
+   "ny": 0.753,
+   "player": {
+    "team": "OPP",
+    "number": 8
+   },
+   "type": "card",
+   "team": "OPP",
+   "card": "Sin Bin",
+   "_seq": 154
+  },
+  {
+   "id": "G-156",
+   "half": 2,
+   "clock": 1633,
+   "nx": 0.097,
+   "ny": 0.484,
+   "player": {
+    "team": "FOR",
+    "number": 13
+   },
+   "type": "shot",
+   "team": "FOR",
+   "outcome": "Block/Save",
+   "source": null,
+   "placed": false,
+   "_seq": 155
+  },
+  {
+   "id": "G-157",
+   "half": 2,
+   "clock": 1644,
+   "nx": 0.304,
+   "ny": 0.236,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "turnover",
+   "winner": "OPP",
+   "loser": "FOR",
+   "method": "Interception",
+   "_seq": 156
+  },
+  {
+   "id": "G-158",
+   "half": 2,
+   "clock": 1670,
+   "nx": 0.611,
+   "ny": 0.901,
+   "player": null,
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "Overcarried",
+   "_seq": 157
+  },
+  {
+   "id": "G-159",
+   "half": 2,
+   "clock": 1708,
+   "nx": 0.709,
+   "ny": 0.743,
+   "player": {
+    "team": "FOR",
+    "number": 17
+   },
+   "type": "free",
+   "awardedTo": "OPP",
+   "_seq": 158
+  },
+  {
+   "id": "G-160",
+   "half": 2,
+   "clock": 1742,
+   "nx": 0.776,
+   "ny": 0.639,
+   "player": {
+    "team": "FOR",
+    "number": 16
+   },
+   "type": "turnover",
+   "winner": "FOR",
+   "loser": "OPP",
+   "method": "HP Error",
+   "_seq": 159
+  },
+  {
+   "id": "G-161",
+   "half": 2,
+   "clock": 1750,
+   "nx": 0.22,
+   "ny": 0.301,
+   "player": {
+    "team": "FOR",
+    "number": 15
+   },
+   "type": "free",
+   "awardedTo": "FOR",
+   "_seq": 160
+  },
+  {
+   "id": "G-162",
+   "half": 2,
+   "clock": 1760,
+   "nx": 0.271,
+   "ny": 0.155,
+   "player": {
+    "team": "FOR",
+    "number": 1
+   },
+   "type": "score",
+   "team": "FOR",
+   "value": 1,
+   "goal": false,
+   "source": "Free",
+   "placed": true,
+   "_seq": 161
+  },
+  {
+   "id": "G-163",
+   "half": 2,
+   "clock": 1776,
+   "nx": 0.373,
+   "ny": 0.34,
+   "player": {
+    "team": "OPP",
+    "number": 16
+   },
+   "type": "restart",
+   "owner": "OPP",
+   "winner": "OPP",
+   "method": "Clean",
+   "_seq": 162
+  },
+  {
+   "id": "G-164",
+   "half": 2,
+   "clock": 1797,
+   "nx": 0.806,
+   "ny": 0.64,
+   "player": {
+    "team": "OPP",
+    "number": 16
+   },
+   "type": "score",
+   "team": "OPP",
+   "value": 1,
+   "goal": false,
+   "source": "Play",
+   "placed": false,
+   "_seq": 163
+  }
+ ],
+ "definitionChange": "Kickout-origin fields (chains.*.restart*, chains.*.origins, origins) use the authoritative kickout-origin possession; possession.restartWon/Lost use the immediate-outcome model with the same change-of-possession rule. All other fields equal expected/."
+}

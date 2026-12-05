@@ -1,0 +1,21 @@
+{
+ "base_commit": "9e8b88c",
+ "identical": 13,
+ "different": 0,
+ "files": [
+  "dashboard-FT.png",
+  "dashboard-HT.png",
+  "pack-impact.png",
+  "pack-restarts.png",
+  "pack-turnovers-frees.png",
+  "scoring-FT-away.png",
+  "scoring-FT-home.png",
+  "scoring-HT-away.png",
+  "scoring-HT-home.png",
+  "turnovers-FT-away.png",
+  "turnovers-FT-home.png",
+  "turnovers-HT-away.png",
+  "turnovers-HT-home.png"
+ ],
+ "differing": []
+}
