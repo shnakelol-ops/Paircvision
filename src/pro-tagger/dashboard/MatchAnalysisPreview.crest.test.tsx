@@ -17,7 +17,8 @@ import type { CrestArtwork, LoadedMatchCrests, MatchCrests } from "../crest/cres
 import { CREST_SNAPSHOT_TIMEOUT_MS, MatchAnalysisPreview, analysisPageJob, type MatchAnalysisRenderers } from "./MatchAnalysisPreview";
 import type { HtFtDashboardView } from "./htFtDashboardView";
 import { mapSourceFromSavedMatch, type MatchMapSource } from "./matchMapPerspective";
-import { mapFilename } from "./matchMapRenderer";
+import { kickoutFilename, mapFilename } from "./matchMapRenderer";
+import type { KickoutMapView } from "./kickoutMapView";
 import { ftFixtureMatch, savedMatch, HT_FIXTURE } from "./matchMapTestFixtures";
 import type { ScoringMapView } from "./scoringMapView";
 import type { TurnoverMapView } from "./turnoverMapView";
@@ -36,6 +37,7 @@ function renderers() {
     dashboard: vi.fn(async (v: HtFtDashboardView, _doc?: Document, _c?: MatchCrests) => png(`dash-${v.period}.png`)),
     scoring: vi.fn(async (v: ScoringMapView, _doc?: Document, _c?: CrestArtwork | null) => png(mapFilename(v, "scoring"))),
     turnovers: vi.fn(async (v: TurnoverMapView, _doc?: Document, _c?: CrestArtwork | null) => png(mapFilename(v, "turnovers"))),
+    kickouts: vi.fn(async (v: KickoutMapView, _doc?: Document, _c?: CrestArtwork | null) => png(kickoutFilename(v))),
   } satisfies MatchAnalysisRenderers;
 }
 

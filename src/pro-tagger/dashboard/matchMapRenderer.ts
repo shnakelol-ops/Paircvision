@@ -62,6 +62,7 @@ import {
 import type { CrestArtwork } from "../crest/crest-artwork";
 import { MAP_CREST_SIZE, drawCrest } from "./crestDraw";
 import { pitchThirdBands, type MapPoint, type MapScope, type MapScoreline, type MapTeamIdentity, type PitchThird } from "./matchMapPerspective";
+import type { KickoutMapView } from "./kickoutMapView";
 import type { ScoringMapView, ShotOutcome } from "./scoringMapView";
 import type { TurnoverMapView, TurnoverOutcomeForTeam } from "./turnoverMapView";
 
@@ -552,15 +553,15 @@ function panelAt(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
   ctx.stroke();
 }
 
-function drawMapBackground(ctx: CanvasRenderingContext2D, team: ResolvedTeam): void {
+function drawMapBackground(ctx: CanvasRenderingContext2D, team: ResolvedTeam, height = MAP_HEIGHT): void {
   ctx.fillStyle = DASHBOARD_BG;
-  ctx.fillRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
-  const glow = ctx.createLinearGradient(0, 0, 0, MAP_HEIGHT);
+  ctx.fillRect(0, 0, MAP_WIDTH, height);
+  const glow = ctx.createLinearGradient(0, 0, 0, height);
   glow.addColorStop(0, "rgba(34,197,94,0.10)");
   glow.addColorStop(0.45, "rgba(11,20,40,0)");
   glow.addColorStop(1, "rgba(59,130,246,0.08)");
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
+  ctx.fillRect(0, 0, MAP_WIDTH, height);
   // Selected team's colour across the top — the page is about this team.
   ctx.fillStyle = team.primary;
   ctx.fillRect(0, 0, MAP_WIDTH, 10);
@@ -629,18 +630,18 @@ function drawTeamBanner(
   }
 }
 
-function drawMapFooter(ctx: CanvasRenderingContext2D, pageName: string): void {
+function drawMapFooter(ctx: CanvasRenderingContext2D, pageName: string, top = 1282): void {
   ctx.strokeStyle = "rgba(255,255,255,0.10)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(MARGIN, 1282);
-  ctx.lineTo(MAP_WIDTH - MARGIN, 1282);
+  ctx.moveTo(MARGIN, top);
+  ctx.lineTo(MAP_WIDTH - MARGIN, top);
   ctx.stroke();
   ctx.font = font(700, 26);
   const w = ctx.measureText("Páirc").width;
-  text(ctx, "Páirc", MARGIN + 16, 1324, { weight: 700, size: 26, color: MUTED });
-  text(ctx, "Vision", MARGIN + 16 + w, 1324, { weight: 700, size: 26, color: ACCENT });
-  text(ctx, `${pageName} · Event Stats`, MAP_WIDTH - MARGIN - 16, 1324, { weight: 500, size: 24, color: FAINT, align: "right" });
+  text(ctx, "Páirc", MARGIN + 16, top + 42, { weight: 700, size: 26, color: MUTED });
+  text(ctx, "Vision", MARGIN + 16 + w, top + 42, { weight: 700, size: 26, color: ACCENT });
+  text(ctx, `${pageName} · Event Stats`, MAP_WIDTH - MARGIN - 16, top + 42, { weight: 500, size: 24, color: FAINT, align: "right" });
 }
 
 /**
@@ -967,12 +968,12 @@ export function drawTurnoverMap(ctx: CanvasRenderingContext2D, view: TurnoverMap
 
 // ─── PNG export ───────────────────────────────────────────────────────────────
 
-export type AnalysisPage = "dashboard" | "scoring" | "turnovers";
+export type AnalysisPage = "dashboard" | "scoring" | "turnovers" | "kickouts";
 
 /** "ballylanders-v-galbally-ft-scoring-map-galbally.png" — match, scope, page and team; ASCII-only. */
 export function mapFilename(
   view: { scope: MapScope; team: MapTeamIdentity; scoreline: MapScoreline },
-  page: Exclude<AnalysisPage, "dashboard">,
+  page: Exclude<AnalysisPage, "dashboard" | "kickouts">,
 ): string {
   const home = fileSlug(view.scoreline.homeName) || "home";
   const away = fileSlug(view.scoreline.awayName) || "away";
@@ -981,10 +982,10 @@ export function mapFilename(
   return `${home}-v-${away}-${view.scope.toLowerCase()}-${pageSlug}-${team}.png`;
 }
 
-async function renderPng(draw: (ctx: CanvasRenderingContext2D) => void, filename: string, doc: Document): Promise<File> {
+async function renderPng(draw: (ctx: CanvasRenderingContext2D) => void, filename: string, doc: Document, height = MAP_HEIGHT): Promise<File> {
   const canvas = doc.createElement("canvas");
   canvas.width = MAP_WIDTH;
-  canvas.height = MAP_HEIGHT;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available on this device.");
   draw(ctx);
@@ -1000,4 +1001,162 @@ export function renderScoringMapPng(view: ScoringMapView, doc: Document = docume
 
 export function renderTurnoverMapPng(view: TurnoverMapView, doc: Document = document, crest?: CrestArtwork | null): Promise<File> {
   return renderPng((ctx) => drawTurnoverMap(ctx, view, crest), mapFilename(view, "turnovers"), doc);
+}
+
+// ─── Kickout Analysis (one half, one team) ───────────────────────────────────
+//
+// Own layout, same visual language: banner, tiles, pitch, panel, footer. The
+// canvas is 1080 × 1920 (9:16, a phone screen) so the whole pitch keeps its true
+// proportions at the size the approved design shows it.
+
+export const KICKOUT_MAP_HEIGHT = 1920;
+/** CLAUDE.md event families: Restart Won = cyan, Restart Lost = pink. */
+export const KICKOUT_RETAINED_COLOUR = "#22d3ee";
+export const KICKOUT_LOST_COLOUR = "#fb7185";
+const KICKOUT_MARKER_R = 17;
+const KO_PITCH_W = 600;
+const KO_PITCH_H = 960;
+const KO_FOOTER_TOP = 1856;
+const KO_PANEL_TOP = 1448;
+const KO_PANEL_H = 360;
+
+function drawKickoutThirds(ctx: CanvasRenderingContext2D, frame: PitchFrame): void {
+  const rects = pitchThirdRects(frame);
+  ctx.save();
+  roundRectPath(ctx, frame.x, frame.y, frame.w, frame.h, 18);
+  ctx.clip();
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([14, 10]);
+  for (const r of rects.slice(1)) {
+    ctx.beginPath();
+    ctx.moveTo(frame.x, r.y0);
+    ctx.lineTo(frame.x + frame.w, r.y0);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  const labelAt: Record<PitchThird, (r: { y0: number; y1: number }) => number> = {
+    ATTACKING: (r) => r.y0 + 62,
+    MIDDLE: (r) => r.y0 + 44,
+    DEFENSIVE: (r) => r.y1 - 26,
+  };
+  const names: Record<PitchThird, string> = { ATTACKING: "ATTACKING", MIDDLE: "MIDDLE", DEFENSIVE: "DEFENSIVE" };
+  ctx.font = font(800, 22);
+  for (const r of rects) {
+    // A soft dark pill keeps the label readable where it crosses a pitch line.
+    const y = labelAt[r.third](r);
+    const w = ctx.measureText(names[r.third]).width + 22;
+    roundRectPath(ctx, frame.x + frame.w / 2 - w / 2, y - 24, w, 34, 17);
+    ctx.fillStyle = "rgba(11,20,40,0.55)";
+    ctx.fill();
+    text(ctx, names[r.third], frame.x + frame.w / 2, y, { weight: 800, size: 22, color: "rgba(255,255,255,0.95)", align: "center" });
+    ctx.font = font(800, 22);
+  }
+  ctx.restore();
+}
+
+/** A rounded two-part bar: cyan (retained) then pink; grey when there is nothing to split. */
+function drawProportionBar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, retained: number, total: number): void {
+  ctx.save();
+  roundRectPath(ctx, x, y, w, h, h / 2);
+  ctx.clip();
+  if (total <= 0) {
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fillRect(x, y, w, h);
+  } else {
+    const cut = Math.round((w * retained) / total);
+    ctx.fillStyle = KICKOUT_LOST_COLOUR;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = KICKOUT_RETAINED_COLOUR;
+    ctx.fillRect(x, y, cut, h);
+  }
+  ctx.restore();
+}
+
+/** Draws one half of one team's kickouts onto a 1080 × 1920 context. Pure: no I/O, no awaits. */
+export function drawKickoutMap(ctx: CanvasRenderingContext2D, view: KickoutMapView, crest?: CrestArtwork | null): void {
+  const team = resolveTeam(view.team);
+  drawMapBackground(ctx, team, KICKOUT_MAP_HEIGHT);
+  drawHeader(ctx, { stageLabel: view.scopeLabel, period: view.period });
+  drawTeamBanner(ctx, view.title, team, view.team, view.scoreline, view.metaLine, crest);
+
+  // ── Right: the whole pitch, true proportions, taker attacking up ──
+  const lx = MARGIN;
+  const rightX = MAP_WIDTH - MARGIN - KO_PITCH_W;
+  const lw = rightX - 24 - MARGIN;
+  const frame = pitchFrame({ x: rightX, y: BODY_TOP, w: KO_PITCH_W, h: KO_PITCH_H }, 1);
+  drawPortraitPitch(ctx, view.sport, frame);
+  if (view.orientation.status === "ATTACKING_UP") drawKickoutThirds(ctx, frame);
+  for (const m of view.markers) {
+    if (!m.point) continue;
+    const p = framePoint(frame, m.point);
+    disc(ctx, p.x, p.y, KICKOUT_MARKER_R, m.outcome === "RETAINED" ? KICKOUT_RETAINED_COLOUR : KICKOUT_LOST_COLOUR);
+  }
+  if (view.totals.total === 0) drawEmptyPitchMessage(ctx, frame, view.headline.detail);
+  const note = [view.location.note, view.unknownTakerNote].filter((n): n is string => !!n).join(" · ") || null;
+  drawPitchNotes(ctx, frame, frame.y + frame.h + 46, view.caption, note);
+
+  // ── Left: headline tile and counts tile ──
+  const tile1H = 410; // headline tile; the counts tile takes the rest of the pitch's height
+  const tile2H = KO_PITCH_H - tile1H - 32;
+  const value = (f: { percent: number | null }) => (f.percent == null ? "—" : `${f.percent}%`);
+
+  panelAt(ctx, lx, BODY_TOP, lw, tile1H);
+  fittedLine(ctx, view.headline.label, lx + 30, BODY_TOP + 68, lw - 60, { weight: 800, maxSize: 30, minSize: 22, color: SECTION, align: "left" });
+  fittedLine(ctx, value(view.headline.fraction), lx + 30, BODY_TOP + 214, lw - 60, { weight: 800, maxSize: 140, minSize: 64, color: TEXT, align: "left" });
+  const detail = fitText(ctx, view.headline.detail, lw - 60, { weight: 600, maxSize: 38, minSize: 24, maxLines: 2 });
+  detail.lines.forEach((line, i) => text(ctx, line, lx + 30, BODY_TOP + 292 + i * 48, { weight: 600, size: detail.size, color: TEXT }));
+
+  const t2 = BODY_TOP + tile1H + 32;
+  panelAt(ctx, lx, t2, lw, tile2H);
+  fittedLine(ctx, view.termPlural, lx + 30, t2 + 68, lw - 60, { weight: 800, maxSize: 30, minSize: 22, color: SECTION, align: "left" });
+  fittedLine(ctx, String(view.totals.total), lx + 30, t2 + 214, lw - 60, { weight: 800, maxSize: 140, minSize: 64, color: TEXT, align: "left" });
+  let ry = t2 + 330;
+  for (const row of view.outcomeRows) {
+    const colour = row.outcome === "RETAINED" ? KICKOUT_RETAINED_COLOUR : KICKOUT_LOST_COLOUR;
+    disc(ctx, lx + 42, ry - 13, 11, colour, colour, 0);
+    fittedLine(ctx, `${row.label} ${row.count}`, lx + 66, ry, lw - 96, { weight: 700, maxSize: 40, minSize: 26, color: colour, align: "left" });
+    ry += 12;
+    if (row.sub) {
+      fittedLine(ctx, row.sub, lx + 66, ry + 28, lw - 96, { weight: 600, maxSize: 28, minSize: 20, color: MUTED, align: "left" });
+      ry += 34;
+    }
+    ry += 58;
+  }
+
+  // ── Bottom: retention by pitch third ──
+  const px = MARGIN;
+  const pw = MAP_WIDTH - MARGIN * 2;
+  panelAt(ctx, px, KO_PANEL_TOP, pw, KO_PANEL_H);
+  fittedLine(ctx, view.thirdsTitle, px + 30, KO_PANEL_TOP + 66, pw - 60, { weight: 800, maxSize: 40, minSize: 26, color: TEXT, align: "left" });
+  if (!view.thirds) {
+    fittedLine(ctx, "Attack direction not recorded — thirds not shown", px + 30, KO_PANEL_TOP + 190, pw - 60, {
+      weight: 600, maxSize: 30, minSize: 20, color: MUTED, align: "left",
+    });
+  } else {
+    view.thirds.forEach((row, i) => {
+      const base = KO_PANEL_TOP + 150 + i * 90;
+      const f = row.fraction;
+      fittedLine(ctx, row.label, px + 30, base, 250, { weight: 600, maxSize: 38, minSize: 26, color: TEXT, align: "left" });
+      // Bar: cyan = retained by the taker, pink = won by the other team — the same on both graphics.
+      drawProportionBar(ctx, px + 300, base - 33, 400, 40, f.retained, f.total);
+      text(ctx, `${row.shown}/${f.total}`, px + 830, base, { weight: 800, size: 40, color: TEXT, align: "right" });
+      text(ctx, row.shownPercent == null ? "—" : `${row.shownPercent}%`, px + pw - 30, base, { weight: 800, size: 40, color: TEXT, align: "right" });
+    });
+  }
+
+  drawMapFooter(ctx, "Kickout Map", KO_FOOTER_TOP);
+}
+
+/** "corran-v-drumlish-first-half-kickout-map-corran.png" */
+export function kickoutFilename(view: Pick<KickoutMapView, "half" | "team" | "scoreline" | "sport">): string {
+  const home = fileSlug(view.scoreline.homeName) || "home";
+  const away = fileSlug(view.scoreline.awayName) || "away";
+  const team = fileSlug(view.team.name) || (view.team.role === "HOME" ? "home" : "away");
+  const koSlug = view.sport === "hurling" || view.sport === "camogie" ? "puckout" : "kickout";
+  return `${home}-v-${away}-${view.half === "1H" ? "first-half" : "second-half"}-${koSlug}-map-${team}.png`;
+}
+
+export function renderKickoutMapPng(view: KickoutMapView, doc: Document = document, crest?: CrestArtwork | null): Promise<File> {
+  return renderPng((ctx) => drawKickoutMap(ctx, view, crest), kickoutFilename(view), doc, KICKOUT_MAP_HEIGHT);
 }
