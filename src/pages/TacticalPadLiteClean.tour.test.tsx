@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 // A live Pixi surface cannot be constructed under jsdom (no WebGL), so the
 // engine is replaced by a recording fake. Everything else is the real page.
@@ -120,14 +120,6 @@ async function renderSlate() {
     await Promise.resolve();
   });
   return view;
-}
-
-async function enterFullView() {
-  fireEvent.click(screen.getByRole("button", { name: "Open actions" }));
-  fireEvent.click(screen.getByRole("button", { name: "⛶ Full View" }));
-  await act(async () => {
-    await Promise.resolve();
-  });
 }
 
 
