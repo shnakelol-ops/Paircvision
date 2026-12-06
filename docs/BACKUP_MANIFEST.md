@@ -60,6 +60,7 @@ unsupported — never a surprise either way.
 | `paircvision_stats_active_draft_v1` | Match Stats in-progress crash-recovery draft — transient session state for the current session on this device |
 | `paircvision_rapid_capture_active_v1` | Rapid Capture in-progress session — same reasoning |
 | `paircvision_board_active_draft_v1` | QuickBoard in-progress autosave draft — same reasoning |
+| `paircvision_tactical_slate_tour_v1` | Tactical Slate "Build Your First Play" tour preference (`offered` / `completed`) — a per-device onboarding flag. Deliberately excluded: restoring "completed" onto another device would hide a tour that device's coach has never seen. Written only by `components/TacticalSlateTour.tsx`. |
 | `paircvision_board_active_draft_v1:<namespace>` | The Training Grass, Whiteboard and Rugby Slate autosave drafts (`:training`, `:whiteboard`, `:rugby`) — same reasoning as the GAA draft |
 | `paircvision_training_active_session_v1` | Training Tracker in-progress session pointer — same reasoning |
 | `pitchside.player-performance-tracker.v1` | Player Performance's *current in-progress* tracking session (`hasStarted`/`isRunning`/`logs`) — same reasoning; distinct from the durable season table and squads keys above |
