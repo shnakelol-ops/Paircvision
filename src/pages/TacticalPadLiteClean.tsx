@@ -130,6 +130,14 @@ import {
   resolveFullViewContentStyle,
 } from "../features/quickboard/presentation/fullViewPresentation";
 import { PHASE_CURSOR_START } from "../engine/pixi/phaseCursor";
+import {
+  TacticalSlateTourOffer,
+  TacticalSlateTourOverlay,
+  readPlayerPositions,
+  readTacticalSlateTourState,
+  useTacticalSlateTour,
+  writeTacticalSlateTourState,
+} from "../components/TacticalSlateTour";
 import { SELECTABLE_PLAYER_TOKEN_STYLES } from "../engine/pixi/playerTokenRenderer";
 
 type PadMode = "tactical" | "stats" | "whiteboard";
@@ -1075,6 +1083,9 @@ const ACTIONS_POPOUT_STYLE: CSSProperties = {
   padding: "7px",
   gap: "5px",
   overflow: "hidden",
+  // Safety net for short landscape phones: scroll rather than clip entries.
+  maxHeight: "calc(100dvh - 12px)",
+  overflowY: "auto",
   background: "rgba(22, 30, 38, 0.78)",
   border: "1px solid rgba(218, 232, 246, 0.24)",
   boxShadow: "0 10px 24px rgba(0, 0, 0, 0.36)",
@@ -2977,6 +2988,31 @@ export default function TacticalPadLiteClean({
   useEffect(() => {
     surfaceRef.current?.setAngledZoneEditingSuspended(angledZonesSuspended);
   }, [angledZonesSuspended]);
+  // Tactical Slate guided tour ("Build Your First Play"). Observes real action
+  // signals only; the practice-board safeguards live in startGuidedTour below.
+  // Offered on the public Gaelic Slate surfaces only — Training Grass, the
+  // Whiteboard surface and the internal Rugby Slate are untouched.
+  const tourSupported =
+    !isWhiteboardMode && !isStatsMode && sport === "gaelic" && (slateSurface === "pitch" || slateSurface === "tacticalBoard");
+  const tourTargetSetStartRef = useRef<HTMLButtonElement | null>(null);
+  const tourTargetAddPhaseRef = useRef<HTMLButtonElement | null>(null);
+  const tourTargetPlayRef = useRef<HTMLButtonElement | null>(null);
+  const tourTargetSaveRef = useRef<HTMLButtonElement | null>(null);
+  // True while a tour practice board is on screen: board autosave drafts are
+  // suppressed so a disposable practice board can never become a "recovered" board.
+  const tourPracticeActiveRef = useRef(false);
+  // Set while the tour itself resets the board, so that reset does not end the tour.
+  const tourOwnsBoardResetRef = useRef(false);
+  const [tourOfferVisible, setTourOfferVisible] = useState(false);
+  // Guards against re-offering within a session even if localStorage is unavailable.
+  const tourOfferAnsweredRef = useRef(false);
+  const slateTour = useTacticalSlateTour({
+    readPositions: () => readPlayerPositions(surfaceRef.current?.exportBoardState()),
+    isPlaying,
+    isPaused,
+    pauseReason: isFullViewActive ? "fullView" : goalViewActive ? "goalView" : null,
+  });
+  tourPracticeActiveRef.current = slateTour.active;
   // PR-2: Portrait is a genuine editable orientation. The old single
   // `shouldBlockPortraitInput` flag conflated two concerns, so it is split into two
   // narrow flags:
@@ -3609,6 +3645,8 @@ export default function TacticalPadLiteClean({
       // Skip this tick — the next non-playback tick persists normally once
       // playback stops (positions return to the last phase snapshot).
       if (isPlaybackLockedRef.current) return;
+      // Guided-tour practice board: never persisted as a recoverable draft.
+      if (tourPracticeActiveRef.current) return;
       const snapshot = captureQuickBoardSnapshot(surface);
       if (!snapshot) return;
       const signature = serializeBoardState(snapshot);
@@ -4341,6 +4379,7 @@ export default function TacticalPadLiteClean({
     setIsPlaying(false);
     setIsPaused(false);
     setLoadedBoardName("Recovered draft");
+    slateTour.exit();
     syncTeamCounts();
     // Keep the stored draft until the board is saved, discarded or superseded.
     // Resuming alone does not make the recovered work safe to delete.
@@ -4354,26 +4393,31 @@ export default function TacticalPadLiteClean({
     setIsRecoveredBoardPromptVisible(false);
     showQuickBoardNotice("Recovered board draft discarded");
   };
-  const handleSaveCurrentBoard = () => {
+  // Returns true only when the board was actually persisted. Every failure path
+  // also tells the guided tour (a no-op unless it is waiting on step 4), so the
+  // tour can never advance or claim success on a failed save.
+  const handleSaveCurrentBoard = (): boolean => {
+    const failSave = (message: string, tourMessage: string = message): false => {
+      showQuickBoardNotice(message);
+      slateTour.reportSaveFailed(tourMessage);
+      return false;
+    };
     const surface = surfaceRef.current;
     if (!surface || isWhiteboardMode || isStatsMode) {
-      showQuickBoardNotice("PáircVision Board not ready");
-      return;
+      return failSave("PáircVision Board not ready");
     }
     if (isPlaybackLocked) {
-      showQuickBoardNotice("Stop playback before saving the board");
-      return;
+      return failSave("Stop playback before saving the board");
     }
     if (hasReachedQuickBoardSaveLimit(boardStorageNamespace)) {
-      showQuickBoardNotice(
+      return failSave(
         `Board limit reached (${MAX_QUICKBOARD_SAVES}).\nDelete old boards or export/share important ones.`,
+        `Your board was not saved: the ${MAX_QUICKBOARD_SAVES}-board limit is reached. Delete an old board in My Boards, then tap Save Current again, or Skip.`,
       );
-      return;
     }
     const snapshot = captureQuickBoardSnapshot(surface);
     if (!snapshot) {
-      showQuickBoardNotice("Could not capture board");
-      return;
+      return failSave("Could not capture board", "Your board was not saved: it could not be captured. Try again, or Skip.");
     }
     const now = new Date();
     const fallbackName = `Board ${now.toLocaleString("en-GB", {
@@ -4392,8 +4436,7 @@ export default function TacticalPadLiteClean({
       boardStorageNamespace,
     );
     if (!saved) {
-      showQuickBoardNotice("Save failed");
-      return;
+      return failSave("Save failed", "Your board was not saved: this device could not store it. Free some space or Skip.");
     }
     boardBaselineSignatureRef.current = serializeBoardState(snapshot);
     textAnnotationsBaselineRef.current = JSON.stringify(textAnnotations);
@@ -4411,6 +4454,95 @@ export default function TacticalPadLiteClean({
       if (!updated) return;
       refreshSavedBoards();
     });
+    // Confirmed persistence: read the board back before the tour may advance.
+    if (loadBoard(saved.id, boardStorageNamespace)) {
+      slateTour.reportSaved();
+    } else {
+      slateTour.reportSaveFailed("Your board could not be confirmed as saved. Check My Boards, then try again, or Skip.");
+    }
+    return true;
+  };
+  // --- Guided tour: practice-board start -----------------------------------
+  // The tour always runs on a fresh practice board. Nothing is ever discarded
+  // silently: unresolved recovered drafts block the start, and unsaved work on
+  // the current board must be saved (as a new, normal board) before the
+  // practice board replaces it. Saved boards are never touched.
+  const beginTourOnPracticeBoard = () => {
+    const surface = surfaceRef.current;
+    if (!surface) {
+      showQuickBoardNotice("PáircVision Board not ready");
+      return;
+    }
+    // The coach's own token appearance (style and size) is a preference, not
+    // board content: carry it onto the practice board so starting the tour
+    // never changes how their players look. Surface defaults are untouched.
+    const keepTokenStyle = tacticalTokenStyle;
+    const keepTokenSize = playerTokenSize;
+    tourOwnsBoardResetRef.current = true;
+    try {
+      restoreCanonicalNewBoard(surface);
+    } finally {
+      tourOwnsBoardResetRef.current = false;
+    }
+    tourPracticeActiveRef.current = true;
+    const surfaceDefaults = resolveSurfaceDefaultTokenSettings(slateSurface);
+    if (keepTokenStyle !== surfaceDefaults.style || keepTokenSize !== surfaceDefaults.size) {
+      handlePlayerTokenStyleChange(keepTokenStyle);
+      handlePlayerTokenSizeChange(keepTokenSize);
+      // Appearance only: the practice board is still pristine, so re-baseline
+      // (as restoreCanonicalNewBoard does) to keep it from reading as edited.
+      const pristine = captureCurrentBoardSnapshot();
+      if (pristine) boardBaselineSignatureRef.current = serializeBoardState(pristine);
+    }
+    slateTour.start();
+    // Restarting from step 1 keeps the step number unchanged, so open the
+    // Controls popout explicitly rather than relying on the step-change effect.
+    setControlsOpen(true);
+  };
+  const startGuidedTour = () => {
+    tourOfferAnsweredRef.current = true;
+    setTourOfferVisible(false);
+    writeTacticalSlateTourState("offered");
+    if (!tourSupported) return;
+    if (goalViewActive) {
+      showQuickBoardNotice("Switch back to Top-Down view to start the tour");
+      return;
+    }
+    if (isPlaybackLocked) {
+      showQuickBoardNotice("Stop playback before starting the tour");
+      return;
+    }
+    closeActionsMenu();
+    // Restarting a running tour: the board on screen is the tour's own practice board.
+    if (slateTour.active) {
+      beginTourOnPracticeBoard();
+      return;
+    }
+    if (pendingRecoveredBoardDraft) {
+      showQuickBoardNotice("Resume or discard your recovered board before starting the tour");
+      return;
+    }
+    if (hasUnsavedBoardChanges()) {
+      setConfirmSheet({
+        title: "Save your board first?",
+        message:
+          "The tour uses a fresh practice board.\nYour current board has unsaved changes, so it will be saved to My Boards before the tour starts.",
+        confirmLabel: "Save & Start",
+        onConfirm: () => {
+          setConfirmSheet(null);
+          // Only start once the save is confirmed; on failure the board is left exactly as it is.
+          if (handleSaveCurrentBoard()) beginTourOnPracticeBoard();
+        },
+        onCancel: () => setConfirmSheet(null),
+      });
+      return;
+    }
+    beginTourOnPracticeBoard();
+  };
+  const dismissTourOffer = () => {
+    tourOfferAnsweredRef.current = true;
+    setTourOfferVisible(false);
+    writeTacticalSlateTourState("offered");
   };
   const handleOpenSavedBoard = (boardId: string, hasPendingDraft = pendingRecoveredBoardDraft !== null) => {
     const surface = surfaceRef.current;
@@ -4449,6 +4581,7 @@ export default function TacticalPadLiteClean({
       setPendingRecoveredBoardDraft(null);
       showQuickBoardNotice("Board loaded");
       setLoadedBoardName(saved.name);
+      slateTour.exit();
       syncTeamCounts();
     }, hasPendingDraft);
   };
@@ -4715,6 +4848,8 @@ export default function TacticalPadLiteClean({
   };
 
   const restoreCanonicalNewBoard = (surface: TacticalPadLiteSurface, notice?: string) => {
+    // Any board replacement the coach starts ends the tour (the practice board is gone).
+    if (!tourOwnsBoardResetRef.current) slateTour.exit();
     surface.newBoard();
     const pristineSnapshot = captureCurrentBoardSnapshot();
     boardBaselineSignatureRef.current = serializeBoardState(pristineSnapshot);
@@ -5377,6 +5512,42 @@ export default function TacticalPadLiteClean({
           maxHeight: `calc(${CONTENT_MAX_HEIGHT_EXPR} - 48px)`,
         }
       : contentStyle;
+
+  // Guided tour: first-visit offer (opt-in, shown once, never auto-starts).
+  // Held back while a recovered-board prompt is pending so the two never compete.
+  useEffect(() => {
+    if (!tourSupported || !isBoardDraftCheckComplete || boardSurfaceReadyNonce <= 0) return;
+    if (tourOfferAnsweredRef.current || pendingRecoveredBoardDraft || readTacticalSlateTourState() !== null) return;
+    setTourOfferVisible(true);
+  }, [tourSupported, isBoardDraftCheckComplete, boardSurfaceReadyNonce, pendingRecoveredBoardDraft]);
+  // Steps 1-3 point at buttons inside the Controls popout, which closes itself
+  // after Set Start / Add Phase / Play. Re-open it as each step begins (it never
+  // fights a coach who closes it without pressing anything). Step 4 points at
+  // Save Current inside My Boards. Nothing is opened while the tour is paused.
+  useEffect(() => {
+    // The ⋯ menu closes the Controls popout; re-open it once the menu is dismissed.
+    if (slateTour.paused || actionsOpen) return;
+    if (slateTour.step === 1 || slateTour.step === 2 || slateTour.step === 3) {
+      setControlsOpen(true);
+    } else if (slateTour.step === 4) {
+      setControlsOpen(false);
+      setQuickShareOpen(false);
+      setActionsOpen(false);
+      refreshSavedBoards();
+      setMyBoardsOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slateTour.step, slateTour.paused, slateTour.attempt, phaseCount, actionsOpen]);
+  const slateTourTargetRef =
+    slateTour.step === 1
+      ? tourTargetSetStartRef
+      : slateTour.step === 2
+        ? tourTargetAddPhaseRef
+        : slateTour.step === 3
+          ? tourTargetPlayRef
+          : slateTour.step === 4
+            ? tourTargetSaveRef
+            : null;
 
   if (isStatsMode) {
     return (
@@ -6137,6 +6308,7 @@ export default function TacticalPadLiteClean({
             </div>
             {!shouldBlockPortraitInput ? (
               <button
+                ref={tourTargetSetStartRef}
                 type="button"
                 className="control-button"
                 disabled={isPlaybackLocked}
@@ -6148,6 +6320,7 @@ export default function TacticalPadLiteClean({
                     surface.setStart();
                     setMovementModePillSelection("move");
                     closeControlsMenu();
+                    slateTour.reportSetStart();
                   };
                   const hasContentToLose = phaseCount > 0 || surface.hasFreeDrawContent();
                   if (!hasContentToLose) {
@@ -6170,6 +6343,7 @@ export default function TacticalPadLiteClean({
             ) : null}
             {!shouldBlockPortraitInput ? (
               <button
+                ref={tourTargetAddPhaseRef}
                 type="button"
                 className="control-button"
                 disabled={isAddPhaseBlocked}
@@ -6178,6 +6352,7 @@ export default function TacticalPadLiteClean({
                 onClick={() => {
                   surfaceRef.current?.addPhase();
                   closeControlsMenu();
+                  slateTour.reportAddPhase();
                 }}
               >
                 Add Phase
@@ -6216,6 +6391,7 @@ export default function TacticalPadLiteClean({
               </button>
             ) : null}
             <button
+              ref={tourTargetPlayRef}
               type="button"
               className="control-button"
               disabled={isPlaying}
@@ -6679,6 +6855,16 @@ export default function TacticalPadLiteClean({
           : null}
         {!isWhiteboardMode && actionsOpen ? (
           <div ref={actionsMenuRef} style={actionsPopoutStyle}>
+            {tourSupported ? (
+              <button
+                type="button"
+                className="control-button"
+                style={ACTIONS_MENU_TWO_LINE_BUTTON_STYLE}
+                onClick={startGuidedTour}
+              >
+                <span>How to use Tactical Slate</span>
+              </button>
+            ) : null}
             <PlayerTokensSelector
               style={tacticalTokenStyle}
               size={playerTokenSize}
@@ -6776,7 +6962,8 @@ export default function TacticalPadLiteClean({
                 className="control-button"
                 style={isPlaybackLocked ? DISABLED_CONTROL_BUTTON_STYLE : MY_BOARDS_SAVE_BUTTON_STYLE}
                 disabled={isPlaybackLocked}
-                onClick={handleSaveCurrentBoard}
+                ref={tourTargetSaveRef}
+                onClick={() => { handleSaveCurrentBoard(); }}
               >
                 Save Current
               </button>
@@ -7387,6 +7574,25 @@ export default function TacticalPadLiteClean({
             }}
           />
         </div>
+      ) : null}
+      {tourSupported ? (
+        <>
+          <TacticalSlateTourOverlay
+            step={slateTour.step}
+            paused={slateTour.paused}
+            pauseReason={slateTour.pauseReason}
+            hint={slateTour.hint}
+            saveError={slateTour.saveError}
+            completionVisible={slateTour.completionVisible}
+            targetRef={slateTourTargetRef}
+            onSkip={slateTour.exit}
+            onRestart={startGuidedTour}
+            onDismissCompletion={slateTour.dismissCompletion}
+          />
+          {tourOfferVisible && !slateTour.active && !isFullViewActive && !goalViewActive && !confirmSheet ? (
+            <TacticalSlateTourOffer onStart={startGuidedTour} onDismiss={dismissTourOffer} />
+          ) : null}
+        </>
       ) : null}
     </OrientationGate>
   );
