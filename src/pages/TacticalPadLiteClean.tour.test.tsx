@@ -637,3 +637,219 @@ describe("Existing surfaces stay untouched", () => {
     expect(window.localStorage.getItem("paircvision_guided_tour_v1")).toBe("seen");
   });
 });
+
+// ---------------------------------------------------------------------------
+// Permanent replay: the completion flag only governs the automatic first-visit
+// offer. Manual access via the ⋯ menu must work every time, from any state.
+// ---------------------------------------------------------------------------
+
+/** From step 1 (already started), drive the remaining steps with real clicks. */
+async function advanceFromStep1(target: 2 | 3 | 4) {
+  dragPlayer("b1", 55, 25);
+  await click("Set Start");
+  if (target === 2) return;
+  dragPlayer("b1", 75, 40);
+  await click("Add Phase");
+  fire("onPhaseCountChange", 1);
+  if (target === 3) return;
+  await click("Play");
+  fire("onPlaybackStateChange", { isPlaying: true, isPaused: false });
+  fire("onPlaybackStateChange", { isPlaying: false, isPaused: false });
+  await settle();
+}
+
+const flag = () => window.localStorage.getItem(TACTICAL_SLATE_TOUR_STORAGE_KEY);
+const menuEntry = () => screen.queryByRole("button", { name: /How to use Tactical Slate/ });
+
+async function completeTourFromStep1() {
+  await advanceFromStep1(4);
+  await click("Save Current");
+  expect(screen.getByTestId("slate-tour-complete")).toBeTruthy();
+}
+
+/** Asserts a launch produced a pristine tour: step 1, no stale hint/error/completion, practice layout. */
+function expectFreshStep1() {
+  expect(stepText()).toContain("Step 1 of 4");
+  expect(screen.queryByTestId("slate-tour-save-error")).toBeNull();
+  expect(screen.queryByTestId("slate-tour-complete")).toBeNull();
+  expect(stepText()).not.toMatch(/Move a player first/);
+  expect(engine.board.players.find((p) => p.id === "b1")).toMatchObject({ x: 20, y: 30 });
+}
+
+describe("Permanent tour replay (release blockers)", () => {
+  it("1. complete the tour and immediately launch it again", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    await startTourFromMenu();
+    await completeTourFromStep1();
+    expect(flag()).toBe("completed");
+
+    await startTourFromMenu();
+    expectFreshStep1();
+    expect(engine.surface!.newBoard).toHaveBeenCalledTimes(2);
+    expect(storedBoards()).toHaveLength(1); // the replay itself saved nothing
+    // The replay is a real tour: Set Start without a move must not advance (baseline was reset).
+    await click("Set Start");
+    expect(stepText()).toContain("Step 1 of 4");
+    await advanceFromStep1(4);
+    expect(stepText()).toContain("Step 4 of 4");
+  });
+
+  it("2. complete the tour, reload the app and launch it again", async () => {
+    const view = await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    await startTourFromMenu();
+    await completeTourFromStep1();
+    view.unmount();
+    cleanup();
+
+    engine.board.players = PRISTINE();
+    await renderCleanSlate();
+    expect(flag()).toBe("completed");
+    expect(screen.queryByTestId("slate-tour-offer")).toBeNull(); // no automatic invitation…
+    wireNewBoard();
+    await startTourFromMenu(); // …but the menu entry works
+    expectFreshStep1();
+    await completeTourFromStep1();
+    expect(storedBoards()).toHaveLength(2);
+  });
+
+  it("3. skip the tour and launch it again (at every step)", async () => {
+    for (const step of [1, 2, 3, 4] as const) {
+      window.localStorage.clear();
+      engine.board.players = PRISTINE();
+      await renderCleanSlate();
+      await click("Not now");
+      wireNewBoard();
+      await startTourFromMenu();
+      if (step > 1) await advanceFromStep1(step as 2 | 3 | 4);
+      await click("Skip");
+      expect(card()).toBeNull();
+      expect(flag()).toBe("offered");
+      const boardsBefore = storedBoards().length;
+
+      await startTourFromMenu();
+      // A skipped practice board with edits is protected, not silently replaced.
+      const prompt = screen.queryByRole("button", { name: "Save & Start" });
+      if (prompt) await click("Save & Start");
+      expectFreshStep1();
+      expect(storedBoards().length).toBe(boardsBefore + (prompt ? 1 : 0));
+      cleanup();
+    }
+  });
+
+  it("4. dismiss the first-visit invitation and launch it from the menu", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    expect(screen.queryByTestId("slate-tour-offer")).toBeNull();
+    wireNewBoard();
+    await startTourFromMenu();
+    expectFreshStep1();
+    await completeTourFromStep1();
+  });
+
+  it("5. three consecutive runs: fresh state each time, exactly one save per run", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    for (let run = 1; run <= 3; run += 1) {
+      await startTourFromMenu();
+      expectFreshStep1();
+      expect(screen.queryByText(/unsaved changes/i)).toBeNull(); // previous run was saved, so the board is clean
+      // Step 1 baseline is fresh each run: an unmoved Set Start never advances.
+      await click("Set Start");
+      expect(stepText()).toContain("Step 1 of 4");
+      expect(storedBoards()).toHaveLength(run - 1);
+      await completeTourFromStep1();
+      expect(storedBoards()).toHaveLength(run);
+      expect(flag()).toBe("completed");
+    }
+    expect(engine.surface!.newBoard).toHaveBeenCalledTimes(3);
+    const ids = storedBoards().map((b) => b.id);
+    expect(new Set(ids).size).toBe(3);
+  });
+
+  it("5b. Restart mid-tour resets action counters and baselines, with no extra saves", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    await startTourFromMenu();
+    await advanceFromStep1(3);
+    await click("Restart");
+    expectFreshStep1();
+    await click("Set Start"); // would wrongly advance if the old movement baseline survived
+    expect(stepText()).toContain("Step 1 of 4");
+    expect(storedBoards()).toHaveLength(0);
+    await advanceFromStep1(4);
+    expect(stepText()).toContain("Step 4 of 4");
+  });
+
+  it("6. launching with unsaved work protects it, on first launch and on replays", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+
+    // First launch with unsaved work: Cancel keeps everything, Save & Start keeps a copy.
+    dragPlayer("b1", 80, 80);
+    await startTourFromMenu();
+    await click("Cancel");
+    expect(engine.board.players.find((p) => p.id === "b1")).toMatchObject({ x: 80, y: 80 });
+    expect(storedBoards()).toHaveLength(0);
+    await startTourFromMenu();
+    await click("Save & Start");
+    expect(storedBoards()).toHaveLength(1);
+    expectFreshStep1();
+    await completeTourFromStep1();
+    expect(storedBoards()).toHaveLength(2);
+
+    // Replay after completion, again with unsaved work on the board.
+    dragPlayer("b2", 90, 10);
+    await startTourFromMenu();
+    expect(screen.getByText(/unsaved changes/i)).toBeTruthy();
+    await click("Save & Start");
+    const boards = storedBoards();
+    expect(boards).toHaveLength(3);
+    expect(boards.some((b) => (b.boardState.players as Array<Record<string, unknown>>).some((p) => p.id === "b2" && p.x === 90))).toBe(true);
+    expectFreshStep1();
+  });
+
+  it("replay never depends on the stored flag: completed, offered, garbage or missing all launch", async () => {
+    for (const value of ["completed", "offered", "garbage", null]) {
+      window.localStorage.clear();
+      if (value !== null) window.localStorage.setItem(TACTICAL_SLATE_TOUR_STORAGE_KEY, value);
+      engine.board.players = PRISTINE();
+      await renderSlate();
+      // Dismiss a first-visit offer if this state shows one.
+      const offer = screen.queryByTestId("slate-tour-offer");
+      if (offer) await click("Not now");
+      autosaveNow();
+      wireNewBoard();
+      fireEvent.click(screen.getByRole("button", { name: "Open actions" }));
+      expect(menuEntry()).toBeTruthy();
+      fireEvent.click(menuEntry()!);
+      await settle();
+      expectFreshStep1();
+      cleanup();
+    }
+  });
+
+  it("the menu entry is always present and first, in every tour state", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    const checkEntry = () => {
+      fireEvent.click(screen.getByRole("button", { name: "Open actions" }));
+      const entry = menuEntry();
+      expect(entry).toBeTruthy();
+      expect(entry!.parentElement!.firstElementChild).toBe(entry);
+      fireEvent.click(screen.getByRole("button", { name: "Open actions" })); // close again
+    };
+    checkEntry(); // dismissed
+    await startTourFromMenu();
+    checkEntry(); // active
+    await completeTourFromStep1();
+    checkEntry(); // completed
+  });
+});

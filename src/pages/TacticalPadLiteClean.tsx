@@ -5511,7 +5511,8 @@ export default function TacticalPadLiteClean({
   // fights a coach who closes it without pressing anything). Step 4 points at
   // Save Current inside My Boards. Nothing is opened while the tour is paused.
   useEffect(() => {
-    if (slateTour.paused) return;
+    // The ⋯ menu closes the Controls popout; re-open it once the menu is dismissed.
+    if (slateTour.paused || actionsOpen) return;
     if (slateTour.step === 1 || slateTour.step === 2 || slateTour.step === 3) {
       setControlsOpen(true);
     } else if (slateTour.step === 4) {
@@ -5522,7 +5523,7 @@ export default function TacticalPadLiteClean({
       setMyBoardsOpen(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slateTour.step, slateTour.paused, slateTour.attempt, phaseCount]);
+  }, [slateTour.step, slateTour.paused, slateTour.attempt, phaseCount, actionsOpen]);
   const slateTourTargetRef =
     slateTour.step === 1
       ? tourTargetSetStartRef
