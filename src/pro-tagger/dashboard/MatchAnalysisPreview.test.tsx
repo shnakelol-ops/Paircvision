@@ -7,7 +7,8 @@ import { MatchAnalysisPreview, analysisPageJob, type MatchAnalysisRenderers } fr
 import { deepFreeze, ftFixtureMatch, htFixtureMatch, savedMatch } from "./matchMapTestFixtures";
 import type { ScoringMapView } from "./scoringMapView";
 import type { TurnoverMapView } from "./turnoverMapView";
-import { mapFilename } from "./matchMapRenderer";
+import { kickoutFilename, mapFilename } from "./matchMapRenderer";
+import type { KickoutMapView } from "./kickoutMapView";
 
 const png = (name: string) => new File([new Uint8Array([137, 80, 78, 71])], name, { type: "image/png" });
 
@@ -16,6 +17,7 @@ function fakeRenderers() {
     dashboard: vi.fn(async (v: HtFtDashboardView) => png(`dash-${v.period}.png`)),
     scoring: vi.fn(async (v: ScoringMapView) => png(mapFilename(v, "scoring"))),
     turnovers: vi.fn(async (v: TurnoverMapView) => png(mapFilename(v, "turnovers"))),
+    kickouts: vi.fn(async (v: KickoutMapView) => png(kickoutFilename(v))),
   } satisfies MatchAnalysisRenderers;
 }
 

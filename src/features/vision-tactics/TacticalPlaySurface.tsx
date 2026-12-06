@@ -8,6 +8,7 @@ import { ConfirmSheet, type ConfirmSheetProps } from "../../components/ConfirmSh
 import TextAnnotationOverlay from "../../components/annotations/TextAnnotationOverlay";
 import { type SlateTextAnnotation } from "../../components/annotations/textAnnotation";
 import { useCanvasRecorder } from "../shared/useCanvasRecorder";
+import { RecordingFinaliseWarning, RecordingFinalisingPill } from "../shared/RecordingFinaliseStatus";
 import { ShareSheet } from "../shared/ShareSheet";
 import { exportPixiCanvasToPngBlob } from "../shared/pixiCanvasPngExport";
 import { buildDefaultTokens } from "../../movement-board/tokens/default-tokens";
@@ -1241,6 +1242,7 @@ export default function TacticalPlaySurface() {
     recordHasAudio,
     recordMimeType,
     micStatus,
+    recordFinaliseWarning,
     isSharing,
     canRecord,
     startCountdown,
@@ -2688,6 +2690,7 @@ export default function TacticalPlaySurface() {
                 </div>
               );
             })()}
+            {recordFinaliseWarning ? <RecordingFinaliseWarning message={recordFinaliseWarning} /> : null}
             {/* Diagnostics panel — visible only when ?diag is in the URL */}
             {IS_DIAG_PREVIEW ? (
               <div style={{ fontFamily: "'SF Mono', 'Roboto Mono', 'Courier New', monospace", fontSize: "9px", color: "rgba(180, 255, 180, 0.85)", background: "rgba(0, 20, 0, 0.70)", borderRadius: "6px", padding: "6px 7px", display: "grid", gap: "2px", lineHeight: 1.5, border: "1px solid rgba(100, 200, 100, 0.20)" }}>
@@ -2772,6 +2775,8 @@ export default function TacticalPlaySurface() {
             </div>
           );
         })() : null}
+
+        {recordPhase === "finalising" ? <RecordingFinalisingPill /> : null}
 
         {/* Done Editing pill — shown while Edit Run isolated mode is active */}
         {editRunPlayerId !== null && !isPlaying && !isPaused ? (

@@ -54,8 +54,8 @@ class Ctx {
   fill() { if (this.arcAt !== null && !this.fillStyle.startsWith("rgba(255,255,255")) bump(this.side(this.arcAt), `dot ${this.fillStyle}`); }
   stroke() {
     if (this.arcAt !== null && this.strokeStyle === "#64748b") bump(this.side(this.arcAt), "ring");
-    // A ✕ is two single-segment strokes; count the coloured diagonals only.
-    if (this.arcAt === null && this.moves.length === 1 && this.strokeStyle === "#ef4444") bump(this.side(this.moves[0]), "x-stroke");
+    // A ✕ is two single-segment strokes; count the coloured diagonals only (red, or the brighter Snapshot red; the dark outline is not counted).
+    if (this.arcAt === null && this.moves.length === 1 && (this.strokeStyle === "#ef4444" || this.strokeStyle === "#ff2d3d")) bump(this.side(this.moves[0]), "x-stroke");
   }
   measureText(t: string) { return { width: String(t).length * 8 }; }
   setLineDash() {} clip() {} drawImage() {} translate() {} rotate() {} scale() {} setTransform() {} resetTransform() {}

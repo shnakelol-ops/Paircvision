@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { buildBackupFile, serializeBackupFile } from "../../../backup/backup-build";
+import { restoreBackupReplace } from "../../../backup/backup-restore";
+import { parseBackupFile } from "../../../backup/backup-validate";
 
 import {
   QUICKBOARD_ACTIVE_DRAFT_STORAGE_KEY,
@@ -301,4 +304,31 @@ describe("Training player presentation persistence", () => {
     expect([draft.playerPresentation, draft.playerTokenStyle]).toEqual(["compact", "phosphor"]);
     expect(loadQuickBoardDraft(TRAINING_NS).draft).toBeNull();
   });
+});
+
+it("restores exact token choices and numbering through a version-1 backup alongside legacy Practice", () => {
+  const tokens: QuickBoardBoardState["playerTokenStyle"][] = ["vision-v3", "bib", undefined];
+  const sizes: QuickBoardBoardState["playerPresentation"][] = ["mini", "normal", "practice"];
+  const players = [{ id: "blue-7", team: "BLUE", number: 7, labelMode: "number", x: 25, y: 50 }];
+  const saved = tokens.map((style, index) => {
+    const state = withQuickBoardSurface({
+      ...board("blue-7"), players, playerTokenStyle: style, playerPresentation: sizes[index],
+    }, "training");
+    return saveBoard({ boardState: state }, "training")!;
+  });
+  const result = parseBackupFile(serializeBackupFile(buildBackupFile(memoryStorage)));
+  expect(result.ok).toBe(true);
+  if (!result.ok) throw new Error("Could not parse the Slate backup");
+  memoryStorage.clear();
+  expect(restoreBackupReplace(result.file, memoryStorage).ok).toBe(true);
+
+  for (const [index, original] of saved.entries()) {
+    const restored = loadBoard(original.id, "training")!.boardState;
+    expect(restored).toEqual(original.boardState);
+    expect(restored.players).toEqual(players);
+    const resolved = withTokenSettingsDefault(restored, "training");
+    expect([resolved.playerTokenStyle, resolved.playerPresentation]).toEqual(
+      index === 2 ? ["bib", "compact"] : [tokens[index], sizes[index]],
+    );
+  }
 });

@@ -45,7 +45,16 @@ import {
 import StatsModeSurface from "../StatsModeSurface";
 import OrientationGate, { usePortraitOrientation } from "../components/OrientationGate";
 import { PitchWatermark } from "../components/PitchWatermark";
+import {
+  BoardNoticeStack,
+  RECOVERY_ACTIONS_STYLE,
+  RECOVERY_BUTTON_STYLE,
+  RECOVERY_PROMPT_STYLE,
+  classifyBoardNotice,
+  useTransientNotice,
+} from "../features/quickboard/notices/boardNotices";
 import { useCanvasRecorder, type RecordPhase } from "../features/shared/useCanvasRecorder";
+import { RecordingFinaliseWarning, RecordingFinalisingPill } from "../features/shared/RecordingFinaliseStatus";
 import { captureQuickBoardSnapshot, restoreQuickBoardSnapshot } from "../features/quickboard/storage/quickboard-snapshot";
 import { generateQuickBoardThumbnail } from "../features/quickboard/storage/quickboard-thumbnail";
 import {
@@ -2270,7 +2279,7 @@ const WHITEBOARD_TOOLS_BUTTON_ACTIVE_STYLE: CSSProperties = {
   color: "#f8fcff",
 };
 
-const PHASES_CHIP_STYLE: CSSProperties = {
+export const PHASES_CHIP_STYLE: CSSProperties = {
   position: "fixed",
   left: "max(12px, calc(env(safe-area-inset-left, 0px) + 10px))",
   top: "max(12px, calc(env(safe-area-inset-top, 0px) + 10px))",
@@ -2729,7 +2738,6 @@ export default function TacticalPadLiteClean({
   const toolsBubbleButtonRef = useRef<HTMLButtonElement | null>(null);
   const toolsMenuRef = useRef<HTMLDivElement | null>(null);
   const shareTipTimerRef = useRef<number | null>(null);
-  const quickBoardFeedbackTimerRef = useRef<number | null>(null);
   const whiteboardBubbleButtonRef = useRef<HTMLButtonElement | null>(null);
   const whiteboardBubbleMenuRef = useRef<HTMLDivElement | null>(null);
   const whiteboardHomeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -2849,6 +2857,7 @@ export default function TacticalPadLiteClean({
     recordHasAudio: slateRecordHasAudio,
     recordMimeType: slateRecordMimeType,
     micStatus: slateMicStatus,
+    recordFinaliseWarning: slateRecordFinaliseWarning,
     isSharing: slateIsSharing,
     canRecord: slateCanRecord,
     startCountdown: slateStartCountdown,
@@ -2900,7 +2909,8 @@ export default function TacticalPadLiteClean({
   const [quickShareOnboardingSeen, setQuickShareOnboardingSeen] = useState(false);
   const [quickShareOnboardingEntered, setQuickShareOnboardingEntered] = useState(false);
   const [shareTipMessage, setShareTipMessage] = useState<string | null>(null);
-  const [quickBoardFeedback, setQuickBoardFeedback] = useState<string | null>(null);
+  const { view: quickBoardToast, show: showBoardToast, dismiss: dismissBoardToast } = useTransientNotice<string>();
+  const { view: boardStatusNotice, show: showBoardStatus } = useTransientNotice<string[]>();
   const [lastBoardSavedAtMillis, setLastBoardSavedAtMillis] = useState<number | null>(null);
   const [loadedBoardName, setLoadedBoardName] = useState<string | null>(null);
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -3040,6 +3050,7 @@ export default function TacticalPadLiteClean({
   const playbackSpeedMultiplierRef = useRef(playbackSpeedMultiplier);
   const boardBaselineSignatureRef = useRef<string | null>(null);
   const lastBoardDraftSignatureRef = useRef<string | null>(null);
+  const persistBoardDraftRef = useRef<(() => void) | null>(null);
   // Save/autosave playback guard: a ref (not just isPlaying/isPaused state) so
   // the autosave interval below — whose effect deps don't include play state —
   // always reads the current lock, never a stale one captured at setup time.
@@ -3087,7 +3098,10 @@ export default function TacticalPadLiteClean({
     if (draft) {
       setPendingRecoveredBoardDraft(cloneBoardStateForDraft(draft.boardState));
       setIsRecoveredBoardPromptVisible(false);
-      lastBoardDraftSignatureRef.current = serializeBoardState(draft.boardState);
+      const signature = serializeBoardState(withTokenSettingsDefault(draft.boardState, slateSurface));
+      if (signature) {
+        lastBoardDraftSignatureRef.current = signature + ":ta:" + JSON.stringify(draft.boardState.textAnnotations ?? []);
+      }
     } else if (isCorrupt) {
       showQuickBoardNotice("Recovered board draft was invalid and ignored.");
       clearQuickBoardDraft(boardStorageNamespace);
@@ -3386,6 +3400,7 @@ export default function TacticalPadLiteClean({
       },
       onPlaybackStateChange: (state) => {
         if (disposed) return;
+        isPlaybackLockedRef.current = state.isPlaying || state.isPaused;
         setIsPlaying(state.isPlaying);
         setIsPaused(state.isPaused);
       },
@@ -3466,9 +3481,9 @@ export default function TacticalPadLiteClean({
         boardBaselineSignatureRef.current = serializeBoardState(initialSnapshot);
         const query = new URLSearchParams(window.location.search);
         const boardIdFromQuery = query.get("boardId")?.trim() ?? "";
-        const hasRecoverableDraft = loadQuickBoardDraft(boardStorageNamespace).draft != null;
-        if (boardIdFromQuery.length > 0 && !hasRecoverableDraft) {
-          handleOpenSavedBoard(boardIdFromQuery);
+        if (boardIdFromQuery.length > 0) {
+          const hasPendingDraft = loadQuickBoardDraft(boardStorageNamespace).draft != null;
+          handleOpenSavedBoard(boardIdFromQuery, hasPendingDraft);
           query.delete("boardId");
           const nextQuery = query.toString();
           const nextUrl = `${window.location.pathname}${nextQuery.length > 0 ? `?${nextQuery}` : ""}${window.location.hash}`;
@@ -3557,20 +3572,23 @@ export default function TacticalPadLiteClean({
     surfaceRef.current?.setItems(items);
   }, [isStatsMode, isWhiteboardMode, items]);
 
-  useEffect(() => {
-    if (isStatsMode || isWhiteboardMode) return;
-    surfaceRef.current?.setTacticalTokenStyle(tacticalTokenStyle);
-  }, [isStatsMode, isWhiteboardMode, tacticalTokenStyle]);
+  const handlePlayerTokenStyleChange = (style: TacticalPlayerTokenStyle) => {
+    const surface = surfaceRef.current;
+    if (!surface) return;
+    surface.setTacticalTokenStyle(style);
+    setTacticalTokenStyle(style);
+    persistBoardDraftRef.current?.();
+  };
 
-  useEffect(() => {
-    if (isStatsMode || isWhiteboardMode) return;
-    surfaceRef.current?.setCompactPlayerTokens(isCompactPlayerTokens);
-  }, [isStatsMode, isWhiteboardMode, isCompactPlayerTokens]);
-
-  useEffect(() => {
-    if (isStatsMode || isWhiteboardMode) return;
-    surfaceRef.current?.setMiniPlayerTokens(isMiniPlayerTokens);
-  }, [isStatsMode, isWhiteboardMode, isMiniPlayerTokens]);
+  const handlePlayerTokenSizeChange = (size: PlayerTokenSize) => {
+    const surface = surfaceRef.current;
+    if (!surface) return;
+    const flags = playerTokenSizeFlags(size);
+    surface.setCompactPlayerTokens(flags.compact);
+    surface.setMiniPlayerTokens(flags.mini);
+    applyPlayerTokenSize(size);
+    persistBoardDraftRef.current?.();
+  };
 
   useEffect(() => {
     if (!actionsOpen) {
@@ -3602,7 +3620,10 @@ export default function TacticalPadLiteClean({
       const annotationsSig = JSON.stringify(currentAnnotations);
       const isDirty = boardBaselineSignatureRef.current !== signature
         || annotationsSig !== textAnnotationsBaselineRef.current;
-      if (!isDirty) return;
+      if (!isDirty) {
+        if (lastBoardDraftSignatureRef.current !== null) clearActiveBoardDraft();
+        return;
+      }
       const draftKey = signature + ":ta:" + annotationsSig;
       if (lastBoardDraftSignatureRef.current === draftKey) return;
       const snapshotFull = currentAnnotations.length > 0
@@ -3612,14 +3633,20 @@ export default function TacticalPadLiteClean({
       if (!persisted) return;
       lastBoardDraftSignatureRef.current = draftKey;
     };
-    const intervalId = window.setInterval(persistDraft, 1200);
-    const onBeforeUnload = () => {
-      persistDraft();
+    const persistWhenHidden = () => {
+      if (document.visibilityState === "hidden") persistDraft();
     };
-    window.addEventListener("beforeunload", onBeforeUnload);
+    persistBoardDraftRef.current = persistDraft;
+    const intervalId = window.setInterval(persistDraft, 1200);
+    document.addEventListener("visibilitychange", persistWhenHidden);
+    window.addEventListener("pagehide", persistDraft);
+    window.addEventListener("beforeunload", persistDraft);
     return () => {
+      persistBoardDraftRef.current = null;
       window.clearInterval(intervalId);
-      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("visibilitychange", persistWhenHidden);
+      window.removeEventListener("pagehide", persistDraft);
+      window.removeEventListener("beforeunload", persistDraft);
     };
   }, [isStatsMode, isWhiteboardMode, isBoardDraftCheckComplete, pendingRecoveredBoardDraft]);
 
@@ -3635,7 +3662,9 @@ export default function TacticalPadLiteClean({
     const currentSignature = captureCurrentBoardSignature();
     if (!currentSignature) return;
     const draftSignature = serializeBoardState(withTokenSettingsDefault(pendingRecoveredBoardDraft, slateSurface));
-    if (!draftSignature || draftSignature === currentSignature) {
+    const draftAnnotationsMatch = JSON.stringify(pendingRecoveredBoardDraft.textAnnotations ?? [])
+      === JSON.stringify(textAnnotationsRef.current);
+    if (!draftSignature || (draftSignature === currentSignature && draftAnnotationsMatch)) {
       clearActiveBoardDraft();
       setPendingRecoveredBoardDraft(null);
       setIsRecoveredBoardPromptVisible(false);
@@ -4047,15 +4076,10 @@ export default function TacticalPadLiteClean({
   const refreshSavedBoards = () => {
     setSavedBoards(loadAllBoards(boardStorageNamespace));
   };
+  // Routine success feedback fades after 4 s; errors and actionable warnings stay until
+  // dismissed or replaced (see classifyBoardNotice).
   const showQuickBoardNotice = (message: string) => {
-    if (quickBoardFeedbackTimerRef.current !== null) {
-      window.clearTimeout(quickBoardFeedbackTimerRef.current);
-    }
-    setQuickBoardFeedback(message);
-    quickBoardFeedbackTimerRef.current = window.setTimeout(() => {
-      setQuickBoardFeedback(null);
-      quickBoardFeedbackTimerRef.current = null;
-    }, 2600);
+    showBoardToast(message, { sticky: classifyBoardNotice(message) === "attention" });
   };
   const captureCurrentBoardSnapshot = (): QuickBoardBoardState | null => {
     const surface = surfaceRef.current;
@@ -4122,12 +4146,12 @@ export default function TacticalPadLiteClean({
           })
           .filter((entry): entry is TacticalItem => entry != null)
       : [];
-  const withDiscardConfirm = (reason: "load" | "reset", action: () => void) => {
-    if (!shouldConfirmDiscard(reason, hasUnsavedBoardChanges())) { action(); return; }
-    const message =
-      reason === "load"
-        ? "Load this board and discard unsaved changes on the current board?"
-        : "Reset this board? Everything on it will be cleared.";
+  const withDiscardConfirm = (reason: "load" | "reset", action: () => void, hasPendingDraft = false) => {
+    if (!shouldConfirmDiscard(reason, hasPendingDraft || hasUnsavedBoardChanges())) { action(); return; }
+    const loadMessage = hasPendingDraft
+      ? "Load this board and discard the recovered draft?"
+      : "Load this board and discard unsaved changes on the current board?";
+    const message = reason === "load" ? loadMessage : "Reset this board? Everything on it will be cleared.";
     setConfirmSheet({
       message,
       confirmLabel: "Discard & Continue",
@@ -4239,6 +4263,7 @@ export default function TacticalPadLiteClean({
       // DOM text labels are flat-board positioned and hidden in (experimental)
       // Goal View, so a Goal View export leaves them out too.
       textAnnotations: goalViewActive ? [] : textAnnotationsRef.current,
+      topDown: !goalViewActive,
       ...(surfaceUsesDarkWatermark(slateSurface) ? { watermarkColor: BOARD_PNG_WATERMARK_DARK_COLOR } : {}),
     });
     if (!file) {
@@ -4316,11 +4341,9 @@ export default function TacticalPadLiteClean({
     setIsPlaying(false);
     setIsPaused(false);
     setLoadedBoardName("Recovered draft");
-    const draftSignature = serializeBoardState(withTokenSettingsDefault(draft, slateSurface));
-    boardBaselineSignatureRef.current = draftSignature;
-    textAnnotationsBaselineRef.current = JSON.stringify(recoveredAnnotations);
-    lastBoardDraftSignatureRef.current = draftSignature;
-    clearActiveBoardDraft();
+    syncTeamCounts();
+    // Keep the stored draft until the board is saved, discarded or superseded.
+    // Resuming alone does not make the recovered work safe to delete.
     setPendingRecoveredBoardDraft(null);
     setIsRecoveredBoardPromptVisible(false);
     showQuickBoardNotice("Recovered unsaved board");
@@ -4389,48 +4412,60 @@ export default function TacticalPadLiteClean({
       refreshSavedBoards();
     });
   };
-  const handleOpenSavedBoard = (boardId: string) => {
+  const handleOpenSavedBoard = (boardId: string, hasPendingDraft = pendingRecoveredBoardDraft !== null) => {
     const surface = surfaceRef.current;
     if (!surface) {
       showQuickBoardNotice("Board unavailable");
       return;
     }
-    withDiscardConfirm("load", () => {
     const saved = loadBoard(boardId, boardStorageNamespace);
     if (!saved) {
       showQuickBoardNotice("Board not found");
       refreshSavedBoards();
       return;
     }
-    const restored = restoreQuickBoardSnapshot(surface, saved.boardState);
-    if (!restored) {
-      showQuickBoardNotice("Load failed");
-      return;
-    }
-    // A reopened board opens on Move, matching the Draw panel: the draw tool
-    // saved with the board (still kept in its data) is not re-activated.
-    applyTacticalTool("move");
-    const loadedAnnotations = saved.boardState.textAnnotations ?? [];
-    setItems(extractItemsFromBoardState(saved.boardState));
-    setPhaseCount(Array.isArray(saved.boardState.phases) ? saved.boardState.phases.length : 0);
-    setTextAnnotations(loadedAnnotations);
-    setTextToolActive(false);
-    setIsPlaying(false);
-    setIsPaused(false);
-    setMyBoardsOpen(false);
-    setActionsOpen(false);
-    setQuickShareOpen(false);
-    boardBaselineSignatureRef.current = serializeBoardState(withTokenSettingsDefault(saved.boardState, slateSurface));
-    textAnnotationsBaselineRef.current = JSON.stringify(loadedAnnotations);
-    clearActiveBoardDraft();
-    setPendingRecoveredBoardDraft(null);
-    showQuickBoardNotice("Board loaded");
-    setLoadedBoardName(saved.name);
-    syncTeamCounts();
-    });
+    withDiscardConfirm("load", () => {
+      const restored = restoreQuickBoardSnapshot(surface, saved.boardState);
+      if (!restored) {
+        showQuickBoardNotice("Load failed");
+        return;
+      }
+      // A reopened board opens on Move, matching the Draw panel: the draw tool
+      // saved with the board (still kept in its data) is not re-activated.
+      applyTacticalTool("move");
+      const loadedAnnotations = saved.boardState.textAnnotations ?? [];
+      setItems(extractItemsFromBoardState(saved.boardState));
+      setPhaseCount(Array.isArray(saved.boardState.phases) ? saved.boardState.phases.length : 0);
+      setTextAnnotations(loadedAnnotations);
+      setTextToolActive(false);
+      setIsPlaying(false);
+      setIsPaused(false);
+      setMyBoardsOpen(false);
+      setActionsOpen(false);
+      setQuickShareOpen(false);
+      boardBaselineSignatureRef.current = serializeBoardState(withTokenSettingsDefault(saved.boardState, slateSurface));
+      textAnnotationsBaselineRef.current = JSON.stringify(loadedAnnotations);
+      clearActiveBoardDraft();
+      setPendingRecoveredBoardDraft(null);
+      showQuickBoardNotice("Board loaded");
+      setLoadedBoardName(saved.name);
+      syncTeamCounts();
+    }, hasPendingDraft);
   };
   const lastBoardSavedLabel =
     lastBoardSavedAtMillis != null ? formatBoardUpdatedAt(lastBoardSavedAtMillis) : null;
+  // The "Last saved / Loaded" lines are a transient confirmation, not a permanent HUD. They show
+  // only when their text changes (a real save, load or recovery), so repeated autosaves, which
+  // never touch these values, cannot re-trigger them.
+  const boardStatusLines = [
+    lastBoardSavedLabel ? `Last saved: ${lastBoardSavedLabel}` : null,
+    loadedBoardName ? `Loaded: ${loadedBoardName}` : null,
+  ].filter((line): line is string => line !== null);
+  const boardStatusKey = boardStatusLines.join("\n");
+  useEffect(() => {
+    if (boardStatusKey.length === 0) return;
+    showBoardStatus(boardStatusKey.split("\n"));
+  }, [boardStatusKey, showBoardStatus]);
   const handleRenameBoard = (boardId: string, currentName: string) => {
     setConfirmSheet({
       variant: "prompt",
@@ -4492,9 +4527,6 @@ export default function TacticalPadLiteClean({
     return () => {
       if (shareTipTimerRef.current !== null) {
         window.clearTimeout(shareTipTimerRef.current);
-      }
-      if (quickBoardFeedbackTimerRef.current !== null) {
-        window.clearTimeout(quickBoardFeedbackTimerRef.current);
       }
     };
   }, []);
@@ -6652,8 +6684,8 @@ export default function TacticalPadLiteClean({
               size={playerTokenSize}
               open={playerTokensSubmenuOpen}
               onToggle={() => setPlayerTokensSubmenuOpen((open) => !open)}
-              onStyleChange={setTacticalTokenStyle}
-              onSizeChange={applyPlayerTokenSize}
+              onStyleChange={handlePlayerTokenStyleChange}
+              onSizeChange={handlePlayerTokenSizeChange}
             />
             {sport === "gaelic" ? (
               <div style={TOKEN_STYLE_MENU_SECTION_STYLE}>
@@ -7096,6 +7128,7 @@ export default function TacticalPadLiteClean({
                     </div>
                   );
                 })()}
+                {slateRecordFinaliseWarning ? <RecordingFinaliseWarning message={slateRecordFinaliseWarning} /> : null}
                 {/* Diagnostics panel — visible only when ?diag is in the URL */}
                 {IS_DIAG_PREVIEW ? (
                   <div style={{ fontFamily: "'SF Mono', 'Roboto Mono', 'Courier New', monospace", fontSize: "8.5px", color: "rgba(180, 255, 180, 0.85)", background: "rgba(0, 20, 0, 0.70)", borderRadius: "5px", padding: "5px 6px", display: "grid", gap: "2px", lineHeight: 1.5, border: "1px solid rgba(100, 200, 100, 0.20)" }}>
@@ -7183,66 +7216,44 @@ export default function TacticalPadLiteClean({
             </div>
           );
         })() : null}
+        {!isWhiteboardMode && slateRecordPhase === "finalising" ? <RecordingFinalisingPill /> : null}
         {!isFullViewActive ? (<>
         {!isWhiteboardMode && shareTipMessage ? (
           <div style={SHARE_TIP_TOAST_STYLE} role="status" aria-live="polite">
             <p style={SHARE_TIP_TEXT_STYLE}>{shareTipMessage}</p>
           </div>
         ) : null}
-        {!isWhiteboardMode && quickBoardFeedback ? (
-          <div style={{ ...SHARE_TIP_TOAST_STYLE, top: "max(18px, calc(env(safe-area-inset-top, 0px) + 14px))" }} role="status" aria-live="polite">
-            <p style={{ ...SHARE_TIP_TEXT_STYLE, whiteSpace: "pre-line" }}>{quickBoardFeedback}</p>
-          </div>
-        ) : null}
-        {!isWhiteboardMode && pendingRecoveredBoardDraft && isRecoveredBoardPromptVisible ? (
-          <div
-            style={{
-              ...SHARE_TIP_TOAST_STYLE,
-              top: "max(72px, calc(env(safe-area-inset-top, 0px) + 68px))",
-              width: "min(88vw, 320px)",
-              pointerEvents: "auto",
-              display: "grid",
-              gap: "8px",
-            }}
-            role="dialog"
-            aria-label="Recovered board draft"
-          >
-            <p style={{ ...SHARE_TIP_TEXT_STYLE, margin: 0 }}>Recovered unsaved board — Resume or Discard</p>
-            <div style={{ display: "flex", gap: "8px" }}>
-              <button type="button" className="control-button" style={QUICK_SHARE_OPTION_BUTTON_STYLE} onClick={resumeRecoveredBoardDraft}>
-                Resume
-              </button>
-              <button
-                type="button"
-                className="control-button"
-                style={QUICK_SHARE_OPTION_BUTTON_STYLE}
-                onClick={discardRecoveredBoardDraft}
-              >
-                Discard
-              </button>
-            </div>
-          </div>
-        ) : null}
-        {!isWhiteboardMode && (lastBoardSavedLabel || loadedBoardName) ? (
-          <div
-            style={{
-              position: "absolute",
-              top: "max(16px, calc(env(safe-area-inset-top, 0px) + 10px))",
-              left: "max(14px, calc(env(safe-area-inset-left, 0px) + 10px))",
-              zIndex: 30,
-              padding: "6px 10px",
-              borderRadius: "10px",
-              background: "rgba(15, 23, 42, 0.62)",
-              color: "rgba(241, 245, 249, 0.92)",
-              fontSize: "11px",
-              lineHeight: 1.25,
-              pointerEvents: "none",
-              maxWidth: "64vw",
-            }}
-          >
-            {lastBoardSavedLabel ? <div>Last saved: {lastBoardSavedLabel}</div> : null}
-            {loadedBoardName ? <div>Loaded: {loadedBoardName}</div> : null}
-          </div>
+        {!isWhiteboardMode ? (
+          <BoardNoticeStack
+            toast={quickBoardToast}
+            status={boardStatusNotice}
+            onDismissToast={dismissBoardToast}
+            recoveryPrompt={
+              pendingRecoveredBoardDraft && isRecoveredBoardPromptVisible ? (
+                <div style={RECOVERY_PROMPT_STYLE} role="dialog" aria-label="Recovered board draft">
+                  <p style={{ ...SHARE_TIP_TEXT_STYLE, margin: 0 }}>Recovered unsaved board — Resume or Discard</p>
+                  <div style={RECOVERY_ACTIONS_STYLE}>
+                    <button
+                      type="button"
+                      className="control-button"
+                      style={{ ...QUICK_SHARE_OPTION_BUTTON_STYLE, ...RECOVERY_BUTTON_STYLE }}
+                      onClick={resumeRecoveredBoardDraft}
+                    >
+                      Resume
+                    </button>
+                    <button
+                      type="button"
+                      className="control-button"
+                      style={{ ...QUICK_SHARE_OPTION_BUTTON_STYLE, ...RECOVERY_BUTTON_STYLE }}
+                      onClick={discardRecoveredBoardDraft}
+                    >
+                      Discard
+                    </button>
+                  </div>
+                </div>
+              ) : null
+            }
+          />
         ) : null}
         {isWhiteboardMode ? (
           <>
