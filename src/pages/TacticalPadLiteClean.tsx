@@ -4473,6 +4473,11 @@ export default function TacticalPadLiteClean({
       showQuickBoardNotice("PáircVision Board not ready");
       return;
     }
+    // The coach's own token appearance (style and size) is a preference, not
+    // board content: carry it onto the practice board so starting the tour
+    // never changes how their players look. Surface defaults are untouched.
+    const keepTokenStyle = tacticalTokenStyle;
+    const keepTokenSize = playerTokenSize;
     tourOwnsBoardResetRef.current = true;
     try {
       restoreCanonicalNewBoard(surface);
@@ -4480,6 +4485,15 @@ export default function TacticalPadLiteClean({
       tourOwnsBoardResetRef.current = false;
     }
     tourPracticeActiveRef.current = true;
+    const surfaceDefaults = resolveSurfaceDefaultTokenSettings(slateSurface);
+    if (keepTokenStyle !== surfaceDefaults.style || keepTokenSize !== surfaceDefaults.size) {
+      handlePlayerTokenStyleChange(keepTokenStyle);
+      handlePlayerTokenSizeChange(keepTokenSize);
+      // Appearance only: the practice board is still pristine, so re-baseline
+      // (as restoreCanonicalNewBoard does) to keep it from reading as edited.
+      const pristine = captureCurrentBoardSnapshot();
+      if (pristine) boardBaselineSignatureRef.current = serializeBoardState(pristine);
+    }
     slateTour.start();
     // Restarting from step 1 keeps the step number unchanged, so open the
     // Controls popout explicitly rather than relying on the step-change effect.

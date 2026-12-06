@@ -230,9 +230,29 @@ afterEach(() => {
 });
 
 /** Mirrors the real engine: a new board resets players to the pristine layout. */
+/** Effective token appearance of the fake engine (what the real engine would be drawing). */
+const appearance = { style: "vision-v3", compact: false, mini: false };
 const wireNewBoard = () => {
-  engine.surface!.newBoard.mockImplementation(() => {
+  appearance.style = "vision-v3";
+  appearance.compact = false;
+  appearance.mini = false;
+  const surface = engine.surface!;
+  surface.setTacticalTokenStyle.mockImplementation((v: string) => {
+    appearance.style = v;
+  });
+  surface.setCompactPlayerTokens.mockImplementation((v: boolean) => {
+    appearance.compact = v;
+  });
+  surface.setMiniPlayerTokens.mockImplementation((v: boolean) => {
+    appearance.mini = v;
+  });
+  surface.newBoard.mockImplementation(() => {
     engine.board.players = PRISTINE();
+    // The real engine resets to the surface defaults and reports them.
+    appearance.style = "vision-v3";
+    appearance.compact = false;
+    appearance.mini = false;
+    engine.options?.onPlayerTokenSettingsChange?.({ style: "vision-v3", size: "normal" });
   });
 };
 
@@ -843,5 +863,109 @@ describe("Permanent tour replay (release blockers)", () => {
     checkEntry(); // active
     await completeTourFromStep1();
     checkEntry(); // completed
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Token appearance (style + size) is a coach preference, not board content:
+// the practice board must carry it, and defaults for everyone else stay put.
+// ---------------------------------------------------------------------------
+
+const tokenSetterCalls = () =>
+  ["setTacticalTokenStyle", "setCompactPlayerTokens", "setMiniPlayerTokens"].reduce(
+    (n, name) => n + engine.surface![name]!.mock.calls.length,
+    0,
+  );
+
+async function chooseTokenAppearance(style: string, size: string) {
+  fireEvent.click(screen.getByRole("button", { name: "Open actions" }));
+  await click(/Player Tokens/);
+  await click(style);
+  await click(size);
+  fireEvent.click(screen.getByRole("button", { name: "Open actions" })); // close menu
+  await settle();
+}
+
+describe("Tour preserves the coach's token appearance", () => {
+  it("starting the tour re-applies a non-default style and size to the practice board", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    await chooseTokenAppearance("Name Badge", "Compact");
+    expect(appearance.style).toBe("pill-under");
+    await startTourFromMenu();
+    expect(stepText()).toContain("Step 1 of 4");
+    expect(engine.surface!.newBoard).toHaveBeenCalledTimes(1);
+    expect(appearance).toEqual({ style: "pill-under", compact: true, mini: false });
+  });
+
+  it("Mini size is preserved too", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    await chooseTokenAppearance("Pixi", "Mini");
+    await startTourFromMenu();
+    expect(appearance.style).toBe("pixi");
+    expect(appearance.mini).toBe(true);
+  });
+
+  it("default appearance is left alone: the tour never touches the token setters", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    const before = tokenSetterCalls();
+    await startTourFromMenu();
+    await completeTourFromStep1();
+    await startTourFromMenu();
+    await click("Skip");
+    expect(tokenSetterCalls()).toBe(before);
+    expect(appearance).toEqual({ style: "vision-v3", compact: false, mini: false });
+  });
+
+  it("completing and skipping never change appearance; every replay re-applies the coach's choice", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    await chooseTokenAppearance("Name Badge", "Compact");
+    await startTourFromMenu();
+    const afterStart = tokenSetterCalls();
+    await completeTourFromStep1(); // complete
+    expect(tokenSetterCalls()).toBe(afterStart);
+
+    await startTourFromMenu(); // replay after completion
+    expect(appearance).toMatchObject({ style: "pill-under", compact: true });
+    const afterReplay = tokenSetterCalls();
+    await click("Skip"); // skip
+    expect(tokenSetterCalls()).toBe(afterReplay);
+
+    await startTourFromMenu(); // replay after skip
+    if (screen.queryByRole("button", { name: "Save & Start" })) await click("Save & Start");
+    expect(appearance).toMatchObject({ style: "pill-under", compact: true });
+    expect(stepText()).toContain("Step 1 of 4");
+  });
+
+  it("Restart mid-tour keeps the appearance", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    await chooseTokenAppearance("Phosphor", "Compact");
+    await startTourFromMenu();
+    await advanceFromStep1(3);
+    await click("Restart");
+    expect(stepText()).toContain("Step 1 of 4");
+    expect(appearance).toMatchObject({ style: "phosphor", compact: true });
+  });
+
+  it("the preserved appearance does not weaken board protection (unsaved work still prompts)", async () => {
+    await renderCleanSlate();
+    await click("Not now");
+    wireNewBoard();
+    await chooseTokenAppearance("Name Badge", "Compact");
+    dragPlayer("b1", 80, 80);
+    await startTourFromMenu();
+    expect(screen.getByText(/unsaved changes/i)).toBeTruthy();
+    await click("Cancel");
+    expect(engine.surface!.newBoard).not.toHaveBeenCalled();
+    expect(storedBoards()).toHaveLength(0);
   });
 });
