@@ -87,7 +87,7 @@ describe("PlayerKitEditor — callbacks", () => {
     const props = baseProps({ activeTab: "label" });
     render(<PlayerKitEditor {...props} />);
 
-    fireEvent.click(screen.getByText("Nickname"));
+    fireEvent.click(screen.getByText("Names"));
 
     expect(props.onLabelModeChange).toHaveBeenCalledTimes(1);
     expect(props.onLabelModeChange).toHaveBeenCalledWith("name");
