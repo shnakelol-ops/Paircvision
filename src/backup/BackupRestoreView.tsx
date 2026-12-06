@@ -137,6 +137,15 @@ export default function BackupRestoreView({ onBack }: { onBack: () => void }) {
           or replaced device.
         </p>
 
+        <div className="ps-note">
+          <p className="ps-note-title">Club crests are not included</p>
+          <p className="ps-note-body">
+            Club crest images are not part of a backup. After restoring on a new device, upload
+            your crests again. The backup file is not encrypted and contains player names and match
+            data, so store and share it as you would any file containing player information.
+          </p>
+        </div>
+
         {/* ── Backup ─────────────────────────────────────────────────────── */}
         <p className="ps-section-label">Create a backup</p>
 
