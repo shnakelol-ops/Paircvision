@@ -241,7 +241,32 @@ export type PossessionResult<TEvent extends ChainableEvent = ChainableEvent> = {
   goals: number;
   /** Points scored by the acting side (POINT / 2-PT / 45 / FREE_SCORED). */
   points: number;
+  /**
+   * Additive metadata describing how the immediate-outcome scan ended. It is
+   * never read by the outcome rules, so `outcome`, `goals`, `points` and every
+   * summary figure are identical with or without it. Optional so existing
+   * constructors of PossessionResult stay valid.
+   */
+  stopReason?: PossessionStopReason;
+  /** The event that ended a scan with no definitive outcome (a free, restart or change of possession); otherwise null. */
+  stopEvent?: TEvent | null;
+  /** True when the other team made a recorded attempt (score, wide or shot) before the scan ended. */
+  sawOppositionAttempt?: boolean;
+  /** False when the origin has no real match clock, so the time window could not be applied. */
+  originClockKnown?: boolean;
 };
+
+/**
+ * Why an immediate-outcome scan ended.
+ *   OUTCOME           a definitive outcome closed it (score, wide, turnover)
+ *   FREE              a free was awarded (stopEvent is the FREE_WON / FREE_CONCEDED)
+ *   RESTART           a kickout/puckout, 45 or sideline ended it (stopEvent says which)
+ *   POSSESSION_CHANGE kickout scan only: another recorded change of possession
+ *   WINDOW            the time window passed with nothing recorded
+ *   END_OF_DATA       the events ran out
+ */
+export type PossessionStopReason =
+  | "OUTCOME" | "FREE" | "RESTART" | "POSSESSION_CHANGE" | "WINDOW" | "END_OF_DATA";
 
 /** Aggregate outcome counts for one side within a possession family. */
 export type PossessionFamilySummary = {
