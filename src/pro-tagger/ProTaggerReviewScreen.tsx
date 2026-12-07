@@ -30,6 +30,7 @@ import type { ZoneOverlayModel } from "../stats/zones/zone-types";
 import type { ZoneOverlayStyle } from "../core/stats/draw-stats-zone-overlay";
 import { ShareSheet } from "../features/shared/ShareSheet";
 import { MatchAnalysisPreview } from "./dashboard/MatchAnalysisPreview";
+import { perfMarkTap } from "./dashboard/matchAnalysisPerf";
 import { dashboardAvailability } from "./dashboard/htFtDashboardView";
 import { mapSourceFromSavedMatch, type MatchMapSource } from "./dashboard/matchMapPerspective";
 import type { MatchEventKind } from "../core/stats/stats-event-model";
@@ -275,8 +276,6 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
   const [pack, setPack]                     = useState<IntelligencePack | null>(null);
   const [previewOpen, setPreviewOpen]       = useState(false);
   const [analysisSource, setAnalysisSource] = useState<MatchMapSource | null>(null);
-  // Set only by the Snapshot "View Match Analysis" links; the general entry keeps the default scope.
-  const [analysisScope, setAnalysisScope] = useState<"HT" | "FT" | undefined>(undefined);
   const [mapOpen,     setMapOpen]           = useState(false);
   const [mapShareOpen, setMapShareOpen]     = useState(false);
   const pitchHandleRef = useRef<PixiPitchSurfaceHandle | null>(null);
@@ -498,21 +497,9 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
 
   function openMatchAnalysis() {
     if (!analysisAvail.ht) return;
-    setAnalysisScope(undefined);
+    perfMarkTap();
     setAnalysisSource(mapSourceFromSavedMatch(match));
   }
-
-  function openMatchAnalysisAt(scope: "HT" | "FT") {
-    if (scope === "HT" ? !analysisAvail.ht : !analysisAvail.ft) return;
-    setAnalysisScope(scope);
-    setAnalysisSource(mapSourceFromSavedMatch(match));
-  }
-
-  const analysisLinkReason = (scope: "HT" | "FT"): string | undefined =>
-    (scope === "HT" ? analysisAvail.ht : analysisAvail.ft) ? undefined
-      : recordedMatchState == null ? "Not available · match state not recorded"
-      : scope === "HT" ? "Not available · first half not complete"
-      : "Not available · match not marked Full Time";
 
   function setResult(key: ExportKey, result: ExportResult) {
     setResults((prev) => ({ ...prev, [key]: result }));
@@ -694,8 +681,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         <ExportRow
           label="Match Analysis (PNG)"
           description={analysisAvail.ft
-            ? "Dashboard, Scoring Map and Turnover Map · HT or FT · share or save"
-            : "Dashboard, Scoring Map and Turnover Map · first half · share or save"}
+            ? "Dashboard, maps and outcomes · HT or FT · share or save"
+            : "Dashboard, maps and outcomes · first half · share or save"}
           loading={false}
           result={undefined}
           disabled={!analysisAvail.ht}
@@ -707,29 +694,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
           onClick={openMatchAnalysis}
         />
 
-        {/* ── Match Data ────────────────────────────────────────────────── */}
-        <div style={S.sectionLabel}>Match Data</div>
-
-        <ExportRow
-          label="Export Match JSON"
-          description="Download full match data as JSON"
-          loading={false}
-          result={undefined}
-          disabled={false}
-          onClick={handleExportJson}
-        />
-
-        {/* ── PDF Export (secondary) ────────────────────────────────────── */}
-        <div style={S.sectionLabel}>PDF Export</div>
-
-        <ExportRow
-          label="Full Review PDF"
-          description="37+ pages · complete match analysis"
-          loading={exporting === "full"}
-          result={results.full}
-          disabled={busy && exporting !== "full"}
-          onClick={handleFullReview}
-        />
+        {/* ── Match Reports ────────────────────────────────────── */}
+        <div style={S.sectionLabel}>Match Reports</div>
 
         <ExportRow
           label="HT Snapshot PDF"
@@ -742,16 +708,6 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         />
 
         <ExportRow
-          label="View HT Match Analysis"
-          description="Dashboard, maps and outcomes · first half"
-          loading={false}
-          result={undefined}
-          disabled={!analysisAvail.ht}
-          disabledReason={analysisLinkReason("HT")}
-          onClick={() => openMatchAnalysisAt("HT")}
-        />
-
-        <ExportRow
           label="FT Snapshot PDF"
           description="8 pages · full-match summary"
           loading={exporting === "ft"}
@@ -761,13 +717,24 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         />
 
         <ExportRow
-          label="View FT Match Analysis"
-          description="Dashboard, maps and outcomes · full match"
+          label="Full Review PDF"
+          description="37+ pages · complete match analysis"
+          loading={exporting === "full"}
+          result={results.full}
+          disabled={busy && exporting !== "full"}
+          onClick={handleFullReview}
+        />
+
+        {/* ── Match Data ────────────────────────────────────────────────── */}
+        <div style={S.sectionLabel}>Match Data</div>
+
+        <ExportRow
+          label="Export Match JSON"
+          description="Download full match data as JSON"
           loading={false}
           result={undefined}
-          disabled={!analysisAvail.ft}
-          disabledReason={analysisLinkReason("FT")}
-          onClick={() => openMatchAnalysisAt("FT")}
+          disabled={false}
+          onClick={handleExportJson}
         />
 
         <span style={S.footNote}>
@@ -1023,7 +990,7 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
 
       {/* ── Match Analysis: Dashboard / Scoring / Turnovers (fullscreen) ── */}
       {analysisSource && (
-        <MatchAnalysisPreview source={analysisSource} initialScope={analysisScope} onClose={() => setAnalysisSource(null)} />
+        <MatchAnalysisPreview source={analysisSource} onClose={() => setAnalysisSource(null)} />
       )}
 
       {/* ── Intelligence Pack Preview (fullscreen overlay) ────────────── */}

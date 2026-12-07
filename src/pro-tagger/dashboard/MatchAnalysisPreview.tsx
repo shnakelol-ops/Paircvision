@@ -24,7 +24,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ShareSheet } from "../../features/shared/ShareSheet";
-import { NO_CRESTS, crestsKey, loadMatchCrests, type LoadedMatchCrests, type MatchCrests } from "../crest/crest-artwork";
+import { NO_CRESTS, crestsKey, decodeCrestBlob, loadMatchCrests, type LoadedMatchCrests, type MatchCrests } from "../crest/crest-artwork";
+import { getDefaultCrestBackend, type CrestBackend } from "../crest/crest-store";
+import { MatchAnalysisPerfPanel } from "./MatchAnalysisPerfPanel";
+import { perfDocument, perfEnabled, perfEntries, perfNow, perfRecord, perfSinceTap } from "./matchAnalysisPerf";
 import { renderHtFtDashboardPng } from "./htFtDashboardRenderer";
 import { buildHtFtDashboardView, dashboardAvailability, dashboardFilename, type DashboardPeriod } from "./htFtDashboardView";
 import type { MapTeamSide, MatchMapSource } from "./matchMapPerspective";
@@ -166,6 +169,92 @@ export function analysisPageJob(
   };
 }
 
+// ─── Temporary ?perf=1 timing wrappers (never used unless the URL carries ?perf=1) ──────────────
+type CrestLoader = (ids: { home?: string; away?: string }) => Promise<LoadedMatchCrests>;
+
+function perfCrestLoader(inner: CrestLoader): CrestLoader {
+  return async (ids) => {
+    const t0 = perfNow();
+    perfRecord("crest load: start");
+    try {
+      let res: LoadedMatchCrests;
+      if (inner === loadMatchCrests) {
+        let backend: CrestBackend | undefined;
+        try {
+          backend = getDefaultCrestBackend();
+        } catch {
+          backend = undefined;
+        }
+        const timed: CrestBackend | undefined = backend && {
+          put: backend.put.bind(backend),
+          delete: backend.delete.bind(backend),
+          get: async (id) => {
+            const t = perfNow();
+            try {
+              return await backend!.get(id);
+            } finally {
+              perfRecord("crest store open + read", perfNow() - t);
+            }
+          },
+        };
+        res = await loadMatchCrests(ids, {
+          ...(timed ? { backend: timed } : {}),
+          decode: async (blob) => {
+            const t = perfNow();
+            try {
+              const d = await decodeCrestBlob(blob);
+              perfRecord("crest decode", perfNow() - t, `${Math.round(blob.size / 1024)} KB`);
+              return d;
+            } catch (e) {
+              perfRecord("crest decode FAILED", perfNow() - t, e instanceof Error ? e.message : String(e));
+              throw e;
+            }
+          },
+        });
+      } else {
+        res = await inner(ids);
+      }
+      perfRecord("crest load: done", perfNow() - t0, `${(res.crests.home ? 1 : 0) + (res.crests.away ? 1 : 0)} crest(s) decoded`);
+      return res;
+    } catch (e) {
+      perfRecord("crest load: FAILED", perfNow() - t0, e instanceof Error ? e.message : String(e));
+      throw e;
+    }
+  };
+}
+
+function perfRenderers(base: MatchAnalysisRenderers): MatchAnalysisRenderers {
+  const wrap = (name: string, orig: ((...a: never[]) => Promise<File>) | undefined) => {
+    if (!orig) return undefined;
+    const fn = orig as unknown as (view: unknown, doc: Document, crest: unknown) => Promise<File>;
+    return async (view: unknown, _doc: unknown, crest: unknown): Promise<File> => {
+      let encode = 0;
+      const doc = perfDocument((ms) => {
+        encode += ms;
+      });
+      const t0 = perfNow();
+      try {
+        const file = await fn(view, doc, crest);
+        const total = perfNow() - t0;
+        perfRecord(`render ${name}: total`, total, `${Math.round(file.size / 1024)} KB PNG`);
+        perfRecord("  canvas draw + file (total minus encode)", total - encode);
+        perfRecord("  PNG encode (toBlob)", encode);
+        return file;
+      } catch (e) {
+        perfRecord(`render ${name}: FAILED`, perfNow() - t0, e instanceof Error ? e.message : String(e));
+        throw e;
+      }
+    };
+  };
+  return {
+    dashboard: wrap("dashboard", base.dashboard) as MatchAnalysisRenderers["dashboard"],
+    scoring: wrap("scoring", base.scoring) as MatchAnalysisRenderers["scoring"],
+    turnovers: wrap("turnovers", base.turnovers) as MatchAnalysisRenderers["turnovers"],
+    kickouts: wrap("kickouts", base.kickouts) as MatchAnalysisRenderers["kickouts"],
+    outcomes: wrap("outcomes", base.outcomes) as MatchAnalysisRenderers["outcomes"],
+  };
+}
+
 /**
  * One crest snapshot per screen: null while loading, then fixed. Resolves to
  * monograms if the loader fails or exceeds CREST_SNAPSHOT_TIMEOUT_MS; a late
@@ -225,8 +314,31 @@ function useCrestSnapshot(
 }
 
 export function MatchAnalysisPreview({ source, onClose, renderers, initialScope, initialPage, loadCrests = loadMatchCrests }: MatchAnalysisPreviewProps) {
-  const r = useMemo(() => ({ ...DEFAULT_RENDERERS, ...renderers }), [renderers]);
-  const crests = useCrestSnapshot(source.homeSavedTeamId, source.awaySavedTeamId, loadCrests);
+  const perf = useMemo(() => perfEnabled(), []);
+  const r = useMemo(() => {
+    const merged = { ...DEFAULT_RENDERERS, ...renderers };
+    return perf ? perfRenderers(merged) : merged;
+  }, [renderers, perf]);
+  const loader = useMemo(() => (perf ? perfCrestLoader(loadCrests) : loadCrests), [perf, loadCrests]);
+  const crests = useCrestSnapshot(source.homeSavedTeamId, source.awaySavedTeamId, loader);
+  const mountedAt = useRef(0);
+  const switchAt = useRef(0);
+  const shownAt = useRef(0);
+  const firstShown = useRef(false);
+  useEffect(() => {
+    if (!perf) return;
+    mountedAt.current = perfNow();
+    perfRecord("viewer mounted", undefined, `${source.events.length} events`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const crestReady = crests !== null;
+  useEffect(() => {
+    if (!perf || !crestReady) return;
+    const settled = perfEntries().some((e) => e.label === "crest load: done" || e.label === "crest load: FAILED");
+    const none = !source.homeSavedTeamId && !source.awaySavedTeamId;
+    perfRecord("crest snapshot ready (wait since mount)", perfNow() - mountedAt.current, none ? "no crests configured" : settled ? "" : "TIMEOUT: crest loader had not finished");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crestReady]);
   const available = dashboardAvailability(source.matchState);
   const [page, setPage] = useState<AnalysisPage>(initialPage ?? "dashboard");
   const [scope, setScope] = useState<DashboardPeriod>(initialScope === "FT" && available.ft ? "FT" : initialScope === "HT" ? "HT" : available.ft ? "FT" : "HT");
@@ -249,10 +361,14 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
     };
   }, []);
 
-  const job = useMemo(
-    () => (crests ? analysisPageJob(source, page, scope, side, r, crests, half, outcome) : null),
-    [source, page, scope, side, r, crests, half, outcome],
-  );
+  const job = useMemo(() => {
+    if (!crests) return null;
+    if (!perf) return analysisPageJob(source, page, scope, side, r, crests, half, outcome);
+    const t0 = perfNow();
+    const j = analysisPageJob(source, page, scope, side, r, crests, half, outcome);
+    perfRecord(`view model: ${j.key.split(":").slice(0, 3).join(":")}`, perfNow() - t0);
+    return j;
+  }, [source, page, scope, side, r, crests, half, outcome, perf]);
 
   const canRender = available.ht;
   useEffect(() => {
@@ -263,8 +379,11 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
       setState({ phase: "rendering" }); // crests still loading (bounded by a timeout)
       return;
     }
+    if (perf) switchAt.current = perfNow();
     const hit = cache.current.get(job.key);
+    if (perf) perfRecord(hit ? "cache HIT" : "cache MISS", undefined, job.key.split(":").slice(0, 3).join(":"));
     if (hit) {
+      shownAt.current = perfNow();
       setState({ phase: "ready", ...hit });
       return;
     }
@@ -275,10 +394,12 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
         if (cancelled) return;
         const entry = { file, url: URL.createObjectURL(file) };
         cache.current.set(job.key, entry);
+        shownAt.current = perfNow();
         setState({ phase: "ready", ...entry });
       })
       .catch((err: unknown) => {
         if (cancelled) return;
+        perfRecord("graphic FAILED", undefined, err instanceof Error ? err.message : String(err));
         setState({ phase: "error", message: err instanceof Error && err.message ? err.message : "Couldn't create the image." });
       });
     return () => {
@@ -286,6 +407,20 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
     };
   }, [job, canRender]);
 
+  const onImageLoad = perf
+    ? () => {
+        perfRecord("image decode + load", perfNow() - shownAt.current);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            perfRecord("graphic visible (since selection)", perfNow() - switchAt.current);
+            if (!firstShown.current) {
+              firstShown.current = true;
+              perfRecord("TOTAL: tap → first graphic visible", perfSinceTap() ?? perfNow() - mountedAt.current, perfSinceTap() === null ? "no tap mark; measured from viewer mount" : "");
+            }
+          }),
+        );
+      }
+    : undefined;
   const teamName = side === "FOR" ? source.homeTeamName : source.awayTeamName;
   const scopeWord = page === "kickouts" ? KICKOUT_HALF_LABEL[half].toLowerCase().replace(/^./, (c) => c.toUpperCase()) : scope === "HT" ? "Half-Time" : "Full-Time";
   const possessionLine = useMemo(() => (page === "outcomes" ? possessionStartsLine(source, scope) : ""), [source, scope, page]);
@@ -402,7 +537,7 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
               <button
                 key={id}
                 aria-pressed={outcome === id}
-                style={{ ...S.segBtn, ...S.tabBtn, ...(outcome === id ? S.segBtnOn : {}) }}
+                style={{ ...S.segBtn, ...S.tabBtn, ...S.outcomeBtn, ...(outcome === id ? S.segBtnOn : {}) }}
                 onClick={() => setOutcome(id)}
               >
                 {outcomeGraphicLabel(id, source.sport)}
@@ -415,7 +550,7 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
       <div style={S.body}>
         {state.phase === "rendering" && <span style={S.status}>Creating {pageTitle.toLowerCase()}…</span>}
         {state.phase === "error" && <span style={{ ...S.status, color: "#f85149" }}>{state.message}</span>}
-        {state.phase === "ready" && <img src={state.url} alt={altText} style={page === "kickouts" ? { ...S.image, aspectRatio: `1080 / ${KICKOUT_MAP_HEIGHT}` } : S.image} />}
+        {state.phase === "ready" && <img src={state.url} alt={altText} onLoad={onImageLoad} style={page === "kickouts" ? { ...S.image, aspectRatio: `1080 / ${KICKOUT_MAP_HEIGHT}` } : S.image} />}
       </div>
 
       {page === "outcomes" && possessionLine && <div style={S.possessionLine}>{possessionLine}</div>}
@@ -429,6 +564,8 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
           Share or Save Image
         </button>
       </div>
+
+      {perf && <MatchAnalysisPerfPanel />}
 
       {state.phase === "ready" && (
         <ShareSheet
@@ -466,10 +603,11 @@ const S: Record<string, CSSProperties> = {
   segBtnOn: { background: "#1f6f3f", color: "#ffffff" },
   segBtnOff: { opacity: 0.35, cursor: "default" },
   tabBtn: { fontSize: 12, padding: "6px 2px", minWidth: 0 },
-  outcomeBar: { padding: "0 12px 4px", flexShrink: 0 },
-  possessionLine: { color: "#7a95ad", fontSize: 12, fontWeight: 600, textAlign: "center", padding: "6px 16px 0", flexShrink: 0 },
+  outcomeBar: { padding: "0 12px", flexShrink: 0 },
+  outcomeBtn: { minHeight: 36 },
+  possessionLine: { color: "#8aa4bc", fontSize: 12, fontWeight: 500, lineHeight: 1.2, textAlign: "center", padding: "0 8px 2px", flexShrink: 0 },
   teamBtn: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  body: { flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 },
+  body: { flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 6 },
   image: {
     maxWidth: "100%", maxHeight: "100%", aspectRatio: "1080 / 1350", objectFit: "contain",
     borderRadius: 12, boxShadow: "0 8px 30px rgba(0,0,0,0.5)",

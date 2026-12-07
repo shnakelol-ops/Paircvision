@@ -27,6 +27,7 @@ import type { ProTaggerSavedMatch } from "./pro-tagger-storage";
 import { buildStatsShareCardPng } from "../stats/statsShareCard";
 import { ShareSheet } from "../features/shared/ShareSheet";
 import { MatchAnalysisPreview } from "./dashboard/MatchAnalysisPreview";
+import { perfMarkTap } from "./dashboard/matchAnalysisPerf";
 import { dashboardAvailability } from "./dashboard/htFtDashboardView";
 import { mapSourceFromLive, type MatchMapSource } from "./dashboard/matchMapPerspective";
 import { exportReviewPdf, exportSnapshotPdf } from "../stats/reviewPdfExport";
@@ -1094,6 +1095,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
   const openMatchAnalysis = useCallback(() => {
     const state = matchStateRef.current;
     if (!dashboardAvailability(state).ht) return;
+    perfMarkTap();
     setActionsOpen(false);
     setAnalysisSource(mapSourceFromLive(session, loggedRef.current, state));
   }, [session]);
