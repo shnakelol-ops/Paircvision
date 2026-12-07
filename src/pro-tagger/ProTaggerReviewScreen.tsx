@@ -275,6 +275,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
   const [pack, setPack]                     = useState<IntelligencePack | null>(null);
   const [previewOpen, setPreviewOpen]       = useState(false);
   const [analysisSource, setAnalysisSource] = useState<MatchMapSource | null>(null);
+  // Set only by the Snapshot "View Match Analysis" links; the general entry keeps the default scope.
+  const [analysisScope, setAnalysisScope] = useState<"HT" | "FT" | undefined>(undefined);
   const [mapOpen,     setMapOpen]           = useState(false);
   const [mapShareOpen, setMapShareOpen]     = useState(false);
   const pitchHandleRef = useRef<PixiPitchSurfaceHandle | null>(null);
@@ -496,8 +498,21 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
 
   function openMatchAnalysis() {
     if (!analysisAvail.ht) return;
+    setAnalysisScope(undefined);
     setAnalysisSource(mapSourceFromSavedMatch(match));
   }
+
+  function openMatchAnalysisAt(scope: "HT" | "FT") {
+    if (scope === "HT" ? !analysisAvail.ht : !analysisAvail.ft) return;
+    setAnalysisScope(scope);
+    setAnalysisSource(mapSourceFromSavedMatch(match));
+  }
+
+  const analysisLinkReason = (scope: "HT" | "FT"): string | undefined =>
+    (scope === "HT" ? analysisAvail.ht : analysisAvail.ft) ? undefined
+      : recordedMatchState == null ? "Not available · match state not recorded"
+      : scope === "HT" ? "Not available · first half not complete"
+      : "Not available · match not marked Full Time";
 
   function setResult(key: ExportKey, result: ExportResult) {
     setResults((prev) => ({ ...prev, [key]: result }));
@@ -727,12 +742,32 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         />
 
         <ExportRow
+          label="View HT Match Analysis"
+          description="Dashboard, maps and outcomes · first half"
+          loading={false}
+          result={undefined}
+          disabled={!analysisAvail.ht}
+          disabledReason={analysisLinkReason("HT")}
+          onClick={() => openMatchAnalysisAt("HT")}
+        />
+
+        <ExportRow
           label="FT Snapshot PDF"
           description="8 pages · full-match summary"
           loading={exporting === "ft"}
           result={results.ft}
           disabled={busy && exporting !== "ft"}
           onClick={handleFtSnapshot}
+        />
+
+        <ExportRow
+          label="View FT Match Analysis"
+          description="Dashboard, maps and outcomes · full match"
+          loading={false}
+          result={undefined}
+          disabled={!analysisAvail.ft}
+          disabledReason={analysisLinkReason("FT")}
+          onClick={() => openMatchAnalysisAt("FT")}
         />
 
         <span style={S.footNote}>
@@ -988,7 +1023,7 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
 
       {/* ── Match Analysis: Dashboard / Scoring / Turnovers (fullscreen) ── */}
       {analysisSource && (
-        <MatchAnalysisPreview source={analysisSource} onClose={() => setAnalysisSource(null)} />
+        <MatchAnalysisPreview source={analysisSource} initialScope={analysisScope} onClose={() => setAnalysisSource(null)} />
       )}
 
       {/* ── Intelligence Pack Preview (fullscreen overlay) ────────────── */}

@@ -41,12 +41,22 @@ import {
 } from "./matchMapRenderer";
 import { buildScoringMapView } from "./scoringMapView";
 import { buildTurnoverMapView } from "./turnoverMapView";
+import {
+  OUTCOME_GRAPHIC_IDS,
+  buildOutcomeGraphicView,
+  outcomeGraphicLabel,
+  possessionStartsLine,
+  type OutcomeGraphicId,
+} from "../../outcome-insights/outcomeInsightsModel";
+import { renderOutcomesPng } from "../../outcome-insights/outcomeInsightsRenderer";
 
 export type MatchAnalysisRenderers = {
   dashboard: typeof renderHtFtDashboardPng;
   scoring: typeof renderScoringMapPng;
   turnovers: typeof renderTurnoverMapPng;
   kickouts: typeof renderKickoutMapPng;
+  /** Optional so existing callers that pass the four original renderers still type-check. */
+  outcomes?: typeof renderOutcomesPng;
 };
 
 const DEFAULT_RENDERERS: MatchAnalysisRenderers = {
@@ -54,6 +64,7 @@ const DEFAULT_RENDERERS: MatchAnalysisRenderers = {
   scoring: renderScoringMapPng,
   turnovers: renderTurnoverMapPng,
   kickouts: renderKickoutMapPng,
+  outcomes: renderOutcomesPng,
 };
 
 export type MatchAnalysisPreviewProps = {
@@ -61,6 +72,10 @@ export type MatchAnalysisPreviewProps = {
   onClose: () => void;
   /** Injectable for tests; defaults to the real canvas renderers. */
   renderers?: Partial<MatchAnalysisRenderers>;
+  /** Open at this scope (Snapshot "View Match Analysis" links). Defaults to FT when available, else HT. */
+  initialScope?: DashboardPeriod;
+  /** Open on this page. Defaults to the Dashboard. */
+  initialPage?: AnalysisPage;
   /** Test seam; the app loads crests from the crest store. */
   loadCrests?: (ids: { home?: string; away?: string }) => Promise<LoadedMatchCrests>;
 };
@@ -75,6 +90,7 @@ function pagesFor(source: MatchMapSource): readonly { id: AnalysisPage; label: s
     { id: "scoring", label: "Scoring" },
     { id: "turnovers", label: "Turnovers" },
     { id: "kickouts", label: `${getRestartTerm(source.sport)}s` },
+    { id: "outcomes", label: "Outcomes" },
   ];
 }
 
@@ -83,6 +99,7 @@ const PAGE_TITLES: Record<AnalysisPage, string> = {
   scoring: "Scoring Map",
   turnovers: "Turnover Map",
   kickouts: "Kickout Analysis",
+  outcomes: "Outcomes",
 };
 
 type Rendered = { file: File; url: string };
@@ -101,6 +118,8 @@ export function analysisPageJob(
   crests: MatchCrests = NO_CRESTS,
   /** Kickout Analysis only: one half at a time, never combined. */
   half: KickoutHalf = "1H",
+  /** Outcomes only: which of the four outcome graphics. */
+  outcome: OutcomeGraphicId = "scores",
 ): { key: string; filename: string; render: () => Promise<File> } {
   const crestKey = crestsKey(crests);
   if (page === "dashboard") {
@@ -127,6 +146,15 @@ export function analysisPageJob(
       key: `kickouts:${half}:${side}:${crestKey}`,
       filename: kickoutFilename(view),
       render: () => renderers.kickouts(view, undefined, crest),
+    };
+  }
+  if (page === "outcomes") {
+    const view = buildOutcomeGraphicView(source, outcome, scope);
+    const render = renderers.outcomes ?? renderOutcomesPng;
+    return {
+      key: `outcomes:${outcome}:${scope}:${crestKey}`,
+      filename: view.filename,
+      render: () => render(view, undefined, crests),
     };
   }
   const view = buildTurnoverMapView(source, side, scope);
@@ -196,16 +224,17 @@ function useCrestSnapshot(
   return crests;
 }
 
-export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = loadMatchCrests }: MatchAnalysisPreviewProps) {
+export function MatchAnalysisPreview({ source, onClose, renderers, initialScope, initialPage, loadCrests = loadMatchCrests }: MatchAnalysisPreviewProps) {
   const r = useMemo(() => ({ ...DEFAULT_RENDERERS, ...renderers }), [renderers]);
   const crests = useCrestSnapshot(source.homeSavedTeamId, source.awaySavedTeamId, loadCrests);
   const available = dashboardAvailability(source.matchState);
-  const [page, setPage] = useState<AnalysisPage>("dashboard");
-  const [scope, setScope] = useState<DashboardPeriod>(available.ft ? "FT" : "HT");
+  const [page, setPage] = useState<AnalysisPage>(initialPage ?? "dashboard");
+  const [scope, setScope] = useState<DashboardPeriod>(initialScope === "FT" && available.ft ? "FT" : initialScope === "HT" ? "HT" : available.ft ? "FT" : "HT");
   // Shared by Scoring and Turnovers: changing page never resets the team.
   const [side, setSide] = useState<MapTeamSide>("FOR");
   // Kickout Analysis shows one half at a time; the second half exists only at full time.
   const [half, setHalf] = useState<KickoutHalf>("1H");
+  const [outcome, setOutcome] = useState<OutcomeGraphicId>("scores");
   const [state, setState] = useState<PreviewState>({ phase: "rendering" });
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -221,8 +250,8 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
   }, []);
 
   const job = useMemo(
-    () => (crests ? analysisPageJob(source, page, scope, side, r, crests, half) : null),
-    [source, page, scope, side, r, crests, half],
+    () => (crests ? analysisPageJob(source, page, scope, side, r, crests, half, outcome) : null),
+    [source, page, scope, side, r, crests, half, outcome],
   );
 
   const canRender = available.ht;
@@ -259,9 +288,14 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
 
   const teamName = side === "FOR" ? source.homeTeamName : source.awayTeamName;
   const scopeWord = page === "kickouts" ? KICKOUT_HALF_LABEL[half].toLowerCase().replace(/^./, (c) => c.toUpperCase()) : scope === "HT" ? "Half-Time" : "Full-Time";
+  const possessionLine = useMemo(() => (page === "outcomes" ? possessionStartsLine(source, scope) : ""), [source, scope, page]);
+  const outcomeLabel = outcomeGraphicLabel(outcome, source.sport);
   const pageTitle = page === "kickouts" ? `${getRestartTerm(source.sport)} Analysis` : PAGE_TITLES[page];
-  const shareTitle = `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · ${pageTitle}${page === "dashboard" ? "" : ` · ${teamName}`}`;
-  const altText = page === "dashboard" ? `${scope} Dashboard: ${shareTitle}` : `${pageTitle}, ${teamName}, ${scopeWord}`;
+  const shareTitle =
+    page === "outcomes"
+      ? `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · Outcomes · ${outcomeLabel}`
+      : `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · ${pageTitle}${page === "dashboard" ? "" : ` · ${teamName}`}`;
+  const altText = page === "outcomes" ? shareTitle : page === "dashboard" ? `${scope} Dashboard: ${shareTitle}` : `${pageTitle}, ${teamName}, ${scopeWord}`;
 
   if (!available.ht) {
     return (
@@ -341,7 +375,7 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
           </div>
           )}
 
-          {page !== "dashboard" && (
+          {page !== "dashboard" && page !== "outcomes" && (
             <div style={S.segmentTeams} role="group" aria-label="Team">
               {(["FOR", "OPP"] as const).map((t) => {
                 const name = t === "FOR" ? source.homeTeamName : source.awayTeamName;
@@ -361,11 +395,30 @@ export function MatchAnalysisPreview({ source, onClose, renderers, loadCrests = 
         </div>
       </div>
 
+      {page === "outcomes" && (
+        <div style={S.outcomeBar}>
+          <div style={S.segment} role="group" aria-label="Outcome graphic">
+            {OUTCOME_GRAPHIC_IDS.map((id) => (
+              <button
+                key={id}
+                aria-pressed={outcome === id}
+                style={{ ...S.segBtn, ...S.tabBtn, ...(outcome === id ? S.segBtnOn : {}) }}
+                onClick={() => setOutcome(id)}
+              >
+                {outcomeGraphicLabel(id, source.sport)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div style={S.body}>
         {state.phase === "rendering" && <span style={S.status}>Creating {pageTitle.toLowerCase()}…</span>}
         {state.phase === "error" && <span style={{ ...S.status, color: "#f85149" }}>{state.message}</span>}
         {state.phase === "ready" && <img src={state.url} alt={altText} style={page === "kickouts" ? { ...S.image, aspectRatio: `1080 / ${KICKOUT_MAP_HEIGHT}` } : S.image} />}
       </div>
+
+      {page === "outcomes" && possessionLine && <div style={S.possessionLine}>{possessionLine}</div>}
 
       <div style={S.actions}>
         <button
@@ -412,7 +465,9 @@ const S: Record<string, CSSProperties> = {
   },
   segBtnOn: { background: "#1f6f3f", color: "#ffffff" },
   segBtnOff: { opacity: 0.35, cursor: "default" },
-  tabBtn: { fontSize: 13, padding: "6px 4px", minWidth: 0 },
+  tabBtn: { fontSize: 12, padding: "6px 2px", minWidth: 0 },
+  outcomeBar: { padding: "0 12px 4px", flexShrink: 0 },
+  possessionLine: { color: "#7a95ad", fontSize: 12, fontWeight: 600, textAlign: "center", padding: "6px 16px 0", flexShrink: 0 },
   teamBtn: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   body: { flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 },
   image: {
