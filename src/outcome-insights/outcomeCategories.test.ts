@@ -275,6 +275,77 @@ describe("pinned figures for the events-only full-time match", () => {
   });
 });
 
+describe("kickout / puckout categories, worked out by hand", () => {
+  // Nine restarts, spaced more than 90 s apart. FOR = Home, OPP = Away. "taken" = restartOwner.
+  // Every expected value below was calculated by hand from this table, not from the selector:
+  //
+  //  #  t(s)  recorded                                                taken  ball  expected
+  //  1    0   KICKOUT_WON FOR; POINT FOR @20                           Home   Home  SCORED (1 pt)
+  //  2  200   KICKOUT_WON OPP; WIDE OPP @215                           Home   Away  WIDE
+  //  3  400   KICKOUT_CONCEDED OPP; FREE_WON FOR @410                  Away   Home  FREE_WON
+  //  4  600   KICKOUT_WON OPP; FREE_WON FOR @610 (free to the other)   Away   Away  FREE_CONCEDED
+  //  5  800   KICKOUT_WON FOR; WIDE OPP @812                           Home   Home  OTHER_RECORDED + opposition attempt
+  //  6 1000   KICKOUT_CONCEDED FOR; GOAL OPP @1008                     Home   Away  SCORED (1 goal)
+  //  7 1200   KICKOUT_WON FOR; TURNOVER_LOST FOR @1215                 Home   Home  POSSESSION_LOST
+  //  8 1400   KICKOUT_WON FOR (taken by Away); SIDELINE_WON OPP @1420  Away   Home  OTHER_RECORDED
+  //  9 1600   KICKOUT_WON OPP; next event POINT OPP @1800 (> 90 s)     Away   Away  NO_FURTHER_RECORDED
+  const k = (kind: MatchEventKind, side: "FOR" | "OPP", t: number, owner?: "FOR" | "OPP") =>
+    ev(kind, side, t, owner ? { restartOwner: owner } : {});
+  const events = [
+    k("KICKOUT_WON", "FOR", 0, "FOR"), k("POINT", "FOR", 20),
+    k("KICKOUT_WON", "OPP", 200, "FOR"), k("WIDE", "OPP", 215),
+    k("KICKOUT_CONCEDED", "OPP", 400, "OPP"), k("FREE_WON", "FOR", 410),
+    k("KICKOUT_WON", "OPP", 600, "OPP"), k("FREE_WON", "FOR", 610),
+    k("KICKOUT_WON", "FOR", 800, "FOR"), k("WIDE", "OPP", 812),
+    k("KICKOUT_CONCEDED", "FOR", 1000, "FOR"), k("GOAL", "OPP", 1008),
+    k("KICKOUT_WON", "FOR", 1200, "FOR"), k("TURNOVER_LOST", "FOR", 1215),
+    k("KICKOUT_WON", "FOR", 1400, "OPP"), k("SIDELINE_WON", "OPP", 1420),
+    k("KICKOUT_WON", "OPP", 1600, "OPP"), k("POINT", "OPP", 1800),
+  ];
+  const summary = buildPossessionOutcomeSummary(events);
+  const cats = selectOutcomeInsights(summary).kickouts;
+
+  it("each restart lands in the hand-calculated category", () => {
+    expect(summary.kickouts.results.map((r) => categorisePossession(r).category)).toEqual([
+      "SCORED", "WIDE", "FREE_WON", "FREE_CONCEDED", "OTHER_RECORDED",
+      "SCORED", "POSSESSION_LOST", "OTHER_RECORDED", "NO_FURTHER_RECORDED",
+    ]);
+  });
+
+  it("Home has the ball after 5 restarts, Away after 4", () => {
+    expect(cats.homeBall.origins).toBe(5);
+    expect(cats.homeBall.counts).toEqual({ SCORED: 1, WIDE: 0, OTHER_SHOT: 0, POSSESSION_LOST: 1, FREE_WON: 1, FREE_CONCEDED: 0, OTHER_RECORDED: 2, NO_FURTHER_RECORDED: 0 });
+    expect(cats.awayBall.origins).toBe(4);
+    expect(cats.awayBall.counts).toEqual({ SCORED: 1, WIDE: 1, OTHER_SHOT: 0, POSSESSION_LOST: 0, FREE_WON: 0, FREE_CONCEDED: 1, OTHER_RECORDED: 0, NO_FURTHER_RECORDED: 1 });
+    expect(cats.all.origins).toBe(9);
+  });
+
+  it("split by who took the restart: Home took 5, Away took 4", () => {
+    expect(cats.takenByHome?.origins).toBe(5);
+    expect(cats.takenByHome?.counts).toEqual({ SCORED: 2, WIDE: 1, OTHER_SHOT: 0, POSSESSION_LOST: 1, FREE_WON: 0, FREE_CONCEDED: 0, OTHER_RECORDED: 1, NO_FURTHER_RECORDED: 0 });
+    expect(cats.takenByAway?.origins).toBe(4);
+    expect(cats.takenByAway?.counts).toEqual({ SCORED: 0, WIDE: 0, OTHER_SHOT: 0, POSSESSION_LOST: 0, FREE_WON: 1, FREE_CONCEDED: 1, OTHER_RECORDED: 1, NO_FURTHER_RECORDED: 1 });
+  });
+
+  it("scoring events are counted separately from the score value", () => {
+    expect(cats.homeBall).toMatchObject({ scoringEvents: 1, goals: 0, pointsValue: 1 });
+    expect(cats.awayBall).toMatchObject({ scoringEvents: 1, goals: 1, pointsValue: 0 }); // one goal = 1 event, worth 3
+    expect(cats.all.scoringEvents).toBe(2);
+  });
+
+  it("only restart 5 records an attempt by the other team", () => {
+    expect(cats.homeBall.oppositionAttempts).toBe(1);
+    expect(cats.awayBall.oppositionAttempts).toBe(0);
+  });
+
+  it("the engine's own figures are unchanged by the metadata", () => {
+    expect([summary.kickouts.retainedCount, summary.kickouts.concededCount]).toEqual([5, 4]);
+    expect(summary.kickouts.retained).toMatchObject({ goals: 0, points: 1, wides: 0, turnovers: 1, recycled: 3 });
+    expect(summary.kickouts.conceded).toMatchObject({ goals: 1, points: 0, wides: 1, turnovers: 0, recycled: 2 });
+    expect(reconcileWithEngine(summary.kickouts, cats)).toEqual([]);
+  });
+});
+
 describe("summary", () => {
   it("every family has all eight categories, zero when empty", () => {
     const empty = summariseCategories([]);

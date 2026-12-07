@@ -1,5 +1,5 @@
 {
- "_provenance": "Events-only regression fixture derived from a real full-time match recording (134 events, 0-07 v 0-07). Team names, venue, squads, player ids/names/numbers, squad ids and creation times removed; event ids renumbered; positions rounded to 4 decimals. Used only to test outcome categories.",
+ "_provenance": "Events-only regression fixture derived from a real full-time match recording (134 events). Team names, venue, squads, player ids/names/numbers, squad ids and creation times removed; event ids renumbered; positions rounded to 4 decimals. Used only to test outcome categories.",
  "sport": "gaelic",
  "halfDurationMinutes": 30,
  "firstHalfAttackingDirection": "left",
