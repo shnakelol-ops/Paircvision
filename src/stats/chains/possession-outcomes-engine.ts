@@ -27,6 +27,7 @@ import type {
   PossessionOutcomeKind,
   PossessionOutcomeSummary,
   PossessionResult,
+  PossessionStopReason,
 } from "./chain-types";
 import { KICKOUT_PHASE_WINDOW_SECS, kickoutPhaseStep } from "./kickout-phase";
 import { scoreValue as pointsValueOf } from "../ledger/scoreLedger";
@@ -96,7 +97,24 @@ type ResolvedOutcome<TEvent> = {
   secondsToOutcome: number | null;
   goals: number;
   points: number;
+  // Additive metadata (never read by the outcome rules): why the scan ended.
+  stopReason: PossessionStopReason;
+  stopEvent: TEvent | null;
+  sawOppositionAttempt: boolean;
 };
+
+/** Event kinds that are an attempt at the posts (score, miss or non-scoring shot). */
+const ATTEMPT_KINDS = new Set<MatchEventKind>([
+  ...GOAL_KINDS, ...POINT_KINDS, ...WIDE_KINDS, ...SHOT_KINDS,
+]);
+
+/** Free-ball awards: the only restart stop that is classed as a free. */
+const FREE_AWARD_KINDS = new Set<MatchEventKind>(["FREE_WON", "FREE_CONCEDED"]);
+
+/** Why a scan that reached no definitive outcome stopped, from the event that stopped it. */
+function stopFor<TEvent extends ChainableEvent>(event: TEvent): { reason: PossessionStopReason; event: TEvent } {
+  return { reason: FREE_AWARD_KINDS.has(event.kind) ? "FREE" : "RESTART", event };
+}
 
 /**
  * Scans forward from originIdx to find the definitive outcome of a possession.
@@ -116,6 +134,10 @@ function resolveOutcome<TEvent extends ChainableEvent>(
   windowSeconds: number,
 ): ResolvedOutcome<TEvent> {
   let latestShotEvent: TEvent | null = null;
+  let sawOppositionAttempt = false;
+  let stop: { reason: PossessionStopReason; event: TEvent | null } = { reason: "END_OF_DATA", event: null };
+  const done = (r: Omit<ResolvedOutcome<TEvent>, "stopReason" | "stopEvent" | "sawOppositionAttempt">): ResolvedOutcome<TEvent> =>
+    ({ ...r, stopReason: "OUTCOME", stopEvent: null, sawOppositionAttempt });
 
   function secs(fwd: Timed<TEvent>): number | null {
     return originEntry.clockIsReal && fwd.clockIsReal
@@ -131,22 +153,22 @@ function resolveOutcome<TEvent extends ChainableEvent>(
       originEntry.clockIsReal &&
       fwd.clockIsReal &&
       fwd.clock - originEntry.clock > windowSeconds
-    ) break;
+    ) { stop = { reason: "WINDOW", event: null }; break; }
 
     // A new possession-restart event means the phase has ended
-    if (POSSESSION_RESET_KINDS.has(fwd.event.kind)) break;
+    if (POSSESSION_RESET_KINDS.has(fwd.event.kind)) { stop = stopFor(fwd.event); break; }
 
     const side = fwd.event.teamSide;
 
     if (side === actingSide) {
       if (GOAL_KINDS.has(fwd.event.kind)) {
-        return { outcome: "GOAL", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 1, points: 0 };
+        return done({ outcome: "GOAL", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 1, points: 0 });
       }
       if (POINT_KINDS.has(fwd.event.kind)) {
-        return { outcome: "POINT", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 1 };
+        return done({ outcome: "POINT", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 1 });
       }
       if (WIDE_KINDS.has(fwd.event.kind)) {
-        return { outcome: "WIDE", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 0 };
+        return done({ outcome: "WIDE", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 0 });
       }
       if (SHOT_KINDS.has(fwd.event.kind) && latestShotEvent === null) {
         latestShotEvent = fwd.event;
@@ -154,21 +176,22 @@ function resolveOutcome<TEvent extends ChainableEvent>(
       }
       // actingSide turned it over
       if (fwd.event.kind === "TURNOVER_LOST") {
-        return { outcome: "TURNOVER", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 0 };
+        return done({ outcome: "TURNOVER", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 0 });
       }
     } else {
+      if (ATTEMPT_KINDS.has(fwd.event.kind)) sawOppositionAttempt = true;
       // Opposition event: if they won a turnover, actingSide lost the ball
       if (fwd.event.kind === "TURNOVER_WON") {
-        return { outcome: "TURNOVER", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 0 };
+        return done({ outcome: "TURNOVER", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 0 });
       }
     }
   }
 
   // No definitive outcome in window
   if (latestShotEvent !== null) {
-    return { outcome: "SHOT", outcomingEvent: latestShotEvent, secondsToOutcome: null, goals: 0, points: 0 };
+    return { outcome: "SHOT", outcomingEvent: latestShotEvent, secondsToOutcome: null, goals: 0, points: 0, stopReason: stop.reason, stopEvent: stop.event, sawOppositionAttempt };
   }
-  return { outcome: "RECYCLED", outcomingEvent: null, secondsToOutcome: null, goals: 0, points: 0 };
+  return { outcome: "RECYCLED", outcomingEvent: null, secondsToOutcome: null, goals: 0, points: 0, stopReason: stop.reason, stopEvent: stop.event, sawOppositionAttempt };
 }
 
 /**
@@ -190,6 +213,10 @@ function resolveKickoutPhaseOutcome<TEvent extends ChainableEvent>(
   originEntry: Timed<TEvent>,
 ): ResolvedOutcome<TEvent> {
   let latestShotEvent: TEvent | null = null;
+  let sawOppositionAttempt = false;
+  let stop: { reason: PossessionStopReason; event: TEvent | null } = { reason: "END_OF_DATA", event: null };
+  const done = (r: Omit<ResolvedOutcome<TEvent>, "stopReason" | "stopEvent" | "sawOppositionAttempt">): ResolvedOutcome<TEvent> =>
+    ({ ...r, stopReason: "OUTCOME", stopEvent: null, sawOppositionAttempt });
   const secs = (fwd: Timed<TEvent>): number | null =>
     originEntry.clockIsReal && fwd.clockIsReal ? Math.max(0, fwd.clock - originEntry.clock) : null;
 
@@ -199,17 +226,18 @@ function resolveKickoutPhaseOutcome<TEvent extends ChainableEvent>(
       originEntry.clockIsReal &&
       fwd.clockIsReal &&
       fwd.clock - originEntry.clock > KICKOUT_PHASE_WINDOW_SECS
-    ) break;
+    ) { stop = { reason: "WINDOW", event: null }; break; }
 
     const { kind, teamSide } = fwd.event;
     const step = kickoutPhaseStep(fwd.event, actingSide);
+    if (teamSide !== actingSide && ATTEMPT_KINDS.has(kind)) sawOppositionAttempt = true;
     if (step === "SCORE") {
-      return GOAL_KINDS.has(kind)
+      return done(GOAL_KINDS.has(kind)
         ? { outcome: "GOAL", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 1, points: 0 }
-        : { outcome: "POINT", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 1 };
+        : { outcome: "POINT", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 1 });
     }
     if (step === "MISS") {
-      return { outcome: "WIDE", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 0 };
+      return done({ outcome: "WIDE", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 0 });
     }
     if (step === "SHOT") {
       if (latestShotEvent === null) latestShotEvent = fwd.event;
@@ -220,18 +248,19 @@ function resolveKickoutPhaseOutcome<TEvent extends ChainableEvent>(
         ((kind === "TURNOVER_LOST" || kind === "POSSESSION_LOST") && teamSide === actingSide) ||
         ((kind === "TURNOVER_WON" || kind === "POSSESSION_WON") && teamSide !== actingSide);
       if (actingLostBall) {
-        return { outcome: "TURNOVER", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 0 };
+        return done({ outcome: "TURNOVER", outcomingEvent: fwd.event, secondsToOutcome: secs(fwd), goals: 0, points: 0 });
       }
+      stop = FREE_AWARD_KINDS.has(kind) ? stopFor(fwd.event) : { reason: "POSSESSION_CHANGE", event: fwd.event };
       break;
     }
-    if (step === "NEXT_KICKOUT") break;
-    if (step === "RESTART_RETAINED" && FREE_KINDS.has(kind)) break;
+    if (step === "NEXT_KICKOUT") { stop = stopFor(fwd.event); break; }
+    if (step === "RESTART_RETAINED" && FREE_KINDS.has(kind)) { stop = stopFor(fwd.event); break; }
   }
 
   if (latestShotEvent !== null) {
-    return { outcome: "SHOT", outcomingEvent: latestShotEvent, secondsToOutcome: null, goals: 0, points: 0 };
+    return { outcome: "SHOT", outcomingEvent: latestShotEvent, secondsToOutcome: null, goals: 0, points: 0, stopReason: stop.reason, stopEvent: stop.event, sawOppositionAttempt };
   }
-  return { outcome: "RECYCLED", outcomingEvent: null, secondsToOutcome: null, goals: 0, points: 0 };
+  return { outcome: "RECYCLED", outcomingEvent: null, secondsToOutcome: null, goals: 0, points: 0, stopReason: stop.reason, stopEvent: stop.event, sawOppositionAttempt };
 }
 
 // ─── Aggregate builders ───────────────────────────────────────────────────────
@@ -382,6 +411,10 @@ export function buildPossessionOutcomeSummary<TEvent extends ChainableEvent>(
       secondsToOutcome: resolved.secondsToOutcome,
       goals: resolved.goals,
       points: resolved.points,
+      stopReason: resolved.stopReason,
+      stopEvent: resolved.stopEvent,
+      sawOppositionAttempt: resolved.sawOppositionAttempt,
+      originClockKnown: entry.clockIsReal,
     });
   }
 
