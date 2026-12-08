@@ -90,8 +90,6 @@ export type PackRunHooks = {
   isDisposed(): boolean;
   onUpdate(entries: readonly PackEntry[]): void;
   now?(): number;
-  /** Diagnostics hook (only used when ?perf=1). */
-  onEntryDone?(entry: PackEntry, index: number, total: number): void;
 };
 
 function validPng(file: unknown): file is File {
@@ -120,7 +118,6 @@ export async function runPackPreparation(entries: PackEntry[], jobs: readonly Pa
       entry.fromCache = true;
       entry.ms = 0;
       emit();
-      hooks.onEntryDone?.(entry, i, entries.length);
       continue;
     }
     entry.status = "working";
@@ -139,7 +136,6 @@ export async function runPackPreparation(entries: PackEntry[], jobs: readonly Pa
     }
     entry.ms = Math.round((now() - t0) * 10) / 10;
     emit();
-    hooks.onEntryDone?.(entry, i, entries.length);
   }
   return "done";
 }

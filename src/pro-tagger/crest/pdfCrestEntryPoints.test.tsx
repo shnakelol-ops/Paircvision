@@ -47,10 +47,10 @@ const lastInput = (fn: typeof exportReviewPdf | typeof exportSnapshotPdf) =>
 
 describe("Review screen PDF buttons", () => {
   it.each([
-    ["Full Review PDF", exportReviewPdf, undefined],
-    ["HT Snapshot PDF", exportSnapshotPdf, "HALF_TIME_SNAPSHOT"],
-    ["FT Snapshot PDF", exportSnapshotPdf, "FULL_TIME_SNAPSHOT"],
-  ] as const)("%s: crests by Saved Team id, passed to the exporter, released after", async (label, fn, mode) => {
+    ["Full Review PDF", "Full Match Report", exportReviewPdf, undefined],
+    ["HT Snapshot PDF", "Half-Time Snapshot", exportSnapshotPdf, "HALF_TIME_SNAPSHOT"],
+    ["FT Snapshot PDF", "Full-Time Snapshot", exportSnapshotPdf, "FULL_TIME_SNAPSHOT"],
+  ] as const)("%s: crests by Saved Team id, passed to the exporter, released after", async (_title, label, fn, mode) => {
     render(<ProTaggerReviewScreen match={linkedMatch()} onBack={() => {}} onMatchUpdate={() => {}} />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: new RegExp(label) })); });
     await waitFor(() => expect(fn).toHaveBeenCalledTimes(1));
@@ -63,7 +63,7 @@ describe("Review screen PDF buttons", () => {
 
   it("an older match without Saved Team ids exports exactly as before (no lookup, no crests)", async () => {
     render(<ProTaggerReviewScreen match={ftFixtureMatch()} onBack={() => {}} onMatchUpdate={() => {}} />);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Full Review PDF/ })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Full Match Report/ })); });
     await waitFor(() => expect(exportReviewPdf).toHaveBeenCalledTimes(1));
     expect(loadCalls).toEqual([]);
     expect(lastInput(exportReviewPdf).scoreCrests).toBeUndefined();
@@ -79,10 +79,10 @@ describe("Live screen PDF actions", () => {
   const m = ftFixtureMatch();
 
   it.each([
-    ["HT Snapshot PDF", exportSnapshotPdf, "HALF_TIME_SNAPSHOT"],
-    ["Full Review PDF", exportReviewPdf, undefined],
-    ["FT Snapshot PDF", exportSnapshotPdf, "FULL_TIME_SNAPSHOT"],
-  ] as const)("%s at Full Time: crests by the session's Saved Team ids", async (label, fn, mode) => {
+    ["HT Snapshot PDF", "Half-Time Snapshot", exportSnapshotPdf, "HALF_TIME_SNAPSHOT"],
+    ["Full Review PDF", "Full Match Report", exportReviewPdf, undefined],
+    ["FT Snapshot PDF", "Full-Time Snapshot", exportSnapshotPdf, "FULL_TIME_SNAPSHOT"],
+  ] as const)("%s at Full Time: crests by the session's Saved Team ids", async (_title, label, fn, mode) => {
     render(
       <ProTaggerLiveScreen session={session} onEnd={() => {}}
         restoreState={{ events: m.events, homeSquadLiveState: session.homeSquad.players, awaySquadLiveState: session.awaySquad.players, matchState: "FULL_TIME", half: 2, clockSeconds: 3600 }} />,

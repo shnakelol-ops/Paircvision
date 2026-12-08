@@ -416,7 +416,7 @@ for (const step of runSteps) {
     await dumpStore("HT");
     await captureQuickReview("HT");
     await openOptions();
-    await exportPdf("HT Snapshot PDF", "HT-snapshot-live");
+    await exportPdf("Half-Time Snapshot", "HT-snapshot-live");
     await closeOptions();
     half = 2;
     await clickByText("START SECOND HALF");
@@ -430,8 +430,8 @@ for (const step of runSteps) {
     await dumpStore("FT");
     await captureQuickReview("FT");
     await openOptions();
-    await exportPdf("FT Snapshot PDF", "FT-snapshot-live");
-    await exportPdf("Full Review PDF", "FullReview-live");
+    await exportPdf("Full-Time Snapshot", "FT-snapshot-live");
+    await exportPdf("Full Match Report", "FullReview-live");
     if (offline) {
       // Offline run: the coach's Save & Finish (the online runs keep Options → Save Match).
       await closeOptions();
@@ -600,9 +600,9 @@ async function applyReviewOp(op, target) {
 }
 
 // Regenerate every PDF from the reopened saved match.
-await exportPdf("HT Snapshot PDF", "HT-snapshot-reopened");
-await exportPdf("FT Snapshot PDF", "FT-snapshot-reopened");
-await exportPdf("Full Review PDF", "FullReview-reopened");
+await exportPdf("Half-Time Snapshot", "HT-snapshot-reopened");
+await exportPdf("Full-Time Snapshot", "FT-snapshot-reopened");
+await exportPdf("Full Match Report", "FullReview-reopened");
 await dumpStore("final");
 
 // Second reopen: reload the app again and regenerate the FT snapshot to prove stability.
@@ -610,7 +610,7 @@ await page.goto(`${baseUrl}/pro-tagger`);
 await page.getByText("Saved Matches").click();
 await clickByText("Review match");
 await page.waitForTimeout(400);
-await exportPdf("FT Snapshot PDF", "FT-snapshot-reopened2");
+await exportPdf("Full-Time Snapshot", "FT-snapshot-reopened2");
 
 writeFileSync(`${outDir}/state/run-log.json`, JSON.stringify(log, null, 1));
 if (offline) writeFileSync(`${outDir}/state/offline-checks.json`, JSON.stringify(offline, null, 1));

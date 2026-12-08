@@ -5,10 +5,10 @@
 //
 // Saved (default): <store.json> is runs/X/state/final.json, opened from Saved Matches → Review match.
 // Live (--live): <store.json> is runs/X/state/HT.json (the in-progress match at half-time), resumed
-// and opened from the live screen's ⋯ Options → Match Analysis (PNG) (the live data path).
+// and opened from the live screen's ⋯ Options → Match Analysis (the live data path).
 //
 // Loads a copy of a saved Golden Match (the store as the browser run left it) into a fresh profile,
-// opens Saved Matches → Review match → Match Analysis (PNG) and renders every page the app offers:
+// opens Saved Matches → Review match → Match Analysis and renders every page the app offers:
 // Dashboard, Scoring and Turnovers, at HT and FT, for each team on the two map pages. For every PNG
 // it records what the app actually drew — each fillText / strokeText (text, position, measured
 // width, font) and each filled colour of the marker layer — on the canvas the PNG was encoded from
@@ -115,7 +115,7 @@ if (LIVE) {
 }
 const openScreen = async () => {
   if (LIVE) { await page.getByRole("button", { name: "⋯ Options", exact: true }).first().click(); await page.waitForTimeout(150); }
-  await page.getByRole("button", { name: /Match Analysis \(PNG\)/ }).first().click();
+  await page.getByRole("button", { name: /^Match Analysis(?:\s|$)/ }).first().click();
 };
 const dialog = page.getByRole("dialog", { name: "Match Analysis" });
 const exports = [];

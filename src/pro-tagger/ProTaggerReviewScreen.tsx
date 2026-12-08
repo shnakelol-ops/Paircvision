@@ -6,13 +6,9 @@ import { exportWithClubCrests } from "./crest/pdf-crests";
 import {
   proTaggerMatchToPdfInput,
   proTaggerMatchToSnapshotInput,
-  toEventStatsReportEvents,
 } from "./pro-tagger-review-adapter";
 import type { ProTaggerSavedMatch } from "./pro-tagger-storage";
 import type { ProTaggerSquadPlayer } from "./pro-tagger-session";
-import { buildIntelligencePack } from "../stats/intelligencePack";
-import type { IntelligencePack } from "../stats/intelligencePack";
-import { IntelligencePackPreview } from "../stats/IntelligencePackPreview";
 import type { LoggedMatchEvent } from "../core/stats/saved-match";
 import { applyReviewKindEdit, editableKindsFor } from "./pro-tagger-review-edit";
 import { findNearbyMapEvents } from "./pro-tagger-map-nearby";
@@ -30,21 +26,14 @@ import type { ZoneOverlayModel } from "../stats/zones/zone-types";
 import type { ZoneOverlayStyle } from "../core/stats/draw-stats-zone-overlay";
 import { ShareSheet } from "../features/shared/ShareSheet";
 import { MatchAnalysisPreview } from "./dashboard/MatchAnalysisPreview";
-import { perfMarkTap } from "./dashboard/matchAnalysisPerf";
 import { dashboardAvailability } from "./dashboard/htFtDashboardView";
 import { mapSourceFromSavedMatch, type MatchMapSource } from "./dashboard/matchMapPerspective";
 import type { MatchEventKind } from "../core/stats/stats-event-model";
 import { formatMatchClock } from "../core/match/match-state-store";
-import { computeScoreSide, computeScorelineSnapshot } from "./pro-tagger-score";
+import { computeScorelineSnapshot } from "./pro-tagger-score";
 import { deriveDisciplineModel } from "./pro-tagger-discipline";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-function deriveStageLabel(
-  matchState: ProTaggerSavedMatch["restoreContext"]["matchState"],
-): "Half Time" | "Full Time" {
-  return matchState === "HALF_TIME" ? "Half Time" : "Full Time";
-}
 
 // P0-2: a Review player correction (saveProEdit) must resolve the edited
 // jersey number against the event's own team roster and write the matching
@@ -272,9 +261,6 @@ interface Props {
 export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: Props) {
   const [exporting, setExporting]           = useState<ExportKey | null>(null);
   const [results, setResults]               = useState<Partial<Record<ExportKey, ExportResult>>>({});
-  const [packGenerating, setPackGenerating] = useState(false);
-  const [pack, setPack]                     = useState<IntelligencePack | null>(null);
-  const [previewOpen, setPreviewOpen]       = useState(false);
   const [analysisSource, setAnalysisSource] = useState<MatchMapSource | null>(null);
   const [mapOpen,     setMapOpen]           = useState(false);
   const [mapShareOpen, setMapShareOpen]     = useState(false);
@@ -497,7 +483,6 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
 
   function openMatchAnalysis() {
     if (!analysisAvail.ht) return;
-    perfMarkTap();
     setAnalysisSource(mapSourceFromSavedMatch(match));
   }
 
@@ -535,31 +520,6 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
       .finally(() => setExporting(null));
   }
 
-  function handleGeneratePack() {
-    if (packGenerating || busy) return;
-    setPackGenerating(true);
-    const stageLabel = deriveStageLabel(match.restoreContext.matchState);
-    const homeScore  = computeScoreSide(match.events, "FOR");
-    const awayScore  = computeScoreSide(match.events, "OPP");
-    void buildIntelligencePack({
-      stageLabel,
-      homeTeamName: match.homeTeamName || "Home",
-      awayTeamName: match.awayTeamName || "Away",
-      venueLabel:   match.venue || "",
-      clockLabel:   stageLabel,
-      homeScore,
-      awayScore,
-      events:       toEventStatsReportEvents(match.events),
-      sport:        match.sport,
-    })
-      .then((result) => {
-        setPack(result);
-        setPreviewOpen(true);
-      })
-      .catch(() => { /* canvas unavailable — silently ignore */ })
-      .finally(() => setPackGenerating(false));
-  }
-
   function downloadMatchJson(m: ProTaggerSavedMatch, filenameSuffix = "") {
     const json = JSON.stringify(m, null, 2);
     const blob = new Blob([json], { type: "application/json" });
@@ -584,9 +544,6 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
     ...(match.venue ? [match.venue]   : []),
     fmtDate(match.createdAt),
   ];
-
-  const packBusy   = packGenerating || busy;
-  const stageLabel = deriveStageLabel(match.restoreContext.matchState);
 
   const categoryOptions: { id: ReviewCategory; label: string }[] = [
     { id: "ALL",       label: "ALL"   },
@@ -656,33 +613,14 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
           );
         })()}
 
-        {/* ── Intelligence Pack (primary action) ───────────────────────── */}
-        <div style={S.sectionLabel}>Intelligence Pack</div>
-
-        <div style={S.packCard}>
-          <div style={S.packInfo}>
-            <span style={S.packTitle}>Generate Intelligence Pack</span>
-            <span style={S.packDesc}>
-              3 coaching cards · Possession Outcomes · Match Intelligence
-            </span>
-          </div>
-          <button
-            style={{ ...S.packBtn, ...(packBusy ? S.packBtnBusy : {}) }}
-            onClick={handleGeneratePack}
-            disabled={packBusy}
-          >
-            {packGenerating ? "Generating…" : "Generate"}
-          </button>
-        </div>
-
         {/* ── Match Analysis (portrait PNGs) ─────────────────────────────── */}
         <div style={S.sectionLabel}>Match Analysis</div>
 
         <ExportRow
-          label="Match Analysis (PNG)"
+          label="Match Analysis"
           description={analysisAvail.ft
-            ? "Dashboard, maps and outcomes · HT or FT · share or save"
-            : "Dashboard, maps and outcomes · first half · share or save"}
+            ? "PNG images · dashboard, maps and outcomes · HT or FT · share or save"
+            : "PNG images · dashboard, maps and outcomes · first half · share or save"}
           loading={false}
           result={undefined}
           disabled={!analysisAvail.ht}
@@ -698,8 +636,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         <div style={S.sectionLabel}>Match Reports</div>
 
         <ExportRow
-          label="HT Snapshot PDF"
-          description="5 pages · first-half debrief"
+          label="Half-Time Snapshot"
+          description="PDF · 5 pages · first-half debrief"
           loading={exporting === "ht"}
           result={results.ht}
           disabled={(busy && exporting !== "ht") || !hasFirstHalfEvents}
@@ -708,8 +646,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         />
 
         <ExportRow
-          label="FT Snapshot PDF"
-          description="8 pages · full-match summary"
+          label="Full-Time Snapshot"
+          description="PDF · 8 pages · full-match summary"
           loading={exporting === "ft"}
           result={results.ft}
           disabled={busy && exporting !== "ft"}
@@ -717,8 +655,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         />
 
         <ExportRow
-          label="Full Review PDF"
-          description="37+ pages · complete match analysis"
+          label="Full Match Report"
+          description="PDF · 37+ pages · complete match analysis"
           loading={exporting === "full"}
           result={results.full}
           disabled={busy && exporting !== "full"}
@@ -729,8 +667,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         <div style={S.sectionLabel}>Match Data</div>
 
         <ExportRow
-          label="Export Match JSON"
-          description="Download full match data as JSON"
+          label="Export Match Data"
+          description="JSON · download full match data"
           loading={false}
           result={undefined}
           disabled={false}
@@ -993,16 +931,6 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         <MatchAnalysisPreview source={analysisSource} onClose={() => setAnalysisSource(null)} />
       )}
 
-      {/* ── Intelligence Pack Preview (fullscreen overlay) ────────────── */}
-      {previewOpen && pack && (
-        <IntelligencePackPreview
-          pack={pack}
-          homeTeamName={match.homeTeamName || "Home"}
-          awayTeamName={match.awayTeamName || "Away"}
-          stageLabel={stageLabel}
-          onClose={() => setPreviewOpen(false)}
-        />
-      )}
     </div>
   );
 }
@@ -1234,52 +1162,6 @@ const S: Record<string, CSSProperties> = {
   },
 
   // ── Intelligence Pack card ───────────────────────────────────────────────────
-  packCard: {
-    background:  "rgba(34, 197, 94, 0.06)",
-    border:      "1px solid rgba(34, 197, 94, 0.22)",
-    borderRadius: 12,
-    padding:     "14px 16px",
-    display:     "flex",
-    alignItems:  "center",
-    justifyContent: "space-between",
-    gap:         12,
-  },
-  packInfo: {
-    display:       "flex",
-    flexDirection: "column",
-    gap:           3,
-    flex:          1,
-    minWidth:      0,
-  },
-  packTitle: {
-    fontSize:      15,
-    fontWeight:    700,
-    color:         "#dce8f4",
-    letterSpacing: "-0.2px",
-  },
-  packDesc: {
-    fontSize: 11,
-    color:    "#5e7a8a",
-  },
-  packBtn: {
-    background:    "#22c55e",
-    border:        "none",
-    borderRadius:  9,
-    color:         "#050d09",
-    fontSize:      14,
-    fontWeight:    700,
-    padding:       "10px 18px",
-    cursor:        "pointer",
-    outline:       "none",
-    flexShrink:    0,
-    whiteSpace:    "nowrap" as const,
-    letterSpacing: "-0.2px",
-  },
-  packBtnBusy: {
-    background: "#166534",
-    color:      "#4ade80",
-    cursor:     "default",
-  },
 
   // ── Export rows ─────────────────────────────────────────────────────────────
   exportRow: {

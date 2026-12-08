@@ -172,7 +172,7 @@ describe("multi-image sharing", () => {
     clear();
   });
 
-  it("never attempts more than the conservative file ceiling unless a diagnostic bypasses it", async () => {
+  it("never attempts more than the conservative file ceiling", async () => {
     const share = vi.fn(async () => {});
     Object.assign(navigator, { canShare: () => true, share });
     expect(MAX_NATIVE_SHARE_FILES).toBe(10);
@@ -180,8 +180,6 @@ describe("multi-image sharing", () => {
     expect(canShareNatively(files)).toBe(false);
     expect(await shareImageFiles(files)).toMatchObject({ status: "unsupported", reason: "too-many" });
     expect(share).not.toHaveBeenCalled();
-    await shareImageFiles(files, {}, { bypassLimit: true });
-    expect(share).toHaveBeenCalledTimes(1);
     clear();
   });
 

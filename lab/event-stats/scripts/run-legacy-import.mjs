@@ -74,9 +74,9 @@ async function exportPdf(buttonName, label) {
   writeFileSync(`${outDir}/pdf-text/L-${label}.json`, JSON.stringify({ pages }));
   console.log(`exported ${label}: ${pages.length} pages`);
 }
-await exportPdf("HT Snapshot PDF", "HT-snapshot-legacy");
-await exportPdf("FT Snapshot PDF", "FT-snapshot-legacy");
-await exportPdf("Full Review PDF", "FullReview-legacy");
+await exportPdf("Half-Time Snapshot", "HT-snapshot-legacy");
+await exportPdf("Full-Time Snapshot", "FT-snapshot-legacy");
+await exportPdf("Full Match Report", "FullReview-legacy");
 const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pitchflow_pro_tagger_matches_v1") || "[]"));
 writeFileSync(`${outDir}/state/legacy-stored.json`, JSON.stringify(stored, null, 1));
 await browser.close();
