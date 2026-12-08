@@ -158,6 +158,52 @@ for (const [pageId, label] of [["dashboard", "Dashboard"], ["scoring", "Scoring"
     else for (const [team, teamName] of [["home", saved.homeTeamName], ["away", saved.awayTeamName]]) await capture(pageId, label, period, team, teamName);
   }
 }
+// Player Analysis (Players tab): every positional group × HT/FT × team; Substitutes page by page.
+// The group is chosen with the "Player group" buttons, the substitutes page with "Next page".
+const GROUPS = [["goalkeeper", "GK"], ["defenders", "Defenders"], ["midfielders", "Midfield"], ["forwards", "Forwards"], ["substitutes", "Subs"]];
+async function capturePlayers(period, team, teamName, group, groupLabel, pageIndex) {
+  const name = `players-${group}${pageIndex ? `-p${pageIndex + 1}` : ""}-${period}-${team}`;
+  if (process.env.PROBE_VERBOSE) console.log("capture", name);
+  await page.evaluate(() => { window.__pngs = []; });
+  await openScreen();
+  await dialog.waitFor();
+  await waitIdle();
+  await dialog.getByRole("tab", { name: "Players", exact: true }).click();
+  await waitIdle();
+  const half = dialog.getByRole("group", { name: "Half" }).getByRole("button", { name: period, exact: true });
+  if (await half.isDisabled()) { exports.push({ name, page: "players", group, pageIndex, period, team, unavailable: true }); await dialog.getByRole("button", { name: "← Back" }).click(); return 1; }
+  await half.click();
+  await waitIdle();
+  await dialog.getByRole("group", { name: "Team" }).getByRole("button", { name: teamName, exact: true }).click();
+  await waitIdle();
+  await dialog.getByRole("group", { name: "Player group" }).getByRole("button", { name: groupLabel, exact: true }).click();
+  await waitIdle();
+  for (let i = 0; i < pageIndex; i++) { await dialog.getByRole("button", { name: "Next page", exact: true }).click(); await waitIdle(); }
+  for (let i = 0; i < 100 && !(await page.evaluate(() => window.__pngs.length)); i++) await page.waitForTimeout(150);
+  await waitIdle();
+  await page.waitForTimeout(300);
+  const pageNode = dialog.getByText(/^Page \d+ of \d+$/);
+  const pageLabel = (await pageNode.count()) ? await pageNode.first().textContent() : null;
+  const pageCount = pageLabel ? Number(pageLabel.match(/of (\d+)/)[1]) : 1;
+  const recs = await page.evaluate(() => { const r = window.__pngs; window.__pngs = []; return r; });
+  const rec = recs.at(-1);
+  if (!rec) exports.push({ name, page: "players", group, pageIndex, pageCount, period, team, missing: true, renders: 0 });
+  else {
+    if (rec.dataUrl) writeFileSync(`${outDir}/png/${name}.png`, Buffer.from(rec.dataUrl.split(",")[1], "base64"));
+    exports.push({ name, page: "players", group, pageIndex, pageCount, period, team, renders: recs.length, w: rec.w, h: rec.h, texts: rec.texts, fills: rec.fills });
+  }
+  await dialog.getByRole("button", { name: "← Back" }).click();
+  await page.waitForTimeout(200);
+  return pageCount;
+}
+for (const period of ["HT", "FT"]) {
+  for (const [team, teamName] of [["home", saved.homeTeamName], ["away", saved.awayTeamName]]) {
+    for (const [group, groupLabel] of GROUPS) {
+      const pages = await capturePlayers(period, team, teamName, group, groupLabel, 0);
+      for (let k = 1; k < pages; k++) await capturePlayers(period, team, teamName, group, groupLabel, k);
+    }
+  }
+}
 // Live only: Options → Share Summary PNG → Save Image (the summary card the live screen shares).
 let summary = null;
 if (LIVE) {

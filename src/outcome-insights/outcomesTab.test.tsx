@@ -32,7 +32,8 @@ afterEach(() => cleanup());
 describe("Outcomes tab", () => {
   it("adds a fifth tab and leaves the first four in their original order", async () => {
     render(<MatchAnalysisPreview source={mapSourceFromSavedMatch(ftFixtureMatch())} onClose={() => {}} renderers={asR(renderers())} />);
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Dashboard", "Scoring", "Turnovers", "Kickouts", "Outcomes"]);
+    // Player Analysis later added a sixth tab AFTER these five; the five and their order are unchanged.
+    expect(screen.getAllByRole("tab").map((t) => t.textContent).slice(0, 5)).toEqual(["Dashboard", "Scoring", "Turnovers", "Kickouts", "Outcomes"]);
   });
 
   it("Puckouts replaces Kickouts for hurling", async () => {

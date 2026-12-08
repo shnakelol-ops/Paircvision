@@ -27,7 +27,7 @@ import { ShareSheet } from "../../features/shared/ShareSheet";
 import { NO_CRESTS, crestsKey, loadMatchCrests, type LoadedMatchCrests, type MatchCrests } from "../crest/crest-artwork";
 import { MatchAnalysisPackSheet } from "./MatchAnalysisPackSheet";
 import { useMatchAnalysisPack } from "./useMatchAnalysisPack";
-import type { PackBundle, PackItem } from "./matchAnalysisPack";
+import { buildPlayerPackPlan, type PackBundle, type PackItem } from "./matchAnalysisPack";
 import { renderHtFtDashboardPng } from "./htFtDashboardRenderer";
 import { buildHtFtDashboardView, dashboardAvailability, dashboardFilename, type DashboardPeriod } from "./htFtDashboardView";
 import type { MapTeamSide, MatchMapSource } from "./matchMapPerspective";
@@ -52,6 +52,13 @@ import {
   type OutcomeGraphicId,
 } from "../../outcome-insights/outcomeInsightsModel";
 import { renderOutcomesPng } from "../../outcome-insights/outcomeInsightsRenderer";
+import {
+  PLAYER_GROUP_IDS,
+  PLAYER_GROUP_LABEL,
+  buildPlayerAnalysisView,
+  type PlayerGroupId,
+} from "../../player-analysis/playerAnalysisModel";
+import { playerAnalysisHeight, renderPlayerAnalysisPng } from "../../player-analysis/playerAnalysisRenderer";
 
 export type MatchAnalysisRenderers = {
   dashboard: typeof renderHtFtDashboardPng;
@@ -60,6 +67,8 @@ export type MatchAnalysisRenderers = {
   kickouts: typeof renderKickoutMapPng;
   /** Optional so existing callers that pass the four original renderers still type-check. */
   outcomes?: typeof renderOutcomesPng;
+  /** Optional for the same reason: Player Analysis was added after the original callers. */
+  players?: typeof renderPlayerAnalysisPng;
 };
 
 const DEFAULT_RENDERERS: MatchAnalysisRenderers = {
@@ -68,6 +77,7 @@ const DEFAULT_RENDERERS: MatchAnalysisRenderers = {
   turnovers: renderTurnoverMapPng,
   kickouts: renderKickoutMapPng,
   outcomes: renderOutcomesPng,
+  players: renderPlayerAnalysisPng,
 };
 
 export type MatchAnalysisPreviewProps = {
@@ -94,6 +104,7 @@ function pagesFor(source: MatchMapSource): readonly { id: AnalysisPage; label: s
     { id: "turnovers", label: "Turnovers" },
     { id: "kickouts", label: `${getRestartTerm(source.sport)}s` },
     { id: "outcomes", label: "Outcomes" },
+    { id: "players", label: "Players" },
   ];
 }
 
@@ -103,6 +114,7 @@ const PAGE_TITLES: Record<AnalysisPage, string> = {
   turnovers: "Turnover Map",
   kickouts: "Kickout Analysis",
   outcomes: "Outcomes",
+  players: "Player Analysis",
 };
 
 type Rendered = { file: File; url: string };
@@ -123,6 +135,9 @@ export function analysisPageJob(
   half: KickoutHalf = "1H",
   /** Outcomes only: which of the four outcome graphics. */
   outcome: OutcomeGraphicId = "scores",
+  /** Player Analysis only: which positional group, and which page of substitutes. */
+  playerGroup: PlayerGroupId = "goalkeeper",
+  playerPage = 0,
 ): { key: string; filename: string; render: () => Promise<File> } {
   const crestKey = crestsKey(crests);
   if (page === "dashboard") {
@@ -149,6 +164,16 @@ export function analysisPageJob(
       key: `kickouts:${half}:${side}:${crestKey}`,
       filename: kickoutFilename(view),
       render: () => renderers.kickouts(view, undefined, crest),
+    };
+  }
+  if (page === "players") {
+    const view = buildPlayerAnalysisView(source, side, scope, playerGroup, playerPage);
+    const crest = view.team.role === "HOME" ? crests.home : crests.away;
+    const render = renderers.players ?? renderPlayerAnalysisPng;
+    return {
+      key: `players:${playerGroup}:${view.pageIndex}:${scope}:${side}:${crestKey}`,
+      filename: view.filename,
+      render: () => render(view, undefined, crest),
     };
   }
   if (page === "outcomes") {
@@ -238,6 +263,8 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
   // Kickout Analysis shows one half at a time; the second half exists only at full time.
   const [half, setHalf] = useState<KickoutHalf>("1H");
   const [outcome, setOutcome] = useState<OutcomeGraphicId>("scores");
+  const [playerGroup, setPlayerGroup] = useState<PlayerGroupId>("goalkeeper");
+  const [playerPage, setPlayerPage] = useState(0);
   const [state, setState] = useState<PreviewState>({ phase: "rendering" });
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -254,8 +281,14 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
 
   const job = useMemo(() => {
     if (!crests) return null;
-    return analysisPageJob(source, page, scope, side, r, crests, half, outcome);
-  }, [source, page, scope, side, r, crests, half, outcome]);
+    return analysisPageJob(source, page, scope, side, r, crests, half, outcome, playerGroup, playerPage);
+  }, [source, page, scope, side, r, crests, half, outcome, playerGroup, playerPage]);
+
+  // Player Analysis: the selected graphic's page count and canvas height (for the page control and preview shape).
+  const playerView = useMemo(
+    () => (page === "players" && available.ht ? buildPlayerAnalysisView(source, side, scope, playerGroup, playerPage) : null),
+    [page, available.ht, source, side, scope, playerGroup, playerPage],
+  );
 
   // Match Analysis Pack: reads and fills the same cache as the single pages; never renders until tapped.
   const [packOpen, setPackOpen] = useState(false);
@@ -267,15 +300,19 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
     return file;
   }, []);
   const packMakeJob = useCallback(
-    (item: PackItem) => analysisPageJob(source, item.page, scope, item.side, r, crests ?? NO_CRESTS, item.half, item.outcome),
+    (item: PackItem) => analysisPageJob(source, item.page, scope, item.side, r, crests ?? NO_CRESTS, item.half, item.outcome, item.group, item.pageIndex),
     [source, scope, r, crests],
   );
+  const playerPlan = useCallback((sc: DashboardPeriod, sd: MapTeamSide) => buildPlayerPackPlan(source, sc, sd), [source]);
+  const playerPackCount = useMemo(() => (available.ht ? buildPlayerPackPlan(source, scope, side).length : 0), [available.ht, source, scope, side]);
   const packShareTitle = useCallback(
-    (sc: DashboardPeriod, bundle: PackBundle) =>
-      `${source.homeTeamName} v ${source.awayTeamName} · ${sc === "HT" ? "Half-Time" : "Full-Time"} · ${bundle === "outcomes" ? "Match Outcomes" : "Match Analysis"}`,
+    (sc: DashboardPeriod, bundle: PackBundle, sd?: MapTeamSide) =>
+      `${source.homeTeamName} v ${source.awayTeamName} · ${sc === "HT" ? "Half-Time" : "Full-Time"} · ${
+        bundle === "outcomes" ? "Match Outcomes" : bundle === "players" ? `Player Analysis · ${sd === "OPP" ? source.awayTeamName : source.homeTeamName}` : "Match Analysis"
+      }`,
     [source],
   );
-  const pack = useMatchAnalysisPack({ source, scope, makeJob: packMakeJob, cacheGet: packCacheGet, cachePut: packCachePut, shareTitle: packShareTitle });
+  const pack = useMatchAnalysisPack({ source, scope, makeJob: packMakeJob, cacheGet: packCacheGet, cachePut: packCachePut, shareTitle: packShareTitle, side, playerPlan });
   const canShareMany = typeof navigator !== "undefined" && typeof navigator.canShare === "function" && typeof navigator.share === "function";
 
   const canRender = available.ht;
@@ -317,10 +354,12 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
   const outcomeLabel = outcomeGraphicLabel(outcome, source.sport);
   const pageTitle = page === "kickouts" ? `${getRestartTerm(source.sport)} Analysis` : PAGE_TITLES[page];
   const shareTitle =
-    page === "outcomes"
+    page === "players"
+      ? `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · Player Analysis · ${PLAYER_GROUP_LABEL[playerGroup]}${playerView && playerView.pageCount > 1 ? ` ${playerView.pageIndex + 1}` : ""} · ${teamName}`
+      : page === "outcomes"
       ? `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · Outcomes · ${outcomeLabel}`
       : `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · ${pageTitle}${page === "dashboard" ? "" : ` · ${teamName}`}`;
-  const altText = page === "outcomes" ? shareTitle : page === "dashboard" ? `${scope} Dashboard: ${shareTitle}` : `${pageTitle}, ${teamName}, ${scopeWord}`;
+  const altText = page === "players" || page === "outcomes" ? shareTitle : page === "dashboard" ? `${scope} Dashboard: ${shareTitle}` : `${pageTitle}, ${teamName}, ${scopeWord}`;
 
   if (!available.ht) {
     return (
@@ -420,6 +459,33 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
         </div>
       </div>
 
+      {page === "players" && (
+        <div style={S.outcomeBar}>
+          <div style={S.segment} role="group" aria-label="Player group">
+            {PLAYER_GROUP_IDS.map((id) => (
+              <button
+                key={id}
+                aria-pressed={playerGroup === id}
+                style={{ ...S.segBtn, ...S.tabBtn, ...S.outcomeBtn, ...(playerGroup === id ? S.segBtnOn : {}) }}
+                onClick={() => {
+                  setPlayerGroup(id);
+                  setPlayerPage(0);
+                }}
+              >
+                {PLAYER_GROUP_LABEL[id]}
+              </button>
+            ))}
+          </div>
+          {playerView && playerView.pageCount > 1 && (
+            <div style={{ ...S.segment, marginTop: 6, justifyContent: "space-between", alignItems: "center" }} role="group" aria-label="Substitutes page">
+              <button aria-label="Previous page" disabled={playerView.pageIndex === 0} style={{ ...S.segBtn, flex: "0 0 56px", ...(playerView.pageIndex === 0 ? S.segBtnOff : {}) }} onClick={() => setPlayerPage(playerView.pageIndex - 1)}>‹</button>
+              <span style={S.possessionLine}>Page {playerView.pageIndex + 1} of {playerView.pageCount}</span>
+              <button aria-label="Next page" disabled={playerView.pageIndex >= playerView.pageCount - 1} style={{ ...S.segBtn, flex: "0 0 56px", ...(playerView.pageIndex >= playerView.pageCount - 1 ? S.segBtnOff : {}) }} onClick={() => setPlayerPage(playerView.pageIndex + 1)}>›</button>
+            </div>
+          )}
+        </div>
+      )}
+
       {page === "outcomes" && (
         <div style={S.outcomeBar}>
           <div style={S.segment} role="group" aria-label="Outcome graphic">
@@ -440,7 +506,11 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
       <div style={S.body}>
         {state.phase === "rendering" && <span style={S.status}>Creating {pageTitle.toLowerCase()}…</span>}
         {state.phase === "error" && <span style={{ ...S.status, color: "#f85149" }}>{state.message}</span>}
-        {state.phase === "ready" && <img src={state.url} alt={altText} style={page === "kickouts" ? { ...S.image, aspectRatio: `1080 / ${KICKOUT_MAP_HEIGHT}` } : S.image} />}
+        {state.phase === "ready" && <img
+            src={state.url}
+            alt={altText}
+            style={page === "kickouts" ? { ...S.image, aspectRatio: `1080 / ${KICKOUT_MAP_HEIGHT}` } : page === "players" && playerView ? { ...S.image, aspectRatio: `1080 / ${playerAnalysisHeight(playerView)}` } : S.image}
+          />}
       </div>
 
       {page === "outcomes" && possessionLine && <div style={S.possessionLine}>{possessionLine}</div>}
@@ -470,6 +540,9 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
           shareFallback={pack.shareFallback}
           failedDownloads={pack.failedDownloads}
           canShareMany={canShareMany}
+          playerCount={playerPackCount}
+          playerSide={side}
+          playerTeamName={teamName}
           onPrepare={(b) => void pack.prepare(b)}
           onCancel={pack.cancel}
           onBack={pack.reset}
@@ -516,7 +589,7 @@ const S: Record<string, CSSProperties> = {
   },
   segBtnOn: { background: "#1f6f3f", color: "#ffffff" },
   segBtnOff: { opacity: 0.35, cursor: "default" },
-  tabBtn: { fontSize: 12, padding: "6px 2px", minWidth: 0 },
+  tabBtn: { fontSize: 11, padding: "6px 2px", minWidth: 0 },
   outcomeBar: { padding: "0 12px", flexShrink: 0 },
   outcomeBtn: { minHeight: 36 },
   possessionLine: { color: "#8aa4bc", fontSize: 12, fontWeight: 500, lineHeight: 1.2, textAlign: "center", padding: "0 8px 2px", flexShrink: 0 },
