@@ -21,12 +21,15 @@
  * the monogram. Decoded images are released when the screen closes.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ShareSheet } from "../../features/shared/ShareSheet";
 import { NO_CRESTS, crestsKey, decodeCrestBlob, loadMatchCrests, type LoadedMatchCrests, type MatchCrests } from "../crest/crest-artwork";
 import { getDefaultCrestBackend, type CrestBackend } from "../crest/crest-store";
 import { MatchAnalysisPerfPanel } from "./MatchAnalysisPerfPanel";
+import { MatchAnalysisPackSheet } from "./MatchAnalysisPackSheet";
+import { useMatchAnalysisPack } from "./useMatchAnalysisPack";
+import type { PackBundle, PackItem } from "./matchAnalysisPack";
 import { perfDocument, perfEnabled, perfEntries, perfNow, perfRecord, perfSinceTap } from "./matchAnalysisPerf";
 import { renderHtFtDashboardPng } from "./htFtDashboardRenderer";
 import { buildHtFtDashboardView, dashboardAvailability, dashboardFilename, type DashboardPeriod } from "./htFtDashboardView";
@@ -370,6 +373,27 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
     return j;
   }, [source, page, scope, side, r, crests, half, outcome, perf]);
 
+  // Match Analysis Pack: reads and fills the same cache as the single pages; never renders until tapped.
+  const [packOpen, setPackOpen] = useState(false);
+  const packCacheGet = useCallback((key: string) => cache.current.get(key)?.file, []);
+  const packCachePut = useCallback((key: string, file: File): File => {
+    const existing = cache.current.get(key);
+    if (existing) return existing.file;
+    cache.current.set(key, { file, url: URL.createObjectURL(file) });
+    return file;
+  }, []);
+  const packMakeJob = useCallback(
+    (item: PackItem) => analysisPageJob(source, item.page, scope, item.side, r, crests ?? NO_CRESTS, item.half, item.outcome),
+    [source, scope, r, crests],
+  );
+  const packShareTitle = useCallback(
+    (sc: DashboardPeriod, bundle: PackBundle) =>
+      `${source.homeTeamName} v ${source.awayTeamName} · ${sc === "HT" ? "Half-Time" : "Full-Time"} · ${bundle === "outcomes" ? "Match Outcomes" : "Match Analysis"}`,
+    [source],
+  );
+  const pack = useMatchAnalysisPack({ source, scope, makeJob: packMakeJob, cacheGet: packCacheGet, cachePut: packCachePut, shareTitle: packShareTitle });
+  const canShareMany = typeof navigator !== "undefined" && typeof navigator.canShare === "function" && typeof navigator.share === "function";
+
   const canRender = available.ht;
   useEffect(() => {
     let cancelled = false;
@@ -392,8 +416,9 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
       .render()
       .then((file) => {
         if (cancelled) return;
-        const entry = { file, url: URL.createObjectURL(file) };
-        cache.current.set(job.key, entry);
+        const existing = cache.current.get(job.key); // may have been filled by the pack meanwhile
+        const entry = existing ?? { file, url: URL.createObjectURL(file) };
+        if (!existing) cache.current.set(job.key, entry);
         shownAt.current = perfNow();
         setState({ phase: "ready", ...entry });
       })
@@ -557,13 +582,38 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
 
       <div style={S.actions}>
         <button
-          style={{ ...S.primaryBtn, ...(state.phase !== "ready" ? S.btnDisabled : {}) }}
+          style={{ ...S.primaryBtn, ...S.actionBtn, ...(state.phase !== "ready" ? S.btnDisabled : {}) }}
           disabled={state.phase !== "ready"}
           onClick={() => setShareOpen(true)}
         >
           Share or Save Image
         </button>
+        <button
+          style={{ ...S.packBtn, ...S.actionBtn, ...(!crests ? S.btnDisabled : {}) }}
+          disabled={!crests}
+          onClick={() => setPackOpen(true)}
+        >
+          Share Analysis Pack
+        </button>
       </div>
+
+      {packOpen && (
+        <MatchAnalysisPackSheet
+          scope={scope}
+          run={pack.run}
+          notice={pack.notice}
+          shareFallback={pack.shareFallback}
+          failedDownloads={pack.failedDownloads}
+          canShareMany={canShareMany}
+          onPrepare={(b) => void pack.prepare(b)}
+          onCancel={pack.cancel}
+          onBack={pack.reset}
+          onShare={pack.share}
+          onDownloadAll={() => void pack.downloadAll()}
+          onSaveOne={(f) => void pack.saveOne(f)}
+          onClose={() => setPackOpen(false)}
+        />
+      )}
 
       {perf && <MatchAnalysisPerfPanel />}
 
@@ -613,7 +663,9 @@ const S: Record<string, CSSProperties> = {
     borderRadius: 12, boxShadow: "0 8px 30px rgba(0,0,0,0.5)",
   },
   status: { color: "#7a95ad", fontSize: 15, fontWeight: 600, textAlign: "center", padding: "0 24px" },
-  actions: { padding: "12px 14px calc(12px + env(safe-area-inset-bottom, 0px))", borderTop: "1px solid #17324a", flexShrink: 0 },
+  actionBtn: { flex: 1, minWidth: 0 },
+  packBtn: { minHeight: 52, borderRadius: 12, border: "1px solid #2ea043", background: "transparent", color: "#8be0a0", fontSize: 14, fontWeight: 700, cursor: "pointer", lineHeight: 1.15, padding: "0 8px" },
+  actions: { display: "flex", gap: 8, padding: "12px 14px calc(12px + env(safe-area-inset-bottom, 0px))", borderTop: "1px solid #17324a", flexShrink: 0 },
   primaryBtn: {
     width: "100%", minHeight: 52, borderRadius: 12, border: "none", background: "#2ea043",
     color: "#ffffff", fontSize: 16, fontWeight: 700, cursor: "pointer",

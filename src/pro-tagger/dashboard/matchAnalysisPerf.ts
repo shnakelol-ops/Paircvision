@@ -99,3 +99,10 @@ export function perfDocument(onEncode: (ms: number) => void): Document {
 }
 
 export const perfNow = now;
+
+/** JS heap in use, where the browser exposes it (Chromium: performance.memory). Empty text when off or unsupported. */
+export function perfHeapNote(): string {
+  if (!perfEnabled()) return "";
+  const mem = (typeof performance !== "undefined" ? (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory : undefined);
+  return mem && typeof mem.usedJSHeapSize === "number" ? `heap ${(mem.usedJSHeapSize / 1048576).toFixed(1)} MB` : "heap n/a (not exposed by this browser)";
+}
