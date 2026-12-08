@@ -6,9 +6,9 @@
  * filenames and cache keys are exactly those of the single-image pages. Nothing here renders until a
  * run is started by a tap.
  *
- * Pack = Dashboard, Scoring Map ×2, Turnover Map ×2, Kickout/Puckout Analysis ×2 per available half
- * (HT: 1st half; FT: both halves), Source of Scores, Kickout/Puckout Outcomes, Turnover Outcomes,
- * Possession Free Outcomes. Half-Time = 11 images, Full-Time = 13.
+ * Bundles: "analysis" = Dashboard, Scoring Map ×2, Turnover Map ×2, Kickout/Puckout Analysis ×2 per available half
+ * (HT: 1st half; FT: both halves) = 7 at HT, 9 at FT; "outcomes" = Source of Scores, Kickout/Puckout Outcomes,
+ * Turnover Outcomes, Possession Free Outcomes = 4; "all" = both (11 / 13), used by Download All Graphics only.
  */
 
 import { getRestartTerm } from "../pro-tagger-families";
@@ -42,14 +42,20 @@ export type PackEntry = {
   error?: string;
 };
 
-export function packSize(scope: DashboardPeriod): number {
-  return scope === "FT" ? 13 : 11;
+/** Which graphics a run covers: the two sharing bundles, or everything (Download All Graphics). */
+export type PackBundle = "analysis" | "outcomes" | "all";
+
+/** Graphics per bundle: analysis 7 (HT) / 9 (FT), outcomes 4, all 11 / 13. */
+export function packSize(scope: DashboardPeriod, bundle: PackBundle = "all"): number {
+  const analysis = scope === "FT" ? 9 : 7;
+  return bundle === "analysis" ? analysis : bundle === "outcomes" ? 4 : analysis + 4;
 }
 
 /** The ordered list of graphics in the pack for a scope. */
 export function buildPackPlan(
   source: { homeTeamName: string; awayTeamName: string; sport: ProTaggerSport },
   scope: DashboardPeriod,
+  bundle: PackBundle = "all",
 ): PackItem[] {
   const term = getRestartTerm(source.sport);
   const name = (side: MapTeamSide) => (side === "FOR" ? source.homeTeamName : source.awayTeamName);
@@ -67,8 +73,10 @@ export function buildPackPlan(
     ["turnovers", "Turnover Outcomes"],
     ["frees", "Possession Free Outcomes"],
   ];
-  for (const [outcome, label] of outcomes) items.push({ id: `outcomes-${outcome}`, label, page: "outcomes", side: "FOR", half: "1H", outcome });
-  return items;
+  const analysisItems = items.splice(0, items.length);
+  const outcomeItems: PackItem[] = [];
+  for (const [outcome, label] of outcomes) outcomeItems.push({ id: `outcomes-${outcome}`, label, page: "outcomes", side: "FOR", half: "1H", outcome });
+  return bundle === "analysis" ? analysisItems : bundle === "outcomes" ? outcomeItems : [...analysisItems, ...outcomeItems];
 }
 
 export type PackRunHooks = {

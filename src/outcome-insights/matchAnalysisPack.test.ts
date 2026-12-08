@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { chunkFiles, downloadAllFiles, planShareGroups, shareImageFiles } from "../features/shared/multiImageShare";
+import { MAX_NATIVE_SHARE_FILES, canShareNatively, downloadAllFiles, shareImageFiles } from "../features/shared/multiImageShare";
 import { analysisPageJob, type MatchAnalysisRenderers } from "../pro-tagger/dashboard/MatchAnalysisPreview";
 import { buildPackPlan, packCounts, packSize, runPackPreparation, type PackEntry, type PackJob } from "../pro-tagger/dashboard/matchAnalysisPack";
 import { mapSourceFromSavedMatch } from "../pro-tagger/dashboard/matchMapPerspective";
@@ -23,6 +23,22 @@ describe("pack plan", () => {
       expect(buildPackPlan(s, "FT")).toHaveLength(13);
     }
     expect([packSize("HT"), packSize("FT")]).toEqual([11, 13]);
+  });
+
+  it("bundles: Match Analysis is 7 (HT) / 9 (FT), Match Outcomes is 4, Download All is 11 / 13; bundles partition the full pack", () => {
+    for (const sport of SPORTS) {
+      const s = source(sport);
+      for (const [scope, a] of [["HT", 7], ["FT", 9]] as const) {
+        const analysis = buildPackPlan(s, scope, "analysis");
+        const outcomes = buildPackPlan(s, scope, "outcomes");
+        const all = buildPackPlan(s, scope, "all");
+        expect([analysis.length, outcomes.length, all.length]).toEqual([a, 4, a + 4]);
+        expect([...analysis, ...outcomes].map((i) => i.id)).toEqual(all.map((i) => i.id));
+        expect(analysis.every((i) => i.page !== "outcomes")).toBe(true);
+        expect(outcomes.every((i) => i.page === "outcomes")).toBe(true);
+        expect([packSize(scope, "analysis"), packSize(scope, "outcomes"), packSize(scope, "all")]).toEqual([a, 4, a + 4]);
+      }
+    }
   });
 
   it("contains exactly the approved graphics; Full-Time adds the second-half Kickout/Puckout Analysis for both teams", () => {
@@ -144,33 +160,42 @@ describe("pack runner", () => {
 
 describe("multi-image sharing", () => {
   const files = Array.from({ length: 13 }, (_, i) => png(`p${i}.png`));
+  const clear = () => { delete (navigator as unknown as Record<string, unknown>).canShare; delete (navigator as unknown as Record<string, unknown>).share; };
 
-  it("shares everything in one go when the platform accepts the whole set", () => {
-    expect(planShareGroups(files, () => true)?.map((g) => g.length)).toEqual([13]);
-  });
-  it("falls back to the largest accepted group size", () => {
-    expect(planShareGroups(files, (set) => set.length <= 5)?.map((g) => g.length)).toEqual([5, 5, 3]);
-    expect(planShareGroups(files, (set) => set.length <= 1)?.length).toBe(13);
-    expect(planShareGroups(files, () => false)).toBeNull();
-    expect(chunkFiles(files, 5).map((g) => g.length)).toEqual([5, 5, 3]);
-  });
-
-  it("calls navigator.share synchronously (inside the tap) with the exact files, and reports outcomes", async () => {
+  it("calls navigator.share synchronously (inside the tap) with the exact files, and reports shared", async () => {
     const share = vi.fn(async () => {});
     Object.assign(navigator, { canShare: () => true, share });
-    const p = shareImageFiles(files.slice(0, 3), { title: "t" });
+    const p = shareImageFiles(files.slice(0, 9), { title: "t" });
     expect(share).toHaveBeenCalledTimes(1); // before any await
-    expect(share.mock.calls[0]).toEqual([{ files: files.slice(0, 3), title: "t", text: undefined }]);
-    expect(await p).toEqual({ status: "shared", count: 3 });
-    Object.assign(navigator, { share: vi.fn(async () => { throw Object.assign(new Error("x"), { name: "AbortError" }); }) });
-    expect(await shareImageFiles(files, {})).toEqual({ status: "cancelled" });
-    Object.assign(navigator, { share: vi.fn(async () => { throw new Error("boom"); }) });
-    expect((await shareImageFiles(files, {})).status).toBe("failed");
+    expect(share.mock.calls[0]).toEqual([{ files: files.slice(0, 9), title: "t", text: undefined }]);
+    expect(await p).toEqual({ status: "shared", count: 9 });
+    clear();
+  });
+
+  it("never attempts more than the conservative file ceiling unless a diagnostic bypasses it", async () => {
+    const share = vi.fn(async () => {});
+    Object.assign(navigator, { canShare: () => true, share });
+    expect(MAX_NATIVE_SHARE_FILES).toBe(10);
+    expect(canShareNatively(files.slice(0, 10))).toBe(true);
+    expect(canShareNatively(files)).toBe(false);
+    expect(await shareImageFiles(files)).toMatchObject({ status: "unsupported", reason: "too-many" });
+    expect(share).not.toHaveBeenCalled();
+    await shareImageFiles(files, {}, { bypassLimit: true });
+    expect(share).toHaveBeenCalledTimes(1);
+    clear();
+  });
+
+  it("separates user cancellation from failure, and a failure carries the exact error name and message", async () => {
+    Object.assign(navigator, { canShare: () => true, share: vi.fn(async () => { throw Object.assign(new Error("x"), { name: "AbortError" }); }) });
+    expect(await shareImageFiles(files.slice(0, 4))).toEqual({ status: "cancelled" });
+    Object.assign(navigator, { share: vi.fn(async () => { throw Object.assign(new Error("Permission denied"), { name: "NotAllowedError" }); }) });
+    expect(await shareImageFiles(files.slice(0, 4))).toMatchObject({ status: "failed", errorName: "NotAllowedError", errorMessage: "Permission denied" });
+    Object.assign(navigator, { share: vi.fn(() => { throw new TypeError("bad data"); }) });
+    expect(await shareImageFiles(files.slice(0, 4))).toMatchObject({ status: "failed", errorName: "TypeError", errorMessage: "bad data" });
     Object.assign(navigator, { canShare: () => false });
-    expect((await shareImageFiles(files, {})).status).toBe("unsupported");
-    delete (navigator as unknown as Record<string, unknown>).canShare;
-    delete (navigator as unknown as Record<string, unknown>).share;
-    expect((await shareImageFiles(files, {})).status).toBe("unsupported");
+    expect(await shareImageFiles(files.slice(0, 4))).toMatchObject({ status: "unsupported", reason: "cannot-share-files" });
+    clear();
+    expect(await shareImageFiles(files.slice(0, 4))).toMatchObject({ status: "unsupported", reason: "no-share" });
   });
 
   it("download-all starts one download per file in order, spaced out, and reports failures to start", async () => {

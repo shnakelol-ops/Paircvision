@@ -29,8 +29,7 @@ import { getDefaultCrestBackend, type CrestBackend } from "../crest/crest-store"
 import { MatchAnalysisPerfPanel } from "./MatchAnalysisPerfPanel";
 import { MatchAnalysisPackSheet } from "./MatchAnalysisPackSheet";
 import { useMatchAnalysisPack } from "./useMatchAnalysisPack";
-import type { PackItem } from "./matchAnalysisPack";
-import { buildPackPlan, packSize } from "./matchAnalysisPack";
+import type { PackBundle, PackItem } from "./matchAnalysisPack";
 import { perfDocument, perfEnabled, perfEntries, perfNow, perfRecord, perfSinceTap } from "./matchAnalysisPerf";
 import { renderHtFtDashboardPng } from "./htFtDashboardRenderer";
 import { buildHtFtDashboardView, dashboardAvailability, dashboardFilename, type DashboardPeriod } from "./htFtDashboardView";
@@ -388,12 +387,11 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
     [source, scope, r, crests],
   );
   const packShareTitle = useCallback(
-    (sc: DashboardPeriod) => `${source.homeTeamName} v ${source.awayTeamName} · ${sc === "HT" ? "Half-Time" : "Full-Time"} · Match Analysis Pack`,
+    (sc: DashboardPeriod, bundle: PackBundle) =>
+      `${source.homeTeamName} v ${source.awayTeamName} · ${sc === "HT" ? "Half-Time" : "Full-Time"} · ${bundle === "outcomes" ? "Match Outcomes" : "Match Analysis"}`,
     [source],
   );
   const pack = useMatchAnalysisPack({ source, scope, makeJob: packMakeJob, cacheGet: packCacheGet, cachePut: packCachePut, shareTitle: packShareTitle });
-  const packKeys = useMemo(() => (packOpen && crests ? buildPackKeys(source, scope, packMakeJob) : []), [packOpen, crests, source, scope, packMakeJob]);
-  const packAlready = packKeys.filter((k) => cache.current.has(k)).length;
   const canShareMany = typeof navigator !== "undefined" && typeof navigator.canShare === "function" && typeof navigator.share === "function";
 
   const canRender = available.ht;
@@ -595,7 +593,7 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
           disabled={!crests}
           onClick={() => setPackOpen(true)}
         >
-          Share Match Analysis Pack ({packSize(scope)})
+          Share Analysis Pack
         </button>
       </div>
 
@@ -604,10 +602,12 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
           scope={scope}
           run={pack.run}
           notice={pack.notice}
-          alreadyPrepared={packAlready}
+          shareFallback={pack.shareFallback}
+          failedDownloads={pack.failedDownloads}
           canShareMany={canShareMany}
-          onPrepare={() => void pack.prepare()}
+          onPrepare={(b) => void pack.prepare(b)}
           onCancel={pack.cancel}
+          onBack={pack.reset}
           onShare={pack.share}
           onDownloadAll={() => void pack.downloadAll()}
           onSaveOne={(f) => void pack.saveOne(f)}
@@ -627,11 +627,6 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
       )}
     </div>
   );
-}
-
-/** Cache keys the pack would use for a scope (cheap: builds the jobs only, renders nothing). */
-function buildPackKeys(source: MatchMapSource, scope: DashboardPeriod, makeJob: (item: PackItem) => { key: string }): string[] {
-  return buildPackPlan(source, scope).map((i) => makeJob(i).key);
 }
 
 const S: Record<string, CSSProperties> = {
