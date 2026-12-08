@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 4343 tests in 313 files. New tests are accepted; removing one needs this file updated
+# 4405 tests in 316 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -2291,6 +2291,71 @@
   resolveSurfacePitchTheme maps the Gaelic Pitch to the mown-band Gaelic theme
   resolveSurfacePitchTheme only Tactical Board resolves to the tacticalBoard theme
   watermark by surface only the Whiteboard uses the black watermark; Gaelic Pitch, Training Grass and Tactical Board keep the standard one
+@ src/player-analysis/playerAnalysis.test.ts
+  Player Analysis bundle counts the graphics actually generated: Goalkeeper, non-empty groups, one per substitutes page
+  Player Analysis bundle is for the selected team only
+  Player Analysis bundle labels the always-present note on every non-substitute graphic
+  goalkeeper graphic: team Kickout / Puckout performance FT normalises both halves into the same team-relative orientation
+  goalkeeper graphic: team Kickout / Puckout performance FT sums both halves' existing figures and concatenates their markers
+  goalkeeper graphic: team Kickout / Puckout performance HT is the first-half Kickout view, unchanged
+  goalkeeper graphic: team Kickout / Puckout performance goalkeeper kickouts are never credited to No. 1: the team total is independent of the goalkeeper row
+  goalkeeper graphic: team Kickout / Puckout performance no attack direction: positions stay as captured, nothing is guessed
+  goalkeeper graphic: team Kickout / Puckout performance the Goalkeeper view carries the team figures; no other group does
+  identity a starter whose number is outside 1–15 is placed by starting slot, with a note — never dropped or doubled
+  identity players tagged by number only collapse onto the squad row, as in the Player Breakdown
+  identity two starters sharing a jersey number stay two rows with their own figures
+  jersey-number grouping null / undefined are not placed
+  jersey-number grouping number -3 → null
+  jersey-number grouping number 0 → null
+  jersey-number grouping number 1 → goalkeeper
+  jersey-number grouping number 10 → forwards
+  jersey-number grouping number 15 → forwards
+  jersey-number grouping number 16 → null
+  jersey-number grouping number 2 → defenders
+  jersey-number grouping number 7 → defenders
+  jersey-number grouping number 7.5 → null
+  jersey-number grouping number 8 → midfielders
+  jersey-number grouping number 9 → midfielders
+  participation a named starter with no recorded actions shows zeros, not dashes
+  participation an unnamed starter with no actions is not invented; with an action it appears by number
+  participation starters are grouped 1 / 2–7 / 8–9 / 10–15, in jersey order
+  participation the other team's players never appear
+  roster: starters and substitutes activeAtEnd is read from the recorded live state, null when none was recorded
+  roster: starters and substitutes the first 15 entries start; later entries and any position 'SUB' are substitutes
+  roster: starters and substitutes tolerates a missing squad and does not change its input
+  rows equal the Full Match Report's Player Breakdown HT uses first-half events only; FT includes both halves
+  rows equal the Full Match Report's Player Breakdown does not mutate the source
+  rows equal the Full Match Report's Player Breakdown every figure is collectPlayerStats unchanged (FT)
+  rows equal the Full Match Report's Player Breakdown every figure is collectPlayerStats unchanged (HT)
+  rows equal the Full Match Report's Player Breakdown formats with the production display strings and never exposes Net Turnovers
+  substitutes FT: a bench player with no actions who is not confirmed active is not included; nor is anyone when no live state exists
+  substitutes FT: recorded actions OR confirmed active at full time
+  substitutes HT: a substitute qualifies only through first-half recorded actions
+  substitutes a player explicitly marked as a substitute never also appears as a starter
+  substitutes a substitute who also wears a starter-range number appears once, as a substitute
+  substitutes paginates six to a graphic and says so in the title and filename
+  substitutes with no qualifying substitute the group is empty and is left out of the bundle
+@ src/player-analysis/playerAnalysisRenderer.test.ts
+  drawPlayerAnalysis Goalkeeper graphic: team kickout panel is labelled TEAM, separate from the goalkeeper's own statistics
+  drawPlayerAnalysis carries the HT / FT indicator and Match Analysis branding
+  drawPlayerAnalysis draws every group at HT and FT, in both sport vocabularies, without throwing
+  drawPlayerAnalysis everything is drawn inside the canvas for every group, including very long club names
+  drawPlayerAnalysis hurling says Puckout throughout
+  drawPlayerAnalysis identity: crest when linked, otherwise the two-colour flag — never a circular monogram
+  drawPlayerAnalysis never draws Net Turnovers, ratings, rankings or verdict wording
+  drawPlayerAnalysis outfield cards show the approved statistics and nothing else
+  drawPlayerAnalysis page height fits its content: larger cards for up to three players, six fit one page, 2040 for the goalkeeper
+  drawPlayerAnalysis unnamed players are shown by jersey number with a plain note, never an invented name
+  drawPlayerAnalysis zero-action starters show zeros, never dashes
+@ src/player-analysis/playerAnalysisViewer.test.tsx
+  Player Analysis bundle a different team means a different run: the sheet does not show another team's finished bundle
+  Player Analysis bundle is offered as a separate choice with its real count; existing choices and Download All are unchanged
+  Player Analysis bundle shares in one native share with a Player Analysis title naming the team; within the existing 10-file safeguard
+  Player Analysis bundle the count includes substitute pagination and generates exactly that many graphics for the selected team only
+  Players tab existing pages are untouched: job keys and filenames of the original pages are unchanged
+  Players tab is a sixth tab after Outcomes with the five groups, the team and HT / FT selectors
+  Players tab substitutes paginate with a page control only when there is more than one page
+  Players tab switching group, team and scope renders the right graphic once, then reuses the cache
 @ src/pro-tagger/ProTaggerDirectionScreen.test.ts
   ProTaggerDirectionScreen — mandatory 1H attacking-direction step choosing LEFT calls onChoose with the canonical "left" value; RIGHT with "right" — the same ProTaggerAttackDirection values the rest of the app already uses
   ProTaggerDirectionScreen — mandatory 1H attacking-direction step does not reference the live screen, a match clock, or a Start control in actual code — this is a pure direction-choice screen
