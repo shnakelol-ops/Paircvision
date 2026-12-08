@@ -21,6 +21,7 @@
 
 import type { CrestArtwork, MatchCrests } from "../pro-tagger/crest/crest-artwork";
 import { isDrawableCrest } from "../pro-tagger/dashboard/crestDraw";
+import { FLAG_HEIGHT, FLAG_WIDTH, clubFlagArtwork } from "../pro-tagger/crest/club-flag";
 import {
   ACCENT,
   DASHBOARD_HEIGHT,
@@ -129,27 +130,7 @@ function scoresDetail(s: ScoreKeeperTeamStats, twoPointersApply: boolean): strin
   return parts.join(" · ");
 }
 
-/** Club flag artwork size (3:2). Drawn into the crest box at about 152 × 101 px. */
-export const FLAG_WIDTH = 300;
-export const FLAG_HEIGHT = 200;
-
-/** A rectangular two-colour club flag: primary on the left half, secondary on the right. */
-export function clubFlagArtwork(primary: string, secondary: string, doc: Document = document): CrestArtwork | null {
-  const canvas = doc.createElement("canvas");
-  canvas.width = FLAG_WIDTH;
-  canvas.height = FLAG_HEIGHT;
-  const g = canvas.getContext("2d");
-  if (!g) return null;
-  g.fillStyle = primary;
-  g.fillRect(0, 0, FLAG_WIDTH / 2, FLAG_HEIGHT);
-  g.fillStyle = secondary;
-  g.fillRect(FLAG_WIDTH / 2, 0, FLAG_WIDTH / 2, FLAG_HEIGHT);
-  // Light edge so a dark flag still stands out on the dark graphic background.
-  g.strokeStyle = "rgba(255,255,255,0.55)";
-  g.lineWidth = 6;
-  g.strokeRect(3, 3, FLAG_WIDTH - 6, FLAG_HEIGHT - 6);
-  return { image: canvas, width: FLAG_WIDTH, height: FLAG_HEIGHT, needsBacking: false, key: `flag:${primary}:${secondary}` };
-}
+export { FLAG_WIDTH, FLAG_HEIGHT, clubFlagArtwork };
 
 /** Each team's crest when it has one; otherwise its club flag. */
 export function crestsWithFlagFallback(crests: MatchCrests | undefined, g: ScoreKeeperGraphic, doc: Document = document): MatchCrests {

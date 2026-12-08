@@ -22,7 +22,7 @@ workflows, of which ~8 min is the export audit and font install); no secrets, no
 beyond the Ubuntu package mirror, read-only tokens. Running the export audit locally needs the
 Ubuntu package `fonts-roboto-unhinted`; without it the audit goes RED and names the missing font.
 
-Mandatory checks, the protection layers, the owner-controlled maintenance window and the remaining
+The five mandatory checks, the advisory integrity report, the protection layers and the remaining
 limitation are in `docs/GUARDIAN-PROTECTION.md`.
 
 ## 2. Reading a failure
@@ -74,8 +74,9 @@ npx vitest run --config lab/event-stats/engine/vitest.lab.config.ts             
 5. Raise the relevant coverage minimum to the new check count.
 6. Register the new protected files in `.github/scripts/test-guard.mjs` and regenerate the
    manifest in the same pull request. A protected file missing from the manifest fails the guard.
-   The pull request then changes Guardian's protection and is merged through the owner-controlled
-   maintenance window (`docs/GUARDIAN-PROTECTION.md`). Batch where practical.
+   The pull request then changes Guardian's protection: `Guardian protection integrity` reports it
+   (advisory, not required) and the owner reviews the declared changes before merging
+   (`docs/GUARDIAN-PROTECTION.md`).
 
 ## 5. Introducing a new Golden Match
 

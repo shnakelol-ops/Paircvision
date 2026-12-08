@@ -16,7 +16,7 @@
  */
 
 import type { CrestArtwork, MatchCrests } from "../pro-tagger/crest/crest-artwork";
-import { drawCrest } from "../pro-tagger/dashboard/crestDraw";
+import { drawCrestOrFlag } from "../pro-tagger/crest/club-flag";
 import {
   DASHBOARD_HEIGHT,
   DASHBOARD_WIDTH,
@@ -33,7 +33,7 @@ import {
   roundRectPath,
   text,
 } from "../pro-tagger/dashboard/htFtDashboardRenderer";
-import { drawBadge, drawMapFooter, panelAt } from "../pro-tagger/dashboard/matchMapRenderer";
+import { drawMapFooter, panelAt } from "../pro-tagger/dashboard/matchMapRenderer";
 import type { OutcomeGraphicView, OutcomePanel, OutcomeRow, OutcomeTeam } from "./outcomeInsightsModel";
 
 export const OUTCOME_WIDTH = DASHBOARD_WIDTH;
@@ -90,7 +90,7 @@ const BLOCK = { y: 140, h: 196 };
 function drawTeamBlock(ctx: CanvasRenderingContext2D, team: OutcomeTeam, dashTeam: OutcomeGraphicView["dash"]["home"], crest: CrestArtwork | null, side: "left" | "right"): void {
   const cx = side === "left" ? 132 : DASHBOARD_WIDTH - 132;
   const cy = BLOCK.y + BLOCK.h / 2;
-  if (!drawCrest(ctx, crest, { cx, cy, maxW: 124, maxH: 132, targetSide: 106 })) drawBadge(ctx, dashTeam, cx, cy, 52);
+  drawCrestOrFlag(ctx, crest, { cx, cy, maxW: 124, maxH: 132, targetSide: 106 }, dashTeam);
   const align: CanvasTextAlign = side === "left" ? "left" : "right";
   const tx = side === "left" ? 206 : DASHBOARD_WIDTH - 206;
   const maxW = CENTRE - 36 - 206;

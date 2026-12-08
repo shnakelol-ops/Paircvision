@@ -11,8 +11,8 @@
  *
  * Rules (approved):
  *   - both crests  → both;
- *   - one crest    → that crest, and the other club's monogram;
- *   - no crest     → nothing is drawn: page 1 is exactly as before.
+ *   - a club with an uploaded crest  → that crest;
+ *   - a club without one             → its two-colour club flag (crest/club-flag.ts), never a monogram.
  * The crests are decoded beforehand (crest/crest-artwork.ts) and selected by
  * Saved Team id only — never by name.
  *
@@ -28,14 +28,8 @@
  */
 import type { CrestArtwork } from "../../pro-tagger/crest/crest-artwork";
 import { drawCrest, isDrawableCrest } from "../../pro-tagger/dashboard/crestDraw";
-import {
-  DEFAULT_COLOURS,
-  MIN_BG_CONTRAST,
-  contrastRatio,
-  normaliseHex,
-  readableTextOn,
-  teamMonogram,
-} from "../../pro-tagger/dashboard/htFtDashboardView";
+import { DEFAULT_COLOURS, normaliseHex } from "../../pro-tagger/dashboard/htFtDashboardView";
+import { drawClubFlag } from "../../pro-tagger/crest/club-flag";
 
 /** Decoded crests (and team colours for the monogram fallback) for the page-1 score header. */
 export type PdfScoreCrests = {
@@ -65,8 +59,6 @@ export const PDF_CREST_CY = 158;
 export const PDF_HOME_CREST_CX = 140;
 export const PDF_AWAY_CREST_CX = PDF_PAGE_W - 140;
 export const PDF_CREST_SIZE = { maxW: 140, maxH: 136, targetSide: 120 } as const;
-/** Monogram fallback radius at full size (same optical weight as a crest). */
-export const PDF_MONOGRAM_R = 58;
 /** Clear space kept between a crest and the nearest header text, and the page edge margin. */
 export const PDF_CREST_GAP = 16;
 export const PDF_PAGE_MARGIN = 24;
@@ -78,8 +70,8 @@ const STAGE = 200;
 
 export type PdfCrestPlan = {
   scale: number;
-  home: "crest" | "monogram";
-  away: "crest" | "monogram";
+  home: "crest" | "flag";
+  away: "crest" | "flag";
 };
 
 /**
@@ -94,7 +86,6 @@ export function planPdfScoreCrests(
   if (!crests) return null;
   const homeOk = isDrawableCrest(crests.home);
   const awayOk = isDrawableCrest(crests.away);
-  if (!homeOk && !awayOk) return null;
 
   const savedFont = ctx.font;
   const widest = (lines: readonly PdfHeaderText[]) => {
@@ -120,42 +111,7 @@ export function planPdfScoreCrests(
   const awayRoom = Math.min(PDF_PAGE_W - PDF_PAGE_MARGIN - PDF_AWAY_CREST_CX, PDF_AWAY_CREST_CX - (layout.awayCX + awayHalf) - PDF_CREST_GAP);
   const scale = Math.min(1, (2 * homeRoom) / PDF_CREST_SIZE.maxW, (2 * awayRoom) / PDF_CREST_SIZE.maxW);
   if (!(PDF_CREST_SIZE.maxW * scale >= PDF_CREST_MIN_W)) return null;
-  return { scale, home: homeOk ? "crest" : "monogram", away: awayOk ? "crest" : "monogram" };
-}
-
-function drawMonogram(
-  ctx: CanvasRenderingContext2D,
-  name: string,
-  colours: { primary?: string; secondary?: string } | undefined,
-  defaults: { primary: string; secondary: string },
-  cx: number,
-  cy: number,
-  r: number,
-): void {
-  const primary = normaliseHex(colours?.primary, defaults.primary);
-  const secondary = normaliseHex(colours?.secondary, defaults.secondary);
-  const monogram = teamMonogram(name);
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = primary;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - r * 0.09, 0, Math.PI * 2);
-  ctx.strokeStyle = secondary;
-  ctx.lineWidth = Math.max(2, r * 0.12);
-  ctx.stroke();
-  if (contrastRatio(primary, PDF_PAGE_BG) < MIN_BG_CONTRAST) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  }
-  ctx.font = `800 ${Math.round(r * ([...monogram].length > 1 ? 0.78 : 0.9))}px system-ui, -apple-system, Roboto, "Segoe UI", Arial, sans-serif`;
-  ctx.fillStyle = readableTextOn(primary);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(monogram, cx, cy + 2);
+  return { scale, home: homeOk ? "crest" : "flag", away: awayOk ? "crest" : "flag" };
 }
 
 /** Draws one element centred on a fresh staging canvas; throws on any failure. */
@@ -187,7 +143,7 @@ export function drawPdfScoreCrests(
 ): boolean {
   const staged: HTMLCanvasElement[] = [];
   try {
-    if (!crests || (!isDrawableCrest(crests.home) && !isDrawableCrest(crests.away))) return false;
+    if (!crests) return false;
     // Text is measured on a scratch canvas: the page itself is only touched if the crests are composited.
     const scratch = doc.createElement("canvas");
     staged.push(scratch);
@@ -203,15 +159,9 @@ export function drawPdfScoreCrests(
     const element = (side: "home" | "away") =>
       stage(doc, (c, mid) => {
         if (plan[side] === "crest") return drawCrest(c, crests[side], { cx: mid, cy: mid, ...box });
-        drawMonogram(
-          c,
-          side === "home" ? crests.homeName : crests.awayName,
-          side === "home" ? crests.homeColours : crests.awayColours,
-          side === "home" ? DEFAULT_COLOURS.home : DEFAULT_COLOURS.away,
-          mid,
-          mid,
-          PDF_MONOGRAM_R * plan.scale,
-        );
+        const d = side === "home" ? DEFAULT_COLOURS.home : DEFAULT_COLOURS.away;
+        const colours = side === "home" ? crests.homeColours : crests.awayColours;
+        drawClubFlag(c, normaliseHex(colours?.primary, d.primary), normaliseHex(colours?.secondary, d.secondary), { cx: mid, cy: mid, ...box });
         return true;
       });
     staged.push(element("home")); // recorded at once so it is released even if Away fails

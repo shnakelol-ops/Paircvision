@@ -16,7 +16,8 @@
  */
 
 import type { MatchCrests } from "../crest/crest-artwork";
-import { DASHBOARD_CREST_CY, DASHBOARD_CREST_SIZE, drawCrest } from "./crestDraw";
+import { DASHBOARD_CREST_CY, DASHBOARD_CREST_SIZE } from "./crestDraw";
+import { drawCrestOrFlag } from "../crest/club-flag";
 import {
   DASHBOARD_BG,
   NO_VALUE,
@@ -231,38 +232,9 @@ export function drawHeader(ctx: CanvasRenderingContext2D, view: Pick<HtFtDashboa
   text(ctx, label, pillX + pillW / 2, 97, { weight: 800, size: 30, color: view.period === "HT" ? "#fde68a" : "#bbf7d0", align: "center" });
 }
 
-const BADGE_Y = 250;
-const BADGE_R = 64;
-
-function drawBadge(ctx: CanvasRenderingContext2D, team: DashboardTeamView, cx: number): void {
-  ctx.beginPath();
-  ctx.arc(cx, BADGE_Y, BADGE_R, 0, Math.PI * 2);
-  ctx.fillStyle = team.primary;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(cx, BADGE_Y, BADGE_R - 6, 0, Math.PI * 2);
-  ctx.strokeStyle = team.secondary;
-  ctx.lineWidth = 8;
-  ctx.stroke();
-  if (team.needsOutline) {
-    ctx.beginPath();
-    ctx.arc(cx, BADGE_Y, BADGE_R + 3, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  }
-  const size = [...team.monogram].length > 1 ? 50 : 60;
-  ctx.font = font(800, size);
-  ctx.fillStyle = team.monogramText;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(team.monogram, cx, BADGE_Y + 2);
-  ctx.textBaseline = "alphabetic";
-}
-
 function drawTeamColumn(ctx: CanvasRenderingContext2D, team: DashboardTeamView, cx: number, crest: MatchCrests["home"]): void {
-  // Club crest in its natural shape when one is linked and decoded; otherwise the unchanged monogram badge.
-  if (!drawCrest(ctx, crest, { cx, cy: DASHBOARD_CREST_CY, ...DASHBOARD_CREST_SIZE })) drawBadge(ctx, team, cx);
+  // Club crest in its natural shape when one is linked and decoded; otherwise the club flag in the team colours.
+  drawCrestOrFlag(ctx, crest, { cx, cy: DASHBOARD_CREST_CY, ...DASHBOARD_CREST_SIZE }, team);
 
   const name = fitText(ctx, team.name, COLUMN_WIDTH, {
     weight: 700, maxSize: MAX_NAME_SIZE, minSize: MIN_NAME_SIZE, maxLines: 2, maxWrappedSize: MAX_WRAPPED_NAME_SIZE,
