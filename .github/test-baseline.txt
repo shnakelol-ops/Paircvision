@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 4042 tests in 291 files. New tests are accepted; removing one needs this file updated
+# 4335 tests in 312 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -115,6 +115,11 @@
   parseBackupFile — rejections unrelated JSON (valid JSON, not a backup at all)
   parseBackupFile — rejections unsupported future version
   parseBackupFile — rejections wrong schema marker
+@ src/components/GuidedTour.test.tsx
+  GuidedTour Skip dismisses at any step and records completion
+  GuidedTour does not reappear for returning users and does not touch the key
+  GuidedTour makes no Match Clipper or video-clip claims
+  GuidedTour walks six steps, including Score Keeper, and Done completes with the existing key
 @ src/components/PitchWatermark.test.tsx
   PitchWatermark — Tactical Slate / Tactical Sequence position parity landscape ignores `lowered` — both modes already share one fixed-pixel position
   PitchWatermark — Tactical Slate / Tactical Sequence position parity portrait + lowered (Slate's own usage) renders at the endline-relative offset
@@ -123,6 +128,36 @@
   PitchWatermark — Whiteboard black watermark `dark` is clean solid black type with no shadow, in the same position, size, font, weight, spacing and layer
   PitchWatermark — Whiteboard black watermark without `dark` keeps the existing light watermark colour
   PitchWatermark — hidden while a clip records `hidden` only stops painting it; the box (and so its measured position) is unchanged
+@ src/components/TacticalSlateTour.test.tsx
+  TacticalSlateTourOverlay renders nothing in Full View, a paused notice in Goal View
+  TacticalSlateTourOverlay shows a save error without claiming success
+  TacticalSlateTourOverlay shows the approved completion message
+  TacticalSlateTourOverlay shows the step indicator and copy, with Skip and Restart but no Next button
+  TacticalSlateTourOverlay uses the approved step copy
+  player position helpers (read-only) a real drag counts as movement; missing snapshots never do
+  player position helpers (read-only) identical positions and sub-threshold jitter are not movement
+  player position helpers (read-only) only players present in both snapshots are compared
+  player position helpers (read-only) reads id/x/y from board-state players and ignores malformed entries
+  tour preference storage does not throw when storage is unavailable
+  tour preference storage never downgrades completed to offered
+  tour preference storage round-trips offered/completed and ignores junk
+  tour preference storage uses its own key, distinct from the homepage tour
+  useTacticalSlateTour state machine Add Phase with identical positions does not advance; after a new move it does
+  useTacticalSlateTour state machine Set Start after a real move advances to step 2 and clears the hint
+  useTacticalSlateTour state machine Set Start without moving a player does not advance and explains why
+  useTacticalSlateTour state machine a Pause is not 'watched'
+  useTacticalSlateTour state machine a Reset back to the start shape is not 'watched'
+  useTacticalSlateTour state machine a failed save keeps step 4, shows the reason and never records completion
+  useTacticalSlateTour state machine a save failure outside step 4 is ignored
+  useTacticalSlateTour state machine exit() ends the tour without completing it, from every step
+  useTacticalSlateTour state machine holds its place while paused for Full View / Goal View and resumes after
+  useTacticalSlateTour state machine ignores signals that belong to other steps
+  useTacticalSlateTour state machine is inactive until started — never auto-launches
+  useTacticalSlateTour state machine playback that finished before step 3 never counts
+  useTacticalSlateTour state machine start() begins at step 1 and records the offer as answered
+  useTacticalSlateTour state machine start() restarts from step 1 at any step and clears stale hints/errors
+  useTacticalSlateTour state machine step 3 advances only when playback finishes on its own
+  useTacticalSlateTour state machine step 4 completes only on a confirmed save, then persists completion
 @ src/components/draw-tools/DrawToolPanel.test.tsx
   DrawToolPanel — callbacks, one per option, no cross-talk clicking a colour swatch calls only that colour's own onSelect
   DrawToolPanel — callbacks, one per option, no cross-talk clicking a tool button calls only that tool's own onSelect
@@ -920,6 +955,9 @@
   Slate → shared Goal View lens adapter shows upright goals only on boards whose pitch draws goals
   Slate → shared Goal View lens adapter stands upright equipment up and leaves flat equipment on the turf (nothing hidden)
   Slate → shared Goal View lens adapter uses the board's dark goal tint on the light whiteboard surface only
+@ src/features/quickboard/clips/useCoachingClip.finalise.test.tsx
+  useCoachingClip — finalisation before preview/save/share on failure keeps the original clip and shows a non-blocking warning
+  useCoachingClip — finalisation before preview/save/share stays in 'rendering' (Finalising video…) until finalised, then Preview/Save/Share use the finalised file
 @ src/features/quickboard/drawing/angledZone.test.ts
   Angled Zone — creation a drag creates a four-corner rectangular zone and returns it
   Angled Zone — creation a tiny drag (or tap) creates nothing
@@ -1127,7 +1165,27 @@
   buildRecordingWatermarkSpec treats `normal` letter spacing as none and refuses unusable input
   parseCssColor reads rgb and rgba computed colours
   parseCssColor rejects anything else
+@ src/features/quickboard/notices/boardNotices.test.tsx
+  BoardNoticeStack keeps errors visible with an accessible Dismiss button
+  BoardNoticeStack keeps the recovery prompt (Resume and Discard) until the user decides
+  BoardNoticeStack renders nothing once dismissed, so it occupies no space and intercepts no touches
+  BoardNoticeStack routine notices carry no interactive control
+  BoardNoticeStack shows the status lines and the toast, and fades via opacity
+  BoardNoticeStack uses no transition under reduced motion
+  classifyBoardNotice never auto-dismisses errors or actionable warnings
+  classifyBoardNotice treats save, load and recovery successes as routine
+  layout contract fits the viewport in portrait and landscape (width and height bounded, scrolls if needed)
+  layout contract lets Resume and Discard wrap inside the panel rather than overflow it
+  layout contract sits below the Phases counter on the same left edge and never intercepts touches
+  useTransientNotice a new notice resets the dismissal timer
+  useTransientNotice a notice replacing one mid-fade cancels the old fade
+  useTransientNotice clears every timer when leaving the screen
+  useTransientNotice holds 4 s, fades for 300 ms, then removes the notice
+  useTransientNotice reduced motion removes the notice at 4 s with no fade phase
+  useTransientNotice repeated autosaves (an unchanged status key) never leave a permanent or flashing notice
+  useTransientNotice sticky notices are not auto-dismissed until dismissed
 @ src/features/quickboard/presentation/SlateFullViewController.test.tsx
+  SlateFullViewController blocks starting another recording while the last clip is finalising
   SlateFullViewController disables recording where the browser cannot capture the canvas
   SlateFullViewController disables ‹ at Start and › at the last phase
   SlateFullViewController owns no phase state: navigating does not change the label until the engine reports a new cursor
@@ -1178,6 +1236,7 @@
   board surface metadata stamps Training and Whiteboard boards without mutating the input
   board surface metadata the sanitiser drops missing, "pitch" and unrecognised surface values (all resolve to Pitch)
   board surface metadata the strict sanitiser preserves training/whiteboard metadata
+  restores exact token choices and numbering through a version-1 backup alongside legacy Practice
   surface storage isolation Pitch keeps writing the exact existing GAA keys, with no surface field
   surface storage isolation Training and Whiteboard boards and drafts live under their own keys, never the GAA keys
   surface storage isolation Training save -> close -> reopen keeps its surface metadata, including through rename and duplicate
@@ -1209,6 +1268,35 @@
   toPngFile does not double up a .png extension already present
   toPngFile preserves an already-named File's own name instead of renaming it
   toPngFile wraps a plain Blob using the provided filename
+@ src/features/shared/recordingFinaliser.test.ts
+  PositionedPartsSink (streamed remux output) appends sequential writes and copies the caller's buffer
+  PositionedPartsSink (streamed remux output) back-patches bytes already written, across part boundaries (e.g. the mdat size)
+  PositionedPartsSink (streamed remux output) handles a patch that runs past the current end, and gaps
+  recording finaliser — defect reproduction a real Chromium MediaRecorder MP4 has the same defect
+  recording finaliser — defect reproduction the Samsung-shaped recording header claims 3.397 s while the media runs 6.2 s (the confirmed defect)
+  recording finaliser — failure recovery keeps the original and reports it engine fails to load → original recording, status failed, reason given
+  recording finaliser — failure recovery keeps the original and reports it garbage labelled MP4 → failed with the original kept
+  recording finaliser — failure recovery keeps the original and reports it remux throws mid-way → original recording, status failed
+  recording finaliser — failure recovery keeps the original and reports it remux would drop a track (e.g. audio) → refuses, keeps original
+  recording finaliser — failure recovery keeps the original and reports it truncated recording labelled MP4 → never silently reported as finalised
+  recording finaliser — successful remux fragmented-chrome-mediarecorder-vp9-opus.mp4: preserves every packet's bytes, timestamp, duration, codec, resolution and the audio track
+  recording finaliser — successful remux fragmented-chrome-mediarecorder-vp9-opus.mp4: produces a standard MP4 whose headers state the real duration
+  recording finaliser — successful remux fragmented-h264-aac-samsung-shape.mp4: preserves every packet's bytes, timestamp, duration, codec, resolution and the audio track
+  recording finaliser — successful remux fragmented-h264-aac-samsung-shape.mp4: produces a standard MP4 whose headers state the real duration
+  recording finaliser — successful remux is idempotent: a finalised file is left as-is
+  recording finaliser — successful remux leaves WebM untouched (WebM duration repair is out of scope)
+  verifyFinalisedMp4 accepts a faithful standard copy
+  verifyFinalisedMp4 rejects a header that still under-reports the duration (the defect)
+  verifyFinalisedMp4 rejects lost frames, re-encoded bytes, changed duration or a lost track
+  verifyFinalisedMp4 rejects output that is still fragmented
+@ src/features/shared/useCanvasRecorder.finalise.test.tsx
+  useCanvasRecorder — finalisation before preview/save/share Preview, Save and Share all use the same finalised file
+  useCanvasRecorder — finalisation before preview/save/share a new recording clears the previous clip's warning
+  useCanvasRecorder — finalisation before preview/save/share a recording discarded while finalising is never published
+  useCanvasRecorder — finalisation before preview/save/share blocks recording, saving and sharing while finalising
+  useCanvasRecorder — finalisation before preview/save/share enters 'finalising' on stop and exposes nothing until finalisation completes
+  useCanvasRecorder — finalisation before preview/save/share ignores a double Share tap while the first share is in flight
+  useCanvasRecorder — finalisation before preview/save/share on failure keeps the original recording and shows a non-blocking warning
 @ src/features/vision-tactics/PlayerActionSheet.canonical-actions.test.ts
   PlayerActionSheet — canonical player actions does not render a Play button (playback lives in the transport, not the card)
   PlayerActionSheet — canonical player actions keeps Draw Run present whether or not the player already has a route
@@ -1885,6 +1973,124 @@
   sanitizeToken — kit-appearance field whitelist preserves every one of the six canonical Vision V3 patterns
   sanitizeToken — kit-appearance field whitelist round-trips cleanly through JSON (the exact shape scenario save/load and copy-scenario rely on)
   sanitizeToken — kit-appearance field whitelist still preserves `team` (the pre-existing gap this function's own comment documents) alongside the kit fields
+@ src/outcome-insights/matchAnalysisPack.test.ts
+  multi-image sharing calls navigator.share synchronously (inside the tap) with the exact files, and reports shared
+  multi-image sharing download-all starts one download per file in order, spaced out, and reports failures to start
+  multi-image sharing never attempts more than the conservative file ceiling
+  multi-image sharing separates user cancellation from failure, and a failure carries the exact error name and message
+  pack plan bundles: Match Analysis is 7 (HT) / 9 (FT), Match Outcomes is 4, Download All is 11 / 13; bundles partition the full pack
+  pack plan contains exactly the approved graphics; Full-Time adds the second-half Kickout/Puckout Analysis for both teams
+  pack plan every graphic has a distinct cache key and filename, and they match the single-page jobs
+  pack plan is 11 graphics at Half-Time and 13 at Full-Time, in every sport
+  pack plan uses Puckout wording for hurling and camogie and names the team on every map
+  pack runner cancel stops before the next graphic; the one in progress is finished and kept; resume completes
+  pack runner marks a failed graphic as failed (never ready), keeps going, and retries only the failures
+  pack runner rejects an empty file as a failure
+  pack runner renders strictly one at a time, in order
+  pack runner reuses cached graphics without rendering them again
+  pack runner when the viewer is closed mid-render nothing is stored or reported afterwards
+@ src/outcome-insights/matchAnalysisPackViewer.test.tsx
+  Share Analysis Pack in the viewer Download All Graphics prepares all 13, reusing anything already made, and offers a download (never native share)
+  Share Analysis Pack in the viewer Half-Time-only match: Match Analysis is 7 and a Half-Time bundle is never mixed with Full-Time graphics
+  Share Analysis Pack in the viewer Match Outcomes generates only the 4 Outcomes graphics
+  Share Analysis Pack in the viewer a cancelled share is not an error; a failed share shows friendly wording and a download fallback only then
+  Share Analysis Pack in the viewer a failed graphic is named, the bundle is not called complete, and Retry renders only that one
+  Share Analysis Pack in the viewer cancel stops after the current image and says it is not complete; resume finishes only the rest
+  Share Analysis Pack in the viewer closing the viewer mid-preparation stops generation and leaves no errors
+  Share Analysis Pack in the viewer renders nothing until a choice is made, and then only that bundle (9 FT analysis graphics, one at a time)
+  Share Analysis Pack in the viewer repeated taps do not start a second run
+  Share Analysis Pack in the viewer shares each bundle in one native share with its own title; the wording does not claim delivery
+  Share Analysis Pack in the viewer sits beside Share or Save Image; its sheet offers exactly two sharing choices with counts and scope, plus Download All
+  Share Analysis Pack in the viewer without native sharing the primary action is a download, and Save per image appears only for downloads that failed to start
+@ src/outcome-insights/outcomeCategories.test.ts
+  category rule (one origin, hand-built sequences) a later restart is OTHER_RECORDED
+  category rule (one origin, hand-built sequences) a score by the team with the ball is SCORED, with the real value
+  category rule (one origin, hand-built sequences) a stopping free is FREE_WON or FREE_CONCEDED relative to the team with the ball
+  category rule (one origin, hand-built sequences) a wide is WIDE; a missed placed ball and a non-scoring shot are OTHER_SHOT, never WIDE
+  category rule (one origin, hand-built sequences) an opposition attempt is annotated, and never beats a resolved outcome or a stopping free
+  category rule (one origin, hand-built sequences) an opposition attempt with nothing else recorded is OTHER_RECORDED, annotated
+  category rule (one origin, hand-built sequences) kickouts: the shared possession-change rule maps to the same categories
+  category rule (one origin, hand-built sequences) losing the ball again is POSSESSION_LOST (recorded either way round)
+  category rule (one origin, hand-built sequences) missing clocks are reported as unknown, never as zero, and the window is not applied
+  category rule (one origin, hand-built sequences) nothing recorded afterwards is NO_FURTHER_RECORDED, at the end of the data or when the window passes
+  engine metadata is additive every result carries complete metadata: Ballylanders v Galbally, first half
+  engine metadata is additive every result carries complete metadata: Ballylanders v Galbally, full match
+  engine metadata is additive every result carries complete metadata: events-only full-time match
+  engine metadata is additive records why each scan ended, and only for the right outcomes
+  independent check of every turnover and free origin Ballylanders v Galbally, first half (real, anonymised)
+  independent check of every turnover and free origin Ballylanders v Galbally, full match (real, anonymised)
+  independent check of every turnover and free origin events-only full-time match (real)
+  kickout / puckout categories, worked out by hand Home has the ball after 5 restarts, Away after 4
+  kickout / puckout categories, worked out by hand each restart lands in the hand-calculated category
+  kickout / puckout categories, worked out by hand only restart 5 records an attempt by the other team
+  kickout / puckout categories, worked out by hand scoring events are counted separately from the score value
+  kickout / puckout categories, worked out by hand split by who took the restart: Home took 5, Away took 4
+  kickout / puckout categories, worked out by hand the engine's own figures are unchanged by the metadata
+  pinned figures for the events-only full-time match 27 kickouts/puckouts
+  pinned figures for the events-only full-time match 29 turnovers: 14 ended by a free, only 3 with nothing further recorded
+  pinned figures for the events-only full-time match 41 possession-free origins
+  reconciliation: Ballylanders v Galbally, first half (real, anonymised) every category key is one of the eight, and no result is uncategorised
+  reconciliation: Ballylanders v Galbally, first half (real, anonymised) frees: categories add up to the recorded origins and to the engine's own counts
+  reconciliation: Ballylanders v Galbally, first half (real, anonymised) kickouts: categories add up to the recorded origins and to the engine's own counts
+  reconciliation: Ballylanders v Galbally, first half (real, anonymised) origins equal the recorded events (nothing dropped, nothing invented)
+  reconciliation: Ballylanders v Galbally, first half (real, anonymised) scoring events are not the points value (a goal is one event worth three)
+  reconciliation: Ballylanders v Galbally, first half (real, anonymised) team attribution: swapping the teams swaps home-ball and away-ball exactly
+  reconciliation: Ballylanders v Galbally, first half (real, anonymised) turnovers: categories add up to the recorded origins and to the engine's own counts
+  reconciliation: Ballylanders v Galbally, full match (real, anonymised) every category key is one of the eight, and no result is uncategorised
+  reconciliation: Ballylanders v Galbally, full match (real, anonymised) frees: categories add up to the recorded origins and to the engine's own counts
+  reconciliation: Ballylanders v Galbally, full match (real, anonymised) kickouts: categories add up to the recorded origins and to the engine's own counts
+  reconciliation: Ballylanders v Galbally, full match (real, anonymised) origins equal the recorded events (nothing dropped, nothing invented)
+  reconciliation: Ballylanders v Galbally, full match (real, anonymised) scoring events are not the points value (a goal is one event worth three)
+  reconciliation: Ballylanders v Galbally, full match (real, anonymised) team attribution: swapping the teams swaps home-ball and away-ball exactly
+  reconciliation: Ballylanders v Galbally, full match (real, anonymised) turnovers: categories add up to the recorded origins and to the engine's own counts
+  reconciliation: events-only full-time match (real) every category key is one of the eight, and no result is uncategorised
+  reconciliation: events-only full-time match (real) frees: categories add up to the recorded origins and to the engine's own counts
+  reconciliation: events-only full-time match (real) kickouts: categories add up to the recorded origins and to the engine's own counts
+  reconciliation: events-only full-time match (real) origins equal the recorded events (nothing dropped, nothing invented)
+  reconciliation: events-only full-time match (real) scoring events are not the points value (a goal is one event worth three)
+  reconciliation: events-only full-time match (real) team attribution: swapping the teams swaps home-ball and away-ball exactly
+  reconciliation: events-only full-time match (real) turnovers: categories add up to the recorded origins and to the engine's own counts
+  summary every family has all eight categories, zero when empty
+@ src/outcome-insights/outcomeInsightsModel.test.ts
+  Outcomes drawing helpers bar fill is exactly share x track width and is clamped
+  Outcomes model: reconciliation Source of Scores: the sources add up exactly to the scoreboard, per team, HT and FT
+  Outcomes model: reconciliation every recorded origin lands in exactly one outcome category
+  Outcomes model: reconciliation gaelic and ladies football say Kickouts
+  Outcomes model: reconciliation hurling and camogie say Puckouts, never Kickouts or two-pointer
+  Outcomes model: reconciliation possession-starts line uses the engine's recorded origins and carries the limitation wording
+  Outcomes model: wording and honesty each window matches the engine: kickouts 90s, turnovers 60s, frees 45s
+  Outcomes model: wording and honesty empty families say so instead of showing zero charts
+  Outcomes model: wording and honesty filenames are stable, named and scoped
+  Outcomes model: wording and honesty no net figures, verdicts or 'Restarts' wording; the window and limitation are stated
+  Outcomes model: wording and honesty only 'Scored' is emphasised; categories that are zero for both teams are hidden
+  Outcomes model: wording and honesty the full-time view is unaffected by half-time scoping (HT <= FT origins)
+@ src/outcome-insights/outcomeInsightsRenderer.test.ts
+  drawOutcomeGraphic canvas size matches the Dashboard (1080 x 1350)
+  drawOutcomeGraphic draws every graphic without throwing, with no crests (monogram fallback), in both sport vocabularies
+  drawOutcomeGraphic long club names are drawn inside the canvas and never as net / verdict wording
+@ src/outcome-insights/outcomesTab.test.tsx
+  Outcomes tab Puckouts replaces Kickouts for hurling
+  Outcomes tab adds a fifth tab and leaves the first four in their original order
+  Outcomes tab existing pages keep their original job keys, filenames and share behaviour
+  Outcomes tab initialScope opens at the requested scope; default behaviour is unchanged
+  Outcomes tab selects the four graphics, shares the HT/FT toggle, hides the team selector and caches renders
+  Outcomes tab shows the possession-starts line outside the image, only on Outcomes
+@ src/outcome-insights/reviewMenu.test.tsx
+  Match Analysis viewer without diagnostics shows no diagnostics panel and calls the renderers with their normal arguments
+  Review menu has one Match Analysis entry (no HT/FT duplicates); the Intelligence Pack sits under Options at the bottom
+  Review menu orders Match Analysis, Match Reports (Half-Time, Full-Time, Full Match Report), Match Data and Options
+@ src/pages/PitchFlowCoachShell.home.test.tsx
+  Score Keeper deep link only ?open=score-keeper skips the Event Stats home
+  Score Keeper deep link opens the existing Score Keeper home, and Back returns to the Event Stats home
+  homepage Event Stats opens /pro-tagger
+  homepage Notes opens /notes
+  homepage Score Keeper opens /pro-tagger?open=score-keeper
+  homepage Tactical Slate opens /vision-tactics/slate
+  homepage keeps Settings and Take the Tour reachable
+  homepage lists saved slates and opens them by id
+  homepage shows Recent Slates once, with a readable empty state
+  homepage shows the two-colour wordmark and compact welcome copy
+  homepage uses the approved feature descriptions
 @ src/pages/PitchFlowCoachShellNotes.test.ts
   P0.1 — storage failure must never crash Notes or report a false success a storage failure leaves the previously-saved notes untouched (nothing half-written)
   P0.1 — storage failure must never crash Notes or report a false success buildNoteToSave never represents a failed save as a real note — callers gate on persistWrittenNotes' return value
@@ -1919,6 +2125,15 @@
   PlayerTokensSelector — the one Player Tokens menu on every surface lists Style (five styles) above Size (Normal / Compact / Mini), with no Practice
   PlayerTokensSelector — the one Player Tokens menu on every surface marks the current style and size, and names both on the trigger
   PlayerTokensSelector — the one Player Tokens menu on every surface reports style and size picks
+@ src/pages/TacticalPadLiteClean.browser.test.ts
+  Tactical Slate PNG raster and sharing keeps all watermark pixels inside the 16 × 12 image at DPR 1
+  Tactical Slate PNG raster and sharing keeps all watermark pixels inside the 360 × 800 image at DPR 1
+  Tactical Slate PNG raster and sharing keeps all watermark pixels inside the 360 × 800 image at DPR 2
+  Tactical Slate PNG raster and sharing keeps all watermark pixels inside the 800 × 360 image at DPR 1
+  Tactical Slate PNG raster and sharing keeps all watermark pixels inside the 800 × 360 image at DPR 2
+  Tactical Slate PNG raster and sharing shares the same PNG bytes that Save Image downloads from the real Slate
+  Tactical Slate token persistence in Chromium persists immediately and after backgrounding, and survives two immediate recoveries
+  Tactical Slate token persistence in Chromium reopens numbered and Bib choices, and an explicitly requested board wins over a stale draft
 @ src/pages/TacticalPadLiteClean.contextualBar.test.ts
   resolveAngledZoneBarPosition — never over a corner handle handles along every edge: picks a gap rather than covering a handle
   resolveAngledZoneBarPosition — never over a corner handle handles outrank controls when both cannot be cleared
@@ -1971,6 +2186,8 @@
   Tactical Slate Full View — recording (existing recorder) starts recording from the controller after entering, without leaving Full View
   Tactical Slate Full View — recording (existing recorder) stops normally in Full View and shows the existing clip result without exiting
   Tactical Slate Full View ✕ exits and removes the Full View history entry
+  Tactical Slate draft lifecycle keeps the saved draft through hidden and exit events while playback is {"isPlaying":false,"isPaused":true}
+  Tactical Slate draft lifecycle keeps the saved draft through hidden and exit events while playback is {"isPlaying":true,"isPaused":false}
 @ src/pages/TacticalPadLiteClean.fullViewSignature.test.ts
   board signature ignores viewport is identical for editor-size and Full-View-size viewports
   board signature ignores viewport still changes when real board content changes
@@ -1998,6 +2215,48 @@
 @ src/pages/TacticalPadLiteClean.tacticalSequenceEntry.test.ts
   Tactical Sequence Menu entry — route and approved copy navigates to the existing, unchanged Game Timing route
   Tactical Sequence Menu entry — route and approved copy uses the approved public name and supporting copy, verbatim
+@ src/pages/TacticalPadLiteClean.tour.test.tsx
+  Existing surfaces stay untouched does not offer the tour on Training Grass or the internal Rugby Slate
+  Existing surfaces stay untouched leaves the homepage tour's storage key alone
+  Permanent tour replay (release blockers) 1. complete the tour and immediately launch it again
+  Permanent tour replay (release blockers) 2. complete the tour, reload the app and launch it again
+  Permanent tour replay (release blockers) 3. skip the tour and launch it again (at every step)
+  Permanent tour replay (release blockers) 4. dismiss the first-visit invitation and launch it from the menu
+  Permanent tour replay (release blockers) 5. three consecutive runs: fresh state each time, exactly one save per run
+  Permanent tour replay (release blockers) 5b. Restart mid-tour resets action counters and baselines, with no extra saves
+  Permanent tour replay (release blockers) 6. launching with unsaved work protects it, on first launch and on replays
+  Permanent tour replay (release blockers) replay never depends on the stored flag: completed, offered, garbage or missing all launch
+  Permanent tour replay (release blockers) the menu entry is always present and first, in every tour state
+  Tactical Slate guided tour — action-driven progression Add Phase with identical positions does not advance step 2
+  Tactical Slate guided tour — action-driven progression Set Start without moving a player does not advance; after a move it does
+  Tactical Slate guided tour — action-driven progression a Pause during step 3 does not count as watching the animation
+  Tactical Slate guided tour — action-driven progression a full run: Play to the end advances to Save, Save completes with the approved message
+  Tactical Slate guided tour — action-driven progression saves exactly once for one Save Current tap and a completed tour never re-offers
+  Tactical Slate guided tour — board protection 'Save & Start' saves the unsaved board once as a normal board, then starts the practice board
+  Tactical Slate guided tour — board protection an abandoned practice board is kept as a normal recoverable draft only after Skip
+  Tactical Slate guided tour — board protection asks before replacing a board with unsaved changes and 'Cancel' leaves everything untouched
+  Tactical Slate guided tour — board protection does not start (and does not touch the board) when the save-first fails
+  Tactical Slate guided tour — board protection does not write autosave drafts while the practice board is active
+  Tactical Slate guided tour — board protection never overwrites existing saved boards
+  Tactical Slate guided tour — board protection refuses to start while a recovered board is waiting, leaving the draft intact
+  Tactical Slate guided tour — board protection reload at every step leaves no practice draft, no extra board and no tour state to restore
+  Tactical Slate guided tour — entry points and consent 'Not now' dismisses the offer for good without starting anything
+  Tactical Slate guided tour — entry points and consent Start on the offer begins step 1 on a fresh practice board
+  Tactical Slate guided tour — entry points and consent does not offer while a recovered-board draft is pending, and does not mark it answered
+  Tactical Slate guided tour — entry points and consent offers the tour once on first visit and never launches it automatically
+  Tactical Slate guided tour — entry points and consent puts 'How to use Tactical Slate' at the top of the ⋯ menu, before and after completion
+  Tactical Slate guided tour — save failures a storage write failure is reported honestly and the tour does not complete
+  Tactical Slate guided tour — save failures at the 100-board limit the tour stays on step 4, says the board was not saved and never completes
+  Tactical Slate guided tour — skip, restart and pause Restart at every step returns to step 1 on a fresh practice board without a prompt
+  Tactical Slate guided tour — skip, restart and pause Skip at every step ends the tour without completing it or losing the board
+  Tactical Slate guided tour — skip, restart and pause hides in Full View, keeps its place, and resumes on exit
+  Tactical Slate guided tour — skip, restart and pause opening a saved board mid-tour ends the tour instead of fighting the coach
+  Tour preserves the coach's token appearance Mini size is preserved too
+  Tour preserves the coach's token appearance Restart mid-tour keeps the appearance
+  Tour preserves the coach's token appearance completing and skipping never change appearance; every replay re-applies the coach's choice
+  Tour preserves the coach's token appearance default appearance is left alone: the tour never touches the token setters
+  Tour preserves the coach's token appearance starting the tour re-applies a non-default style and size to the practice board
+  Tour preserves the coach's token appearance the preserved appearance does not weaken board protection (unsaved work still prompts)
 @ src/pages/tacticalSlateOrientation.test.ts
   Tactical Slate mobile portrait Tools panel selection falls back to the desktop sidebar above the phone/tablet width ceiling
   Tactical Slate mobile portrait Tools panel selection keeps the compact desktop sidebar in landscape, even at a narrow width
@@ -2385,6 +2644,23 @@
   resolveRosterPlayerId — squadId-first roster resolution (P0-2 diff-audit fix) a squadId that matches neither saved squad (foreign/corrupt data) falls back to raw teamSide safely
   resolveRosterPlayerId — squadId-first roster resolution (P0-2 diff-audit fix) corrected event with no valid roster identity (unmatched number) clears the id rather than guessing
   resolveRosterPlayerId — squadId-first roster resolution (P0-2 diff-audit fix) player number changed to a different valid roster entry on the same team resolves to that entry
+@ src/pro-tagger/ProTaggerSavedMatchesScreen.browser.test.ts
+  Saved Matches card layout in a real browser '320 portrait': no clipping, overlap or horizontal overflow; Review opens the right match
+  Saved Matches card layout in a real browser '360 portrait': no clipping, overlap or horizontal overflow; Review opens the right match
+  Saved Matches card layout in a real browser '375 portrait': no clipping, overlap or horizontal overflow; Review opens the right match
+  Saved Matches card layout in a real browser '390 portrait': no clipping, overlap or horizontal overflow; Review opens the right match
+  Saved Matches card layout in a real browser '412 portrait (Samsung)': no clipping, overlap or horizontal overflow; Review opens the right match
+  Saved Matches card layout in a real browser 'desktop 1280x800': no clipping, overlap or horizontal overflow; Review opens the right match
+  Saved Matches card layout in a real browser 'landscape 780x360': no clipping, overlap or horizontal overflow; Review opens the right match
+@ src/pro-tagger/ProTaggerSavedMatchesScreen.layout.test.tsx
+  Saved Matches behaviour is unchanged Delete asks for confirmation, Cancel keeps the match, Delete removes only that match
+  Saved Matches behaviour is unchanged Review opens exactly the match on that card
+  Saved Matches behaviour is unchanged rendering and reviewing never write to saved-match storage
+  Saved Matches behaviour is unchanged tapping a card opens that match
+  Saved Matches layout contract cards never shrink below their content (the clipping root cause)
+  Saved Matches layout contract every card renders Review, Repair locations and Delete with comfortable touch targets
+  Saved Matches layout contract stacks the action buttons below the match info at 320px and under
+  Saved Matches layout contract the match text column can shrink and wraps long names and metadata
 @ src/pro-tagger/ProTaggerSquadScreen.crest.test.tsx
   Club only Saved Teams Save Team → Add crest saves an opposition club with no squad admin and files the crest under its new id
   Club only Saved Teams a club-only Saved Team is compatible with Match Stats storage
@@ -2588,6 +2864,11 @@
   each page gets the right club's crest only one side linked: that side's crest, the other side's monogram
   rapid switching and exports rapid tab and team changes: the shown image is always the last request's, never a slower earlier one
   rapid switching and exports the preview and the shared PNG are the same file, every time (repeated exports reuse it)
+@ src/pro-tagger/dashboard/MatchAnalysisPreview.kickouts.test.tsx
+  Match Analysis — Kickouts tab each half and team is its own cached image with its own file name
+  Match Analysis — Kickouts tab full time: both halves are available, one at a time, for both teams
+  Match Analysis — Kickouts tab half time: only the first-half graphic exists
+  Match Analysis — Kickouts tab other pages and their HT / FT control are unchanged
 @ src/pro-tagger/dashboard/MatchAnalysisPreview.test.tsx
   Match Analysis screen Back closes; the match and storage are never touched; object URLs are released
   Match Analysis screen HT / FT switch updates the page; already-built images are reused, not redrawn
@@ -2694,6 +2975,30 @@
   team identity: monograms and colour contrast monogram text picks the readable colour on light and dark badges
   team identity: monograms and colour contrast team colours too close to the background get an outline
   team identity: monograms and colour contrast Éire Óg → ÉÓ
+@ src/pro-tagger/dashboard/kickoutMapView.test.ts
+  Honest empty and partial data a kickout with no recorded taker is excluded from both teams and counted in a note
+  Honest empty and partial data a kickout without a valid position still counts, is not drawn, and is reported
+  Honest empty and partial data all retained = 100%, all lost = 0% (a real zero, because kickouts happened)
+  Honest empty and partial data an undone then re-entered kickout counts once (only stored events exist)
+  Honest empty and partial data hurling and camogie say puckout
+  Honest empty and partial data never mutates the stored events
+  Honest empty and partial data no kickouts: no percentage, no zero-performance claim
+  Honest empty and partial data no recorded attack direction: positions as captured, no thirds, never guessed
+  Honest empty and partial data opposition retains every kickout: 0% won by us; we win every one: 100%
+  Honest empty and partial data rounding is half-up at exact .5 (1/8 → 13%, 3/8 → 38%)
+  Honest empty and partial data several kickouts at the same spot are all kept
+  Opposition kickouts — won by us agrees with the canonical Won on Their Kickout figure
+  Opposition kickouts — won by us headline is won by us ÷ opposition kickouts: 2 of 5 = 40%
+  Opposition kickouts — won by us markers keep the shared colour meaning: retained (cyan) = kept by the taker, lost (pink) = won by us
+  Opposition kickouts — won by us thirds count kickouts won by us, in the opposition's own frame
+  Our kickouts — first half a half-time graphic is identical whether or not second-half events exist
+  Our kickouts — first half headline and counts: 4 of 6 retained = 67%
+  Our kickouts — first half markers: only this half's own kickouts, cyan outcomes right, positions in the Home frame (attack up)
+  Our kickouts — first half pitch thirds, defensive at the bottom of the taker's frame
+  Our kickouts — first half the header score is the half-time score (no second-half events)
+  Our kickouts — second half halves are independent and together cover every own kickout exactly once
+  Our kickouts — second half second-half events only, frame rotated so Home still attacks up
+  Reconciliation with the canonical restart metrics own retention per half equals computeRestartMetrics
 @ src/pro-tagger/dashboard/matchMapPerspective.test.ts
   ev() helper builds a plottable event (sanity)
   fixture facts the audit relied on Home attacked RIGHT in the first half: Ballylanders shots at the high-nx end, Galbally at the low end
@@ -2738,6 +3043,15 @@
   sources and scope live session → source carries session.attackDirection
   sources and scope saved match → source carries the stored direction and the dashboard's fields
   sources and scope scoreline equals the HT / FT dashboard and the recorded HT score (0-06 – 0-05)
+@ src/pro-tagger/dashboard/matchMapRenderer.kickout.test.ts
+  Kickout Analysis graphic file names say match, half and team
+  Kickout Analysis graphic is 1080 × 1920
+  Kickout Analysis graphic markers and bars use cyan for retained and pink for lost, in the right numbers
+  Kickout Analysis graphic no kickouts: says so, never a 0% performance
+  Kickout Analysis graphic opposition graphic: won-by-us wording, counts and percentages
+  Kickout Analysis graphic our first half: every approved element is drawn with the right figures
+  Kickout Analysis graphic second half is labelled, and shows full time
+  Kickout Analysis graphic unplotted and unknown-taker kickouts are disclosed on the page
 @ src/pro-tagger/dashboard/matchMapRenderer.test.ts
   Scoring Map markers FT · FOR: every shot at its projected position, in its colour
   Scoring Map markers FT · OPP: every shot at its projected position, in its colour

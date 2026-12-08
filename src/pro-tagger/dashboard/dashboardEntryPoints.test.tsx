@@ -135,7 +135,7 @@ describe("Event Stats Live — one Match Analysis action", () => {
     ["FULL_TIME", true],
   ] as const)("%s → Match Analysis %s", (state, shown) => {
     mountLive(state);
-    expect(screen.queryByRole("button", { name: "Match Analysis (PNG)" }) !== null).toBe(shown);
+    expect(screen.queryByRole("button", { name: "Match Analysis" }) !== null).toBe(shown);
     // One entry, not a button per page / half.
     expect(screen.queryByRole("button", { name: "HT Dashboard (PNG)" })).toBeNull();
     expect(screen.queryByRole("button", { name: "FT Dashboard (PNG)" })).toBeNull();
@@ -146,7 +146,7 @@ describe("Event Stats Live — one Match Analysis action", () => {
   it("during the second half: HT only, first-half figures only, and writes nothing", async () => {
     mountLive("SECOND_HALF");
     const before = storageSnapshot();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Match Analysis (PNG)" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Match Analysis" })); });
     const dialog = await screen.findByRole("dialog", { name: "Match Analysis" });
     expect(await within(dialog).findByAltText(/HT Dashboard/)).toBeTruthy();
     expect(pressed("Half", "FT").disabled).toBe(true);
@@ -159,7 +159,7 @@ describe("Event Stats Live — one Match Analysis action", () => {
 
   it("at Full Time opens on FT with the complete match", async () => {
     mountLive("FULL_TIME");
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Match Analysis (PNG)" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Match Analysis" })); });
     await screen.findByRole("dialog", { name: "Match Analysis" });
     await screen.findByAltText(/FT Dashboard/);
     const view = vi.mocked(renderHtFtDashboardPng).mock.calls[0][0];
@@ -189,14 +189,14 @@ describe("saved-match Review — one Match Analysis row", () => {
     ["FULL_TIME", true],
   ] as const)("%s → Match Analysis enabled %s", (state, enabled) => {
     mountReview(state);
-    expect(row("Match Analysis (PNG)").disabled).toBe(!enabled);
+    expect(row("Match Analysis").disabled).toBe(!enabled);
     if (!enabled) expect(screen.getByText("Available once the first half is complete")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "HT Dashboard (PNG)" })).toBeNull();
   });
 
   it("an unfinished saved match never offers Full Time", async () => {
     mountReview("SECOND_HALF");
-    await act(async () => { fireEvent.click(row("Match Analysis (PNG)")); });
+    await act(async () => { fireEvent.click(row("Match Analysis")); });
     await screen.findByRole("dialog", { name: "Match Analysis" });
     expect(pressed("Half", "FT").disabled).toBe(true);
     fireEvent.click(pressed("Half", "FT"));
@@ -208,14 +208,14 @@ describe("saved-match Review — one Match Analysis row", () => {
     const match = savedMatch("FULL_TIME");
     const partial = { ...match, restoreContext: { ...match.restoreContext, matchState: undefined } } as unknown as ProTaggerSavedMatch;
     render(<ProTaggerReviewScreen match={partial} onBack={() => {}} onMatchUpdate={() => {}} />);
-    expect(row("Match Analysis (PNG)").disabled).toBe(true);
+    expect(row("Match Analysis").disabled).toBe(true);
     expect(screen.getByText("Match state not recorded for this saved match")).toBeTruthy();
   });
 
   it("all three pages, HT and FT, both teams — without changing the match or storage", async () => {
     const { match, before } = mountReview("FULL_TIME");
     const storageBefore = storageSnapshot();
-    await act(async () => { fireEvent.click(row("Match Analysis (PNG)")); });
+    await act(async () => { fireEvent.click(row("Match Analysis")); });
     await screen.findByRole("dialog", { name: "Match Analysis" });
 
     // Opens on FT dashboard.

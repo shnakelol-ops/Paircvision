@@ -12,7 +12,6 @@ import { saveImageFile } from "../../features/shared/imageShare";
 import { downloadAllFiles, shareImageFiles } from "../../features/shared/multiImageShare";
 import type { DashboardPeriod } from "./htFtDashboardView";
 import { buildPackPlan, packCounts, runPackPreparation, type PackBundle, type PackEntry, type PackItem, type PackJob } from "./matchAnalysisPack";
-import { perfEnabled, perfHeapNote, perfNow, perfRecord } from "./matchAnalysisPerf";
 
 export type PackPhase = "preparing" | "ready" | "incomplete" | "cancelled";
 
@@ -23,8 +22,6 @@ export type PackRun = {
   entries: PackEntry[];
   phase: PackPhase;
   cancelling: boolean;
-  cold: boolean;
-  totalMs: number | null;
 };
 
 export type PackNotice = { kind: "info" | "error" | "ok"; text: string } | null;
@@ -75,11 +72,7 @@ export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePu
         const jobs = plan.map(makeJob);
         jobsRef.current = jobs;
         const entries: PackEntry[] = plan.map((item, i) => ({ item, key: jobs[i].key, filename: jobs[i].filename, status: "pending" }));
-        const cold = !jobs.some((j) => cacheGet(j.key));
-        current = { id: nextId.current++, scope, bundle, entries, phase: "preparing", cancelling: false, cold, totalMs: null };
-        perfRecord(`pack: start (${bundle}, ${scope}, ${entries.length} images, ${cold ? "cold cache" : "warm/partial cache"})`, undefined, perfHeapNote());
-      } else {
-        perfRecord(`pack: resume/retry (${bundle}, ${scope})`, undefined, perfHeapNote());
+        current = { id: nextId.current++, scope, bundle, entries, phase: "preparing", cancelling: false };
       }
       const id = current.id;
       busyRef.current = true;
@@ -88,7 +81,6 @@ export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePu
       setShareFallback(false);
       setFailedDownloads([]);
       commit({ ...current, phase: "preparing", cancelling: false });
-      const t0 = perfNow();
       const entries = runRef.current!.entries.map((e) => ({ ...e }));
       let result: "done" | "cancelled" = "done";
       try {
@@ -101,8 +93,6 @@ export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePu
             if (disposedRef.current || runRef.current?.id !== id) return;
             commit({ ...runRef.current!, entries: [...list] });
           },
-          onEntryDone: (e, i, n) =>
-            perfRecord(`pack image ${i + 1}/${n}: ${e.filename}`, e.ms, `${e.status === "ready" ? (e.fromCache ? "from cache" : "generated") : `FAILED: ${e.error ?? ""}`} · ${perfHeapNote()}`),
         });
       } finally {
         busyRef.current = false;
@@ -110,9 +100,7 @@ export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePu
       if (disposedRef.current || runRef.current?.id !== id) return;
       const counts = packCounts(entries);
       const phase: PackPhase = result === "cancelled" ? "cancelled" : counts.failed > 0 ? "incomplete" : "ready";
-      const totalMs = Math.round((perfNow() - t0) * 10) / 10;
-      perfRecord(`pack: ${phase.toUpperCase()} (${bundle}) — ${counts.ready}/${counts.total} ready, ${counts.failed} failed`, totalMs, perfHeapNote());
-      commit({ ...runRef.current!, entries, phase, cancelling: false, totalMs });
+      commit({ ...runRef.current!, entries, phase, cancelling: false });
     },
     [scope, source, makeJob, cacheGet, cachePut, commit],
   );
@@ -139,15 +127,12 @@ export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePu
    * "shared" only means the share menu completed; it does not prove delivery in any app, and the wording says so.
    */
   const share = useCallback(
-    (opts: { diagnosticBypassLimit?: boolean } = {}) => {
+    () => {
       const r = runRef.current;
       if (!r || busyRef.current) return;
       const files = readyFiles(r);
       if (files.length === 0) return;
-      const bypass = opts.diagnosticBypassLimit === true && perfEnabled();
-      void shareImageFiles(files, { title: shareTitle(r.scope, r.bundle) }, { bypassLimit: bypass }).then((o) => {
-        if (o.status === "failed") perfRecord(`pack share: FAILED (${files.length} files)`, undefined, `${o.errorName}: ${o.errorMessage}`);
-        else perfRecord(`pack share: ${o.status}${bypass ? " (diagnostic: limit bypassed)" : ""}`, undefined, `${files.length} file(s)${o.status === "unsupported" ? ` · ${o.reason}` : ""}`);
+      void shareImageFiles(files, { title: shareTitle(r.scope, r.bundle) }).then((o) => {
         if (disposedRef.current) return;
         if (o.status === "shared") {
           setShareFallback(false);
@@ -167,10 +152,8 @@ export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePu
     const r = runRef.current;
     if (!r) return;
     const files = readyFiles(r);
-    const t0 = perfNow();
     setNotice({ kind: "info", text: `Starting ${files.length} downloads…` });
     const res = await downloadAllFiles(files, { isCancelled: () => disposedRef.current });
-    perfRecord("pack download-all", perfNow() - t0, `${res.attempted} attempted, ${res.failed.length} failed to start (browser blocking cannot be detected)`);
     if (disposedRef.current) return;
     setFailedDownloads(files.filter((f) => res.failed.includes(f.name)));
     setNotice(

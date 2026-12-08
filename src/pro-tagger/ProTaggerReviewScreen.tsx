@@ -30,7 +30,6 @@ import type { ZoneOverlayModel } from "../stats/zones/zone-types";
 import type { ZoneOverlayStyle } from "../core/stats/draw-stats-zone-overlay";
 import { ShareSheet } from "../features/shared/ShareSheet";
 import { MatchAnalysisPreview } from "./dashboard/MatchAnalysisPreview";
-import { perfMarkTap } from "./dashboard/matchAnalysisPerf";
 import { dashboardAvailability } from "./dashboard/htFtDashboardView";
 import { mapSourceFromSavedMatch, type MatchMapSource } from "./dashboard/matchMapPerspective";
 import type { MatchEventKind } from "../core/stats/stats-event-model";
@@ -275,6 +274,7 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
   const [packGenerating, setPackGenerating] = useState(false);
   const [pack, setPack]                     = useState<IntelligencePack | null>(null);
   const [previewOpen, setPreviewOpen]       = useState(false);
+  const [optionsOpen, setOptionsOpen]       = useState(false);
   const [analysisSource, setAnalysisSource] = useState<MatchMapSource | null>(null);
   const [mapOpen,     setMapOpen]           = useState(false);
   const [mapShareOpen, setMapShareOpen]     = useState(false);
@@ -497,7 +497,6 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
 
   function openMatchAnalysis() {
     if (!analysisAvail.ht) return;
-    perfMarkTap();
     setAnalysisSource(mapSourceFromSavedMatch(match));
   }
 
@@ -656,33 +655,14 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
           );
         })()}
 
-        {/* ── Intelligence Pack (primary action) ───────────────────────── */}
-        <div style={S.sectionLabel}>Intelligence Pack</div>
-
-        <div style={S.packCard}>
-          <div style={S.packInfo}>
-            <span style={S.packTitle}>Generate Intelligence Pack</span>
-            <span style={S.packDesc}>
-              3 coaching cards · Possession Outcomes · Match Intelligence
-            </span>
-          </div>
-          <button
-            style={{ ...S.packBtn, ...(packBusy ? S.packBtnBusy : {}) }}
-            onClick={handleGeneratePack}
-            disabled={packBusy}
-          >
-            {packGenerating ? "Generating…" : "Generate"}
-          </button>
-        </div>
-
         {/* ── Match Analysis (portrait PNGs) ─────────────────────────────── */}
         <div style={S.sectionLabel}>Match Analysis</div>
 
         <ExportRow
-          label="Match Analysis (PNG)"
+          label="Match Analysis"
           description={analysisAvail.ft
-            ? "Dashboard, maps and outcomes · HT or FT · share or save"
-            : "Dashboard, maps and outcomes · first half · share or save"}
+            ? "PNG images · dashboard, maps and outcomes · HT or FT · share or save"
+            : "PNG images · dashboard, maps and outcomes · first half · share or save"}
           loading={false}
           result={undefined}
           disabled={!analysisAvail.ht}
@@ -698,8 +678,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         <div style={S.sectionLabel}>Match Reports</div>
 
         <ExportRow
-          label="HT Snapshot PDF"
-          description="5 pages · first-half debrief"
+          label="Half-Time Snapshot"
+          description="PDF · 5 pages · first-half debrief"
           loading={exporting === "ht"}
           result={results.ht}
           disabled={(busy && exporting !== "ht") || !hasFirstHalfEvents}
@@ -708,8 +688,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         />
 
         <ExportRow
-          label="FT Snapshot PDF"
-          description="8 pages · full-match summary"
+          label="Full-Time Snapshot"
+          description="PDF · 8 pages · full-match summary"
           loading={exporting === "ft"}
           result={results.ft}
           disabled={busy && exporting !== "ft"}
@@ -717,8 +697,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         />
 
         <ExportRow
-          label="Full Review PDF"
-          description="37+ pages · complete match analysis"
+          label="Full Match Report"
+          description="PDF · 37+ pages · complete match analysis"
           loading={exporting === "full"}
           result={results.full}
           disabled={busy && exporting !== "full"}
@@ -729,13 +709,43 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         <div style={S.sectionLabel}>Match Data</div>
 
         <ExportRow
-          label="Export Match JSON"
-          description="Download full match data as JSON"
+          label="Export Match Data"
+          description="JSON · download full match data"
           loading={false}
           result={undefined}
           disabled={false}
           onClick={handleExportJson}
         />
+
+        {/* ── Options (secondary tools) ─────────────────────────────────── */}
+        <ExportRow
+          label="Options"
+          description={optionsOpen ? "Hide the Intelligence Pack" : "Intelligence Pack · 3 coaching cards"}
+          loading={false}
+          result={undefined}
+          disabled={false}
+          onClick={() => setOptionsOpen((o) => !o)}
+        />
+
+        {optionsOpen && (
+          <>
+            <div style={S.packCard}>
+              <div style={S.packInfo}>
+                <span style={S.packTitle}>Generate Intelligence Pack</span>
+                <span style={S.packDesc}>
+                  3 coaching cards · Possession Outcomes · Match Intelligence
+                </span>
+              </div>
+              <button
+                style={{ ...S.packBtn, ...(packBusy ? S.packBtnBusy : {}) }}
+                onClick={handleGeneratePack}
+                disabled={packBusy}
+              >
+                {packGenerating ? "Generating…" : "Generate"}
+              </button>
+            </div>
+          </>
+        )}
 
         <span style={S.footNote}>
           PDF opens or downloads depending on your browser.

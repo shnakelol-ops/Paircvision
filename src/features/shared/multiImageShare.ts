@@ -62,12 +62,11 @@ function describe(err: unknown): { errorName: string; errorMessage: string } {
 export function shareImageFiles(
   files: readonly File[],
   meta: { title?: string; text?: string } = {},
-  opts: { bypassLimit?: boolean } = {},
 ): Promise<ShareFilesOutcome> {
   if (typeof navigator === "undefined" || typeof navigator.share !== "function") {
     return Promise.resolve({ status: "unsupported", reason: "no-share", message: "This browser can't open the share menu." });
   }
-  if (!opts.bypassLimit && files.length > MAX_NATIVE_SHARE_FILES) {
+  if (files.length > MAX_NATIVE_SHARE_FILES) {
     return Promise.resolve({ status: "unsupported", reason: "too-many", message: "Too many images for one share." });
   }
   if (!canShareSet(files)) {

@@ -27,7 +27,6 @@ import type { ProTaggerSavedMatch } from "./pro-tagger-storage";
 import { buildStatsShareCardPng } from "../stats/statsShareCard";
 import { ShareSheet } from "../features/shared/ShareSheet";
 import { MatchAnalysisPreview } from "./dashboard/MatchAnalysisPreview";
-import { perfMarkTap } from "./dashboard/matchAnalysisPerf";
 import { dashboardAvailability } from "./dashboard/htFtDashboardView";
 import { mapSourceFromLive, type MatchMapSource } from "./dashboard/matchMapPerspective";
 import { exportReviewPdf, exportSnapshotPdf } from "../stats/reviewPdfExport";
@@ -1095,7 +1094,6 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
   const openMatchAnalysis = useCallback(() => {
     const state = matchStateRef.current;
     if (!dashboardAvailability(state).ht) return;
-    perfMarkTap();
     setActionsOpen(false);
     setAnalysisSource(mapSourceFromLive(session, loggedRef.current, state));
   }, [session]);
@@ -1900,7 +1898,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
 
               {dashboardAvailability(matchState).ht && (
                 <button style={AS.actionBtn} onClick={openMatchAnalysis}>
-                  Match Analysis (PNG)
+                  Match Analysis
                 </button>
               )}
 
@@ -1924,7 +1922,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
                       disabled={!has1H || pdfBusy}
                       onClick={handleHtSnapshotPdf}
                     >
-                      {pdfExporting === "ht" ? "Exporting…" : "HT Snapshot PDF"}
+                      {pdfExporting === "ht" ? "Exporting…" : "Half-Time Snapshot"}
                     </button>
 
                     <button
@@ -1932,7 +1930,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
                       disabled={!hasAny || pdfBusy}
                       onClick={handleFullReviewPdf}
                     >
-                      {pdfExporting === "full" ? "Exporting…" : "Full Review PDF"}
+                      {pdfExporting === "full" ? "Exporting…" : "Full Match Report"}
                     </button>
 
                     {isFullTime && (
@@ -1941,7 +1939,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
                         disabled={!hasAny || pdfBusy}
                         onClick={handleFtSnapshotPdf}
                       >
-                        {pdfExporting === "ft" ? "Exporting…" : "FT Snapshot PDF"}
+                        {pdfExporting === "ft" ? "Exporting…" : "Full-Time Snapshot"}
                       </button>
                     )}
                   </>

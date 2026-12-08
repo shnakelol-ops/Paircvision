@@ -6,7 +6,6 @@
 import type { CSSProperties } from "react";
 import { MAX_NATIVE_SHARE_FILES } from "../../features/shared/multiImageShare";
 import { packCounts, packSize, type PackBundle } from "./matchAnalysisPack";
-import { perfEnabled } from "./matchAnalysisPerf";
 import type { PackNotice, PackRun } from "./useMatchAnalysisPack";
 import type { DashboardPeriod } from "./htFtDashboardView";
 
@@ -20,7 +19,7 @@ type Props = {
   onPrepare: (bundle: PackBundle) => void;
   onCancel: () => void;
   onBack: () => void;
-  onShare: (opts?: { diagnosticBypassLimit?: boolean }) => void;
+  onShare: () => void;
   onDownloadAll: () => void;
   onSaveOne: (file: File) => void;
   onClose: () => void;
@@ -82,9 +81,6 @@ export function MatchAnalysisPackSheet(p: Props) {
             )}
             {nativeOk && p.shareFallback && (
               <button style={S.secondary} onClick={p.onDownloadAll}>Download these {counts.ready} graphics</button>
-            )}
-            {perfEnabled() && counts.ready > MAX_NATIVE_SHARE_FILES && p.canShareMany && (
-              <button style={S.secondary} onClick={() => p.onShare({ diagnosticBypassLimit: true })}>Diagnostic: try native share of all {counts.ready}</button>
             )}
             <button style={S.link} onClick={p.onBack}>Choose another pack</button>
           </>
