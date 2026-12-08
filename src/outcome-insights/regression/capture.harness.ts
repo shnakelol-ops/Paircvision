@@ -15,6 +15,7 @@ import { renderHtFtDashboardPng } from "../../pro-tagger/dashboard/htFtDashboard
 import { renderScoringMapPng, renderTurnoverMapPng, renderKickoutMapPng } from "../../pro-tagger/dashboard/matchMapRenderer";
 import { renderOutcomesPng } from "../outcomeInsightsRenderer";
 import { OUTCOME_GRAPHIC_IDS } from "../outcomeInsightsModel";
+import { buildPackPlan } from "../../pro-tagger/dashboard/matchAnalysisPack";
 import { buildMatchReport } from "../../stats/reporting/matchReport";
 import { buildPossessionOutcomeSummary } from "../../stats/chains/possession-outcomes-engine";
 import { buildIntelligencePack, packToFiles } from "../../stats/intelligencePack";
@@ -105,6 +106,12 @@ describe("capture", () => {
           const job = analysisPageJob(source, "outcomes", scope, "FOR", renderers as never, undefined, "1H", g);
           const file = await job.render();
           rec[`outcomes|${g}|${scope}`] = { key: job.key, filename: job.filename, type: file.type, calls: log.length, hash: sha(log) };
+        }
+        // NEW in the Match Analysis Pack PR: the pack contents per scope (ids, cache keys, filenames). Existing keys are untouched.
+        if (process.env.REGRESSION_SKIP_PACK !== "1") for (const scope of scopes) {
+          const plan = buildPackPlan(source, scope);
+          const jobs = plan.map((i) => analysisPageJob(source, i.page, scope, i.side, renderers as never, undefined, i.half, i.outcome));
+          rec[`pack|${scope}`] = { count: plan.length, ids: plan.map((i) => i.id), keys: jobs.map((j) => j.key), filenames: jobs.map((j) => j.filename), hash: sha(jobs.map((j) => [j.key, j.filename])) };
         }
         // Engine + report figures
         const chain = c.events.map((e) => ({ ...e, id: String(e.id) })) as never[];
