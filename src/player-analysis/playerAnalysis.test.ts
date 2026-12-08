@@ -33,7 +33,7 @@ function squad(side: "HOME" | "AWAY", specs: Spec[]): ProTaggerSquad {
 }
 
 /** 15 starters numbered 1–15 (named when `named`) plus `subs` bench players numbered 16… */
-function fullSquad(side: "HOME" | "AWAY", opts: { named?: boolean; subs?: number } = {}): Spec[] {
+function fullSquad(_side: "HOME" | "AWAY", opts: { named?: boolean; subs?: number } = {}): Spec[] {
   const out: Spec[] = [];
   for (let n = 1; n <= STARTING_SLOTS; n++) out.push({ number: n, name: opts.named === false ? "" : `P${n}` });
   for (let i = 0; i < (opts.subs ?? 5); i++) out.push({ number: STARTING_SLOTS + 1 + i, name: opts.named === false ? "" : `S${STARTING_SLOTS + 1 + i}`, position: "SUB" });
@@ -373,7 +373,7 @@ describe("goalkeeper graphic: team Kickout / Puckout performance", () => {
     expect(gk.teamKickouts).not.toBeNull();
     expect(gk.term).toBe("Kickout");
     for (const g of PLAYER_GROUP_IDS.filter((x) => x !== "goalkeeper")) expect(buildPlayerAnalysisView(src, "FOR", "FT", g).teamKickouts).toBeNull();
-    const hurling = mapSourceFromSavedMatch(match({ events: ftFixtureMatch().events, sport: "hurling" }));
+    const hurling = mapSourceFromSavedMatch(match({ events: [...ftFixtureMatch().events], sport: "hurling" }));
     expect(buildPlayerAnalysisView(hurling, "FOR", "FT", "goalkeeper").term).toBe("Puckout");
   });
 

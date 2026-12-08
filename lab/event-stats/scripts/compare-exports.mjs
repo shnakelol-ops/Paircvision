@@ -180,7 +180,16 @@ const GROUP_HEADING = { goalkeeper: "GOALKEEPER ANALYSIS", defenders: "DEFENDERS
 function expectedPlayerRows(team, period) {
   const squad = fx.squads[team];
   const table = (period === "HT" ? L.playersH1 : L.players).filter((p) => p.team === team);
-  const byNum = new Map(table.map((p) => [p.number, p]));
+  // Known lab-input limitation (BL-L1, browser/known-findings.json): the live picker offers only the winning team's
+  // squad on a restart, so the browser run cannot tag the taker of a LOST restart (Match D: D-005, D-029) and enters
+  // those events with no player. The ledger keeps the taker (engine truth); here that one action is taken out of the
+  // taker's expected row, because the app was never given it. Nothing else is adjusted.
+  const untagged = L.facts.filter((f) => f.type === "restart" && f.player && f.player.team === team && f.winner !== team && (period === "FT" || f.half === 1));
+  const adj = (p) => {
+    const n = untagged.filter((f) => f.player.number === p.number).length;
+    return n ? { ...p, actions: p.actions - n, koLost: p.koLost - n } : p;
+  };
+  const byNum = new Map(table.map((p) => [p.number, adj(p)]));
   const active = new Set(squad.slice(0, 15).map((p) => p.number));
   for (const st of fx.steps) if (st.op === "sub" && st.team === team) { active.delete(st.out); active.add(st.in); }
   const rows = [];
