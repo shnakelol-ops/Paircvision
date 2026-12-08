@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 4335 tests in 312 files. New tests are accepted; removing one needs this file updated
+# 4343 tests in 313 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -2066,7 +2066,8 @@
   Outcomes model: wording and honesty the full-time view is unaffected by half-time scoping (HT <= FT origins)
 @ src/outcome-insights/outcomeInsightsRenderer.test.ts
   drawOutcomeGraphic canvas size matches the Dashboard (1080 x 1350)
-  drawOutcomeGraphic draws every graphic without throwing, with no crests (monogram fallback), in both sport vocabularies
+  drawOutcomeGraphic draws every graphic without throwing, with no crests (club flags), in both sport vocabularies
+  drawOutcomeGraphic identity: both crests, neither crest and mixed crest/flag combinations — a flag replaces a missing crest, never a circular monogram
   drawOutcomeGraphic long club names are drawn inside the canvas and never as net / verdict wording
 @ src/outcome-insights/outcomesTab.test.tsx
   Outcomes tab Puckouts replaces Kickouts for hurling
@@ -2735,6 +2736,12 @@
   CrestSheet — upload, preview and save a transparent crest keeps its transparency and is not offered removal
   CrestSheet — upload, preview and save accepting background removal stores the removed crest and keeps the original artwork
   CrestSheet — upload, preview and save uploads, previews and saves the original artwork with background removal off by default
+@ src/pro-tagger/crest/club-flag.test.ts
+  club flag (shared by Score Keeper and Event Stats) a drawable crest wins; otherwise the flag
+  club flag (shared by Score Keeper and Event Stats) drawn directly it takes exactly the footprint of the flag artwork drawn as a crest
+  club flag (shared by Score Keeper and Event Stats) is one implementation: Score Keeper uses the shared artwork
+  club flag (shared by Score Keeper and Event Stats) paintClubFlag at the artwork size reproduces the artwork exactly (same edge geometry)
+  club flag (shared by Score Keeper and Event Stats) primary left half, secondary right half, light edge, no letters
 @ src/pro-tagger/crest/crest-artwork.test.ts
   loadMatchCrests — failures fall back to the monogram and never throw a corrupt image (decode rejects)
   loadMatchCrests — failures fall back to the monogram and never throw a decode that yields an empty image
@@ -2830,13 +2837,13 @@
   the link survives live capture, Half Time, Full Time, saving and restoring setup → live → HT → FT → saved → restored → Review / Live Match Analysis
 @ src/pro-tagger/crest/pdf-crests.test.ts
   exportWithClubCrests a failing export still releases the crests, and the export's error reaches the caller ('Export failed')
-  exportWithClubCrests a loader that never answers: exported without crests after the wait limit; a late result is released, never used
-  exportWithClubCrests a loader that throws or rejects: the PDF is still exported, without crests
+  exportWithClubCrests a loader that never answers: exported with the clubs' flags after the wait limit; a late result is released, never used
+  exportWithClubCrests a loader that throws or rejects: the PDF is still exported, with the clubs' flags
   exportWithClubCrests looks crests up by the squads' Saved Team ids — never by name — and passes them with names and colours
-  exportWithClubCrests no Saved Team ids (older matches, unlinked squads): the loader is never called and the export gets the input unchanged
+  exportWithClubCrests no Saved Team ids (older matches, unlinked squads): the loader is never called and both clubs get their flag (names and colours passed, no crests)
   exportWithClubCrests only one side linked: only that id is requested
   exportWithClubCrests two clubs with the same name but different Saved Team ids are looked up separately by id
-  exportWithClubCrests unknown ids / no crests found (incl. storage unavailable, deleted crest): the export gets the input unchanged, resources released
+  exportWithClubCrests unknown ids / no crests found (incl. storage unavailable, deleted crest): both clubs get their flag, resources released
 @ src/pro-tagger/crest/pdfCrestEntryPoints.test.tsx
   Live screen PDF actions FT Snapshot PDF at Full Time: crests by the session's Saved Team ids
   Live screen PDF actions Full Review PDF at Full Time: crests by the session's Saved Team ids
@@ -2844,7 +2851,7 @@
   Review screen PDF buttons FT Snapshot PDF: crests by Saved Team id, passed to the exporter, released after
   Review screen PDF buttons Full Review PDF: crests by Saved Team id, passed to the exporter, released after
   Review screen PDF buttons HT Snapshot PDF: crests by Saved Team id, passed to the exporter, released after
-  Review screen PDF buttons an older match without Saved Team ids exports exactly as before (no lookup, no crests)
+  Review screen PDF buttons an older match without Saved Team ids: no lookup, and page 1 gets both clubs' flags (names and colours passed, no crests)
 @ src/pro-tagger/dashboard/HtFtDashboardPreview.test.tsx
   HtFtDashboardPreview Back closes the preview
   HtFtDashboardPreview disables sharing until the image exists
@@ -2880,15 +2887,16 @@
   Match Analysis screen team selector shows the real names, and the choice is kept between Scoring and Turnovers
   analysisPageJob names every page's file by match, scope, page and (for maps) team
 @ src/pro-tagger/dashboard/crestRendering.test.ts
-  Dashboard crests both crests replace both monograms, Home at x 290 and Away at x 790
+  Dashboard crests Home crest only: Home shows it, Away shows its flag
+  Dashboard crests both crests replace both flags, Home at x 290 and Away at x 790
   Dashboard crests crests of every shape stay clear of the names, scores and centre divider
-  Dashboard crests monogram-only output is unchanged: no crests, NO_CRESTS and unusable crests all draw the identical monogram design
-  Dashboard crests one crest: that side shows it, the other keeps its monogram
+  Dashboard crests no usable crest: no crests, NO_CRESTS and unusable crests all draw the identical two-colour flags — never a monogram
+  Dashboard crests one crest: that side shows it, the other shows its flag
   Dashboard crests only the identity graphic changes: every other text (names, scores, stats, labels) is identical
-  Scoring Map and Turnover Map crests Scoring FT Ballylanders: monogram-only output unchanged; the crest replaces only the badge, everything else identical
-  Scoring Map and Turnover Map crests Scoring HT Galbally: monogram-only output unchanged; the crest replaces only the badge, everything else identical
-  Scoring Map and Turnover Map crests Turnover FT Ballylanders: monogram-only output unchanged; the crest replaces only the badge, everything else identical
-  Scoring Map and Turnover Map crests Turnover HT Galbally: monogram-only output unchanged; the crest replaces only the badge, everything else identical
+  Scoring Map and Turnover Map crests Scoring FT Ballylanders: flag-only output unchanged; the crest replaces only the flag, everything else identical
+  Scoring Map and Turnover Map crests Scoring HT Galbally: flag-only output unchanged; the crest replaces only the flag, everything else identical
+  Scoring Map and Turnover Map crests Turnover FT Ballylanders: flag-only output unchanged; the crest replaces only the flag, everything else identical
+  Scoring Map and Turnover Map crests Turnover HT Galbally: flag-only output unchanged; the crest replaces only the flag, everything else identical
   Scoring Map and Turnover Map crests every crest shape stays inside the banner and clear of the text column
   crest sizing — natural shape, consistent optical weight Dashboard box (≤ 180 × 140, area ≤ 124²)
   crest sizing — natural shape, consistent optical weight Map box (≤ 140 × 150, area ≤ 118²)
@@ -4261,18 +4269,18 @@
   FT Snapshot a crest that fails to draw never breaks the page: page 1 exactly as before, no 'could not be rendered' page, export completes
   FT Snapshot both crests: only page 1 changes, by exactly the two crest composites; all other pages, texts and the page count are identical
   FT Snapshot long club names: crests shrink (or are left out) rather than overlap; texts unchanged
-  FT Snapshot no usable crest (none, both missing, both broken): every page is drawn exactly as before
-  FT Snapshot one crest: page 1 gets the crest and the other club's monogram (letters drawn off-page, composited), statistics unchanged
+  FT Snapshot no usable crest (none, both missing, both broken): both clubs get their flag on page 1; every other page, the texts and the page count are identical
+  FT Snapshot one crest: page 1 gets the crest and the other club's flag (composited), statistics unchanged
   Full Review a crest that fails to draw never breaks the page: page 1 exactly as before, no 'could not be rendered' page, export completes
   Full Review both crests: only page 1 changes, by exactly the two crest composites; all other pages, texts and the page count are identical
   Full Review long club names: crests shrink (or are left out) rather than overlap; texts unchanged
-  Full Review no usable crest (none, both missing, both broken): every page is drawn exactly as before
-  Full Review one crest: page 1 gets the crest and the other club's monogram (letters drawn off-page, composited), statistics unchanged
+  Full Review no usable crest (none, both missing, both broken): both clubs get their flag on page 1; every other page, the texts and the page count are identical
+  Full Review one crest: page 1 gets the crest and the other club's flag (composited), statistics unchanged
   HT Snapshot a crest that fails to draw never breaks the page: page 1 exactly as before, no 'could not be rendered' page, export completes
   HT Snapshot both crests: only page 1 changes, by exactly the two crest composites; all other pages, texts and the page count are identical
   HT Snapshot long club names: crests shrink (or are left out) rather than overlap; texts unchanged
-  HT Snapshot no usable crest (none, both missing, both broken): every page is drawn exactly as before
-  HT Snapshot one crest: page 1 gets the crest and the other club's monogram (letters drawn off-page, composited), statistics unchanged
+  HT Snapshot no usable crest (none, both missing, both broken): both clubs get their flag on page 1; every other page, the texts and the page count are identical
+  HT Snapshot one crest: page 1 gets the crest and the other club's flag (composited), statistics unchanged
   Match Stats isolation the Match Stats screen never passes crests to the exporters
 @ src/stats/reporting/pdfScoreCrests.test.ts
   failure safety: never throws, never draws a partial header a crest whose image fails to draw: nothing reaches the page, the function returns false
@@ -4280,10 +4288,11 @@
   failure safety: never throws, never draws a partial header no canvas context for staging: returns false, page untouched
   failure safety: never throws, never draws a partial header staging canvases are released after drawing and after failures
   failure safety: never throws, never draws a partial header text measuring throws: returns false, and the page is never touched (measuring uses a scratch canvas)
-  fallback rules Away crest only: Home gets its monogram (default Home colour when the squad has none)
-  fallback rules Home crest only: Away gets its monogram in its own colours
+  fallback rules Away crest only: Home gets its flag (default Home colours when the squad has none)
+  fallback rules Home crest only: Away gets its flag in its own colours
   fallback rules both crests: both drawn, Home at x 140 and Away at x 1780, each composited once
-  fallback rules neither crest (undefined, nulls, closed or empty images): nothing is drawn — not a single canvas call on the page
+  fallback rules neither crest (nulls, closed or empty images): both clubs get their two-colour flag in their own colours, never a monogram
+  fallback rules no page data at all (undefined): nothing is drawn — not a single canvas call on the page
   long names: crests shrink together, or are left out — never overlap a realistic long 22-character name leaves full-size crests
   long names: crests shrink together, or are left out — never overlap a wider name shrinks BOTH crests by the same factor and keeps a 16 px gap
   long names: crests shrink together, or are left out — never overlap when crests would have to be smaller than 64 px they are left out and the page is untouched
