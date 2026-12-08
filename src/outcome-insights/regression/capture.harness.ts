@@ -13,6 +13,8 @@ import { mapSourceFromSavedMatch } from "../../pro-tagger/dashboard/matchMapPers
 import { analysisPageJob } from "../../pro-tagger/dashboard/MatchAnalysisPreview";
 import { renderHtFtDashboardPng } from "../../pro-tagger/dashboard/htFtDashboardRenderer";
 import { renderScoringMapPng, renderTurnoverMapPng, renderKickoutMapPng } from "../../pro-tagger/dashboard/matchMapRenderer";
+import { renderOutcomesPng } from "../outcomeInsightsRenderer";
+import { OUTCOME_GRAPHIC_IDS } from "../outcomeInsightsModel";
 import { buildMatchReport } from "../../stats/reporting/matchReport";
 import { buildPossessionOutcomeSummary } from "../../stats/chains/possession-outcomes-engine";
 import { buildIntelligencePack, packToFiles } from "../../stats/intelligencePack";
@@ -75,7 +77,7 @@ function cases(): Case[] {
 describe("capture", () => {
   it("writes evidence", async () => {
     const out: Record<string, unknown> = {};
-    const renderers = { dashboard: renderHtFtDashboardPng, scoring: renderScoringMapPng, turnovers: renderTurnoverMapPng, kickouts: renderKickoutMapPng };
+    const renderers = { dashboard: renderHtFtDashboardPng, scoring: renderScoringMapPng, turnovers: renderTurnoverMapPng, kickouts: renderKickoutMapPng, outcomes: renderOutcomesPng };
     for (const c of cases()) {
       for (const sport of SPORTS) {
         const key = `${c.name}|${sport}`;
@@ -96,6 +98,13 @@ describe("capture", () => {
           const job = analysisPageJob(source, "kickouts", "HT", side, renderers, undefined, half);
           const file = await job.render();
           rec[`kickouts|${half}|${side}`] = { key: job.key, filename: job.filename, type: file.type, calls: log.length, hash: sha(log) };
+        }
+        // NEW in PR 2 (Outcomes tab). Existing keys above are untouched; "before" runs on a tree without Outcomes skip these.
+        if (process.env.REGRESSION_SKIP_OUTCOMES !== "1") for (const scope of scopes) for (const g of OUTCOME_GRAPHIC_IDS) {
+          log = [];
+          const job = analysisPageJob(source, "outcomes", scope, "FOR", renderers as never, undefined, "1H", g);
+          const file = await job.render();
+          rec[`outcomes|${g}|${scope}`] = { key: job.key, filename: job.filename, type: file.type, calls: log.length, hash: sha(log) };
         }
         // Engine + report figures
         const chain = c.events.map((e) => ({ ...e, id: String(e.id) })) as never[];

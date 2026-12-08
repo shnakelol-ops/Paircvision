@@ -30,6 +30,7 @@ import type { ZoneOverlayModel } from "../stats/zones/zone-types";
 import type { ZoneOverlayStyle } from "../core/stats/draw-stats-zone-overlay";
 import { ShareSheet } from "../features/shared/ShareSheet";
 import { MatchAnalysisPreview } from "./dashboard/MatchAnalysisPreview";
+import { perfMarkTap } from "./dashboard/matchAnalysisPerf";
 import { dashboardAvailability } from "./dashboard/htFtDashboardView";
 import { mapSourceFromSavedMatch, type MatchMapSource } from "./dashboard/matchMapPerspective";
 import type { MatchEventKind } from "../core/stats/stats-event-model";
@@ -496,6 +497,7 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
 
   function openMatchAnalysis() {
     if (!analysisAvail.ht) return;
+    perfMarkTap();
     setAnalysisSource(mapSourceFromSavedMatch(match));
   }
 
@@ -679,8 +681,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         <ExportRow
           label="Match Analysis (PNG)"
           description={analysisAvail.ft
-            ? "Dashboard, Scoring Map and Turnover Map · HT or FT · share or save"
-            : "Dashboard, Scoring Map and Turnover Map · first half · share or save"}
+            ? "Dashboard, maps and outcomes · HT or FT · share or save"
+            : "Dashboard, maps and outcomes · first half · share or save"}
           loading={false}
           result={undefined}
           disabled={!analysisAvail.ht}
@@ -692,29 +694,8 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
           onClick={openMatchAnalysis}
         />
 
-        {/* ── Match Data ────────────────────────────────────────────────── */}
-        <div style={S.sectionLabel}>Match Data</div>
-
-        <ExportRow
-          label="Export Match JSON"
-          description="Download full match data as JSON"
-          loading={false}
-          result={undefined}
-          disabled={false}
-          onClick={handleExportJson}
-        />
-
-        {/* ── PDF Export (secondary) ────────────────────────────────────── */}
-        <div style={S.sectionLabel}>PDF Export</div>
-
-        <ExportRow
-          label="Full Review PDF"
-          description="37+ pages · complete match analysis"
-          loading={exporting === "full"}
-          result={results.full}
-          disabled={busy && exporting !== "full"}
-          onClick={handleFullReview}
-        />
+        {/* ── Match Reports ────────────────────────────────────── */}
+        <div style={S.sectionLabel}>Match Reports</div>
 
         <ExportRow
           label="HT Snapshot PDF"
@@ -733,6 +714,27 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
           result={results.ft}
           disabled={busy && exporting !== "ft"}
           onClick={handleFtSnapshot}
+        />
+
+        <ExportRow
+          label="Full Review PDF"
+          description="37+ pages · complete match analysis"
+          loading={exporting === "full"}
+          result={results.full}
+          disabled={busy && exporting !== "full"}
+          onClick={handleFullReview}
+        />
+
+        {/* ── Match Data ────────────────────────────────────────────────── */}
+        <div style={S.sectionLabel}>Match Data</div>
+
+        <ExportRow
+          label="Export Match JSON"
+          description="Download full match data as JSON"
+          loading={false}
+          result={undefined}
+          disabled={false}
+          onClick={handleExportJson}
         />
 
         <span style={S.footNote}>

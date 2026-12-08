@@ -544,7 +544,7 @@ export function drawPitchThirds(
 
 // ─── Page chrome (shared by both maps) ───────────────────────────────────────
 
-function panelAt(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+export function panelAt(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
   roundRectPath(ctx, x, y, w, h, 24);
   ctx.fillStyle = PANEL_FILL;
   ctx.fill();
@@ -567,7 +567,7 @@ function drawMapBackground(ctx: CanvasRenderingContext2D, team: ResolvedTeam, he
   ctx.fillRect(0, 0, MAP_WIDTH, 10);
 }
 
-function drawBadge(ctx: CanvasRenderingContext2D, team: ResolvedTeam, cx: number, cy: number, r: number): void {
+export function drawBadge(ctx: CanvasRenderingContext2D, team: ResolvedTeam, cx: number, cy: number, r: number): void {
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fillStyle = team.primary;
@@ -630,7 +630,7 @@ function drawTeamBanner(
   }
 }
 
-function drawMapFooter(ctx: CanvasRenderingContext2D, pageName: string, top = 1282): void {
+export function drawMapFooter(ctx: CanvasRenderingContext2D, pageName: string, top = 1282): void {
   ctx.strokeStyle = "rgba(255,255,255,0.10)";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -968,12 +968,12 @@ export function drawTurnoverMap(ctx: CanvasRenderingContext2D, view: TurnoverMap
 
 // ─── PNG export ───────────────────────────────────────────────────────────────
 
-export type AnalysisPage = "dashboard" | "scoring" | "turnovers" | "kickouts";
+export type AnalysisPage = "dashboard" | "scoring" | "turnovers" | "kickouts" | "outcomes";
 
 /** "ballylanders-v-galbally-ft-scoring-map-galbally.png" — match, scope, page and team; ASCII-only. */
 export function mapFilename(
   view: { scope: MapScope; team: MapTeamIdentity; scoreline: MapScoreline },
-  page: Exclude<AnalysisPage, "dashboard" | "kickouts">,
+  page: Exclude<AnalysisPage, "dashboard" | "kickouts" | "outcomes">,
 ): string {
   const home = fileSlug(view.scoreline.homeName) || "home";
   const away = fileSlug(view.scoreline.awayName) || "away";
