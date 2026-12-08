@@ -52,7 +52,11 @@ beforeEach(() => {
     fonts: { load: async () => [], ready: Promise.resolve() },
   };
 });
-const sha = (x: unknown) => createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 16);
+// Optional evidence: REGRESSION_LOGS=<file> also writes every recorded canvas call log, in capture order,
+// so two runs can be diffed call by call (used to prove a visual change touches only the intended element).
+const DUMP = process.env.REGRESSION_LOGS;
+const dumped: unknown[] = [];
+const sha = (x: unknown) => (DUMP && Array.isArray(x) && Array.isArray(x[0]) ? dumped.push(x) : 0, createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 16));
 // Strip additive PR-1 metadata so before and after compare like for like.
 const STRIP = new Set(["stopReason", "stopEvent", "sawOppositionAttempt", "originClockKnown"]);
 function strip(v: unknown): unknown {
@@ -131,5 +135,6 @@ describe("capture", () => {
       }
     }
     writeFileSync(OUT, JSON.stringify(out, null, 1));
+    if (DUMP) writeFileSync(DUMP, JSON.stringify(dumped));
   }, 600000);
 });

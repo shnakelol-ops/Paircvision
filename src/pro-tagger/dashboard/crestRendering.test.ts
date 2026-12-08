@@ -155,29 +155,41 @@ function dashboardLog(crests?: MatchCrests) {
 }
 
 describe("Dashboard crests", () => {
-  it("monogram-only output is unchanged: no crests, NO_CRESTS and unusable crests all draw the identical monogram design", () => {
+  it("no usable crest: no crests, NO_CRESTS and unusable crests all draw the identical two-colour flags — never a monogram", () => {
     const base = dashboardLog().calls;
     expect(dashboardLog(NO_CRESTS).calls).toEqual(base);
     expect(dashboardLog({ home: closed("a"), away: crest("b", 0, 0) }).calls).toEqual(base);
     expect(drawImages(base)).toHaveLength(0);
-    expect(base.some((c) => c.op === "fillText" && c.args[0] === "B")).toBe(true);
-    expect(base.some((c) => c.op === "fillText" && c.args[0] === "G")).toBe(true);
+    expect(base.some((c) => c.op === "fillText" && (c.args[0] === "B" || c.args[0] === "G"))).toBe(false);
+    expect(base.some((c) => c.op === "strokeRect")).toBe(true); // the flags' light edge
   });
 
-  it("both crests replace both monograms, Home at x 290 and Away at x 790", () => {
+  it("both crests replace both flags, Home at x 290 and Away at x 790", () => {
     const { calls } = dashboardLog({ home: BALLY, away: GALB });
     const imgs = drawImages(calls).map((c) => c.args as [string, number, number, number, number]);
     expect(imgs.map((a) => a[0])).toEqual(["img:ballylanders", "img:galbally"]);
     close(imgs[0][1] + imgs[0][3] / 2, 290);
     close(imgs[1][1] + imgs[1][3] / 2, 790);
+    expect(calls.some((c) => c.op === "strokeRect")).toBe(false);
     expect(calls.some((c) => c.op === "fillText" && (c.args[0] === "B" || c.args[0] === "G"))).toBe(false);
   });
 
-  it("one crest: that side shows it, the other keeps its monogram", () => {
+  it("one crest: that side shows it, the other shows its flag", () => {
+    const none = dashboardLog().calls;
     const { calls } = dashboardLog({ home: null, away: GALB });
     expect(drawImages(calls).map((c) => c.args[0])).toEqual(["img:galbally"]);
-    expect(calls.some((c) => c.op === "fillText" && c.args[0] === "B")).toBe(true);
-    expect(calls.some((c) => c.op === "fillText" && c.args[0] === "G")).toBe(false);
+    expect(calls.some((c) => c.op === "fillText" && (c.args[0] === "B" || c.args[0] === "G"))).toBe(false);
+    const edges = (cs: Call[]) => cs.filter((c) => c.op === "strokeRect").length;
+    expect(edges(none) - edges(calls)).toBe(1); // exactly one flag (Away's) was replaced by a crest
+  });
+
+  it("Home crest only: Home shows it, Away shows its flag", () => {
+    const none = dashboardLog().calls;
+    const { calls } = dashboardLog({ home: BALLY, away: null });
+    expect(drawImages(calls).map((c) => c.args[0])).toEqual(["img:ballylanders"]);
+    expect(calls.some((c) => c.op === "fillText" && (c.args[0] === "B" || c.args[0] === "G"))).toBe(false);
+    const edges = (cs: Call[]) => cs.filter((c) => c.op === "strokeRect").length;
+    expect(edges(none) - edges(calls)).toBe(1);
   });
 
   it("only the identity graphic changes: every other text (names, scores, stats, labels) is identical", () => {
@@ -211,12 +223,14 @@ describe("Scoring Map and Turnover Map crests", () => {
   ] as const;
 
   for (const [label, draw, title] of views) {
-    it(`${label}: monogram-only output unchanged; the crest replaces only the badge, everything else identical`, () => {
+    it(`${label}: flag-only output unchanged; the crest replaces only the flag, everything else identical`, () => {
       const base = draw().calls;
       expect(draw(null).calls).toEqual(base);
       expect(draw(closed("x")).calls).toEqual(base);
 
       const withCrest = draw(BALLY).calls;
+      const edges = (cs: typeof base) => cs.filter((c) => c.op === "strokeRect").length;
+      expect(edges(base) - edges(withCrest)).toBe(1); // the team's flag (never a circular monogram) is what the crest replaces
       expect(drawImages(withCrest)).toHaveLength(1);
       const [, x, y, w, h] = drawImages(withCrest)[0].args as [string, number, number, number, number];
       close(x + w / 2, 136);

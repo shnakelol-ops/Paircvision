@@ -60,7 +60,8 @@ import {
   teamMonogram,
 } from "./htFtDashboardView";
 import type { CrestArtwork } from "../crest/crest-artwork";
-import { MAP_CREST_SIZE, drawCrest } from "./crestDraw";
+import { MAP_CREST_SIZE } from "./crestDraw";
+import { drawCrestOrFlag } from "../crest/club-flag";
 import { pitchThirdBands, type MapPoint, type MapScope, type MapScoreline, type MapTeamIdentity, type PitchThird } from "./matchMapPerspective";
 import type { KickoutMapView } from "./kickoutMapView";
 import type { ScoringMapView, ShotOutcome } from "./scoringMapView";
@@ -567,31 +568,6 @@ function drawMapBackground(ctx: CanvasRenderingContext2D, team: ResolvedTeam, he
   ctx.fillRect(0, 0, MAP_WIDTH, 10);
 }
 
-export function drawBadge(ctx: CanvasRenderingContext2D, team: ResolvedTeam, cx: number, cy: number, r: number): void {
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = team.primary;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 5, 0, Math.PI * 2);
-  ctx.strokeStyle = team.secondary;
-  ctx.lineWidth = 7;
-  ctx.stroke();
-  if (team.needsOutline) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  }
-  ctx.font = font(800, [...team.monogram].length > 1 ? 44 : 52);
-  ctx.fillStyle = team.monogramText;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(team.monogram, cx, cy + 2);
-  ctx.textBaseline = "alphabetic";
-}
-
 /** "0-12 (12)" */
 function scoreWithTotal(s: MapScoreline["home"]): string {
   return `${s.text} (${s.total})`;
@@ -618,8 +594,8 @@ function drawTeamBanner(
   crest: CrestArtwork | null | undefined,
 ): void {
   panelAt(ctx, MARGIN, 140, MAP_WIDTH - MARGIN * 2, 214);
-  // Selected team's club crest in its natural shape when one is linked; otherwise the unchanged monogram badge.
-  if (!drawCrest(ctx, crest, { cx: MARGIN + 88, cy: 247, ...MAP_CREST_SIZE })) drawBadge(ctx, team, MARGIN + 88, 247, 58);
+  // Selected team's club crest in its natural shape when one is linked; otherwise the club flag in the team colours.
+  drawCrestOrFlag(ctx, crest, { cx: MARGIN + 88, cy: 247, ...MAP_CREST_SIZE }, team);
   text(ctx, pageTitle, BANNER_TEXT_X, 190, { weight: 800, size: 24, color: SECTION });
   fittedLine(ctx, team.name, BANNER_TEXT_X, 250, BANNER_TEXT_W, { weight: 800, maxSize: 56, minSize: 30, color: TEXT, align: "left" });
   fittedLine(ctx, selectedScoreLine(identity, scoreline), BANNER_TEXT_X, 296, BANNER_TEXT_W, {

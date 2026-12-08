@@ -61,12 +61,12 @@ describe("Review screen PDF buttons", () => {
     await waitFor(() => expect(release).toHaveBeenCalledTimes(1));
   });
 
-  it("an older match without Saved Team ids exports exactly as before (no lookup, no crests)", async () => {
+  it("an older match without Saved Team ids: no lookup, and page 1 gets both clubs' flags (names and colours passed, no crests)", async () => {
     render(<ProTaggerReviewScreen match={ftFixtureMatch()} onBack={() => {}} onMatchUpdate={() => {}} />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Full Match Report/ })); });
     await waitFor(() => expect(exportReviewPdf).toHaveBeenCalledTimes(1));
     expect(loadCalls).toEqual([]);
-    expect(lastInput(exportReviewPdf).scoreCrests).toBeUndefined();
+    expect(lastInput(exportReviewPdf).scoreCrests).toMatchObject({ home: null, away: null });
   });
 });
 

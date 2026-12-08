@@ -15,12 +15,12 @@ const loaded = (home: CrestArtwork | null, away: CrestArtwork | null) => {
 afterEach(() => vi.useRealTimers());
 
 describe("exportWithClubCrests", () => {
-  it("no Saved Team ids (older matches, unlinked squads): the loader is never called and the export gets the input unchanged", async () => {
+  it("no Saved Team ids (older matches, unlinked squads): the loader is never called and both clubs get their flag (names and colours passed, no crests)", async () => {
     const load = vi.fn();
     const exportPdf = vi.fn(async () => {});
     await exportWithClubCrests(input, { home: {}, away: { savedTeamId: "  " } }, exportPdf, load);
     expect(load).not.toHaveBeenCalled();
-    expect(exportPdf).toHaveBeenCalledWith(input);
+    expect(exportPdf).toHaveBeenCalledWith({ ...input, scoreCrests: expect.objectContaining({ home: null, away: null, homeName: "Ballylanders", awayName: "Galbally" }) });
   });
 
   it("looks crests up by the squads' Saved Team ids — never by name — and passes them with names and colours", async () => {
@@ -60,23 +60,23 @@ describe("exportWithClubCrests", () => {
     expect((exportPdf.mock.calls[0] as unknown as [ReviewPdfExportInput])[0].scoreCrests).toMatchObject({ home: null, away: { key: "t-galb:1" } });
   });
 
-  it("unknown ids / no crests found (incl. storage unavailable, deleted crest): the export gets the input unchanged, resources released", async () => {
+  it("unknown ids / no crests found (incl. storage unavailable, deleted crest): both clubs get their flag, resources released", async () => {
     const { result, release } = loaded(null, null);
     const exportPdf = vi.fn(async () => {});
     await exportWithClubCrests(input, { home: { savedTeamId: "a" }, away: { savedTeamId: "b" } }, exportPdf, async () => result);
-    expect(exportPdf).toHaveBeenCalledWith(input);
+    expect(exportPdf).toHaveBeenCalledWith({ ...input, scoreCrests: expect.objectContaining({ home: null, away: null, homeName: "Ballylanders", awayName: "Galbally" }) });
     expect(release).toHaveBeenCalledTimes(1);
   });
 
-  it("a loader that throws or rejects: the PDF is still exported, without crests", async () => {
+  it("a loader that throws or rejects: the PDF is still exported, with the clubs' flags", async () => {
     for (const load of [vi.fn(() => { throw new Error("boom"); }), vi.fn(async () => { throw new Error("IndexedDB unavailable"); })]) {
       const exportPdf = vi.fn(async () => {});
       await exportWithClubCrests(input, { home: { savedTeamId: "a" } }, exportPdf, load as never);
-      expect(exportPdf).toHaveBeenCalledWith(input);
+      expect(exportPdf).toHaveBeenCalledWith({ ...input, scoreCrests: expect.objectContaining({ home: null, away: null, homeName: "Ballylanders", awayName: "Galbally" }) });
     }
   });
 
-  it("a loader that never answers: exported without crests after the wait limit; a late result is released, never used", async () => {
+  it("a loader that never answers: exported with the clubs' flags after the wait limit; a late result is released, never used", async () => {
     vi.useFakeTimers();
     let resolveLate!: (v: LoadedMatchCrests) => void;
     const load = vi.fn(() => new Promise<LoadedMatchCrests>((r) => (resolveLate = r)));
@@ -84,7 +84,7 @@ describe("exportWithClubCrests", () => {
     const done = exportWithClubCrests(input, { home: { savedTeamId: "a" } }, exportPdf, load);
     await vi.advanceTimersByTimeAsync(PDF_CREST_WAIT_MS + 1);
     await done;
-    expect(exportPdf).toHaveBeenCalledWith(input);
+    expect(exportPdf).toHaveBeenCalledWith({ ...input, scoreCrests: expect.objectContaining({ home: null, away: null, homeName: "Ballylanders", awayName: "Galbally" }) });
     const late = loaded(art("a:1"), null);
     resolveLate(late.result);
     await vi.advanceTimersByTimeAsync(0);

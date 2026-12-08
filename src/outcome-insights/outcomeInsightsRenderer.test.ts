@@ -35,12 +35,29 @@ function view(sport: "gaelic" | "hurling", graphic: (typeof OUTCOME_GRAPHIC_IDS)
 }
 
 describe("drawOutcomeGraphic", () => {
-  it("draws every graphic without throwing, with no crests (monogram fallback), in both sport vocabularies", () => {
+  it("draws every graphic without throwing, with no crests (club flags), in both sport vocabularies", () => {
     for (const sport of ["gaelic", "hurling"] as const) for (const g of OUTCOME_GRAPHIC_IDS) {
       const { ctx, calls } = recorder();
       expect(() => drawOutcomeGraphic(ctx, view(sport, g))).not.toThrow();
       expect(calls.some((c) => c[0] === "fillText")).toBe(true);
     }
+  });
+
+  it("identity: both crests, neither crest and mixed crest/flag combinations — a flag replaces a missing crest, never a circular monogram", () => {
+    const img = (t: string) => ({ image: { tag: t, width: 300, height: 300 } as unknown as CanvasImageSource, width: 300, height: 300, needsBacking: false, key: `${t}:1` });
+    const run = (crests?: { home: ReturnType<typeof img> | null; away: ReturnType<typeof img> | null }) => {
+      const { ctx, calls } = recorder();
+      drawOutcomeGraphic(ctx, view("gaelic", OUTCOME_GRAPHIC_IDS[0]), crests);
+      return { images: calls.filter((c) => c[0] === "drawImage").length, flags: calls.filter((c) => c[0] === "strokeRect").length, circles: calls.filter((c) => c[0] === "arc").length };
+    };
+    const none = run();
+    expect([none.images, none.flags]).toEqual([0, 2]);
+    expect(run({ home: null, away: null })).toEqual(none);
+    const both = run({ home: img("h"), away: img("a") });
+    expect([both.images, both.flags]).toEqual([2, 0]);
+    expect([run({ home: img("h"), away: null }).images, run({ home: img("h"), away: null }).flags]).toEqual([1, 1]);
+    expect([run({ home: null, away: img("a") }).images, run({ home: null, away: img("a") }).flags]).toEqual([1, 1]);
+    expect(none.circles).toBe(both.circles); // no circular monogram badge in any combination
   });
 
   it("long club names are drawn inside the canvas and never as net / verdict wording", () => {
