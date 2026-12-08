@@ -6,9 +6,13 @@ import { exportWithClubCrests } from "./crest/pdf-crests";
 import {
   proTaggerMatchToPdfInput,
   proTaggerMatchToSnapshotInput,
+  toEventStatsReportEvents,
 } from "./pro-tagger-review-adapter";
 import type { ProTaggerSavedMatch } from "./pro-tagger-storage";
 import type { ProTaggerSquadPlayer } from "./pro-tagger-session";
+import { buildIntelligencePack } from "../stats/intelligencePack";
+import type { IntelligencePack } from "../stats/intelligencePack";
+import { IntelligencePackPreview } from "../stats/IntelligencePackPreview";
 import type { LoggedMatchEvent } from "../core/stats/saved-match";
 import { applyReviewKindEdit, editableKindsFor } from "./pro-tagger-review-edit";
 import { findNearbyMapEvents } from "./pro-tagger-map-nearby";
@@ -30,10 +34,16 @@ import { dashboardAvailability } from "./dashboard/htFtDashboardView";
 import { mapSourceFromSavedMatch, type MatchMapSource } from "./dashboard/matchMapPerspective";
 import type { MatchEventKind } from "../core/stats/stats-event-model";
 import { formatMatchClock } from "../core/match/match-state-store";
-import { computeScorelineSnapshot } from "./pro-tagger-score";
+import { computeScoreSide, computeScorelineSnapshot } from "./pro-tagger-score";
 import { deriveDisciplineModel } from "./pro-tagger-discipline";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+
+function deriveStageLabel(
+  matchState: ProTaggerSavedMatch["restoreContext"]["matchState"],
+): "Half Time" | "Full Time" {
+  return matchState === "HALF_TIME" ? "Half Time" : "Full Time";
+}
 
 // P0-2: a Review player correction (saveProEdit) must resolve the edited
 // jersey number against the event's own team roster and write the matching
@@ -261,6 +271,10 @@ interface Props {
 export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: Props) {
   const [exporting, setExporting]           = useState<ExportKey | null>(null);
   const [results, setResults]               = useState<Partial<Record<ExportKey, ExportResult>>>({});
+  const [packGenerating, setPackGenerating] = useState(false);
+  const [pack, setPack]                     = useState<IntelligencePack | null>(null);
+  const [previewOpen, setPreviewOpen]       = useState(false);
+  const [optionsOpen, setOptionsOpen]       = useState(false);
   const [analysisSource, setAnalysisSource] = useState<MatchMapSource | null>(null);
   const [mapOpen,     setMapOpen]           = useState(false);
   const [mapShareOpen, setMapShareOpen]     = useState(false);
@@ -520,6 +534,31 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
       .finally(() => setExporting(null));
   }
 
+  function handleGeneratePack() {
+    if (packGenerating || busy) return;
+    setPackGenerating(true);
+    const stageLabel = deriveStageLabel(match.restoreContext.matchState);
+    const homeScore  = computeScoreSide(match.events, "FOR");
+    const awayScore  = computeScoreSide(match.events, "OPP");
+    void buildIntelligencePack({
+      stageLabel,
+      homeTeamName: match.homeTeamName || "Home",
+      awayTeamName: match.awayTeamName || "Away",
+      venueLabel:   match.venue || "",
+      clockLabel:   stageLabel,
+      homeScore,
+      awayScore,
+      events:       toEventStatsReportEvents(match.events),
+      sport:        match.sport,
+    })
+      .then((result) => {
+        setPack(result);
+        setPreviewOpen(true);
+      })
+      .catch(() => { /* canvas unavailable — silently ignore */ })
+      .finally(() => setPackGenerating(false));
+  }
+
   function downloadMatchJson(m: ProTaggerSavedMatch, filenameSuffix = "") {
     const json = JSON.stringify(m, null, 2);
     const blob = new Blob([json], { type: "application/json" });
@@ -544,6 +583,9 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
     ...(match.venue ? [match.venue]   : []),
     fmtDate(match.createdAt),
   ];
+
+  const packBusy   = packGenerating || busy;
+  const stageLabel = deriveStageLabel(match.restoreContext.matchState);
 
   const categoryOptions: { id: ReviewCategory; label: string }[] = [
     { id: "ALL",       label: "ALL"   },
@@ -674,6 +716,36 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
           disabled={false}
           onClick={handleExportJson}
         />
+
+        {/* ── Options (secondary tools) ─────────────────────────────────── */}
+        <ExportRow
+          label="Options"
+          description={optionsOpen ? "Hide the Intelligence Pack" : "Intelligence Pack · 3 coaching cards"}
+          loading={false}
+          result={undefined}
+          disabled={false}
+          onClick={() => setOptionsOpen((o) => !o)}
+        />
+
+        {optionsOpen && (
+          <>
+            <div style={S.packCard}>
+              <div style={S.packInfo}>
+                <span style={S.packTitle}>Generate Intelligence Pack</span>
+                <span style={S.packDesc}>
+                  3 coaching cards · Possession Outcomes · Match Intelligence
+                </span>
+              </div>
+              <button
+                style={{ ...S.packBtn, ...(packBusy ? S.packBtnBusy : {}) }}
+                onClick={handleGeneratePack}
+                disabled={packBusy}
+              >
+                {packGenerating ? "Generating…" : "Generate"}
+              </button>
+            </div>
+          </>
+        )}
 
         <span style={S.footNote}>
           PDF opens or downloads depending on your browser.
@@ -931,6 +1003,16 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         <MatchAnalysisPreview source={analysisSource} onClose={() => setAnalysisSource(null)} />
       )}
 
+      {/* ── Intelligence Pack Preview (fullscreen overlay) ────────────── */}
+      {previewOpen && pack && (
+        <IntelligencePackPreview
+          pack={pack}
+          homeTeamName={match.homeTeamName || "Home"}
+          awayTeamName={match.awayTeamName || "Away"}
+          stageLabel={stageLabel}
+          onClose={() => setPreviewOpen(false)}
+        />
+      )}
     </div>
   );
 }
@@ -1162,6 +1244,52 @@ const S: Record<string, CSSProperties> = {
   },
 
   // ── Intelligence Pack card ───────────────────────────────────────────────────
+  packCard: {
+    background:  "rgba(34, 197, 94, 0.06)",
+    border:      "1px solid rgba(34, 197, 94, 0.22)",
+    borderRadius: 12,
+    padding:     "14px 16px",
+    display:     "flex",
+    alignItems:  "center",
+    justifyContent: "space-between",
+    gap:         12,
+  },
+  packInfo: {
+    display:       "flex",
+    flexDirection: "column",
+    gap:           3,
+    flex:          1,
+    minWidth:      0,
+  },
+  packTitle: {
+    fontSize:      15,
+    fontWeight:    700,
+    color:         "#dce8f4",
+    letterSpacing: "-0.2px",
+  },
+  packDesc: {
+    fontSize: 11,
+    color:    "#5e7a8a",
+  },
+  packBtn: {
+    background:    "#22c55e",
+    border:        "none",
+    borderRadius:  9,
+    color:         "#050d09",
+    fontSize:      14,
+    fontWeight:    700,
+    padding:       "10px 18px",
+    cursor:        "pointer",
+    outline:       "none",
+    flexShrink:    0,
+    whiteSpace:    "nowrap" as const,
+    letterSpacing: "-0.2px",
+  },
+  packBtnBusy: {
+    background: "#166534",
+    color:      "#4ade80",
+    cursor:     "default",
+  },
 
   // ── Export rows ─────────────────────────────────────────────────────────────
   exportRow: {

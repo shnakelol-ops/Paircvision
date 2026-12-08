@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LoggedMatchEvent } from "../core/stats/saved-match";
 import { ProTaggerReviewScreen } from "../pro-tagger/ProTaggerReviewScreen";
@@ -33,19 +33,23 @@ beforeEach(() => {
 afterEach(() => { cleanup(); window.history.replaceState(null, "", "/"); });
 
 describe("Review menu", () => {
-  it("has one Match Analysis entry (no HT/FT duplicates) and no Intelligence Pack section", () => {
+  it("has one Match Analysis entry (no HT/FT duplicates); the Intelligence Pack sits under Options at the bottom", () => {
     render(<ProTaggerReviewScreen match={match()} onBack={() => {}} onMatchUpdate={() => {}} />);
     expect(screen.getByRole("button", { name: "Match Analysis" })).toBeTruthy();
     expect(screen.queryByText(/View (HT|FT) Match Analysis/)).toBeNull();
     expect(screen.getByText("PNG images · dashboard, maps and outcomes · HT or FT · share or save")).toBeTruthy();
-    expect(screen.queryByText("Intelligence Pack")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Generate" })).toBeNull(); // folded away until Options is opened
+    fireEvent.click(screen.getByRole("button", { name: "Options" }));
+    expect(screen.getByText("Generate Intelligence Pack")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Generate" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Options" }));
     expect(screen.queryByRole("button", { name: "Generate" })).toBeNull();
   });
 
-  it("orders Match Analysis, Match Reports (Half-Time, Full-Time, Full Match Report) and Match Data", () => {
+  it("orders Match Analysis, Match Reports (Half-Time, Full-Time, Full Match Report), Match Data and Options", () => {
     render(<ProTaggerReviewScreen match={match()} onBack={() => {}} onMatchUpdate={() => {}} />);
     const text = document.body.innerText ?? document.body.textContent ?? "";
-    const order = ["Match Analysis", "Match Reports", "Half-Time Snapshot", "Full-Time Snapshot", "Full Match Report", "Match Data", "Export Match Data"].map((s) => text.indexOf(s));
+    const order = ["Match Analysis", "Match Reports", "Half-Time Snapshot", "Full-Time Snapshot", "Full Match Report", "Match Data", "Export Match Data", "Options"].map((s) => text.indexOf(s));
     expect(order.every((n) => n >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(screen.queryByText("PDF Export")).toBeNull();

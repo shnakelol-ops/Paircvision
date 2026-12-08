@@ -64,13 +64,13 @@ b16dda87f6527a7e45e1f8550e1e0e4954c16947cf3a5502af5cc48f01da2479  lab/event-stat
 02b76c48ac84b2cae39399f14670750b9de52efa5fb69fee88105be38fda161e  lab/event-stats/scripts/reference-kickout-phase.d.mts
 81c921ed3b2ce4020c1ddfc094202bda237df0dfaa464b877c40a5b099974d25  lab/event-stats/scripts/reference-kickout-phase.mjs
 cd4d35d53042f9601873183a9d92760cafa1f47a78582a39f216ab152355cb8a  lab/event-stats/scripts/reference.mjs
-86525eb230c7a821fb78a3a0d24680cd52f9fce763620bce79528d51b0a0decd  lab/event-stats/scripts/run-camogie-sideline-probe.mjs
+a9ab742b8a289279da00982dc43709d8ff6a9943f5db09e762fde3a81e1fabb8  lab/event-stats/scripts/run-camogie-sideline-probe.mjs
 f096baf1397a44162bfc0a08568343d124de8e9fdb6c66b400c87626b529e765  lab/event-stats/scripts/run-cross-sport.mjs
 851378f153711947bcd09129d3c74d92bf85b2011ddb6f6feece70269999899f  lab/event-stats/scripts/run-edit-probe.mjs
-3fe2d970e14bdb67952e310f01b2ba988f3cacf1b06a80156f1f07f56a2438ca  lab/event-stats/scripts/run-export-png-probe.mjs
+6e36d0296376419e5335ea8acebedf82cae74996a31cf5677ee9788f4a23e224  lab/event-stats/scripts/run-export-png-probe.mjs
 f13a038ac092693b62f4e5cc36cc66f67b0331e105e513e5d09f404ebb364159  lab/event-stats/scripts/run-ladies-sinbin-timing-probe.mjs
-202061eebcbae066545a49b16e02ea3e2d38155902ad50157da2b537276f5984  lab/event-stats/scripts/run-legacy-import.mjs
-8a0599a84b735f2c2bdd5c74ffa9d245a54da744a8c34da06184799f4373a457  lab/event-stats/scripts/run-match.mjs
+a4891a73c867dbdb63b032ecc87461d8fbc45bbee0bff571c8431cdcdedd5b5b  lab/event-stats/scripts/run-legacy-import.mjs
+8831e97d1da97370aeacc11a4379d839210cd522c689e674f5199e24a4e38dbc  lab/event-stats/scripts/run-match.mjs
 6190dcf2ed0e56fb110d5ce7cb495f7f8d167db504c2fe87a2784985cae6dbdc  lab/event-stats/scripts/ui-driver.mjs
 ba660208c66adaf76b836f6f40bddb0ad94b9aac4c97bb4a7ed19abb9620d493  lab/event-stats/scripts/verify-events.mjs
 871af812654d59f2b1b079799b667bf01b7e88a28a4e8b2338b9835b123e74bd  lab/event-stats/tools/check-lab-types.mjs

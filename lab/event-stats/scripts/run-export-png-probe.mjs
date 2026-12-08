@@ -174,11 +174,12 @@ if (LIVE) {
     summary = { name: "summary-HT", w: rec.w, h: rec.h, texts: rec.texts };
   }
 }
-// Saved only (IP-1, final release): Review → Intelligence Pack → Generate (three PNG cards).
+// Saved only (IP-1, final release): Review → Options → Generate (Intelligence Pack) (three PNG cards).
 // Each card is identified by the title it draws, not by encoding order (the cards render in parallel).
 let pack = null;
 if (!LIVE) {
   await page.evaluate(() => { window.__pngs = []; });
+  await page.getByRole("button", { name: "Options", exact: true }).first().click(); // Review → Options (bottom of the menu)
   await page.getByRole("button", { name: "Generate", exact: true }).first().click();
   for (let i = 0; i < 80 && (await page.evaluate(() => window.__pngs.length)) < 3; i++) await page.waitForTimeout(150);
   await page.waitForTimeout(300);
