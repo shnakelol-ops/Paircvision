@@ -321,4 +321,20 @@ describe("drawPlayerAnalysis: identity and branding", () => {
       expect(texts().some((t) => /Player Analysis/.test(t))).toBe(true);
     }
   });
+
+  it("goalkeeper map caption: \"Kickouts shown in the same direction ↑\" (puckouts for hurling and camogie), HT and FT, either team", () => {
+    for (const [sport, word] of [["gaelic", "Kickouts"], ["hurling", "Puckouts"]] as const) {
+      for (const scope of ["HT", "FT"] as const) {
+        for (const side of ["FOR", "OPP"] as const) {
+          const v = buildPlayerAnalysisView(matchOf({ sport }), side, scope, "goalkeeper", 0);
+          const { ctx, texts } = recorder();
+          drawPlayerAnalysis(ctx, v);
+          expect(v.teamKickouts?.orientation.status).toBe("ATTACKING_UP");
+          expect(texts()).toContain(`${word} shown in the same direction ↑`);
+          expect(texts().some((t) => /attacking ↑/.test(t))).toBe(false);
+        }
+      }
+    }
+  });
+
 });

@@ -1,5 +1,5 @@
 # PáircVision Guardian V1 — every existing Vitest test, by file and full name.
-# 4424 tests in 316 files. New tests are accepted; removing one needs this file updated
+# 4425 tests in 316 files. New tests are accepted; removing one needs this file updated
 # in the same PR, which the guard lists under REVIEW REQUIRED. Regenerate (owner-reviewed only):
 #   npx vitest run --reporter=json --outputFile=vitest-report.json
 #   node .github/scripts/test-guard.mjs update --report vitest-report.json
@@ -2351,6 +2351,7 @@
   drawPlayerAnalysis: goalkeeper card team kickout outcomes are a separate section after the goalkeeper's own statistics
   drawPlayerAnalysis: identity and branding carries the HT / FT indicator and Match Analysis branding
   drawPlayerAnalysis: identity and branding club crest when linked, otherwise the two-colour flag — never a circular monogram
+  drawPlayerAnalysis: identity and branding goalkeeper map caption: "Kickouts shown in the same direction ↑" (puckouts for hurling and camogie), HT and FT, either team
   drawPlayerAnalysis: one card per player Won / Lost / Conceded labels sit UNDER their large numbers, in the locked colours
   drawPlayerAnalysis: one card per player a card is for one player: one name, one number, one score
   drawPlayerAnalysis: one card per player an empty group says so plainly

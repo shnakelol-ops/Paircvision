@@ -249,6 +249,7 @@ function playerPage(e, texts, scope, period, team) {
     ck(e.name, `team ${PUCK ? "puckout" : "kickout"} counts: taken, retained, lost, retention % (ledger ownRestarts)`,
       [String(R.taken), "Taken", String(R.retained), "Retained", String(R.lost), "Lost", R.taken ? `${R.retention.pct}%` : "—", "Retention"],
       texts.slice(texts.indexOf(`TEAM ${term1} OUTCOMES`) + 1, texts.indexOf(`TEAM ${term1} OUTCOMES`) + 9));
+    ck(e.name, "map caption", `${term} shown in the same direction ↑`, texts.find((t) => /shown in the same direction/.test(t)) ?? null);
     ck(e.name, "old wording removed (team outcomes, not the goalkeeper's own / Name not recorded)", false, texts.some((t) => /not the goalkeeper's own/.test(t)));
     ck(e.name, "no saves or goals-conceded statistics are shown", false, texts.some((t) => /\bsaves?\b|conceded goals|goals conceded/i.test(t)));
     ck(e.name, `${PUCK ? "puckout" : "kickout"} location note appears only when some locations are missing (the lab records every location)`, false, texts.some((t) => /locations recorded$/.test(t)));

@@ -306,7 +306,7 @@ function drawGoalkeeperCard(ctx: CanvasRenderingContext2D, view: PlayerAnalysisV
   text(ctx, "Retained", MARGIN + 42, 1499, { weight: 700, size: 28, color: KICKOUT_RETAINED_COLOUR });
   disc(ctx, MARGIN + 220, 1490, 11, KICKOUT_LOST_COLOUR, KICKOUT_LOST_COLOUR, 0);
   text(ctx, "Lost", MARGIN + 242, 1499, { weight: 700, size: 28, color: KICKOUT_LOST_COLOUR });
-  const caption = ko?.orientation.status === "ATTACKING_UP" ? ko.orientation.caption : KICKOUT_AS_CAPTURED_CAPTION;
+  const caption = ko?.orientation.status === "ATTACKING_UP" ? `${view.term}s shown in the same direction ↑` : KICKOUT_AS_CAPTURED_CAPTION;
   fittedLine(ctx, caption, MARGIN + 4, 1552, 500, { weight: 600, maxSize: 24, minSize: 16, color: "#e2e8f0", align: "left" });
   if (view.kickoutLocationNote) fittedLine(ctx, view.kickoutLocationNote, MARGIN + 4, 1594, 500, { weight: 600, maxSize: 24, minSize: 16, color: "#fbbf24", align: "left" });
   if (!totals || totals.total === 0) fittedLine(ctx, `No ${view.term.toLowerCase()}s recorded`, MARGIN + 4, 1594, 500, { weight: 600, maxSize: 24, minSize: 16, color: MUTED, align: "left" });
