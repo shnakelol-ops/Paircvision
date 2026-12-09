@@ -55,7 +55,7 @@ b997dd9d863a0c541b9e45ba88814d057fdcc170d5bf2c3f8ecb24e58558167a  lab/event-stat
 28a80a4bbb29a65918aebcdb4640f6adc70325496db90b788a867e4b6187c7eb  lab/event-stats/persistence/probe-sp.mjs
 3a3cf49261e19627c0550805e3287895cb8f2a5b6c11a88ee5e4d0a6027e5ab4  lab/event-stats/persistence/ui-driver.mjs
 c61c66715f18801f9fecd607f9b3e0a7f3c9f21d8442c569318d0db2d1c8b555  lab/event-stats/rules/sport-rules.json
-00844f1a95422367a6a3e8e09d38466edfc2e59d13c6f9a75de05ef1252d7bc0  lab/event-stats/scripts/compare-exports.mjs
+5dd8971cb40b4b7b2944a254fc3f69711a25cb3dfce24a9516ce25115ed03278  lab/event-stats/scripts/compare-exports.mjs
 3602eeceddc1cfd61ce68a24d50379fadc9306e3e3bc56ba86f9d315730d3bd8  lab/event-stats/scripts/compare-legacy.mjs
 6dd8273f1d4c78ea958881a1511e053d0f6da0352dbcc52f261ad67bbea9e7e8  lab/event-stats/scripts/compare.mjs
 99df7489eae7d775e9608a5730fd665664f1dc1861a5e62d4c31d63676978788  lab/event-stats/scripts/gen-fixture-d.mjs
@@ -67,7 +67,7 @@ b16dda87f6527a7e45e1f8550e1e0e4954c16947cf3a5502af5cc48f01da2479  lab/event-stat
 a9ab742b8a289279da00982dc43709d8ff6a9943f5db09e762fde3a81e1fabb8  lab/event-stats/scripts/run-camogie-sideline-probe.mjs
 f096baf1397a44162bfc0a08568343d124de8e9fdb6c66b400c87626b529e765  lab/event-stats/scripts/run-cross-sport.mjs
 851378f153711947bcd09129d3c74d92bf85b2011ddb6f6feece70269999899f  lab/event-stats/scripts/run-edit-probe.mjs
-75fb60868efc447a22ca2f0723876c894417a7700c24a90b8dd8a2be881e165c  lab/event-stats/scripts/run-export-png-probe.mjs
+4b66dfa97102a2571923a6e3467335d17d0e5330a614d8815ba21d2bcf0d932e  lab/event-stats/scripts/run-export-png-probe.mjs
 f13a038ac092693b62f4e5cc36cc66f67b0331e105e513e5d09f404ebb364159  lab/event-stats/scripts/run-ladies-sinbin-timing-probe.mjs
 a4891a73c867dbdb63b032ecc87461d8fbc45bbee0bff571c8431cdcdedd5b5b  lab/event-stats/scripts/run-legacy-import.mjs
 8831e97d1da97370aeacc11a4379d839210cd522c689e674f5199e24a4e38dbc  lab/event-stats/scripts/run-match.mjs
