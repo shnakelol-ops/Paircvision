@@ -303,16 +303,16 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
     (item: PackItem) => analysisPageJob(source, item.page, scope, item.side, r, crests ?? NO_CRESTS, item.half, item.outcome, item.group, item.pageIndex),
     [source, scope, r, crests],
   );
-  const playerPlan = useCallback((sc: DashboardPeriod, sd: MapTeamSide) => buildPlayerPackPlan(source, sc, sd), [source]);
-  const playerPackCount = useMemo(() => (available.ht ? buildPlayerPackPlan(source, scope, side).length : 0), [available.ht, source, scope, side]);
+  const playerPlan = useCallback((sc: DashboardPeriod, sd: MapTeamSide, g: PlayerGroupId) => buildPlayerPackPlan(source, sc, sd, g), [source]);
+  const playerPackCount = useMemo(() => (available.ht ? buildPlayerPackPlan(source, scope, side, playerGroup).length : 0), [available.ht, source, scope, side, playerGroup]);
   const packShareTitle = useCallback(
-    (sc: DashboardPeriod, bundle: PackBundle, sd?: MapTeamSide) =>
+    (sc: DashboardPeriod, bundle: PackBundle, sd?: MapTeamSide, g?: PlayerGroupId) =>
       `${source.homeTeamName} v ${source.awayTeamName} · ${sc === "HT" ? "Half-Time" : "Full-Time"} · ${
-        bundle === "outcomes" ? "Match Outcomes" : bundle === "players" ? `Player Analysis · ${sd === "OPP" ? source.awayTeamName : source.homeTeamName}` : "Match Analysis"
+        bundle === "outcomes" ? "Match Outcomes" : bundle === "players" ? `Player Analysis${g ? ` · ${PLAYER_GROUP_LABEL[g]}` : ""} · ${sd === "OPP" ? source.awayTeamName : source.homeTeamName}` : "Match Analysis"
       }`,
     [source],
   );
-  const pack = useMatchAnalysisPack({ source, scope, makeJob: packMakeJob, cacheGet: packCacheGet, cachePut: packCachePut, shareTitle: packShareTitle, side, playerPlan });
+  const pack = useMatchAnalysisPack({ source, scope, makeJob: packMakeJob, cacheGet: packCacheGet, cachePut: packCachePut, shareTitle: packShareTitle, side, playerPlan, group: playerGroup });
   const canShareMany = typeof navigator !== "undefined" && typeof navigator.canShare === "function" && typeof navigator.share === "function";
 
   const canRender = available.ht;
@@ -355,7 +355,7 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
   const pageTitle = page === "kickouts" ? `${getRestartTerm(source.sport)} Analysis` : PAGE_TITLES[page];
   const shareTitle =
     page === "players"
-      ? `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · Player Analysis · ${PLAYER_GROUP_LABEL[playerGroup]}${playerView && playerView.pageCount > 1 ? ` ${playerView.pageIndex + 1}` : ""} · ${teamName}`
+      ? `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · Player Analysis · ${PLAYER_GROUP_LABEL[playerGroup]}${playerView?.rows[0] ? ` · ${playerView.rows[0].nameText}` : ""} · ${teamName}`
       : page === "outcomes"
       ? `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · Outcomes · ${outcomeLabel}`
       : `${source.homeTeamName} v ${source.awayTeamName} · ${scopeWord} · ${pageTitle}${page === "dashboard" ? "" : ` · ${teamName}`}`;
@@ -476,12 +476,30 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
               </button>
             ))}
           </div>
-          {playerView && playerView.pageCount > 1 && (
-            <div style={{ ...S.segment, marginTop: 6, justifyContent: "space-between", alignItems: "center" }} role="group" aria-label="Substitutes page">
-              <button aria-label="Previous page" disabled={playerView.pageIndex === 0} style={{ ...S.segBtn, flex: "0 0 56px", ...(playerView.pageIndex === 0 ? S.segBtnOff : {}) }} onClick={() => setPlayerPage(playerView.pageIndex - 1)}>‹</button>
-              <span style={S.possessionLine}>Page {playerView.pageIndex + 1} of {playerView.pageCount}</span>
-              <button aria-label="Next page" disabled={playerView.pageIndex >= playerView.pageCount - 1} style={{ ...S.segBtn, flex: "0 0 56px", ...(playerView.pageIndex >= playerView.pageCount - 1 ? S.segBtnOff : {}) }} onClick={() => setPlayerPage(playerView.pageIndex + 1)}>›</button>
-            </div>
+          {playerView && playerView.navigation.length > 0 && (
+            <>
+              <div style={S.chipRow} role="group" aria-label="Player">
+                {playerView.navigation.map((n, i) => (
+                  <button
+                    key={`${n.number ?? "x"}-${i}`}
+                    aria-pressed={playerView.pageIndex === i}
+                    aria-label={n.hasName ? `No. ${n.number ?? "—"} ${n.label}` : `No. ${n.number ?? "—"}`}
+                    style={{ ...S.chip, ...(playerView.pageIndex === i ? S.chipOn : {}) }}
+                    onClick={() => setPlayerPage(i)}
+                  >
+                    {n.number ?? "—"}
+                  </button>
+                ))}
+              </div>
+              <div style={S.playerNav}>
+                <button aria-label="Previous player" disabled={playerView.pageIndex === 0} style={{ ...S.navBtn, ...(playerView.pageIndex === 0 ? S.segBtnOff : {}) }} onClick={() => setPlayerPage(playerView.pageIndex - 1)}>‹</button>
+                <span style={S.navLabel}>
+                  {playerView.navigation[playerView.pageIndex]?.label}
+                  <small style={S.navSub}>{`No. ${playerView.navigation[playerView.pageIndex]?.number ?? "—"} · ${playerView.pageIndex + 1} of ${playerView.pageCount}`}</small>
+                </span>
+                <button aria-label="Next player" disabled={playerView.pageIndex >= playerView.pageCount - 1} style={{ ...S.navBtn, ...(playerView.pageIndex >= playerView.pageCount - 1 ? S.segBtnOff : {}) }} onClick={() => setPlayerPage(playerView.pageIndex + 1)}>›</button>
+              </div>
+            </>
           )}
         </div>
       )}
@@ -521,7 +539,7 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
           disabled={state.phase !== "ready"}
           onClick={() => setShareOpen(true)}
         >
-          Share or Save Image
+          {page === "players" ? "Share or Save Player Card" : "Share or Save Image"}
         </button>
         <button
           style={{ ...S.packBtn, ...S.actionBtn, ...(!crests ? S.btnDisabled : {}) }}
@@ -543,6 +561,8 @@ export function MatchAnalysisPreview({ source, onClose, renderers, initialScope,
           playerCount={playerPackCount}
           playerSide={side}
           playerTeamName={teamName}
+          playerGroup={playerGroup}
+          playerGroupName={PLAYER_GROUP_LABEL[playerGroup]}
           onPrepare={(b) => void pack.prepare(b)}
           onCancel={pack.cancel}
           onBack={pack.reset}
@@ -592,6 +612,13 @@ const S: Record<string, CSSProperties> = {
   tabBtn: { fontSize: 11, padding: "6px 2px", minWidth: 0 },
   outcomeBar: { padding: "0 12px", flexShrink: 0 },
   outcomeBtn: { minHeight: 36 },
+  chipRow: { display: "flex", gap: 8, overflowX: "auto", padding: "8px 0 2px", scrollbarWidth: "none" },
+  chip: { flex: "0 0 auto", minWidth: 48, minHeight: 44, borderRadius: 12, border: "none", background: "#122338", color: "#dce8f4", fontSize: 18, fontWeight: 800, cursor: "pointer" },
+  chipOn: { background: "#1f6f3f", color: "#ffffff" },
+  playerNav: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "4px 0" },
+  navBtn: { flex: "0 0 52px", minHeight: 40, borderRadius: 10, border: "none", background: "#122338", color: "#dce8f4", fontSize: 22, fontWeight: 700, cursor: "pointer" },
+  navLabel: { color: "#dce8f4", fontSize: 15, fontWeight: 800, textAlign: "center", lineHeight: 1.2, minWidth: 0, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  navSub: { display: "block", color: "#8aa4bc", fontSize: 12, fontWeight: 600 },
   possessionLine: { color: "#8aa4bc", fontSize: 12, fontWeight: 500, lineHeight: 1.2, textAlign: "center", padding: "0 8px 2px", flexShrink: 0 },
   teamBtn: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   body: { flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 6 },

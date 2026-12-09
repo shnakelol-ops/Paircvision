@@ -12,6 +12,7 @@ import { saveImageFile } from "../../features/shared/imageShare";
 import { downloadAllFiles, shareImageFiles } from "../../features/shared/multiImageShare";
 import type { DashboardPeriod } from "./htFtDashboardView";
 import type { MapTeamSide } from "./matchMapPerspective";
+import type { PlayerGroupId } from "../../player-analysis/playerAnalysisModel";
 import { buildPackPlan, packCounts, runPackPreparation, type PackBundle, type PackEntry, type PackItem, type PackJob } from "./matchAnalysisPack";
 
 export type PackPhase = "preparing" | "ready" | "incomplete" | "cancelled";
@@ -20,8 +21,9 @@ export type PackRun = {
   id: number;
   scope: DashboardPeriod;
   bundle: PackBundle;
-  /** Player Analysis only: the team the run was started for. */
+  /** Player Analysis only: the team and positional group the run was started for. */
   side?: MapTeamSide;
+  group?: PlayerGroupId;
   entries: PackEntry[];
   phase: PackPhase;
   cancelling: boolean;
@@ -35,13 +37,15 @@ type Options = {
   makeJob: (item: PackItem) => PackJob;
   cacheGet: (key: string) => File | undefined;
   cachePut: (key: string, file: File) => File;
-  shareTitle: (scope: DashboardPeriod, bundle: PackBundle, side?: MapTeamSide) => string;
+  shareTitle: (scope: DashboardPeriod, bundle: PackBundle, side?: MapTeamSide, group?: PlayerGroupId) => string;
   /** The selected team (Player Analysis bundle) and the plan builder for it; absent = no Player Analysis bundle. */
   side?: MapTeamSide;
-  playerPlan?: (scope: DashboardPeriod, side: MapTeamSide) => PackItem[];
+  playerPlan?: (scope: DashboardPeriod, side: MapTeamSide, group: PlayerGroupId) => PackItem[];
+  /** The positional group a Player Analysis run covers. */
+  group?: PlayerGroupId;
 };
 
-export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePut, shareTitle, side, playerPlan }: Options) {
+export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePut, shareTitle, side, playerPlan, group }: Options) {
   const [run, setRun] = useState<PackRun | null>(null);
   const [notice, setNotice] = useState<PackNotice>(null);
   /** Set only when native sharing failed or is unavailable: reveals the download fallback. */
@@ -74,13 +78,14 @@ export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePu
       if (busyRef.current || disposedRef.current) return;
       let current = runRef.current;
       const runSide = bundle === "players" ? side : undefined;
-      if (!current || current.scope !== scope || current.bundle !== bundle || current.side !== runSide) {
-        if (bundle === "players" && (!playerPlan || !side)) return;
-        const plan = bundle === "players" ? playerPlan!(scope, side!) : buildPackPlan(source, scope, bundle);
+      const runGroup = bundle === "players" ? group : undefined;
+      if (!current || current.scope !== scope || current.bundle !== bundle || current.side !== runSide || current.group !== runGroup) {
+        if (bundle === "players" && (!playerPlan || !side || !group)) return;
+        const plan = bundle === "players" ? playerPlan!(scope, side!, group!) : buildPackPlan(source, scope, bundle);
         const jobs = plan.map(makeJob);
         jobsRef.current = jobs;
         const entries: PackEntry[] = plan.map((item, i) => ({ item, key: jobs[i].key, filename: jobs[i].filename, status: "pending" }));
-        current = { id: nextId.current++, scope, bundle, side: runSide, entries, phase: "preparing", cancelling: false };
+        current = { id: nextId.current++, scope, bundle, side: runSide, group: runGroup, entries, phase: "preparing", cancelling: false };
       }
       const id = current.id;
       busyRef.current = true;
@@ -110,7 +115,7 @@ export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePu
       const phase: PackPhase = result === "cancelled" ? "cancelled" : counts.failed > 0 ? "incomplete" : "ready";
       commit({ ...runRef.current!, entries, phase, cancelling: false });
     },
-    [scope, source, side, playerPlan, makeJob, cacheGet, cachePut, commit],
+    [scope, source, side, group, playerPlan, makeJob, cacheGet, cachePut, commit],
   );
 
   const cancel = useCallback(() => {
@@ -140,7 +145,7 @@ export function useMatchAnalysisPack({ source, scope, makeJob, cacheGet, cachePu
       if (!r || busyRef.current) return;
       const files = readyFiles(r);
       if (files.length === 0) return;
-      void shareImageFiles(files, { title: shareTitle(r.scope, r.bundle, r.side) }).then((o) => {
+      void shareImageFiles(files, { title: shareTitle(r.scope, r.bundle, r.side, r.group) }).then((o) => {
         if (disposedRef.current) return;
         if (o.status === "shared") {
           setShareFallback(false);

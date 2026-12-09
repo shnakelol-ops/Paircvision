@@ -11,7 +11,6 @@ import {
   PLAYER_GROUP_IDS,
   PLAYER_EVENTS_NOTE,
   SUBSTITUTE_NOTE,
-  SUBS_PER_PAGE,
   buildPlayerAnalysisView,
   buildTeamKickoutSummary,
   groupForNumber,
@@ -136,13 +135,13 @@ describe("rows equal the Full Match Report's Player Breakdown", () => {
   });
 
   it("formats with the production display strings and never exposes Net Turnovers", () => {
-    const f = buildPlayerAnalysisView(src, "FOR", "FT", "forwards");
-    const p14 = f.rows.find((r) => r.id === "HOME-14")!;
+    const f = groupPlayers(src, "FOR", "FT").groups.forwards;
+    const p14 = f.find((r) => r.id === "HOME-14")!;
     expect(p14.values.score).toBe("1-01 (4)");
     expect(p14.score).toEqual({ main: "1-01", pts: "(4 pts)" });
     expect(p14.values.wides).toBe("1");
     expect(p14.stats.shots).toBeGreaterThanOrEqual(2);
-    const m = buildPlayerAnalysisView(src, "FOR", "FT", "midfielders").rows.find((r) => r.id === "HOME-9")!;
+    const m = groupPlayers(src, "FOR", "FT").groups.midfielders.find((r) => r.id === "HOME-9")!;
     expect(m.values.freesWon).toBe("1");
     expect(m.values.freesCon).toBe("1");
   });
@@ -252,25 +251,27 @@ describe("substitutes", () => {
     expect(ids(g.midfielders)).toEqual(["HOME-8", "HOME-9"]); // the starting nine keeps its own identity; the bench nine is not added
   });
 
-  it("paginates six to a graphic and says so in the title and filename", () => {
+  it("one graphic per substitute: navigation lists them in jersey order, filenames are unique, the page index is clamped", () => {
     const specs = fullSquad("HOME", { subs: 8 });
     const events = specs.slice(15).map((s, i) => FOR("POINT", `HOME-${16 + i}`, s.number));
     const src = mapSourceFromSavedMatch(match({ home: specs, events }));
-    const p1 = buildPlayerAnalysisView(src, "FOR", "FT", "substitutes", 0);
-    const p2 = buildPlayerAnalysisView(src, "FOR", "FT", "substitutes", 1);
-    expect([p1.rows.length, p2.rows.length, p1.pageCount, p1.totalRows]).toEqual([SUBS_PER_PAGE, 2, 2, 8]);
-    expect(p1.title).toBe("SUBSTITUTES USED · 1 OF 2");
-    expect(p2.title).toBe("SUBSTITUTES USED · 2 OF 2");
-    expect(p1.filename).not.toBe(p2.filename);
-    expect(p1.filename).toMatch(/-substitutes-1-/);
-    expect(buildPlayerAnalysisView(src, "FOR", "FT", "substitutes", 99).pageIndex).toBe(1); // clamped
-    expect(p1.notes).toContain(SUBSTITUTE_NOTE);
+    const views = Array.from({ length: 8 }, (_, i) => buildPlayerAnalysisView(src, "FOR", "FT", "substitutes", i));
+    expect(views.map((v) => v.rows.length)).toEqual(Array(8).fill(1));
+    expect(views[0].pageCount).toBe(8);
+    expect(views[0].totalRows).toBe(8);
+    expect(views[0].navigation.map((n) => n.number)).toEqual([16, 17, 18, 19, 20, 21, 22, 23]);
+    expect(views.map((v) => v.rows[0].number)).toEqual([16, 17, 18, 19, 20, 21, 22, 23]);
+    expect(new Set(views.map((v) => v.filename)).size).toBe(8);
+    expect(views[0].filename).toMatch(/-substitutes-no16-/);
+    expect(buildPlayerAnalysisView(src, "FOR", "FT", "substitutes", 99).pageIndex).toBe(7); // clamped
+    expect(views[0].notes).toContain(SUBSTITUTE_NOTE);
   });
 
-  it("with no qualifying substitute the group is empty and is left out of the bundle", () => {
+  it("with no qualifying substitute the group is empty and the bundle for it has no graphics", () => {
     const src = mapSourceFromSavedMatch(match({ events: [FOR("POINT", "HOME-3", 3)] }));
-    expect(buildPlayerAnalysisView(src, "FOR", "FT", "substitutes").rows).toEqual([]);
-    expect(playerPackGraphics(src, "FOR", "FT").some((g) => g.group === "substitutes")).toBe(false);
+    const v = buildPlayerAnalysisView(src, "FOR", "FT", "substitutes");
+    expect([v.rows, v.navigation, v.pageCount]).toEqual([[], [], 1]);
+    expect(playerPackGraphics(src, "FOR", "FT", "substitutes")).toEqual([]);
   });
 });
 
@@ -280,13 +281,18 @@ describe("identity", () => {
     specs[11] = { number: 7, name: "Second Seven" }; // slot 12 also wears 7
     const events = [FOR("POINT", "HOME-7", 7), FOR("POINT", "HOME-7", 7), FOR("GOAL", "HOME-12", 7, { playerName: "Second Seven" })];
     const src = mapSourceFromSavedMatch(match({ home: specs, events }));
-    const d = buildPlayerAnalysisView(src, "FOR", "FT", "defenders");
-    const sevens = d.rows.filter((r) => r.number === 7);
+    const grp = groupPlayers(src, "FOR", "FT").groups.defenders;
+    const sevens = grp.filter((r) => r.number === 7);
     expect(sevens).toHaveLength(2);
     expect(sevens.map((r) => r.id).sort()).toEqual(["HOME-12", "HOME-7"]);
     expect(sevens.find((r) => r.id === "HOME-7")!.values.score).toBe("0-02 (2)");
     expect(sevens.find((r) => r.id === "HOME-12")!.values.score).toBe("1-00 (3)");
-    expect(d.notes.some((n) => /share jersey number 7/.test(n))).toBe(true);
+    // each of the two has its own graphic, with its own filename and the shared-number note
+    const idx = grp.findIndex((r) => r.id === "HOME-7"), idx2 = grp.findIndex((r) => r.id === "HOME-12");
+    const v1 = buildPlayerAnalysisView(src, "FOR", "FT", "defenders", idx), v2 = buildPlayerAnalysisView(src, "FOR", "FT", "defenders", idx2);
+    expect([v1.rows[0].id, v2.rows[0].id]).toEqual(["HOME-7", "HOME-12"]);
+    expect(v1.filename).not.toBe(v2.filename);
+    expect(v1.notes.some((n) => /share jersey number 7/.test(n))).toBe(true);
   });
 
   it("a starter whose number is outside 1–15 is placed by starting slot, with a note — never dropped or doubled", () => {
@@ -296,7 +302,8 @@ describe("identity", () => {
     const g = groupPlayers(src, "FOR", "FT").groups;
     expect(ids(g.defenders)).toContain("HOME-3");
     expect(ids(g.substitutes)).not.toContain("HOME-3");
-    expect(buildPlayerAnalysisView(src, "FOR", "FT", "defenders").notes.some((n) => /outside 1–15/.test(n))).toBe(true);
+    const at = g.defenders.findIndex((r) => r.id === "HOME-3");
+    expect(buildPlayerAnalysisView(src, "FOR", "FT", "defenders", at).notes.some((n) => /outside 1–15/.test(n))).toBe(true);
   });
 
   it("players tagged by number only collapse onto the squad row, as in the Player Breakdown", () => {
@@ -386,30 +393,92 @@ describe("goalkeeper graphic: team Kickout / Puckout performance", () => {
 
 // ─── Bundle ──────────────────────────────────────────────────────────────────
 
-describe("Player Analysis bundle", () => {
-  it("counts the graphics actually generated: Goalkeeper, non-empty groups, one per substitutes page", () => {
+describe("Player Analysis bundle (the selected group's cards only)", () => {
+  it("counts the graphics actually generated: one per player of the group", () => {
     const full = mapSourceFromSavedMatch(match({ events: [], home: fullSquad("HOME", { subs: 8 }), homeLive: squad("HOME", fullSquad("HOME", { subs: 8 })).players.map((p) => ({ ...p, isActive: true })) }));
-    const plan = buildPlayerPackPlan(full, "FT", "FOR");
-    expect(plan.map((i) => i.group)).toEqual(["goalkeeper", "defenders", "midfielders", "forwards", "substitutes", "substitutes"]);
-    expect(plan).toHaveLength(6);
-    expect(plan.every((i) => i.page === "players" && i.side === "FOR")).toBe(true);
-    expect(plan[5].label).toMatch(/Substitutes Used \(2 of 2\)/);
-    expect(new Set(plan.map((i) => i.id)).size).toBe(plan.length);
-
-    const none = mapSourceFromSavedMatch(match({ events: [] }));
-    expect(buildPlayerPackPlan(none, "FT", "FOR").map((i) => i.group)).toEqual(["goalkeeper", "defenders", "midfielders", "forwards"]);
+    const counts = (scope: "HT" | "FT") => Object.fromEntries(PLAYER_GROUP_IDS.map((g) => [g, buildPlayerPackPlan(full, scope, "FOR", g).length]));
+    expect(counts("FT")).toEqual({ goalkeeper: 1, defenders: 6, midfielders: 2, forwards: 6, substitutes: 8 });
     // a half-time bundle never counts substitutes with no first-half action
-    expect(buildPlayerPackPlan(full, "HT", "FOR")).toHaveLength(4);
+    expect(counts("HT").substitutes).toBe(0);
+    const plan = buildPlayerPackPlan(full, "FT", "FOR", "forwards");
+    expect(plan.every((i) => i.page === "players" && i.side === "FOR" && i.group === "forwards")).toBe(true);
+    expect(plan.map((i) => i.pageIndex)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(plan[0].label).toMatch(/^Forwards · P10 · /);
+    expect(new Set(plan.map((i) => i.id)).size).toBe(plan.length);
+    // every bundle stays within the native-share limit of 10 files
+    expect(Math.max(...Object.values(counts("FT")))).toBeLessThanOrEqual(10);
   });
 
   it("is for the selected team only", () => {
     const src = mapSourceFromSavedMatch(match({ events: [] }));
-    const away = buildPlayerPackPlan(src, "FT", "OPP");
+    const away = buildPlayerPackPlan(src, "FT", "OPP", "defenders");
+    expect(away.length).toBeGreaterThan(0);
     expect(away.every((i) => i.side === "OPP" && i.label.includes(src.awayTeamName))).toBe(true);
   });
 
   it("labels the always-present note on every non-substitute graphic", () => {
     const src = mapSourceFromSavedMatch(match({ events: [] }));
     expect(buildPlayerAnalysisView(src, "FOR", "FT", "defenders").notes).toContain(PLAYER_EVENTS_NOTE);
+  });
+});
+
+// ─── Shooting accuracy and the kickout location note ────────────────────────
+
+describe("shooting accuracy (scoring attempts ÷ shots, verified; never points ÷ shots)", () => {
+  const acc = (events: LoggedMatchEvent[], n: number) => {
+    const src = mapSourceFromSavedMatch(match({ events }));
+    return groupPlayers(src, "FOR", "FT").groups[n === 1 ? "goalkeeper" : n <= 7 ? "defenders" : n <= 9 ? "midfielders" : "forwards"].find((r) => r.number === n)!.accuracy;
+  };
+
+  it("counts scoring events, so a goal and a two-pointer are one attempt each, not 3 and 2", () => {
+    // GOAL (3 pts) + POINT (1) + TWO_POINTER (2) + WIDE: 3 of 4 shots scored, value 6 — not 6 ÷ 4.
+    const events = [FOR("GOAL", "HOME-12", 12), FOR("POINT", "HOME-12", 12), FOR("TWO_POINTER", "HOME-12", 12), FOR("WIDE", "HOME-12", 12)];
+    expect(acc(events, 12)).toEqual({ scored: 3, shots: 4 });
+  });
+
+  it("counts a blocked / saved shot as a shot that did not score; a player with only misses is 0 of n", () => {
+    expect(acc([FOR("SHOT", "HOME-11", 11), FOR("WIDE", "HOME-11", 11)], 11)).toEqual({ scored: 0, shots: 2 });
+  });
+
+  it("is null when the player has no recorded shots", () => {
+    expect(acc([FOR("TURNOVER_WON", "HOME-4", 4)], 4)).toBeNull();
+    expect(acc([], 5)).toBeNull();
+  });
+
+  it("is null when it cannot be verified: a placed-ball FREE_SCORED shot is not a credited score in the Breakdown", () => {
+    expect(acc([FOR("POINT", "HOME-10", 10), FOR("FREE_SCORED", "HOME-10", 10)], 10)).toBeNull();
+  });
+
+  it("number-only tags join the player's row for accuracy exactly as they do for the Breakdown", () => {
+    const events = [FOR("POINT", "HOME-14", 14), ev("WIDE", "FOR", { teamSide: "FOR", playerNumber: 14 } as Partial<LoggedMatchEvent>)];
+    expect(acc(events, 14)).toEqual({ scored: 1, shots: 2 });
+  });
+
+  it("HT counts first-half shots only", () => {
+    const events = [FOR("POINT", "HOME-13", 13, { period: "1H" }), FOR("WIDE", "HOME-13", 13, { period: "2H" })];
+    const src = mapSourceFromSavedMatch(match({ events }));
+    expect(groupPlayers(src, "FOR", "HT").groups.forwards.find((r) => r.number === 13)!.accuracy).toEqual({ scored: 1, shots: 1 });
+    expect(groupPlayers(src, "FOR", "FT").groups.forwards.find((r) => r.number === 13)!.accuracy).toEqual({ scored: 1, shots: 2 });
+  });
+});
+
+describe("goalkeeper graphic: kickout location note", () => {
+  const strip = (e: LoggedMatchEvent) => ({ ...e, nx: undefined, ny: undefined, x: undefined, y: undefined }) as unknown as LoggedMatchEvent;
+  const withMissing = (sport: "gaelic" | "hurling", missing: number) => {
+    let left = missing;
+    const events = ftFixtureMatch().events.map((e) => (left > 0 && (e.kind === "KICKOUT_WON" || e.kind === "KICKOUT_CONCEDED") && e.teamSide === "FOR" && left-- > 0 ? strip(e) : e));
+    return mapSourceFromSavedMatch(match({ events, sport }));
+  };
+
+  it("says how many kickout locations were recorded when some are missing, and nothing when all are", () => {
+    expect(buildPlayerAnalysisView(withMissing("gaelic", 0), "FOR", "FT", "goalkeeper").kickoutLocationNote).toBeNull();
+    const v = buildPlayerAnalysisView(withMissing("gaelic", 2), "FOR", "FT", "goalkeeper");
+    const { plotted } = v.teamKickouts!.location, { total } = v.teamKickouts!.totals;
+    expect(plotted).toBeLessThan(total);
+    expect(v.kickoutLocationNote).toBe(`${plotted} of ${total} kickout locations recorded`);
+  });
+
+  it("uses the sport's own term", () => {
+    expect(buildPlayerAnalysisView(withMissing("hurling", 2), "FOR", "FT", "goalkeeper").kickoutLocationNote).toMatch(/ puckout locations recorded$/);
   });
 });

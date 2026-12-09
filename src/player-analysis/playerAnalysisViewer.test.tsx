@@ -104,80 +104,93 @@ describe("Players tab", () => {
     expect(job.filename).toMatch(/-ft-player-analysis-forwards-/);
   });
 
-  it("substitutes paginate with a page control only when there is more than one page", async () => {
+  it("one card per player: number chips and previous / next move through the group, and the cache is per player", async () => {
     const r = renderers();
-    mount(r, matchWithSubs(8));
+    mount(r, matchWithSubs(3));
     await click(tab("Players"));
     await click(inGroup("Player group", "Subs"));
     await screen.findByAltText(/Player Analysis · Subs/);
-    expect(screen.getByText("Page 1 of 2")).toBeTruthy();
-    await click(screen.getByRole("button", { name: "Next page" }));
-    await screen.findByText("Page 2 of 2");
+    const chips = within(screen.getByRole("group", { name: "Player" })).getAllByRole("button");
+    expect(chips.map((c) => c.textContent)).toEqual(["16", "17", "18"]);
+    expect((screen.getByRole("button", { name: "Previous player" }) as HTMLButtonElement).disabled).toBe(true);
+    await click(screen.getByRole("button", { name: "Next player" }));
+    await flush();
     expect((r.players.mock.calls.at(-1)![0] as PlayerAnalysisView).pageIndex).toBe(1);
-    expect((screen.getByRole("button", { name: "Next page" }) as HTMLButtonElement).disabled).toBe(true);
-    await click(inGroup("Player group", "Defenders"));
-    expect(screen.queryByText(/Page \d of \d/)).toBeNull();
+    await click(within(screen.getByRole("group", { name: "Player" })).getByRole("button", { name: /^No\. 18/ }));
+    await flush();
+    const view = r.players.mock.calls.at(-1)![0] as PlayerAnalysisView;
+    expect([view.pageIndex, view.rows.length, view.rows[0]?.number]).toEqual([2, 1, 18]);
+    expect((screen.getByRole("button", { name: "Next player" }) as HTMLButtonElement).disabled).toBe(true);
+    const calls = r.players.mock.calls.length;
+    await click(screen.getByRole("button", { name: "Previous player" }));
+    await click(screen.getByRole("button", { name: "Next player" }));
+    await flush();
+    expect(r.players.mock.calls.length).toBe(calls); // earlier cards are reused
+    expect(screen.getByRole("button", { name: "Share or Save Player Card" })).toBeTruthy();
   });
 });
 
-describe("Player Analysis bundle", () => {
-  it("is offered as a separate choice with its real count; existing choices and Download All are unchanged", async () => {
-    mount(renderers());
+describe("Player card bundle (selected group only)", () => {
+  it("is offered as a separate choice for the selected group with its real count; existing choices are unchanged", async () => {
+    mount(renderers(), matchWithSubs(3));
     await click(screen.getByRole("button", { name: "Share Analysis Pack" }));
     expect(sheet().getByRole("button", { name: /Share Match Analysis.*9 graphics · Full-Time/ })).toBeTruthy();
     expect(sheet().getByRole("button", { name: /Share Match Outcomes.*4 graphics · Full-Time/ })).toBeTruthy();
-    expect(sheet().getByRole("button", { name: "Download All Graphics (13)" })).toBeTruthy();
-    expect(sheet().getByRole("button", { name: /Share Player Analysis.*Ballylanders · Full-Time/ })).toBeTruthy();
+    expect(sheet().getByRole("button", { name: /Share GK Cards.*1 graphic · Ballylanders · Full-Time/ })).toBeTruthy();
   });
 
-  it("the count includes substitute pagination and generates exactly that many graphics for the selected team only", async () => {
+  it("generates exactly the selected group's cards for the selected team only, never the whole squad", async () => {
     const r = renderers();
-    mount(r, matchWithSubs(8)); // goalkeeper + defenders + midfielders + forwards + 2 substitute pages
+    mount(r, matchWithSubs(3));
     await click(tab("Players"));
+    await click(inGroup("Player group", "Subs"));
+    await screen.findByAltText(/Player Analysis · Subs/);
+    r.players.mockClear();
     await click(screen.getByRole("button", { name: "Share Analysis Pack" }));
-    const btn = sheet().getByRole("button", { name: /Share Player Analysis/ });
-    expect(btn.textContent).toMatch(/6 graphics/);
+    const btn = sheet().getByRole("button", { name: /Share Subs Cards/ });
+    expect(btn.textContent).toMatch(/3 graphics/);
     await click(btn);
     await flush();
-    expect(sheet().getByText(/Player Analysis · 6 graphics ready · Full-Time/)).toBeTruthy();
+    expect(sheet().getByText(/Player Cards · 3 graphics ready · Full-Time/)).toBeTruthy();
     const views = r.players.mock.calls.map((c) => c[0] as PlayerAnalysisView);
-    expect(views.filter((v) => v.team.side === "FOR")).toHaveLength(6);
-    expect(views.every((v) => v.team.side === "FOR")).toBe(true);
-    expect(views.map((v) => `${v.group}${v.group === "substitutes" ? v.pageIndex : ""}`)).toEqual(["goalkeeper", "defenders", "midfielders", "forwards", "substitutes0", "substitutes1"]);
+    expect(views.every((v) => v.team.side === "FOR" && v.group === "substitutes")).toBe(true);
+    expect(views.length).toBeGreaterThan(0); // earlier-rendered cards are reused from the cache
+    expect(views.every((v) => [16, 17, 18].includes(v.rows[0]?.number as number))).toBe(true);
     expect(r.scoring).not.toHaveBeenCalled();
     expect(r.outcomes).not.toHaveBeenCalled();
   });
 
-  it("shares in one native share with a Player Analysis title naming the team; within the existing 10-file safeguard", async () => {
+  it("shares in one native share with a title naming group and team; within the 10-file safeguard", async () => {
     const share = vi.fn(async () => {});
     Object.assign(navigator, { canShare: () => true, share });
-    mount(renderers(), matchWithSubs(8));
+    mount(renderers(), matchWithSubs(3));
     await click(tab("Players"));
-    await click(inGroup("Team", "Galbally"));
+    await click(inGroup("Player group", "Subs"));
     await click(screen.getByRole("button", { name: "Share Analysis Pack" }));
-    await click(sheet().getByRole("button", { name: /Share Player Analysis/ }));
+    await click(sheet().getByRole("button", { name: /Share Subs Cards/ }));
     await flush();
-    const count = Number(/(\d+) graphics ready/.exec(sheet().getByText(/graphics ready/).textContent ?? "")![1]);
-    await click(sheet().getByRole("button", { name: new RegExp(`Share ${count} images`) }));
+    const count = Number(/(\d+) graphics? ready/.exec(sheet().getByText(/graphics? ready/).textContent ?? "")![1]);
+    await click(sheet().getByRole("button", { name: new RegExp(`Share ${count} images?`) }));
     await flush();
     const arg = (share.mock.calls[0] as unknown[])[0] as { files: File[]; title: string };
     expect(arg.files).toHaveLength(count);
     expect(arg.files.length).toBeLessThanOrEqual(10);
     expect(new Set(arg.files.map((f) => f.name)).size).toBe(count);
-    expect(arg.title).toMatch(/Player Analysis · Galbally$/);
+    expect(arg.title).toMatch(/Player Analysis · Subs · Ballylanders$/);
   });
 
   it("a different team means a different run: the sheet does not show another team's finished bundle", async () => {
-    mount(renderers());
+    mount(renderers(), matchWithSubs(3));
     await click(tab("Players"));
+    await click(inGroup("Player group", "Subs"));
     await click(screen.getByRole("button", { name: "Share Analysis Pack" }));
-    await click(sheet().getByRole("button", { name: /Share Player Analysis/ }));
+    await click(sheet().getByRole("button", { name: /Share Subs Cards/ }));
     await flush();
-    expect(sheet().getByText(/graphics ready/)).toBeTruthy();
+    expect(sheet().getByText(/graphics? ready/)).toBeTruthy();
     await click(sheet().getByRole("button", { name: "Close" }));
     await click(inGroup("Team", "Galbally"));
     await click(screen.getByRole("button", { name: "Share Analysis Pack" }));
-    expect(sheet().getByRole("button", { name: /Share Player Analysis.*Galbally/ })).toBeTruthy();
-    expect(sheet().queryByText(/graphics ready/)).toBeNull();
+    expect(sheet().queryByRole("button", { name: /Share Subs Cards/ })).toBeNull(); // Galbally has no recorded substitutes
+    expect(sheet().queryByText(/graphics? ready/)).toBeNull();
   });
 });

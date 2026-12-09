@@ -9,6 +9,7 @@ import { drawPlayerAnalysis, playerAnalysisHeight } from "./playerAnalysisRender
 type Call = [string, ...unknown[]];
 function recorder() {
   const calls: Call[] = [];
+  const styles: { font: string; fill: string }[] = [];
   const state: Record<string, unknown> = { font: "10px sans-serif" };
   const size = () => Number(/(\d+(?:\.\d+)?)px/.exec(String(state.font))?.[1] ?? 10);
   const ctx = new Proxy(state, {
@@ -17,17 +18,20 @@ function recorder() {
       if (p === "measureText") return (s: string) => ({ width: [...String(s)].length * size() * 0.55 });
       if (p === "createLinearGradient" || p === "createRadialGradient") return () => ({ addColorStop() {} });
       if (p === "getTransform") return () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 });
-      return (...a: unknown[]) => { calls.push([p, ...a]); };
+      return (...a: unknown[]) => { calls.push([p, ...a]); if (p === "fillText") styles.push({ font: String(t.font), fill: String(t.fillStyle) }); };
     },
     set(t, p: string, v) { t[p] = v; return true; },
   }) as unknown as CanvasRenderingContext2D;
-  return { ctx, calls, texts: () => calls.filter((c) => c[0] === "fillText").map((c) => String(c[1])) };
+  const texts = () => calls.filter((c) => c[0] === "fillText").map((c) => String(c[1]));
+  /** Every fillText as { text, x, y, size, fill } in draw order. */
+  const drawn = () => calls.filter((c) => c[0] === "fillText").map((c, i) => ({ text: String(c[1]), x: Number(c[2]), y: Number(c[3]), size: Number(/(\d+(?:\.\d+)?)px/.exec(styles[i].font)?.[1]), fill: styles[i].fill, align: "" }));
+  return { ctx, calls, texts, drawn };
 }
 
-function matchOf(opts: { sport?: "gaelic" | "hurling"; subs?: number; homeName?: string; awayName?: string; named?: boolean } = {}) {
+function matchOf(opts: { sport?: "gaelic" | "hurling"; subs?: number; homeName?: string; awayName?: string; named?: boolean; names?: Record<number, string> } = {}) {
   const named = opts.named !== false;
   const players = [
-    ...Array.from({ length: 15 }, (_, i) => ({ id: `H${i + 1}`, number: i + 1, name: named ? `Player Number ${i + 1}` : "" })),
+    ...Array.from({ length: 15 }, (_, i) => ({ id: `H${i + 1}`, number: i + 1, name: opts.names?.[i + 1] ?? (named ? `Player Number ${i + 1}` : "") })),
     ...Array.from({ length: opts.subs ?? 0 }, (_, i) => ({ id: `H${16 + i}`, number: 16 + i, name: `Sub ${16 + i}`, position: "SUB" })),
   ];
   const base = ftFixtureMatch();
@@ -47,120 +51,249 @@ function matchOf(opts: { sport?: "gaelic" | "hurling"; subs?: number; homeName?:
 
 const img = (t: string) => ({ image: { tag: t, width: 300, height: 300 } as unknown as CanvasImageSource, width: 300, height: 300, needsBacking: false, key: `${t}:1` });
 
-describe("drawPlayerAnalysis", () => {
-  it("draws every group at HT and FT, in both sport vocabularies, without throwing", () => {
+const view = (src: ReturnType<typeof matchOf>, g: (typeof PLAYER_GROUP_IDS)[number], index = 0, scope: "HT" | "FT" = "FT") => buildPlayerAnalysisView(src, "FOR", scope, g, index);
+const allViews = (src: ReturnType<typeof matchOf>, scope: "HT" | "FT") =>
+  PLAYER_GROUP_IDS.flatMap((g) => Array.from({ length: view(src, g, 0, scope).pageCount }, (_, i) => view(src, g, i, scope)));
+
+describe("drawPlayerAnalysis: one card per player", () => {
+  it("draws every player of every group at HT and FT, in both sport vocabularies, without throwing", () => {
     for (const sport of ["gaelic", "hurling"] as const) {
       const src = matchOf({ sport, subs: 3 });
-      for (const scope of ["HT", "FT"] as const) for (const g of PLAYER_GROUP_IDS) {
+      for (const scope of ["HT", "FT"] as const) for (const v of allViews(src, scope)) {
         const { ctx, texts } = recorder();
-        expect(() => drawPlayerAnalysis(ctx, buildPlayerAnalysisView(src, "FOR", scope, g))).not.toThrow();
+        expect(() => drawPlayerAnalysis(ctx, v)).not.toThrow();
         expect(texts().length).toBeGreaterThan(5);
       }
     }
   });
 
+  it("a card is for one player: one name, one number, one score", () => {
+    const { ctx, texts } = recorder();
+    drawPlayerAnalysis(ctx, view(matchOf(), "defenders", 1));
+    const t = texts();
+    expect(t.filter((x) => /^Player Number \d+$/.test(x))).toEqual(["Player Number 3"]);
+    expect(t.filter((x) => x === "Shots")).toHaveLength(1);
+    expect(t).toContain("Defender");
+  });
+
   it("never draws Net Turnovers, ratings, rankings or verdict wording", () => {
     const src = matchOf({ subs: 2 });
-    for (const g of PLAYER_GROUP_IDS) {
+    for (const v of allViews(src, "FT")) {
       const { ctx, texts } = recorder();
-      drawPlayerAnalysis(ctx, buildPlayerAnalysisView(src, "FOR", "FT", g));
-      for (const t of texts()) expect(t).not.toMatch(/\bnet\b|rating|rank|best|worst|man of the match|saves?\b|conceded goals?/i);
+      drawPlayerAnalysis(ctx, v);
+      for (const t of texts()) expect(t).not.toMatch(/\bnet\b|rating|rank|best|worst|man of the match|saves?\b|conceded goals?|minutes/i);
     }
   });
 
-  it("Goalkeeper graphic: team kickout panel is labelled TEAM, separate from the goalkeeper's own statistics", () => {
+  it("outfield card: every approved statistic, nothing else (headline, supporting figures, three event rows)", () => {
     const { ctx, texts } = recorder();
-    drawPlayerAnalysis(ctx, buildPlayerAnalysisView(matchOf(), "FOR", "FT", "goalkeeper"));
+    drawPlayerAnalysis(ctx, view(matchOf(), "forwards", 0));
     const t = texts();
-    expect(t).toContain("TEAM KICKOUT PERFORMANCE");
+    for (const w of ["Total score", "Shots", "Wides", "Recorded actions", "Turnovers", "Kickouts", "Frees", "Won", "Lost", "Conceded"]) expect(t).toContain(w);
+    expect(t.some((x) => /^\d+-\d\d$/.test(x))).toBe(true);
+    expect(t.some((x) => /^\d+ points?$/.test(x))).toBe(true);
+    expect(t.filter((x) => x === "Won")).toHaveLength(3); // turnovers, kickouts, frees
+    expect(t.filter((x) => x === "Lost")).toHaveLength(2);
+    expect(t.filter((x) => x === "Conceded")).toHaveLength(1);
+  });
+
+  it("Won / Lost / Conceded labels sit UNDER their large numbers, in the locked colours", () => {
+    const { ctx, drawn } = recorder();
+    drawPlayerAnalysis(ctx, view(matchOf(), "forwards", 0));
+    const d = drawn();
+    const rows: [string, string][] = [["Won", "#a78bfa"], ["Lost", "#f97316"], ["Won", "#22d3ee"], ["Lost", "#fb7185"], ["Won", "#f8fafc"], ["Conceded", "#f8fafc"]];
+    const labels = d.filter((x) => x.text === "Won" || x.text === "Lost" || x.text === "Conceded");
+    expect(labels).toHaveLength(6);
+    labels.forEach((lab, i) => {
+      const number = d[d.indexOf(lab) - 1];
+      expect(number.text).toMatch(/^\d+$/);
+      expect(number.x).toBe(lab.x);
+      expect(lab.y).toBeGreaterThan(number.y);
+      expect(number.size).toBeGreaterThanOrEqual(56);
+      expect(lab.text).toBe(rows[i][0]);
+      expect(number.fill.toLowerCase()).toBe(rows[i][1]);
+    });
+  });
+
+  it("shooting accuracy ring: percentage and shot count are drawn inside it, from the verified accuracy", () => {
+    const v = view(matchOf(), "forwards", 0);
+    expect(v.rows[0].accuracy).toEqual({ scored: 1, shots: 1 });
+    const { ctx, drawn, calls } = recorder();
+    drawPlayerAnalysis(ctx, v);
+    const d = drawn();
+    const pct = d.find((x) => x.text === "100%")!, shots = d.find((x) => x.text === "1/1 shots")!, label = d.find((x) => x.text === "Shooting accuracy")!;
+    const arcs = calls.filter((c) => c[0] === "arc" && Number(c[3]) === 88);
+    expect(arcs.length).toBeGreaterThan(0); // ring radius 88 (enlarged)
+    const [cx, cy] = [Number(arcs[0][1]), Number(arcs[0][2])];
+    for (const t of [pct, shots]) {
+      const w = t.text.length * t.size * 0.55;
+      expect(Math.abs(t.x - cx)).toBeLessThan(2);
+      expect(t.y).toBeGreaterThan(cy - 88 + 20);
+      expect(t.y).toBeLessThan(cy + 88 - 20);
+      expect(w).toBeLessThan(2 * (88 - 8) - 20); // fits the inner diameter with room
+    }
+    expect(label.y).toBeGreaterThan(cy + 88 + 8);
+  });
+
+  it("no accuracy ring when it cannot be verified", () => {
+    const src = matchOf();
+    const v = { ...view(src, "forwards", 0) };
+    v.rows = [{ ...v.rows[0], accuracy: null }];
+    const { ctx, texts, calls } = recorder();
+    drawPlayerAnalysis(ctx, v);
+    expect(texts()).not.toContain("Shooting accuracy");
+    expect(calls.filter((c) => c[0] === "arc" && Number(c[3]) === 88)).toHaveLength(0);
+    expect(texts()).toContain("Shots"); // every other statistic is still there
+  });
+
+  it("no recorded shots: a slim score strip, larger supporting figures, every statistic retained", () => {
+    const base = ftFixtureMatch();
+    const players = Array.from({ length: 15 }, (_, i) => ({ id: `H${i + 1}`, number: i + 1, name: `Named ${i + 1}` }));
+    const src = mapSourceFromSavedMatch(savedMatch({ events: base.events.filter((e) => !e.playerId), homeSquad: { id: "hs", teamSide: "HOME", players } as ProTaggerSquad, restoreContext: base.restoreContext }));
+    const quiet = recorder();
+    drawPlayerAnalysis(quiet.ctx, view(src, "midfielders", 0));
+    const q = quiet.drawn();
+    const busy = recorder();
+    drawPlayerAnalysis(busy.ctx, view(matchOf(), "forwards", 0));
+    const b = busy.drawn();
+    const score = (d: typeof q) => d.find((x) => /^\d+-\d\d$/.test(x.text))!;
+    expect(score(q).text).toBe("0-00");
+    expect(score(q).size).toBeLessThan(score(b).size / 1.5); // the zero score no longer dominates
+    expect(quiet.texts()).toContain("No shots recorded");
+    expect(quiet.texts()).not.toContain("Shooting accuracy");
+    const fig = (d: typeof q) => d.find((x) => x.text === "Recorded actions")!;
+    expect(fig(q).size).toBeGreaterThan(fig(b).size); // other statistics are larger
+    for (const w of ["Shots", "Wides", "Recorded actions", "Turnovers", "Kickouts", "Frees", "Won", "Lost", "Conceded", "Total score"].filter((x) => x !== "Total score")) expect(quiet.texts()).toContain(w);
+    expect(quiet.texts()).not.toContain("—"); // zeros, never dashes
+  });
+
+  it("unnamed players show the jersey number only — never 'Name not recorded'", () => {
+    const { ctx, texts, drawn } = recorder();
+    drawPlayerAnalysis(ctx, view(matchOf({ named: false }), "forwards", 0));
+    expect(texts()).not.toContain("Name not recorded");
+    const n = drawn().find((x) => x.text === "#10")!;
+    expect(n.size).toBeGreaterThanOrEqual(80);
+  });
+
+  it("long names and Irish characters are fitted inside the card; nothing is drawn outside the canvas", () => {
+    const names: Record<number, string> = { 10: "Seán Ó Súilleabháin-Mac Giolla Phádraig na Sráide", 11: "Oisín Ó hÓgáin", 12: "Pádraig Ó Fátharta", 13: "Aoife Ní Mhaoláin", 14: "Ciarán Ó Dálaigh", 15: "Tadhg" };
+    const src = matchOf({ subs: 2, names, homeName: "Extraordinarily Long Club Name Gaelic Athletic Association", awayName: "Another Remarkably Lengthy Hurling And Camogie Club" });
+    for (const v of allViews(src, "FT")) {
+      const { ctx, drawn } = recorder();
+      drawPlayerAnalysis(ctx, v);
+      const height = playerAnalysisHeight(v);
+      for (const t of drawn()) {
+        expect(t.y).toBeGreaterThan(0);
+        expect(t.y).toBeLessThanOrEqual(height);
+        expect(t.x).toBeGreaterThanOrEqual(-1);
+        expect(t.x).toBeLessThanOrEqual(1081);
+      }
+      const name = drawn().find((x) => x.text.startsWith("Seán Ó") || x.text.startsWith("Sea"));
+      if (name) expect(name.x + [...name.text].length * name.size * 0.55).toBeLessThanOrEqual(1080 - 48 + 1);
+    }
+    const { ctx, texts } = recorder();
+    drawPlayerAnalysis(ctx, view(src, "forwards", 1));
+    expect(texts()).toContain("Oisín Ó hÓgáin");
+  });
+
+  it("the recorded-events disclaimer is drawn in a readable colour, between the last panel and the footer", () => {
+    const { ctx, drawn } = recorder();
+    drawPlayerAnalysis(ctx, view(matchOf(), "defenders", 0));
+    const d = drawn();
+    const note = d.find((x) => x.text === "Statistics reflect recorded player events only.")!;
+    expect(note.fill.toLowerCase()).toBe("#cbd5e1");
+    expect(note.size).toBeGreaterThanOrEqual(22);
+    const lastRow = d.filter((x) => x.text === "Conceded")[0];
+    const footer = d.filter((x) => x.text === "Vision").at(-1)!;
+    expect(note.y - lastRow.y).toBeGreaterThan(36);
+    expect(footer.y - note.y).toBeGreaterThan(40);
+  });
+
+  it("substitutes show their own note", () => {
+    const { ctx, texts } = recorder();
+    drawPlayerAnalysis(ctx, view(matchOf({ subs: 2 }), "substitutes", 0));
+    expect(texts().some((t) => /recorded actions/i.test(t))).toBe(true);
+    expect(texts().some((t) => /substitution times are not captured/i.test(t))).toBe(true);
+  });
+
+  it("an empty group says so plainly", () => {
+    const base = ftFixtureMatch();
+    const src = mapSourceFromSavedMatch(savedMatch({ events: base.events.filter((e) => !e.playerId), restoreContext: base.restoreContext }));
+    const { ctx, texts } = recorder();
+    drawPlayerAnalysis(ctx, view(src, "substitutes", 0));
+    expect(texts()).toContain("No substitutes recorded");
+  });
+});
+
+describe("drawPlayerAnalysis: goalkeeper card", () => {
+  it("team kickout outcomes are a separate section after the goalkeeper's own statistics", () => {
+    const { ctx, texts } = recorder();
+    drawPlayerAnalysis(ctx, view(matchOf(), "goalkeeper"));
+    const t = texts();
+    expect(t).toContain("TEAM KICKOUT OUTCOMES");
+    expect(t.join("|")).not.toMatch(/PERFORMANCE|not the goalkeeper's own/);
     for (const w of ["Taken", "Retained", "Lost", "Retention"]) expect(t).toContain(w);
-    expect(t).toContain("INDIVIDUAL PLAYER STATISTICS");
-    for (const w of ["Turnovers", "Frees", "Shooting", "Contribution"]) expect(t).toContain(w);
-    expect(t.some((x) => /team outcomes, not the goalkeeper's own/.test(x))).toBe(true);
-    expect(t.indexOf("TEAM KICKOUT PERFORMANCE")).toBeLessThan(t.indexOf("INDIVIDUAL PLAYER STATISTICS"));
+    expect(t).toContain("INDIVIDUAL GOALKEEPER STATISTICS");
+    for (const w of ["Score", "Shots", "Wides", "Actions", "Turnovers", "Frees"]) expect(t).toContain(w);
+    expect(t.indexOf("INDIVIDUAL GOALKEEPER STATISTICS")).toBeLessThan(t.indexOf("TEAM KICKOUT OUTCOMES"));
+    expect(t).not.toContain("Kickouts"); // the goalkeeper's own panel carries no kickout figures
+  });
+
+  it("is 1080 × 1920; every other card is 1080 × 1350", () => {
+    const src = matchOf({ subs: 2 });
+    expect(playerAnalysisHeight(view(src, "goalkeeper"))).toBe(1920);
+    for (const v of allViews(src, "FT").filter((x) => x.group !== "goalkeeper")) expect(playerAnalysisHeight(v)).toBe(1350);
+  });
+
+  it("shows the concise location note only when some kickout locations are missing", () => {
+    const src = matchOf();
+    const plain = view(src, "goalkeeper");
+    const withNote = { ...plain, kickoutLocationNote: "5 of 10 kickout locations recorded" };
+    const a = recorder(), b = recorder();
+    drawPlayerAnalysis(a.ctx, plain);
+    drawPlayerAnalysis(b.ctx, withNote);
+    expect(a.texts()).not.toContain("5 of 10 kickout locations recorded");
+    expect(b.texts()).toContain("5 of 10 kickout locations recorded");
   });
 
   it("hurling says Puckout throughout", () => {
     const src = matchOf({ sport: "hurling" });
     const gk = recorder();
-    drawPlayerAnalysis(gk.ctx, buildPlayerAnalysisView(src, "FOR", "FT", "goalkeeper"));
-    expect(gk.texts()).toContain("TEAM PUCKOUT PERFORMANCE");
+    drawPlayerAnalysis(gk.ctx, view(src, "goalkeeper"));
+    expect(gk.texts()).toContain("TEAM PUCKOUT OUTCOMES");
     expect(gk.texts().join("|")).not.toMatch(/kickout/i);
     const d = recorder();
-    drawPlayerAnalysis(d.ctx, buildPlayerAnalysisView(src, "FOR", "FT", "defenders"));
-    expect(d.texts()).toContain("PUCKOUTS");
+    drawPlayerAnalysis(d.ctx, view(src, "defenders"));
+    expect(d.texts()).toContain("Puckouts");
     expect(d.texts().join("|")).not.toMatch(/kickout/i);
   });
 
-  it("outfield cards show the approved statistics and nothing else", () => {
-    const { ctx, texts } = recorder();
-    drawPlayerAnalysis(ctx, buildPlayerAnalysisView(matchOf(), "FOR", "FT", "defenders"));
-    const t = texts();
-    for (const w of ["SHOTS", "WIDES", "RECORDED ACTIONS", "TURNOVERS", "KICKOUTS", "FREES"]) expect(t).toContain(w);
-    expect(t.filter((x) => x === "SHOTS")).toHaveLength(6); // six defenders, one card each
-    expect(t.some((x) => /^\d+ won$/.test(x))).toBe(true);
-    expect(t.some((x) => /^\d+ conceded$/.test(x))).toBe(true);
-    expect(t.some((x) => /^Score \(\d+ pts?\)$/.test(x))).toBe(true);
-  });
-
-  it("zero-action starters show zeros, never dashes", () => {
+  it("no goalkeeper recorded says so, and the team section still draws", () => {
     const base = ftFixtureMatch();
-    const players = Array.from({ length: 15 }, (_, i) => ({ id: `H${i + 1}`, number: i + 1, name: `Named ${i + 1}` }));
+    const players = Array.from({ length: 15 }, (_, i) => ({ id: `H${i + 1}`, number: i + 1, name: i === 0 ? "" : `Named ${i + 1}` }));
     const src = mapSourceFromSavedMatch(savedMatch({ events: base.events.filter((e) => !e.playerId), homeSquad: { id: "hs", teamSide: "HOME", players } as ProTaggerSquad, restoreContext: base.restoreContext }));
     const { ctx, texts } = recorder();
-    drawPlayerAnalysis(ctx, buildPlayerAnalysisView(src, "FOR", "FT", "midfielders"));
-    const t = texts();
-    expect(t).toContain("0-00");
-    expect(t.filter((x) => x === "0").length).toBeGreaterThanOrEqual(6);
-    expect(t).not.toContain("—");
+    drawPlayerAnalysis(ctx, view(src, "goalkeeper"));
+    expect(texts()).toContain("No goalkeeper recorded");
+    expect(texts()).toContain("TEAM KICKOUT OUTCOMES");
   });
+});
 
-  it("unnamed players are shown by jersey number with a plain note, never an invented name", () => {
-    const { ctx, texts } = recorder();
-    drawPlayerAnalysis(ctx, buildPlayerAnalysisView(matchOf({ named: false }), "FOR", "FT", "forwards"));
-    expect(texts()).toContain("Name not recorded");
-    expect(texts()).toContain("10");
-  });
-
-  it("page height fits its content: larger cards for up to three players, six fit one page, 2040 for the goalkeeper", () => {
-    const src = matchOf({ subs: 8 });
-    const h = (g: (typeof PLAYER_GROUP_IDS)[number], page = 0) => playerAnalysisHeight(buildPlayerAnalysisView(src, "FOR", "FT", g, page));
-    expect(h("goalkeeper")).toBe(2040);
-    expect(h("midfielders")).toBeGreaterThanOrEqual(1200);
-    expect(h("midfielders")).toBeLessThan(h("defenders"));
-    expect(h("defenders")).toBeLessThanOrEqual(2100);
-    expect(h("forwards")).toBe(h("defenders"));
-    expect(h("substitutes", 1)).toBe(h("midfielders")); // two cards each
-  });
-
-  it("everything is drawn inside the canvas for every group, including very long club names", () => {
-    const src = matchOf({ subs: 8, homeName: "Extraordinarily Long Club Name Gaelic Athletic Association", awayName: "Another Remarkably Lengthy Hurling And Camogie Club" });
-    for (const g of PLAYER_GROUP_IDS) for (const page of g === "substitutes" ? [0, 1] : [0]) {
-      const view = buildPlayerAnalysisView(src, "FOR", "FT", g, page);
-      const { ctx, calls } = recorder();
-      drawPlayerAnalysis(ctx, view);
-      const height = playerAnalysisHeight(view);
-      for (const c of calls.filter((x) => x[0] === "fillText")) {
-        expect(Number(c[3])).toBeGreaterThan(0);
-        expect(Number(c[3])).toBeLessThanOrEqual(height);
-        expect(Number(c[2])).toBeGreaterThanOrEqual(-1);
-        expect(Number(c[2])).toBeLessThanOrEqual(1081);
-      }
-    }
-  });
-
-  it("identity: crest when linked, otherwise the two-colour flag — never a circular monogram", () => {
+describe("drawPlayerAnalysis: identity and branding", () => {
+  it("club crest when linked, otherwise the two-colour flag — never a circular monogram", () => {
     const src = matchOf();
-    const run = (crest?: ReturnType<typeof img> | null) => {
-      const { ctx, calls } = recorder();
-      drawPlayerAnalysis(ctx, buildPlayerAnalysisView(src, "FOR", "FT", "defenders"), crest);
-      return { images: calls.filter((c) => c[0] === "drawImage").length, flags: calls.filter((c) => c[0] === "strokeRect").length };
-    };
-    expect(run(null)).toEqual({ images: 0, flags: 1 });
-    expect(run(img("h"))).toEqual({ images: 1, flags: 0 });
-    // and no team-initial letter badge is drawn in the banner
+    for (const g of ["defenders", "goalkeeper"] as const) {
+      const run = (crest?: ReturnType<typeof img> | null) => {
+        const { ctx, calls } = recorder();
+        drawPlayerAnalysis(ctx, view(src, g), crest);
+        return { images: calls.filter((c) => c[0] === "drawImage").length, flags: calls.filter((c) => c[0] === "strokeRect").length };
+      };
+      // the flag is the one extra strokeRect (the goalkeeper card's pitch draws its own line markings with strokeRect too)
+      const flag = run(null), crest = run(img("h"));
+      expect([flag.images, crest.images, flag.flags - crest.flags]).toEqual([0, 1, 1]);
+    }
     const { ctx, texts } = recorder();
-    drawPlayerAnalysis(ctx, buildPlayerAnalysisView(src, "FOR", "FT", "defenders"), null);
+    drawPlayerAnalysis(ctx, view(src, "defenders"), null);
     expect(texts().filter((t) => t === "B" || t === "BA")).toEqual([]);
   });
 
@@ -168,7 +301,7 @@ describe("drawPlayerAnalysis", () => {
     const src = matchOf();
     for (const [scope, label] of [["HT", "HALF-TIME"], ["FT", "FULL-TIME"]] as const) {
       const { ctx, texts } = recorder();
-      drawPlayerAnalysis(ctx, buildPlayerAnalysisView(src, "FOR", scope, "forwards"));
+      drawPlayerAnalysis(ctx, view(src, "forwards", 0, scope));
       expect(texts().some((t) => t.includes(label))).toBe(true);
       expect(texts()).toContain("Páirc");
       expect(texts().some((t) => /Player Analysis/.test(t))).toBe(true);

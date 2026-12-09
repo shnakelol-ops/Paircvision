@@ -6,6 +6,7 @@
 import type { CSSProperties } from "react";
 import { MAX_NATIVE_SHARE_FILES } from "../../features/shared/multiImageShare";
 import { packCounts, packSize, type PackBundle } from "./matchAnalysisPack";
+import type { PlayerGroupId } from "../../player-analysis/playerAnalysisModel";
 import type { PackNotice, PackRun } from "./useMatchAnalysisPack";
 import type { DashboardPeriod } from "./htFtDashboardView";
 
@@ -20,6 +21,9 @@ type Props = {
   playerCount?: number;
   playerSide?: "FOR" | "OPP";
   playerTeamName?: string;
+  /** The selected positional group and its display name (e.g. "Forwards"): the bundle is that group's cards only. */
+  playerGroup?: PlayerGroupId;
+  playerGroupName?: string;
   onPrepare: (bundle: PackBundle) => void;
   onCancel: () => void;
   onBack: () => void;
@@ -30,10 +34,10 @@ type Props = {
 };
 
 const scopeWord = (s: DashboardPeriod) => (s === "HT" ? "Half-Time" : "Full-Time");
-const bundleName = (b: PackBundle) => (b === "analysis" ? "Match Analysis" : b === "outcomes" ? "Match Outcomes" : b === "players" ? "Player Analysis" : "All Graphics");
+const bundleName = (b: PackBundle) => (b === "analysis" ? "Match Analysis" : b === "outcomes" ? "Match Outcomes" : b === "players" ? "Player Cards" : "All Graphics");
 
 export function MatchAnalysisPackSheet(p: Props) {
-  const run = p.run && p.run.scope === p.scope && (p.run.bundle !== "players" || p.run.side === p.playerSide) ? p.run : null;
+  const run = p.run && p.run.scope === p.scope && (p.run.bundle !== "players" || (p.run.side === p.playerSide && p.run.group === p.playerGroup)) ? p.run : null;
   const phase = run?.phase;
   const counts = run ? packCounts(run.entries) : null;
   const working = run?.entries.find((e) => e.status === "working");
@@ -61,8 +65,8 @@ export function MatchAnalysisPackSheet(p: Props) {
             </button>
             {p.playerCount != null && p.playerCount > 0 && (
               <button style={S.choice} onClick={() => p.onPrepare("players")}>
-                <span style={S.choiceTitle}>Share Player Analysis</span>
-                <span style={S.choiceSub}>{p.playerCount} graphics · {p.playerTeamName ? `${p.playerTeamName} · ` : ""}{scopeWord(p.scope)}</span>
+                <span style={S.choiceTitle}>Share {p.playerGroupName ?? "Player"} Cards</span>
+                <span style={S.choiceSub}>{p.playerCount} {p.playerCount === 1 ? "graphic" : "graphics"} · {p.playerTeamName ? `${p.playerTeamName} · ` : ""}{scopeWord(p.scope)}</span>
               </button>
             )}
             <button style={S.secondary} onClick={() => p.onPrepare("all")}>Download All Graphics ({n("all")})</button>

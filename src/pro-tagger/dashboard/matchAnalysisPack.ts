@@ -48,7 +48,7 @@ export type PackEntry = {
 
 /**
  * Which graphics a run covers: the sharing bundles, or everything (Download All Graphics).
- * "players" is the Player Analysis bundle for the selected team; its size depends on the match data
+ * "players" is the Player Analysis bundle for the selected team and positional group; its size depends on the match data
  * (see buildPlayerPackPlan), so it has no fixed packSize.
  */
 export type PackBundle = "analysis" | "outcomes" | "all" | "players";
@@ -92,20 +92,18 @@ const PLAYER_GROUP_PACK_LABEL: Record<PlayerGroupId, string> = {
   defenders: "Defenders",
   midfielders: "Midfielders",
   forwards: "Forwards",
-  substitutes: "Substitutes Used",
+  substitutes: "Substitutes",
 };
 
 /**
- * The Player Analysis bundle for one team: Goalkeeper, then each of Defenders / Midfielders / Forwards that has
- * players, then one graphic per page of Substitutes Used. Its length is the number of graphics actually generated.
+ * The Player Analysis bundle for one team and ONE positional group: one graphic per player of that group, in jersey
+ * order. Its length is the number of graphics actually generated. (Never the whole squad in one share.)
  */
-export function buildPlayerPackPlan(source: MatchMapSource, scope: DashboardPeriod, side: MapTeamSide): PackItem[] {
+export function buildPlayerPackPlan(source: MatchMapSource, scope: DashboardPeriod, side: MapTeamSide, group: PlayerGroupId): PackItem[] {
   const name = side === "FOR" ? source.homeTeamName : source.awayTeamName;
-  const graphics = playerPackGraphics(source, side, scope);
-  const pages = graphics.filter((g) => g.group === "substitutes").length;
-  return graphics.map((g) => ({
+  return playerPackGraphics(source, side, scope, group).map((g) => ({
     id: `players-${g.group}-${g.pageIndex}-${side}`,
-    label: `${PLAYER_GROUP_PACK_LABEL[g.group]}${g.group === "substitutes" && pages > 1 ? ` (${g.pageIndex + 1} of ${pages})` : ""} · ${name}`,
+    label: `${PLAYER_GROUP_PACK_LABEL[g.group]} · ${g.label} · ${name}`,
     page: "players" as const,
     side,
     half: "1H" as KickoutHalf,

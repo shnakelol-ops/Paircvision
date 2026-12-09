@@ -120,16 +120,16 @@ describe("capture", () => {
           rec[`pack|${bundle}|${scope}`] = { count: plan.length, ids: plan.map((i) => i.id), keys: jobs.map((j) => j.key), filenames: jobs.map((j) => j.filename), hash: sha(jobs.map((j) => [j.key, j.filename])) };
         }
         // NEW in Player Analysis V1 (opt-in: REGRESSION_PLAYERS=1, so the 440 existing points are compared on their own).
-        // Every group, both teams, HT and FT, plus the Player Analysis bundle plan. These keys do not exist before this change.
+        // Every group (first player's card), both teams, HT and FT, plus each group's Player Analysis bundle plan. These keys do not exist before this change.
         if (process.env.REGRESSION_PLAYERS === "1") for (const scope of scopes) for (const side of ["FOR", "OPP"] as const) {
           for (const g of PLAYER_GROUP_IDS) {
             log = [];
             const job = analysisPageJob(source, "players", scope, side, { ...renderers, players: renderPlayerAnalysisPng } as never, undefined, "1H", "scores", g, 0);
             const file = await job.render();
             rec[`players|${g}|${scope}|${side}`] = { key: job.key, filename: job.filename, type: file.type, calls: log.length, hash: sha(log) };
+            const plan = buildPlayerPackPlan(source, scope, side, g);
+            rec[`pack|players|${g}|${scope}|${side}`] = { count: plan.length, ids: plan.map((i) => i.id) };
           }
-          const plan = buildPlayerPackPlan(source, scope, side);
-          rec[`pack|players|${scope}|${side}`] = { count: plan.length, ids: plan.map((i) => i.id) };
         }
         // Engine + report figures
         const chain = c.events.map((e) => ({ ...e, id: String(e.id) })) as never[];
