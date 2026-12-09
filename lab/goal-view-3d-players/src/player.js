@@ -41,12 +41,14 @@ export function makePose(seed, role) {
 const col = (c) => new THREE.Color(c);
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 
-export function buildPlayerGeometry(concept, kit, number, seed, role) {
+export function buildPlayerGeometry(concept, kit, number, seed, role, over = {}) {
   const L = CONCEPTS[concept];
   const r = rng(seed * 104729 + 7);
   const pose = makePose(seed, role);
-  const hs = 0.965 + r() * 0.08, ws = 0.95 + r() * 0.1;
-  const skin = SKIN[Math.floor(r() * SKIN.length)], hair = HAIR[Math.floor(r() * HAIR.length)];
+  let hs = 0.965 + r() * 0.08, ws = 0.95 + r() * 0.1;
+  if (over.hs != null) hs = over.hs; if (over.ws != null) ws = over.ws;
+  let skin = SKIN[Math.floor(r() * SKIN.length)], hair = HAIR[Math.floor(r() * HAIR.length)];
+  if (over.skin != null) skin = over.skin; if (over.hair != null) hair = over.hair;
   const hairStyle = Math.floor(r() * 3);
   const skinC = col(skin);
   const gk = role === 'gk';
