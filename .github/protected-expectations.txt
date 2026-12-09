@@ -55,7 +55,7 @@ b997dd9d863a0c541b9e45ba88814d057fdcc170d5bf2c3f8ecb24e58558167a  lab/event-stat
 28a80a4bbb29a65918aebcdb4640f6adc70325496db90b788a867e4b6187c7eb  lab/event-stats/persistence/probe-sp.mjs
 3a3cf49261e19627c0550805e3287895cb8f2a5b6c11a88ee5e4d0a6027e5ab4  lab/event-stats/persistence/ui-driver.mjs
 c61c66715f18801f9fecd607f9b3e0a7f3c9f21d8442c569318d0db2d1c8b555  lab/event-stats/rules/sport-rules.json
-5dd8971cb40b4b7b2944a254fc3f69711a25cb3dfce24a9516ce25115ed03278  lab/event-stats/scripts/compare-exports.mjs
+36ffe1142083f13a888b82ebc7ada93a05242f2a8822fb73cb2c8f16686f0d98  lab/event-stats/scripts/compare-exports.mjs
 3602eeceddc1cfd61ce68a24d50379fadc9306e3e3bc56ba86f9d315730d3bd8  lab/event-stats/scripts/compare-legacy.mjs
 6dd8273f1d4c78ea958881a1511e053d0f6da0352dbcc52f261ad67bbea9e7e8  lab/event-stats/scripts/compare.mjs
 99df7489eae7d775e9608a5730fd665664f1dc1861a5e62d4c31d63676978788  lab/event-stats/scripts/gen-fixture-d.mjs
