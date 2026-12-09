@@ -2351,7 +2351,7 @@
   drawPlayerAnalysis: goalkeeper card team kickout outcomes are a separate section after the goalkeeper's own statistics
   drawPlayerAnalysis: identity and branding carries the HT / FT indicator and Match Analysis branding
   drawPlayerAnalysis: identity and branding club crest when linked, otherwise the two-colour flag — never a circular monogram
-  drawPlayerAnalysis: identity and branding goalkeeper map caption: "Kickouts shown in the same direction ↑" (puckouts for hurling and camogie), HT and FT, either team
+  drawPlayerAnalysis: identity and branding goalkeeper map caption: "Kickouts: 1st Half ↑" / "Kickouts: 1st & 2nd Half Combined ↑" (Puckouts for hurling and camogie), either team, fits
   drawPlayerAnalysis: one card per player Won / Lost / Conceded labels sit UNDER their large numbers, in the locked colours
   drawPlayerAnalysis: one card per player a card is for one player: one name, one number, one score
   drawPlayerAnalysis: one card per player an empty group says so plainly
