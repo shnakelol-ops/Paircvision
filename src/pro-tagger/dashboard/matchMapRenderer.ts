@@ -271,7 +271,7 @@ export const TURNOVER_WON_COLOUR = "#a78bfa";
 export const TURNOVER_LOST_COLOUR = "#f97316";
 const MARKER_OUTLINE = "#0b1428";
 
-function disc(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, outline = MARKER_OUTLINE, lineWidth = 3): void {
+export function disc(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, outline = MARKER_OUTLINE, lineWidth = 3): void {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = fill;
@@ -554,7 +554,7 @@ export function panelAt(ctx: CanvasRenderingContext2D, x: number, y: number, w: 
   ctx.stroke();
 }
 
-function drawMapBackground(ctx: CanvasRenderingContext2D, team: ResolvedTeam, height = MAP_HEIGHT): void {
+export function drawMapBackground(ctx: CanvasRenderingContext2D, team: ResolvedTeam, height = MAP_HEIGHT): void {
   ctx.fillStyle = DASHBOARD_BG;
   ctx.fillRect(0, 0, MAP_WIDTH, height);
   const glow = ctx.createLinearGradient(0, 0, 0, height);
@@ -584,7 +584,7 @@ export function selectedScoreLine(team: MapTeamIdentity, scoreline: MapScoreline
 const BANNER_TEXT_X = 228;
 const BANNER_TEXT_W = MAP_WIDTH - MARGIN - 28 - BANNER_TEXT_X;
 
-function drawTeamBanner(
+export function drawTeamBanner(
   ctx: CanvasRenderingContext2D,
   pageTitle: string,
   team: ResolvedTeam,
@@ -626,7 +626,7 @@ export function drawMapFooter(ctx: CanvasRenderingContext2D, pageName: string, t
  * notes (orientation fallback, unplotted events) and must stay readable.
  * Returns the y below the last line.
  */
-function drawPitchNotes(ctx: CanvasRenderingContext2D, frame: PitchFrame, y: number, caption: string, note: string | null): number {
+export function drawPitchNotes(ctx: CanvasRenderingContext2D, frame: PitchFrame, y: number, caption: string, note: string | null): number {
   const cx = frame.x + frame.w / 2;
   const maxW = Math.min(MAP_WIDTH - MARGIN * 2, Math.max(frame.w, 420));
   const block = (value: string, at: number, weight: number, maxSize: number, color: string): number => {
@@ -640,7 +640,7 @@ function drawPitchNotes(ctx: CanvasRenderingContext2D, frame: PitchFrame, y: num
   return next;
 }
 
-function drawEmptyPitchMessage(ctx: CanvasRenderingContext2D, frame: PitchFrame, message: string): void {
+export function drawEmptyPitchMessage(ctx: CanvasRenderingContext2D, frame: PitchFrame, message: string): void {
   roundRectPath(ctx, frame.x + 40, frame.y + frame.h / 2 - 42, frame.w - 80, 84, 20);
   ctx.fillStyle = "rgba(11,20,40,0.72)";
   ctx.fill();
@@ -944,12 +944,12 @@ export function drawTurnoverMap(ctx: CanvasRenderingContext2D, view: TurnoverMap
 
 // ─── PNG export ───────────────────────────────────────────────────────────────
 
-export type AnalysisPage = "dashboard" | "scoring" | "turnovers" | "kickouts" | "outcomes";
+export type AnalysisPage = "dashboard" | "scoring" | "turnovers" | "kickouts" | "outcomes" | "players";
 
 /** "ballylanders-v-galbally-ft-scoring-map-galbally.png" — match, scope, page and team; ASCII-only. */
 export function mapFilename(
   view: { scope: MapScope; team: MapTeamIdentity; scoreline: MapScoreline },
-  page: Exclude<AnalysisPage, "dashboard" | "kickouts" | "outcomes">,
+  page: Exclude<AnalysisPage, "dashboard" | "kickouts" | "outcomes" | "players">,
 ): string {
   const home = fileSlug(view.scoreline.homeName) || "home";
   const away = fileSlug(view.scoreline.awayName) || "away";
@@ -958,7 +958,7 @@ export function mapFilename(
   return `${home}-v-${away}-${view.scope.toLowerCase()}-${pageSlug}-${team}.png`;
 }
 
-async function renderPng(draw: (ctx: CanvasRenderingContext2D) => void, filename: string, doc: Document, height = MAP_HEIGHT): Promise<File> {
+export async function renderPng(draw: (ctx: CanvasRenderingContext2D) => void, filename: string, doc: Document, height = MAP_HEIGHT): Promise<File> {
   const canvas = doc.createElement("canvas");
   canvas.width = MAP_WIDTH;
   canvas.height = height;
@@ -989,14 +989,14 @@ export const KICKOUT_MAP_HEIGHT = 1920;
 /** CLAUDE.md event families: Restart Won = cyan, Restart Lost = pink. */
 export const KICKOUT_RETAINED_COLOUR = "#22d3ee";
 export const KICKOUT_LOST_COLOUR = "#fb7185";
-const KICKOUT_MARKER_R = 17;
+export const KICKOUT_MARKER_R = 17;
 const KO_PITCH_W = 600;
 const KO_PITCH_H = 960;
 const KO_FOOTER_TOP = 1856;
 const KO_PANEL_TOP = 1448;
 const KO_PANEL_H = 360;
 
-function drawKickoutThirds(ctx: CanvasRenderingContext2D, frame: PitchFrame): void {
+export function drawKickoutThirds(ctx: CanvasRenderingContext2D, frame: PitchFrame): void {
   const rects = pitchThirdRects(frame);
   ctx.save();
   roundRectPath(ctx, frame.x, frame.y, frame.w, frame.h, 18);

@@ -32,3 +32,8 @@ For a change that touches other files, check out those files from the base commi
 Result for PR 1: 244 of 244 identical, and the two files byte-identical.
 
 Add new pages (for example the PR 2 Outcomes tab) as **new** keys; existing keys must stay identical.
+
+### Player Analysis points (opt-in)
+Set `REGRESSION_PLAYERS=1` to also capture the Player Analysis graphics (`players|<group>|<scope>|<side>` and
+`pack|players|<scope>|<side>`). They are **new** keys and are off by default, so a default run still produces exactly the
+existing 440 points, identical to the base commit; `compare.mjs` is unchanged.

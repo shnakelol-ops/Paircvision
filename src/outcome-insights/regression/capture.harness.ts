@@ -15,7 +15,9 @@ import { renderHtFtDashboardPng } from "../../pro-tagger/dashboard/htFtDashboard
 import { renderScoringMapPng, renderTurnoverMapPng, renderKickoutMapPng } from "../../pro-tagger/dashboard/matchMapRenderer";
 import { renderOutcomesPng } from "../outcomeInsightsRenderer";
 import { OUTCOME_GRAPHIC_IDS } from "../outcomeInsightsModel";
-import { buildPackPlan } from "../../pro-tagger/dashboard/matchAnalysisPack";
+import { buildPackPlan, buildPlayerPackPlan } from "../../pro-tagger/dashboard/matchAnalysisPack";
+import { PLAYER_GROUP_IDS } from "../../player-analysis/playerAnalysisModel";
+import { renderPlayerAnalysisPng } from "../../player-analysis/playerAnalysisRenderer";
 import { buildMatchReport } from "../../stats/reporting/matchReport";
 import { buildPossessionOutcomeSummary } from "../../stats/chains/possession-outcomes-engine";
 import { buildIntelligencePack, packToFiles } from "../../stats/intelligencePack";
@@ -116,6 +118,18 @@ describe("capture", () => {
           const plan = buildPackPlan(source, scope, bundle);
           const jobs = plan.map((i) => analysisPageJob(source, i.page, scope, i.side, renderers as never, undefined, i.half, i.outcome));
           rec[`pack|${bundle}|${scope}`] = { count: plan.length, ids: plan.map((i) => i.id), keys: jobs.map((j) => j.key), filenames: jobs.map((j) => j.filename), hash: sha(jobs.map((j) => [j.key, j.filename])) };
+        }
+        // NEW in Player Analysis V1 (opt-in: REGRESSION_PLAYERS=1, so the 440 existing points are compared on their own).
+        // Every group (first player's card), both teams, HT and FT, plus each group's Player Analysis bundle plan. These keys do not exist before this change.
+        if (process.env.REGRESSION_PLAYERS === "1") for (const scope of scopes) for (const side of ["FOR", "OPP"] as const) {
+          for (const g of PLAYER_GROUP_IDS) {
+            log = [];
+            const job = analysisPageJob(source, "players", scope, side, { ...renderers, players: renderPlayerAnalysisPng } as never, undefined, "1H", "scores", g, 0);
+            const file = await job.render();
+            rec[`players|${g}|${scope}|${side}`] = { key: job.key, filename: job.filename, type: file.type, calls: log.length, hash: sha(log) };
+            const plan = buildPlayerPackPlan(source, scope, side, g);
+            rec[`pack|players|${g}|${scope}|${side}`] = { count: plan.length, ids: plan.map((i) => i.id) };
+          }
         }
         // Engine + report figures
         const chain = c.events.map((e) => ({ ...e, id: String(e.id) })) as never[];

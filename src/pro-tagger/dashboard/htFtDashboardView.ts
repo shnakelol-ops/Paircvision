@@ -25,7 +25,8 @@ import {
 import { getRestartTerm } from "../pro-tagger-families";
 import { toEventStatsReportEvents } from "../pro-tagger-review-adapter";
 import { fmtGP } from "../pro-tagger-score";
-import type { ProTaggerMatchType, ProTaggerSession, ProTaggerSport } from "../pro-tagger-session";
+import type { ProTaggerMatchType, ProTaggerSession, ProTaggerSport, ProTaggerSquadPlayer } from "../pro-tagger-session";
+import { buildRoster, type SquadRoster } from "../../player-analysis/playerRoster";
 import type { ProTaggerSavedMatch } from "../pro-tagger-storage";
 
 export type DashboardPeriod = "HT" | "FT";
@@ -49,6 +50,9 @@ export type HtFtDashboardSource = {
   /** Saved Team ids for club crests (ProTaggerSquad.savedTeamId); undefined = monogram. */
   homeSavedTeamId?: string;
   awaySavedTeamId?: string;
+  /** Squad facts for Player Analysis only (starter / substitute, active at the end). Optional: older callers omit it. */
+  homeRoster?: SquadRoster;
+  awayRoster?: SquadRoster;
 };
 
 // ─── Availability ─────────────────────────────────────────────────────────────
@@ -94,6 +98,8 @@ export function dashboardSourceFromSavedMatch(m: ProTaggerSavedMatch): HtFtDashb
     awayColours: { primary: m.awaySquad?.primaryColour, secondary: m.awaySquad?.secondaryColour },
     homeSavedTeamId: savedTeamIdOf(m.homeSquad),
     awaySavedTeamId: savedTeamIdOf(m.awaySquad),
+    homeRoster: buildRoster(m.homeSquad?.players, m.homeSquadLiveState),
+    awayRoster: buildRoster(m.awaySquad?.players, m.awaySquadLiveState),
   };
 }
 
@@ -102,6 +108,8 @@ export function dashboardSourceFromLive(
   session: ProTaggerSession,
   events: readonly LoggedMatchEvent[],
   matchState: DashboardMatchState,
+  /** The live squad state (who is on the pitch now); optional, only Player Analysis reads it. */
+  liveSquads?: { home?: readonly ProTaggerSquadPlayer[]; away?: readonly ProTaggerSquadPlayer[] },
 ): HtFtDashboardSource {
   return {
     events,
@@ -116,6 +124,8 @@ export function dashboardSourceFromLive(
     awayColours: { primary: session.awaySquad?.primaryColour, secondary: session.awaySquad?.secondaryColour },
     homeSavedTeamId: savedTeamIdOf(session.homeSquad),
     awaySavedTeamId: savedTeamIdOf(session.awaySquad),
+    homeRoster: buildRoster(session.homeSquad?.players, liveSquads?.home),
+    awayRoster: buildRoster(session.awaySquad?.players, liveSquads?.away),
   };
 }
 

@@ -6,6 +6,7 @@
 import type { CSSProperties } from "react";
 import { MAX_NATIVE_SHARE_FILES } from "../../features/shared/multiImageShare";
 import { packCounts, packSize, type PackBundle } from "./matchAnalysisPack";
+import type { PlayerGroupId } from "../../player-analysis/playerAnalysisModel";
 import type { PackNotice, PackRun } from "./useMatchAnalysisPack";
 import type { DashboardPeriod } from "./htFtDashboardView";
 
@@ -16,6 +17,13 @@ type Props = {
   shareFallback: boolean;
   failedDownloads: File[];
   canShareMany: boolean;
+  /** Player Analysis bundle: how many graphics it would generate for the selected team (absent = not offered), and for whom. */
+  playerCount?: number;
+  playerSide?: "FOR" | "OPP";
+  playerTeamName?: string;
+  /** The selected positional group and its display name (e.g. "Forwards"): the bundle is that group's cards only. */
+  playerGroup?: PlayerGroupId;
+  playerGroupName?: string;
   onPrepare: (bundle: PackBundle) => void;
   onCancel: () => void;
   onBack: () => void;
@@ -26,15 +34,15 @@ type Props = {
 };
 
 const scopeWord = (s: DashboardPeriod) => (s === "HT" ? "Half-Time" : "Full-Time");
-const bundleName = (b: PackBundle) => (b === "analysis" ? "Match Analysis" : b === "outcomes" ? "Match Outcomes" : "All Graphics");
+const bundleName = (b: PackBundle) => (b === "analysis" ? "Match Analysis" : b === "outcomes" ? "Match Outcomes" : b === "players" ? "Player Cards" : "All Graphics");
 
 export function MatchAnalysisPackSheet(p: Props) {
-  const run = p.run && p.run.scope === p.scope ? p.run : null;
+  const run = p.run && p.run.scope === p.scope && (p.run.bundle !== "players" || (p.run.side === p.playerSide && p.run.group === p.playerGroup)) ? p.run : null;
   const phase = run?.phase;
   const counts = run ? packCounts(run.entries) : null;
   const working = run?.entries.find((e) => e.status === "working");
   const failed = run?.entries.filter((e) => e.status === "failed") ?? [];
-  const n = (b: PackBundle) => packSize(p.scope, b);
+  const n = (b: Exclude<PackBundle, "players">) => packSize(p.scope, b);
   const nativeOk = p.canShareMany && counts !== null && counts.ready <= MAX_NATIVE_SHARE_FILES && run?.bundle !== "all";
 
   return (
@@ -55,6 +63,12 @@ export function MatchAnalysisPackSheet(p: Props) {
               <span style={S.choiceTitle}>Share Match Outcomes</span>
               <span style={S.choiceSub}>{n("outcomes")} graphics · {scopeWord(p.scope)}</span>
             </button>
+            {p.playerCount != null && p.playerCount > 0 && (
+              <button style={S.choice} onClick={() => p.onPrepare("players")}>
+                <span style={S.choiceTitle}>Share {p.playerGroupName ?? "Player"} Cards</span>
+                <span style={S.choiceSub}>{p.playerCount} {p.playerCount === 1 ? "graphic" : "graphics"} · {p.playerTeamName ? `${p.playerTeamName} · ` : ""}{scopeWord(p.scope)}</span>
+              </button>
+            )}
             <button style={S.secondary} onClick={() => p.onPrepare("all")}>Download All Graphics ({n("all")})</button>
             <p style={S.sub}>Images are created one at a time, only when you choose. Ones you've already viewed are reused.</p>
           </>

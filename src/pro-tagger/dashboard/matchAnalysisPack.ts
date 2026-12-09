@@ -13,9 +13,10 @@
 
 import { getRestartTerm } from "../pro-tagger-families";
 import type { OutcomeGraphicId } from "../../outcome-insights/outcomeInsightsModel";
+import { playerPackGraphics, type PlayerGroupId } from "../../player-analysis/playerAnalysisModel";
 import type { DashboardPeriod } from "./htFtDashboardView";
 import type { KickoutHalf } from "./kickoutMapView";
-import type { MapTeamSide } from "./matchMapPerspective";
+import type { MapTeamSide, MatchMapSource } from "./matchMapPerspective";
 import type { AnalysisPage } from "./matchMapRenderer";
 import type { ProTaggerSport } from "../pro-tagger-session";
 
@@ -26,6 +27,9 @@ export type PackItem = {
   side: MapTeamSide;
   half: KickoutHalf;
   outcome: OutcomeGraphicId;
+  /** Player Analysis graphics only: which positional group, and which page of substitutes. */
+  group?: PlayerGroupId;
+  pageIndex?: number;
 };
 
 export type PackJob = { key: string; filename: string; render: () => Promise<File> };
@@ -42,11 +46,15 @@ export type PackEntry = {
   error?: string;
 };
 
-/** Which graphics a run covers: the two sharing bundles, or everything (Download All Graphics). */
-export type PackBundle = "analysis" | "outcomes" | "all";
+/**
+ * Which graphics a run covers: the sharing bundles, or everything (Download All Graphics).
+ * "players" is the Player Analysis bundle for the selected team and positional group; its size depends on the match data
+ * (see buildPlayerPackPlan), so it has no fixed packSize.
+ */
+export type PackBundle = "analysis" | "outcomes" | "all" | "players";
 
-/** Graphics per bundle: analysis 7 (HT) / 9 (FT), outcomes 4, all 11 / 13. */
-export function packSize(scope: DashboardPeriod, bundle: PackBundle = "all"): number {
+/** Graphics per fixed-size bundle: analysis 7 (HT) / 9 (FT), outcomes 4, all 11 / 13. */
+export function packSize(scope: DashboardPeriod, bundle: Exclude<PackBundle, "players"> = "all"): number {
   const analysis = scope === "FT" ? 9 : 7;
   return bundle === "analysis" ? analysis : bundle === "outcomes" ? 4 : analysis + 4;
 }
@@ -77,6 +85,32 @@ export function buildPackPlan(
   const outcomeItems: PackItem[] = [];
   for (const [outcome, label] of outcomes) outcomeItems.push({ id: `outcomes-${outcome}`, label, page: "outcomes", side: "FOR", half: "1H", outcome });
   return bundle === "analysis" ? analysisItems : bundle === "outcomes" ? outcomeItems : [...analysisItems, ...outcomeItems];
+}
+
+const PLAYER_GROUP_PACK_LABEL: Record<PlayerGroupId, string> = {
+  goalkeeper: "Goalkeeper",
+  defenders: "Defenders",
+  midfielders: "Midfielders",
+  forwards: "Forwards",
+  substitutes: "Substitutes",
+};
+
+/**
+ * The Player Analysis bundle for one team and ONE positional group: one graphic per player of that group, in jersey
+ * order. Its length is the number of graphics actually generated. (Never the whole squad in one share.)
+ */
+export function buildPlayerPackPlan(source: MatchMapSource, scope: DashboardPeriod, side: MapTeamSide, group: PlayerGroupId): PackItem[] {
+  const name = side === "FOR" ? source.homeTeamName : source.awayTeamName;
+  return playerPackGraphics(source, side, scope, group).map((g) => ({
+    id: `players-${g.group}-${g.pageIndex}-${side}`,
+    label: `${PLAYER_GROUP_PACK_LABEL[g.group]} · ${g.label} · ${name}`,
+    page: "players" as const,
+    side,
+    half: "1H" as KickoutHalf,
+    outcome: "scores" as OutcomeGraphicId,
+    group: g.group,
+    pageIndex: g.pageIndex,
+  }));
 }
 
 export type PackRunHooks = {

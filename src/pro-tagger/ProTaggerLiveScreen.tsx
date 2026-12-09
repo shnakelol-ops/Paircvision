@@ -1095,8 +1095,8 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
     const state = matchStateRef.current;
     if (!dashboardAvailability(state).ht) return;
     setActionsOpen(false);
-    setAnalysisSource(mapSourceFromLive(session, loggedRef.current, state));
-  }, [session]);
+    setAnalysisSource(mapSourceFromLive(session, loggedRef.current, state, { home: homeSquadState, away: awaySquadState }));
+  }, [session, homeSquadState, awaySquadState]);
 
   // Actions → HT Snapshot PDF (first-half debrief).
   const handleHtSnapshotPdf = useCallback(() => {

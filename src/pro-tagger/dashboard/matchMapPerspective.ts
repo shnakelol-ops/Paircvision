@@ -93,9 +93,10 @@ export function mapSourceFromLive(
   session: ProTaggerSession,
   events: readonly LoggedMatchEvent[],
   matchState: DashboardMatchState,
+  liveSquads?: Parameters<typeof dashboardSourceFromLive>[3],
 ): MatchMapSource {
   return {
-    ...dashboardSourceFromLive(session, events, matchState),
+    ...dashboardSourceFromLive(session, events, matchState, liveSquads),
     homeFirstHalfAttackingDirection: session.attackDirection,
   };
 }
