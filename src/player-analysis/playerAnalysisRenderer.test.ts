@@ -322,15 +322,19 @@ describe("drawPlayerAnalysis: identity and branding", () => {
     }
   });
 
-  it("goalkeeper map caption: \"Kickouts shown in the same direction ↑\" (puckouts for hurling and camogie), HT and FT, either team", () => {
+  it("goalkeeper map caption: \"Kickouts: 1st Half ↑\" / \"Kickouts: 1st & 2nd Half Combined ↑\" (Puckouts for hurling and camogie), either team, fits", () => {
     for (const [sport, word] of [["gaelic", "Kickouts"], ["hurling", "Puckouts"]] as const) {
       for (const scope of ["HT", "FT"] as const) {
         for (const side of ["FOR", "OPP"] as const) {
           const v = buildPlayerAnalysisView(matchOf({ sport }), side, scope, "goalkeeper", 0);
-          const { ctx, texts } = recorder();
+          const { ctx, texts, drawn } = recorder();
           drawPlayerAnalysis(ctx, v);
           expect(v.teamKickouts?.orientation.status).toBe("ATTACKING_UP");
-          expect(texts()).toContain(`${word} shown in the same direction ↑`);
+          const line = `${word}: ${scope === "HT" ? "1st Half" : "1st & 2nd Half Combined"} ↑`;
+          expect(texts()).toContain(line);
+          const d = drawn().find((x) => x.text === line)!;
+          expect(d.size).toBeGreaterThanOrEqual(22); // comfortably fitted, not shrunk to the minimum
+          expect(line.length * d.size * 0.55).toBeLessThan(500); // within the 500 px caption column beside the map
           expect(texts().some((t) => /attacking ↑/.test(t))).toBe(false);
         }
       }
