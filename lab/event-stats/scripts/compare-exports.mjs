@@ -284,9 +284,19 @@ function playerPage(e, texts, scope, period, team) {
   ck(e.name, "score G-PP and points (ledger goals, points value, total value)", [score, `${z.totalValue} ${z.totalValue === 1 ? "point" : "points"}`], [texts[texts.findIndex((t) => /^\d+ points?$/.test(t)) - 1] ?? null, texts.find((t) => /^\d+ points?$/.test(t)) ?? null]);
   if (z.attempts > 0) {
     const pc = `${Math.round((r.scored / z.attempts) * 100)}%`;
-    ck(e.name, "shooting accuracy ring: scoring shots ÷ all shots, derived from ledger facts (not points ÷ shots)", [pc, `${r.scored}/${z.attempts} shots`, "Shooting accuracy"], [texts.find((t) => /^\d+%$/.test(t)) ?? null, texts.find((t) => /^\d+\/\d+ shots$/.test(t)) ?? null, texts.find((t) => t === "Shooting accuracy") ?? null]);
+    ck(e.name, "shooting accuracy: percentage above the bar and \"N of M shots scored\", derived from ledger facts (not points ÷ shots)", [pc, `${r.scored} of ${z.attempts} ${z.attempts === 1 ? "shot" : "shots"} scored`, "Shooting accuracy"], [texts.find((t) => /^\d+%$/.test(t)) ?? null, texts.find((t) => /^\d+ of \d+ shots? scored$/.test(t)) ?? null, texts.find((t) => t === "Shooting accuracy") ?? null]);
+    // The bar itself: equal segments, scoring (green) first then missing (pink); above 20 shots two proportional parts.
+    const barFills = e.fills.filter((f) => !f.nested && f.box && f.box.h === 30 && f.box.cx > 540 && (f.style === "#4ade80" || f.style === "#fb7185"));
+    const greens = barFills.filter((f) => f.style === "#4ade80"), pinks = barFills.filter((f) => f.style === "#fb7185");
+    if (z.attempts <= 20) {
+      ck(e.name, "accuracy bar: one segment per shot — green for scoring shots, pink for the rest", [r.scored, z.attempts - r.scored], [greens.length, pinks.length]);
+      const ordered = [...barFills].sort((a, b) => a.box.cx - b.box.cx);
+      ck(e.name, "accuracy bar: segments grouped by outcome (all green before any pink), equal width", [true, true], [ordered.every((f, i) => i === 0 || !(f.style === "#4ade80" && ordered[i - 1].style === "#fb7185")), new Set(barFills.map((f) => Math.round(f.box.w))).size <= 2]);
+    } else {
+      ck(e.name, "accuracy bar: continuous, one proportional part per outcome", [r.scored > 0 ? 1 : 0, r.scored < z.attempts ? 1 : 0], [greens.length, pinks.length]);
+    }
   } else {
-    ck(e.name, "no shots: the accuracy ring is omitted and the card says so", [false, true], [texts.some((t) => t === "Shooting accuracy" || /^\d+%$/.test(t)), texts.includes("No shots recorded")]);
+    ck(e.name, "no shots: the accuracy bar is omitted and the card says so", [false, true], [texts.some((t) => t === "Shooting accuracy" || /^\d+%$/.test(t) || /shots? scored$/.test(t)), texts.includes("No shots recorded")]);
   }
   ck(e.name, `turnovers, ${PUCK ? "puckouts" : "kickouts"} and frees (large figure above Won / Lost / Conceded)`,
     [[String(z.toWon), "Won", String(z.toLost), "Lost"], [String(z.koWon), "Won", String(z.koLost), "Lost"], [String(z.freesWon), "Won", String(z.freesConceded), "Conceded"]],

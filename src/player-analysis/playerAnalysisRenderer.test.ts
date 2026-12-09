@@ -4,7 +4,7 @@ import { mapSourceFromSavedMatch } from "../pro-tagger/dashboard/matchMapPerspec
 import { ev, ftFixtureMatch, savedMatch } from "../pro-tagger/dashboard/matchMapTestFixtures";
 import type { ProTaggerSquad } from "../pro-tagger/pro-tagger-session";
 import { PLAYER_GROUP_IDS, buildPlayerAnalysisView } from "./playerAnalysisModel";
-import { drawPlayerAnalysis, playerAnalysisHeight } from "./playerAnalysisRenderer";
+import { accuracySegments, drawPlayerAnalysis, playerAnalysisHeight } from "./playerAnalysisRenderer";
 
 type Call = [string, ...unknown[]];
 function recorder() {
@@ -115,34 +115,48 @@ describe("drawPlayerAnalysis: one card per player", () => {
     });
   });
 
-  it("shooting accuracy ring: percentage and shot count are drawn inside it, from the verified accuracy", () => {
+  it("shooting accuracy bar: large percentage above, \"N of M shots scored\" underneath, from the verified accuracy", () => {
     const v = view(matchOf(), "forwards", 0);
     expect(v.rows[0].accuracy).toEqual({ scored: 1, shots: 1 });
     const { ctx, drawn, calls } = recorder();
     drawPlayerAnalysis(ctx, v);
     const d = drawn();
-    const pct = d.find((x) => x.text === "100%")!, shots = d.find((x) => x.text === "1/1 shots")!, label = d.find((x) => x.text === "Shooting accuracy")!;
-    const arcs = calls.filter((c) => c[0] === "arc" && Number(c[3]) === 88);
-    expect(arcs.length).toBeGreaterThan(0); // ring radius 88 (enlarged)
-    const [cx, cy] = [Number(arcs[0][1]), Number(arcs[0][2])];
-    for (const t of [pct, shots]) {
-      const w = t.text.length * t.size * 0.55;
-      expect(Math.abs(t.x - cx)).toBeLessThan(2);
-      expect(t.y).toBeGreaterThan(cy - 88 + 20);
-      expect(t.y).toBeLessThan(cy + 88 - 20);
-      expect(w).toBeLessThan(2 * (88 - 8) - 20); // fits the inner diameter with room
-    }
-    expect(label.y).toBeGreaterThan(cy + 88 + 8);
+    const pct = d.find((x) => x.text === "100%")!, cap = d.find((x) => x.text === "1 of 1 shot scored")!;
+    expect(pct.size).toBeGreaterThanOrEqual(80);
+    expect(cap.y).toBeGreaterThan(pct.y + 60); // the caption sits under the bar, the percentage above it
+    expect(calls.filter((c) => c[0] === "arc" && Number(c[3]) === 88)).toHaveLength(0); // no disc any more
+    expect(d.some((x) => /^\d+\/\d+ shots$/.test(x.text))).toBe(false);
   });
 
-  it("no accuracy ring when it cannot be verified", () => {
+  it("segments: one equal segment per shot, scoring shots grouped first, 100% all green, 0% all pink", () => {
+    const g = accuracySegments(3, 5, 400);
+    expect(g.mode).toBe("segments");
+    expect(g.segments.map((s) => s.scored)).toEqual([true, true, true, false, false]);
+    expect(new Set(g.segments.map((s) => s.w.toFixed(4))).size).toBe(1);
+    const gaps = g.segments.slice(1).map((s, i) => s.x - (g.segments[i].x + g.segments[i].w));
+    expect(gaps.every((x) => Math.abs(x - gaps[0]) < 1e-9)).toBe(true);
+    const last = g.segments[4];
+    expect(last.x + last.w).toBeCloseTo(400, 6);
+    expect(accuracySegments(4, 4, 400).segments.every((s) => s.scored)).toBe(true);
+    expect(accuracySegments(0, 4, 400).segments.every((s) => !s.scored)).toBe(true);
+  });
+
+  it("unusually high shot counts use a continuous proportional bar", () => {
+    const g = accuracySegments(15, 30, 400);
+    expect(g.mode).toBe("continuous");
+    expect(g.segments).toEqual([{ x: 0, w: 200, scored: true }, { x: 200, w: 200, scored: false }]);
+    expect(accuracySegments(30, 30, 400).segments).toEqual([{ x: 0, w: 400, scored: true }]);
+    expect(accuracySegments(0, 30, 400).segments).toEqual([{ x: 0, w: 400, scored: false }]);
+  });
+
+  it("no accuracy bar when it cannot be verified", () => {
     const src = matchOf();
     const v = { ...view(src, "forwards", 0) };
     v.rows = [{ ...v.rows[0], accuracy: null }];
-    const { ctx, texts, calls } = recorder();
+    const { ctx, texts } = recorder();
     drawPlayerAnalysis(ctx, v);
     expect(texts()).not.toContain("Shooting accuracy");
-    expect(calls.filter((c) => c[0] === "arc" && Number(c[3]) === 88)).toHaveLength(0);
+    expect(texts().some((t) => /shots? scored$/.test(t))).toBe(false);
     expect(texts()).toContain("Shots"); // every other statistic is still there
   });
 

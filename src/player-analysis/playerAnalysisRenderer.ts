@@ -21,6 +21,7 @@ import {
   TEXT,
   drawHeader,
   fittedLine,
+  roundRectPath,
   text,
 } from "../pro-tagger/dashboard/htFtDashboardRenderer";
 import {
@@ -136,20 +137,43 @@ function drawNotes(ctx: CanvasRenderingContext2D, notes: readonly string[], pane
   lines.forEach((n, i) => fittedLine(ctx, n, W / 2, start + i * lh, INNER_W - 40, { weight: 600, maxSize: 24, minSize: 17, color: NOTE_COLOUR }));
 }
 
-function drawRing(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, frac: number): void {
-  ctx.lineWidth = 16;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = "rgba(255,255,255,0.10)";
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.stroke();
-  if (frac > 0) {
-    ctx.strokeStyle = RING_COLOUR;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, frac));
-    ctx.stroke();
+const MISS_COLOUR = "#fb7185";
+const SEGMENT_GAP = 6;
+const MAX_SEGMENTS = 20; // above this many shots the bar is one continuous proportional bar
+
+export interface AccuracySegment { x: number; w: number; scored: boolean }
+/**
+ * Layout of the shooting-accuracy bar over `width` pixels: one equal segment per recorded shot, scoring shots first
+ * (grouped by outcome, not by time). With more than MAX_SEGMENTS shots the bar is continuous: a scoring part and a
+ * missing part in proportion. 100% is entirely scoring, 0% entirely missing.
+ */
+export function accuracySegments(scored: number, shots: number, width: number): { mode: "segments" | "continuous"; segments: AccuracySegment[] } {
+  if (shots <= MAX_SEGMENTS) {
+    const w = (width - SEGMENT_GAP * (shots - 1)) / shots;
+    return { mode: "segments", segments: Array.from({ length: shots }, (_, i) => ({ x: i * (w + SEGMENT_GAP), w, scored: i < scored })) };
   }
-  ctx.lineCap = "butt";
+  const sw = (width * scored) / shots;
+  const segments: AccuracySegment[] = [];
+  if (scored > 0) segments.push({ x: 0, w: sw, scored: true });
+  if (scored < shots) segments.push({ x: sw, w: width - sw, scored: false });
+  return { mode: "continuous", segments };
+}
+
+function drawAccuracyBar(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, scored: number, shots: number): void {
+  const { mode, segments } = accuracySegments(scored, shots, width);
+  if (mode === "continuous") {
+    ctx.save();
+    roundRectPath(ctx, x, y, width, height, 8);
+    ctx.clip();
+    for (const s of segments) { ctx.fillStyle = s.scored ? RING_COLOUR : MISS_COLOUR; ctx.fillRect(x + s.x, y, s.w, height); }
+    ctx.restore();
+    return;
+  }
+  for (const s of segments) {
+    roundRectPath(ctx, x + s.x, y, s.w, height, Math.min(8, s.w / 2));
+    ctx.fillStyle = s.scored ? RING_COLOUR : MISS_COLOUR;
+    ctx.fill();
+  }
 }
 
 const POSITION: Record<string, string> = { goalkeeper: "Goalkeeper", defenders: "Defender", midfielders: "Midfielder", forwards: "Forward", substitutes: "Substitute" };
@@ -181,12 +205,14 @@ function drawOutfieldCard(ctx: CanvasRenderingContext2D, view: PlayerAnalysisVie
     text(ctx, `${v.scoreTotal} ${v.scoreTotal === 1 ? "point" : "points"}`, lx, y + 176, { weight: 800, size: 38, color: v.scoreTotal > 0 ? RING_COLOUR : MUTED, align: "center" });
     text(ctx, "Total score", lx, y + 212, { weight: 600, size: 24, color: MUTED, align: "center" });
     if (acc) {
-      const rx = MARGIN + (INNER_W * 3) / 4;
-      const ry = y + 100;
-      drawRing(ctx, rx, ry, 88, acc.scored / acc.shots);
-      text(ctx, `${Math.round((acc.scored / acc.shots) * 100)}%`, rx, ry + 6, { weight: 800, size: 46, color: TEXT, align: "center" });
-      text(ctx, `${acc.scored}/${acc.shots} shots`, rx, ry + 38, { weight: 600, size: 22, color: MUTED, align: "center" });
-      text(ctx, "Shooting accuracy", rx, y + 218, { weight: 600, size: 24, color: MUTED, align: "center" });
+      // Shooting accuracy: large percentage above a segmented bar, the plain-words count underneath.
+      const bx = MARGIN + INNER_W / 2 + 10;
+      const bw = INNER_W / 2 - 50;
+      const cx = bx + bw / 2;
+      text(ctx, "Shooting accuracy", cx, y + 44, { weight: 600, size: 24, color: MUTED, align: "center" });
+      text(ctx, `${Math.round((acc.scored / acc.shots) * 100)}%`, cx, y + 128, { weight: 800, size: 84, color: TEXT, align: "center" });
+      drawAccuracyBar(ctx, bx, y + 148, bw, 30, acc.scored, acc.shots);
+      text(ctx, `${acc.scored} of ${acc.shots} ${acc.shots === 1 ? "shot" : "shots"} scored`, cx, y + 212, { weight: 700, size: 26, color: TEXT, align: "center" });
     }
     y += h + 12;
   } else {
