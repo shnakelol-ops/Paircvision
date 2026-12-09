@@ -1,0 +1,10 @@
+import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const b = await chromium.launch({ args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport:{width:900,height:1200}});
+await p.goto('http://127.0.0.1:5199/internal/goal-view?goalview'); await p.waitForTimeout(8000);
+const btns = await p.locator('button').allInnerTexts(); console.log(btns.slice(0,20));
+await p.getByRole('button',{name:/left end/i}).first().click().catch(e=>console.log('noclick',e.message.slice(0,80)));
+await p.waitForTimeout(12000);
+await p.screenshot({ path: 'out/baseline_classic_goalview.png' });
+await b.close();
