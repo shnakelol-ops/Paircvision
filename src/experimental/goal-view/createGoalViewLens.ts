@@ -179,6 +179,28 @@ export type GoalViewRenderTargets = {
    */
   goalDecalBefore?: Container;
   extraBillboardLayers?: readonly GoalViewBillboardLayer[];
+  /**
+   * Presentation overlays (Tactical Player). Both are optional; when omitted
+   * the lens behaves exactly as before.
+   *
+   * `hideDuringTexturePass` — containers that must not appear in the offscreen
+   * board texture (e.g. Slate's token layer when player sprites draw the
+   * players instead). Evaluated every pass; hidden only for that pass and
+   * restored afterwards, so the board's own scene is never left changed.
+   *
+   * `onDetach` — the lens has restored the board's own scene; the overlay must
+   * stop drawing (Top-Down shows no overlay).
+   *
+   * `onFrame` — called every frame after the offscreen pass, with the live
+   * projection, so an overlay on the stage can place itself on the same
+   * camera. An exception is contained: it is reported to `onOverlayError`
+   * and never stops the lens (the Classic Goal View keeps running).
+   */
+  hideDuringTexturePass?: () => readonly Container[];
+  onFrame?: (frame: { projection: GoalViewProjection; end: GoalViewEnd }) => void;
+  /** Called whenever the lens detaches (Top-Down, failure, destroy) so an overlay can hide itself. */
+  onDetach?: () => void;
+  onOverlayError?: (error: unknown) => void;
 };
 
 function sameOrbit(a: GoalViewOrbit | null, b: GoalViewOrbit | null): boolean {
@@ -539,6 +561,13 @@ export function createGoalViewLens(
     const t0 = performance.now();
     const m = worldToTextureMatrix(end, options.textureScale);
     const saved = applyBillboardsAndDepth();
+    const hidden: Container[] = [];
+    for (const layer of targets.hideDuringTexturePass?.() ?? []) {
+      if (layer.visible) {
+        layer.visible = false;
+        hidden.push(layer);
+      }
+    }
     try {
       if (activeStrategy === "wrapper") {
         // wrapper·world·local = M  ⇒  wrapper transform = M · world⁻¹.
@@ -554,6 +583,7 @@ export function createGoalViewLens(
       }
     } finally {
       restoreNodes(saved);
+      for (const layer of hidden) layer.visible = true;
     }
     if (textureSampling.mipmaps && renderTexture) {
       if (!samplingStyleApplied) {
@@ -566,6 +596,13 @@ export function createGoalViewLens(
     const dt = performance.now() - t0;
     passMsEma = frames === 0 ? dt : passMsEma * 0.95 + dt * 0.05;
     frames += 1;
+    if (targets.onFrame && projection) {
+      try {
+        targets.onFrame({ projection, end });
+      } catch (error) {
+        targets.onOverlayError?.(error);
+      }
+    }
   };
 
   const onResize = () => recomputeProjection();
@@ -620,6 +657,11 @@ export function createGoalViewLens(
     }
     activeStrategy = null;
     projection = null;
+    try {
+      targets.onDetach?.();
+    } catch (error) {
+      targets.onOverlayError?.(error);
+    }
   };
 
   const countOpaque = (pixels: Uint8ClampedArray | Uint8Array) => {

@@ -97,3 +97,37 @@ describe("Slate → shared Goal View lens adapter", () => {
     }
   });
 });
+
+describe("Tactical Player overlay hooks on the Slate adapter", () => {
+  it("adds no hooks when no overlay is supplied (Classic Goal View unchanged)", () => {
+    const g = toSlateGoalViewTargets(fakeTargets(new Map()));
+    expect(g.hideDuringTexturePass).toBeUndefined();
+    expect(g.onFrame).toBeUndefined();
+    expect(g.onDetach).toBeUndefined();
+    expect(g.onOverlayError).toBeUndefined();
+  });
+
+  it("passes the overlay hooks through without changing the layer mapping", () => {
+    const t = fakeTargets(new Map());
+    const hide = () => [t.playersLayer];
+    const onFrame = vi.fn();
+    const g = toSlateGoalViewTargets(t, { hideDuringTexturePass: hide, onFrame });
+    expect(g.hideDuringTexturePass).toBe(hide);
+    expect(g.onFrame).toBe(onFrame);
+    expect(g.tokenLayer).toBe(t.playersLayer);
+    expect(g.ballLayer).toBe(t.ballLayer);
+  });
+
+  it("reads the overlay at each lens creation so the appearance can change between sessions", () => {
+    const t = fakeTargets(new Map());
+    let current: { hideDuringTexturePass: () => never[] } | undefined;
+    const host = createSlateGoalViewHost(
+      { setOrientation: () => undefined, getExperimentalRenderTargets: () => t },
+      "gaelicBands",
+      () => current,
+    );
+    expect(host.getExperimentalRenderTargets().hideDuringTexturePass).toBeUndefined();
+    current = { hideDuringTexturePass: () => [] };
+    expect(host.getExperimentalRenderTargets().hideDuringTexturePass).toBe(current.hideDuringTexturePass);
+  });
+});

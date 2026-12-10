@@ -35,8 +35,15 @@ export type SlateGoalViewSource = {
   getExperimentalRenderTargets: () => TacticalPadLiteExperimentalRenderTargets;
 };
 
-export function toSlateGoalViewTargets(targets: TacticalPadLiteExperimentalRenderTargets): GoalViewRenderTargets {
+/** Optional Tactical Player hooks (see GoalViewRenderTargets). Omitted: Classic Goal View, unchanged. */
+export type SlateGoalViewOverlay = Pick<GoalViewRenderTargets, "hideDuringTexturePass" | "onFrame" | "onDetach" | "onOverlayError">;
+
+export function toSlateGoalViewTargets(
+  targets: TacticalPadLiteExperimentalRenderTargets,
+  overlay?: SlateGoalViewOverlay,
+): GoalViewRenderTargets {
   return {
+    ...(overlay ?? {}),
     app: targets.app,
     world: targets.world,
     tokenLayer: targets.playersLayer,
@@ -105,7 +112,12 @@ export function slateGoalViewLensOptions(theme: TacticalPitchTheme): Partial<Goa
 }
 
 /** A Goal View host (setOrientation + render targets) backed by a Slate surface. */
-export function createSlateGoalViewHost(surface: SlateGoalViewSource, theme: TacticalPitchTheme) {
+export function createSlateGoalViewHost(
+  surface: SlateGoalViewSource,
+  theme: TacticalPitchTheme,
+  /** Read at each lens creation, so Classic/Tactical Player can change between Goal View sessions. */
+  overlay?: () => SlateGoalViewOverlay | undefined,
+) {
   if (import.meta.env.DEV && typeof window !== "undefined") {
     // Dev-server test hook only (compiled out of every build): lets browser
     // tests find real token positions to drive genuine pointer drags.
@@ -115,6 +127,6 @@ export function createSlateGoalViewHost(surface: SlateGoalViewSource, theme: Tac
   return {
     lensOptions: slateGoalViewLensOptions(theme),
     setOrientation: (quarterTurns: number) => surface.setOrientation(quarterTurns),
-    getExperimentalRenderTargets: () => toSlateGoalViewTargets(surface.getExperimentalRenderTargets()),
+    getExperimentalRenderTargets: () => toSlateGoalViewTargets(surface.getExperimentalRenderTargets(), overlay?.()),
   };
 }
