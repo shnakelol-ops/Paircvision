@@ -4,6 +4,7 @@ import type {
   FlowItemType,
   TacticalPadLiteExperimentalRenderTargets,
 } from "../../engine/pixi/createTacticalPadLiteSurface";
+import type { SlateGoalViewOverlay } from "./slateGoalView";
 import {
   GOAL_VIEW_UPRIGHT_ITEM_TYPES,
   SLATE_GOAL_VIEW_PANEL_BACKGROUND,
@@ -120,14 +121,15 @@ describe("Tactical Player overlay hooks on the Slate adapter", () => {
 
   it("reads the overlay at each lens creation so the appearance can change between sessions", () => {
     const t = fakeTargets(new Map());
-    let current: { hideDuringTexturePass: () => never[] } | undefined;
+    let current: SlateGoalViewOverlay | undefined = undefined as SlateGoalViewOverlay | undefined;
     const host = createSlateGoalViewHost(
       { setOrientation: () => undefined, getExperimentalRenderTargets: () => t },
       "gaelicBands",
       () => current,
     );
     expect(host.getExperimentalRenderTargets().hideDuringTexturePass).toBeUndefined();
-    current = { hideDuringTexturePass: () => [] };
-    expect(host.getExperimentalRenderTargets().hideDuringTexturePass).toBe(current.hideDuringTexturePass);
+    const overlay: SlateGoalViewOverlay = { hideDuringTexturePass: () => [] };
+    current = overlay;
+    expect(host.getExperimentalRenderTargets().hideDuringTexturePass).toBe(overlay.hideDuringTexturePass);
   });
 });
