@@ -44,7 +44,7 @@ await p.getByRole('button', { name: 'Add Phase', exact: true }).click(); await p
 await p.keyboard.press('Escape');
 
 await scenario('appearanceSwitching', async () => {
-  await goTo(/Left End/); await p.waitForTimeout(500);
+  await goTo(/^Goal View: Left End/); await p.waitForTimeout(500);
   const out = { snaps: [], shots: [] }; const classic = await shot('classic'); A(classic.colours > 12, 'classic screenshot blank');
   const base = await snap('baseline'); out.snaps.push(base);
   let tpShot = null;
@@ -66,17 +66,17 @@ await scenario('appearanceSwitching', async () => {
 
 await scenario('modeCyclingWithSprites', async () => {
   if ((await state()).prefs.appearance !== 'tacticalPlayer') await quick().click();
-  const seen = []; for (let i = 0; i < 30; i++) { await viewBtn().click(); await p.waitForTimeout(200); const l = await modeLabel(); const gvw = !/Top-Down:/.test(l.replace(/\. Tap.*/, ':')) ; const st = await stageInfo(); if (i % 5 === 4) { const sh = await shot('mode' + i); A(sh.colours > 12, `blank pitch in mode cycling ${i}`); seen.push({ l, ...st, ...sh }); } A(st.overlays <= 1, 'duplicate overlays in mode cycling'); }
-  await goTo(/Left End/); await p.waitForTimeout(500); A((await snap('x')).drawn > 0, 'sprites not drawn after returning to Goal View');
+  const seen = []; for (let i = 0; i < 30; i++) { await viewBtn().click(); await p.waitForTimeout(200); const l = await modeLabel(); const st = await stageInfo(); if (i % 5 === 4) { const sh = await shot('mode' + i); A(sh.colours > 12, `blank pitch in mode cycling ${i}`); seen.push({ l, ...st, ...sh }); } A(st.overlays <= 1, 'duplicate overlays in mode cycling'); }
+  await goTo(/^Goal View: Left End/); await p.waitForTimeout(500); A((await snap('x')).drawn > 0, 'sprites not drawn after returning to Goal View');
   return { samples: seen.length };
 });
 
 await scenario('topDownRestoresArrowsAndOverlay', async () => {
   await p.evaluate(() => window.__tacticalPlayer.controller.setPrefs({ arrows: false })); await p.waitForTimeout(400);
-  const hidden = await p.evaluate(() => window.__goalViewSlateTargets && true); await goTo(/Top-Down/); await p.waitForTimeout(500);
+  const hidden = await p.evaluate(() => window.__goalViewSlateTargets && true); await goTo(/^Goal View: Top-Down/); await p.waitForTimeout(500);
   const td = await p.evaluate(() => { const t = window.__goalViewSlateTargets(); return { overlayVisible: t.app.stage.children.filter((c) => c.label === 'tactical-player-overlay').some((c) => c.visible) }; });
   A(!td.overlayVisible, 'overlay still visible in Top-Down'); const sh = await shot('topdown'); A(sh.colours > 12, 'blank Top-Down');
-  await p.evaluate(() => window.__tacticalPlayer.controller.setPrefs({ arrows: true })); await goTo(/Left End/); await p.waitForTimeout(500); return { hidden };
+  await p.evaluate(() => window.__tacticalPlayer.controller.setPrefs({ arrows: true })); await goTo(/^Goal View: Left End/); await p.waitForTimeout(500); return { hidden };
 });
 
 await scenario('fullViewOpenClose', async () => {
@@ -117,7 +117,7 @@ await scenario('webglContextLossRestore', async () => {
 
 await scenario('overlayFailureFallsBackToClassic', async () => {
   await p.evaluate(() => { const l = window.__tacticalPlayer.layer; l.update = () => { throw new Error('forced overlay failure'); }; });
-  await p.waitForTimeout(1200); const st = await state(); const lbl = await modeLabel(); const gv = !/Top-Down:/.test(lbl); const sh = await shot('after-failure'); const info = await stageInfo();
+  await p.waitForTimeout(1200); const st = await state(); const lbl = await modeLabel(); const gv = !/^Goal View: Top-Down/.test(lbl); const sh = await shot('after-failure'); const info = await stageInfo();
   A(st.status === 'unavailable', `status after failure: ${st.status}`); A(!st.active, 'still active after failure'); A(gv, 'Goal View was dropped by an overlay failure (should stay Classic Goal View)'); A(sh.colours > 12, 'blank pitch after overlay failure'); A(info.overlays === 0, `overlay not removed after failure (${info.overlays})`);
   // Classic players are visible again: the offscreen pass must include players
   const players = await p.evaluate(() => { const t = window.__goalViewSlateTargets(); return t.playersLayer.visible; }); A(players, 'Classic players layer hidden after failure');
