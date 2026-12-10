@@ -466,3 +466,17 @@ Repeatable browser checks (real `/vision-board`, dev server started with `VITE_G
 `lab/goal-view-sprites/stage3/` — `lifecycle.mjs` (Goal View GPU-resource plateau), `lifecycle-tp.mjs`
 (appearance switching, Full View, playback, New Board, context loss, forced failure, disposal),
 `parity-tp.mjs`, `exports-tp.mjs`, `offline-tp.mjs` (production build + service worker), `devices-tp.mjs`.
+
+## Private preview and device probe (Stage 4)
+
+- The Vercel Preview build of the development branch enables Tactical Player through a **branch-gated
+  line in `vite.config.ts`** (Vercel Preview + that branch only; production and every other branch stay
+  off; an explicit `VITE_GOAL_VIEW_PLAYERS` always wins). **Remove it before any merge.**
+- Real-device frame-cadence probe: add `?tpstats` to the board URL in a build that includes Tactical Player
+  (`tacticalPlayerPerfProbe.ts`, lazy chunk; no stored data, no board state). It records requestAnimationFrame
+  pacing (fps, p50/p95/p99, share of frames over 33 ms), the browser-reported GPU name and the current
+  Tactical Player settings, and copies a JSON report. It is a frame-pacing proxy, **not GPU time**.
+- Owner checklist: `lab/goal-view-sprites/SAMSUNG_ACCEPTANCE_CHECKLIST.md`.
+- Parity checks added: `stage3/parity2-tp.mjs` (four surfaces, Shape Links, Practice Areas / Dead Zone,
+  Angled Zones, My Boards, saved data untouched, recording, rugby), `stage3/ball-compare.mjs` and
+  `stage3/framing-tp.mjs` (presentation investigations; evidence in `lab/goal-view-sprites/stage4/`).

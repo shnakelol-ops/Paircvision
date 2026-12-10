@@ -3512,7 +3512,18 @@ export default function TacticalPadLiteClean({
         // Tactical Player is gaelic-only (the internal rugby Slate stays Classic) and flag-gated.
         const tp = TACTICAL_PLAYER_ENABLED ? createTacticalPlayerController(surface, { supported: sport === "gaelic" }) : null;
         // The lens must hand the world back before the surface is destroyed.
+        // Opt-in real-device frame-cadence probe (owner testing): only with ?tpstats in a Tactical Player build.
+        let disposePerfProbe: (() => void) | null = null;
+        let perfProbeStopped = false;
+        if (tp && new URLSearchParams(window.location.search).has("tpstats")) {
+          void import("../experimental/goal-view/tacticalPlayer/tacticalPlayerPerfProbe").then((m) => {
+            if (perfProbeStopped) return;
+            disposePerfProbe = m.startTacticalPlayerPerfProbe({ getCanvas: () => surface.getCanvas(), controller: tp });
+          });
+        }
         destroySurface = () => {
+          perfProbeStopped = true;
+          disposePerfProbe?.();
           releaseGoalViewRef.current();
           tp?.destroy();
           surface.destroy();
