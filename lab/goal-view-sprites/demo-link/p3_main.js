@@ -35,7 +35,7 @@ function buildFlatTokens() {
   if (flatLabel) { flatLabel.destroy(); } flatLabel = new Text({ text: 'Tactical board · Vision V3 tokens', style: { fill: 0xe2e8f0, fontSize: 11, fontWeight: '700', fontFamily: 'Arial' } }); flatLabel.alpha = 0.85; flatRoot.addChild(flatLabel); flatLabel.position.set(flat.x + 8, flat.y + 8);
 }
 function updateFlat() {
-  flatDbg.clear(); if (!flatRoot.visible) return;
+  flatDbg.clear(); if (!flatRoot.visible) return; drawRoutesFlat();
   for (const p of roster) { const t = flatTok.get(p.id); if (!t) continue; const c = store.get(p.id), q = flatPx(c.x, c.y); t.token.position.set(q.x, q.y); t.shadow.position.set(q.x, q.y);
     if (p.id === S.selected) flatDbg.circle(q.x, q.y, flat.discPx + 3.5).stroke({ color: 0xfacc15, width: 2 });
     if (S.debug && p.hd.has) { const r = flat.discPx, a = Math.atan2(p.hd.hy, p.hd.hx), x1 = q.x + Math.cos(a) * r * 2.3, y1 = q.y + Math.sin(a) * r * 2.3; arrow(flatDbg, q.x + Math.cos(a) * r * 1.05, q.y + Math.sin(a) * r * 1.05, x1, y1, 0x38bdf8); } }
@@ -47,6 +47,7 @@ const PRESETS = {
   full: { label: 'Full', camera: DEFAULT_GOAL_VIEW_CAMERA, yaw: 0, elev: null, zoom: 1, focus: () => true },
   half: { label: 'Half', camera: { heightUnits: 90, distanceBehindUnits: 70, lookAtUnits: 118, nearCropUnits: 30 }, yaw: 0, elev: null, zoom: 1.9, focus: (p) => zOf(p) >= -16 },
   behind: { label: 'Behind', camera: { heightUnits: 22, distanceBehindUnits: 40, lookAtUnits: 30, nearCropUnits: 30 }, yaw: 0, elev: null, zoom: 1, focus: () => true, anchorY: 0.7 },
+  elev: { label: 'Elevated', camera: DEFAULT_GOAL_VIEW_CAMERA, yaw: -34, elev: 48, zoom: 1, focus: (p) => store.get(p.id).y <= 72, portrait: { yaw: -12, elev: 50 } },
   diag: { label: 'Diagonal', camera: DEFAULT_GOAL_VIEW_CAMERA, yaw: -34, elev: 26, zoom: 1, focus: (p) => store.get(p.id).y <= 72 },
 };
 const zOf = (p) => (store.get(p.id).y * 1.6 - 80) / U_ALONG;
@@ -55,16 +56,31 @@ let fit = null, proj = null, inv = null;
 const screenWH = () => [gv.w, gv.h];
 const orbitObj = () => ({ yawDeg: S.yaw, elevationDeg: S.elev, zoom: S.baseZoom });
 function baseProj() { const [W, H] = screenWH(); return createGoalViewProjection(PRESETS[S.preset].camera, { width: W, height: H }, { orbit: orbitObj() }); }
-function applyPreset(name) {
-  S.preset = name; const P = PRESETS[name]; S.yaw = P.yaw; S.elev = P.elev; S.baseZoom = P.zoom; S.uz = 1;
-  const [W, H] = screenWH(), base = baseProj(), pad = S.layout === 'goal' ? [18, 14, 70, 18] : [16, 36, 72, 16];
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ca = 0, cb = 0, cn = 0;
-  const sc = SCENES[S.scene], act = S.fitMode === 'action' && sc.action ? new Set(sc.action) : null, inFocus = (p) => (act ? act.has(p.id) : S.scene === 'default' ? P.focus(p) : true);
-  for (const p of roster) { if (!inFocus(p)) continue; const c0 = store.get(p.id), a = c0.x, b = c0.y * 1.6, f = base.project(a, b, 0), h = base.project(a, b, 1.85 * U_PER_M * FIT_REF), hw = 0.42 * base.cameraGroundScale(a, b).across * U_ACROSS * FIT_REF; if (!f || !h) continue;
-    x0 = Math.min(x0, f.x - hw, h.x - hw); x1 = Math.max(x1, f.x + hw, h.x + hw); y0 = Math.min(y0, f.y, h.y); y1 = Math.max(y1, f.y, h.y); ca += a; cb += b; cn++; }
-  const k = Math.min(act ? 6 : 4, (W - pad[0] - pad[3]) / (x1 - x0), (H - pad[1] - pad[2]) / (y1 - y0)), tx = (W - (x1 - x0) * k) / 2 - x0 * k, ty = pad[1] + ((H - pad[1] - pad[2]) - (y1 - y0) * k) * (P.anchorY ?? 0.5) - y0 * k;
+const portraitNow = () => gv.h > gv.w * 1.05;
+const kCapFor = (hsBase, H) => (hsBase.length ? (S.maxFrac * H) / (median(hsBase) * 3.0 / FIT_REF) : 8); // framing never makes Large taller than maxFrac of the viewport (independent of the chosen Size)
+function applyPreset(name, ov = {}) {
+  S.preset = name; const P = PRESETS[name], pv = portraitNow() && P.portrait ? P.portrait : {};
+  const pf = S.fitMode === 'pitch' && portraitNow() ? { yaw: -12, elev: 62 } : {}; // portrait Fit Pitch: steeper, near end-on view so the long pitch fills the tall viewport
+  S.yaw = ov.yaw ?? pf.yaw ?? pv.yaw ?? P.yaw; S.elev = ov.elev ?? pf.elev ?? pv.elev ?? P.elev; S.baseZoom = P.zoom; S.uz = 1;
+  const [W, H] = screenWH(), base = baseProj(), pad = S.layout === 'goal' ? [14, 12, 66, 14] : [16, 36, 72, 16];
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ca = 0, cb = 0, cn = 0; const hs = [];
+  const grow = (px, py) => { x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); };
+  if (S.fitMode === 'pitch') { // Fit Pitch: whole pitch (+ goal posts) always inside the frame
+    for (let a = 0; a <= 100; a += 10) for (const b of [0, 160]) { const f = base.project(a, b, 0); if (f) grow(f.x, f.y); }
+    for (let b = 0; b <= 160; b += 10) for (const a of [0, 100]) { const f = base.project(a, b, 0); if (f) grow(f.x, f.y); }
+    for (const end of ['far', 'near']) { const G = buildGoalGeometry(end); for (const sg of [...G.uprights, G.crossbar]) for (const q of [sg.from, sg.to]) { const f = base.project(q[0], q[1], q[2]); if (f) grow(f.x, f.y); } }
+    ca = 50; cb = 80; cn = 1;
+  } else {
+    const sc = SCENES[S.scene], act = S.fitMode === 'action' && sc.action ? new Set(sc.action) : null, inFocus = (p) => (act ? act.has(p.id) : S.scene === 'default' ? P.focus(p) : true);
+    for (const p of roster) { if (!inFocus(p)) continue; const c0 = store.get(p.id), a = c0.x, b = c0.y * 1.6, f = base.project(a, b, 0), h = base.project(a, b, 1.85 * U_PER_M * FIT_REF), hw = 0.42 * base.cameraGroundScale(a, b).across * U_ACROSS * FIT_REF; if (!f || !h) continue;
+      grow(f.x - hw, f.y); grow(f.x + hw, h.y); grow(h.x - hw, h.y); grow(h.x + hw, f.y); hs.push(Math.abs(f.y - h.y)); ca += a; cb += b; cn++; }
+  }
+  const kCap = S.fitMode === 'pitch' ? 8 : Math.min(S.fitMode === 'action' ? 6 : 4, kCapFor(hs, H));
+  const k = Math.min(kCap, (W - pad[0] - pad[3]) / (x1 - x0), (H - pad[1] - pad[2]) / (y1 - y0)), tx = (W - (x1 - x0) * k) / 2 - x0 * k, ty = pad[1] + ((H - pad[1] - pad[2]) - (y1 - y0) * k) * (P.anchorY ?? 0.5) - y0 * k;
   const C0 = { a: ca / cn, b: cb / cn }, p0 = base.project(C0.a, C0.b, 0); fit = { k, C0, S0: { x: p0.x * k + tx, y: p0.y * k + ty } }; dirty = true;
 }
+let zoomCapNow = 3;
+function zoomCap() { const hs = roster.filter((p) => p.sh > 0 && p.sx != null).map((p) => p.sh / Math.max(0.05, S.uz)); if (hs.length < 3) return 3; return Math.max(1, Math.min(6, (0.5 * gv.h) / median(hs))); } // user zoom: median sprite never above 50% of the viewport height
 function makeProj() {
   const base = baseProj(), p0 = base.project(fit.C0.a, fit.C0.b, 0), K = fit.k * S.uz;
   const M = (p) => (p ? { ...p, x: fit.S0.x + (p.x - p0.x) * K, y: fit.S0.y + (p.y - p0.y) * K } : p), gsw = (fn) => (a, b) => { const g = fn(a, b); return { ...g, across: g.across * K, along: g.along * K }; };
@@ -104,6 +120,22 @@ function track(p, dt, now) {
 function clearHeadings() { for (const p of roster) { const c = store.get(p.id), h = p.hd; h.has = false; h.init = true; h.ax = h.lastX = c.x; h.ay = h.lastY = c.y; h.spd = 0; } }
 
 // ------------------------------------------------------------ Goal View update (sprites read the store; nothing else)
+// ------------------------------------------------------------ movement arrows (the routes themselves are untouched; this only draws/hides their picture)
+const ARROW_COL = { A: 0xfde047, B: 0x7dd3fc };
+const playingFade = () => (playState.isPlaying || playState.isPaused ? 0.5 : 0.92);
+function routeGeom(id) { const r = sampledRoute.get(id); if (!r || r.length < 2) return null; const pts = r.map((q) => [q.x, q.y * 1.6]), n = pts.length, [px, py] = pts[n - 1]; let [qx, qy] = pts[n - 2]; for (let i = n - 3; i >= 0 && Math.hypot(px - qx, py - qy) < 1.2; i--) [qx, qy] = pts[i]; const d = Math.hypot(px - qx, py - qy) || 1, ux = (px - qx) / d, uy = (py - qy) / d; return { pts, head: [[px, py], [px - ux * 3.4 - uy * 1.7, py - uy * 3.4 + ux * 1.7], [px - ux * 3.4 + uy * 1.7, py - uy * 3.4 - ux * 1.7]], base: [px - ux * 3.0, py - uy * 3.0] }; }
+function drawRoutesGV() {
+  routeG.clear(); if (!S.arrows || !proj) return; const alpha = playingFade();
+  for (const [id] of sampledRoute) { const g = routeGeom(id); if (!g) continue; const col = ARROW_COL[byId.get(id).side]; const sp = g.pts.map(([a, b]) => proj.project(a, b, 0)); if (sp.some((q) => !q)) continue; const mid = g.pts[g.pts.length >> 1], w = Math.max(1.6, 0.5 * proj.groundScale(mid[0], mid[1]).across);
+    const poly = (extra) => { routeG.moveTo(sp[0].x, sp[0].y); for (let i = 1; i < sp.length; i++) routeG.lineTo(sp[i].x, sp[i].y); if (extra) routeG.lineTo(extra.x, extra.y); };
+    const hd = g.head.map(([a, b]) => proj.project(a, b, 0)); if (hd.some((q) => !q)) continue;
+    poly(); routeG.stroke({ color: 0x0b1428, width: w + 2.2, alpha: alpha * 0.45, cap: 'round', join: 'round' }); poly(); routeG.stroke({ color: col, width: w, alpha, cap: 'round', join: 'round' });
+    routeG.poly(hd.flatMap((q) => [q.x, q.y])).fill({ color: col, alpha }).stroke({ color: 0x0b1428, width: 1.2, alpha: alpha * 0.5 }); }
+}
+function drawRoutesFlat() { if (!S.arrows0 && false) return; const alpha = playingFade(); for (const [id] of sampledRoute) { const g = routeGeom(id); if (!g) continue; const col = ARROW_COL[byId.get(id).side], P = (a, b) => ({ x: fp.x0 + a * fp.s, y: fp.y0 + b * fp.s }), sp = g.pts.map(([a, b]) => P(a, b)), w = Math.max(1.5, 0.55 * fp.s);
+    flatDbg.moveTo(sp[0].x, sp[0].y); for (let i = 1; i < sp.length; i++) flatDbg.lineTo(sp[i].x, sp[i].y); flatDbg.stroke({ color: col, width: w, alpha, cap: 'round', join: 'round' });
+    const hd = g.head.map(([a, b]) => P(a, b)); flatDbg.poly(hd.flatMap((q) => [q.x, q.y])).fill({ color: col, alpha }); } }
+
 // ------------------------------------------------------------ presentation scaling (all continuous in the camera — no steps)
 const hBin = {}; for (const kind of ['out', 'gk']) { hBin[kind] = manifest.ELEV_H || ELEVS.map((_, e) => { const fr = manifest.atlases[`${kind}_e${e}`].frames.map((f) => AY * F - f[5]).sort((a, b) => a - b); return fr[fr.length >> 1]; }); }
 const Tlaw = (Edeg) => 0.5 + 0.5 * Math.cos(Edeg * Math.PI / 180); // presentation height law: gentler than the physical cos(E) foreshortening
@@ -121,7 +153,7 @@ function updateGV(now) {
     for (const s of G.netLines) { const a = toS(s.from), b = toS(s.to); if (a && b) goalG.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0xffffff, width: 0.7, alpha: 0.25 }); }
     const gs = proj.groundScale(50, end === 'near' ? 158 : 2), k = Math.max(1.5, gs.across * 0.35);
     for (const s of [...G.uprights, G.crossbar]) { const a = toS(s.from), b = toS(s.to); if (a && b) goalG.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0xf5f7f5, width: k, alpha: 1 }); } }
-  dbgG.clear(); const usedKeys = new Set(); let drawn = 0; const kT = adaptiveTarget(), dtk = now - (updateGV.t || now); updateGV.t = now; S.kUsed += (kT - S.kUsed) * (S.smoothK === false ? 1 : 1 - Math.exp(-dtk / 140)); if (Math.abs(kT - S.kUsed) > 0.002) dirty = true; const eff = S.scale * S.kUsed;
+  drawRoutesGV(); dbgG.clear(); const usedKeys = new Set(); let drawn = 0; const kT = adaptiveTarget(), dtk = now - (updateGV.t || now); updateGV.t = now; S.kUsed += (kT - S.kUsed) * (S.smoothK === false ? 1 : 1 - Math.exp(-dtk / 140)); if (Math.abs(kT - S.kUsed) > 0.002) dirty = true; const eff = S.scale * S.kUsed;
   for (const p of roster) {
     const c = store.get(p.id); p.a = c.x; p.b = c.y * 1.6; const h = p.hd;
     if (S.facing === 'movement' && h.has) { p.fa = h.hx; p.fb = h.hy; p.fsrc = 'movement'; } else { p.fa = 0; p.fb = p.attack; p.fsrc = 'attack'; }
@@ -185,13 +217,13 @@ stageEl2.addEventListener('pointermove', (e) => {
     if (drag.panel === 'flat') { const n = flatInv(q.x + drag.ox, q.y + drag.oy); commit(drag.id, n.x, n.y, 'flat'); }
     else { const l = { x: q.x - gv.x + drag.ox, y: q.y - gv.y + drag.oy }, g = inv && inv(l.x, l.y); if (!g) { lastReject++; return; } commit(drag.id, g.a, g.b / 1.6, 'goal'); }
     drag.moved = true; return; }
-  if (ptrs.size >= 2 && pinch) { const [a, b] = [...ptrs.values()]; S.uz = Math.max(0.4, Math.min(3, pinch.uz * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d)); dirty = true; return; }
+  if (ptrs.size >= 2 && pinch) { const [a, b] = [...ptrs.values()]; S.uz = Math.max(0.4, Math.min(zoomCap(), pinch.uz * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d)); dirty = true; return; }
   if (e.pointerId === gvPtr && !drag) { const r = orbitGestureMove(og, { id: e.pointerId, x: e.clientX, y: e.clientY }, PRESETS[S.preset].camera); og = r.state; if (r.orbit) { S.yaw = r.orbit.yawDeg; S.elev = r.orbit.elevationDeg; dirty = true; } } });
 const endPtr = (e) => { ptrs.delete(e.pointerId);
   if (drag && e.pointerId === drag.pid) { const to = { ...store.get(drag.id) }; if (drag.moved && (Math.abs(to.x - drag.from.x) + Math.abs(to.y - drag.from.y)) > 0.01) { hist.push({ id: drag.id, from: drag.from, to, src: drag.panel }); redo.length = 0; } drag = null; syncUI(); }
   og = orbitGestureUp(og, { id: e.pointerId }); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { og = IDLE_ORBIT_GESTURE; gvPtr = null; } };
 stageEl2.addEventListener('pointerup', endPtr); stageEl2.addEventListener('pointercancel', endPtr);
-stageEl2.addEventListener('wheel', (e) => { const q = cv()(e); if (!inRect(q, gv)) return; e.preventDefault(); S.uz = Math.max(0.4, Math.min(3, S.uz * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); dirty = true; }, { passive: false });
+stageEl2.addEventListener('wheel', (e) => { const q = cv()(e); if (!inRect(q, gv)) return; e.preventDefault(); S.uz = Math.max(0.4, Math.min(zoomCap(), S.uz * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); dirty = true; }, { passive: false });
 function undo() { const m = hist.pop(); if (!m) return; setPos(m.id, m.from, 'undo'); redo.push(m); syncUI(); }
 function redoMove() { const m = redo.pop(); if (!m) return; setPos(m.id, m.to, 'undo'); hist.push(m); syncUI(); }
 

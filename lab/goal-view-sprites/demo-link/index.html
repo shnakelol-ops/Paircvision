@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Goal View — Player Visibility &amp; Scale Lab (A0.5)</title>
+<title>Goal View — Player Visibility &amp; Scale Lab (A0.6)</title>
 <meta name="claude:search" content="Isolated technical prototype for a Gaelic football tactics board. A flat board token and a semi-realistic full-body player in a 3D-style Goal View share one position store and one movement engine. Press Play to follow routes, drag either one to move the same player, and see facing derived from movement, with measured projection accuracy.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
 <style>
@@ -30,7 +30,7 @@ table{border-collapse:collapse;width:100%}td{padding:2px 4px;border-bottom:1px s
 [hidden]{display:none!important}
 </style></head><body>
 <div id="stage"></div>
-<div id="tag"><b>Goal View lab</b> · A0.5 · player scale &amp; visibility</div>
+<div id="tag"><b>Goal View lab</b> · A0.6 · player appearance &amp; visibility</div>
 <div id="hud" class="panel" hidden><h3 id="hudT"></h3><table id="hudB"></table><canvas id="spd" width="300" height="56" style="width:100%;height:56px;margin-top:6px;border:1px solid #1b2e24;border-radius:6px"></canvas><div style="color:#93a89b;font-size:10px;margin-top:3px">Selected player speed, last 8 s (bands: idle · walk · jog · run — normalised units/s)</div></div>
 <div id="diag" class="panel" hidden><h3>Measurements</h3><div id="diagBtns" style="display:flex;gap:6px;flex-wrap:wrap"></div><pre id="dOut">Press a test. Results are pure maths on the real production projection / orchestrator.</pre></div>
 <div id="opts" class="panel" hidden></div>

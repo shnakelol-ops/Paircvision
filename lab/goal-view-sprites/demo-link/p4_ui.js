@@ -33,22 +33,27 @@ function seg(label, opts, get, set) { const g = document.createElement('div'); g
 function solo(id, txt, fn) { const b = document.createElement('button'); b.className = 'solo'; b.id = id; b.textContent = txt; b.onclick = () => { fn(); dirty = true; }; UIROOT.appendChild(b); return b; }
 solo('bPlay', '▶ Play', () => { if (playState.isPlaying) orch.pause(); else if (playState.isPaused) orch.resume(); else { clearHeadings(); orch.start(); } });
 solo('bReset', '⟲ Reset', doReset);
-seg('Size', [[2, '×2.0'], [2.4, '×2.4'], [2.6, '×2.6'], [3, '×3.0']], () => S.scale, (v) => { S.scale = +v; });
+seg('Size', [[2, 'Small ×2.0'], [2.6, 'Normal ×2.6'], [3, 'Large ×3.0']], () => S.scale, (v) => { S.scale = +v; });
+const setNumbers = (on) => { S.numbers = on; for (const t of ['A', 'AG', 'B', 'BG']) invalidateTeamShaders(t); dirty = true; };
+seg('Numbers', [['1', 'On'], ['0', 'Off']], () => (S.numbers ? '1' : '0'), (v) => setNumbers(v === '1'));
+seg('Arrows', [['1', 'On'], ['0', 'Off']], () => (S.arrows ? '1' : '0'), (v) => { S.arrows = v === '1'; });
 seg('Scene', Object.entries(SCENES).map(([k, v]) => [k, v.label]), () => S.scene, (v) => loadScene(v));
 seg('View', Object.entries(PRESETS).map(([k, v]) => [k, v.label]), () => S.preset, (v) => applyPreset(v));
 seg('Layout', [['goal', 'Goal only'], ['split', 'With board']], () => S.layout, setLayout);
 function focusOn(id, uz) { const p = byId.get(id), c = store.get(id); S.uz = uz; const f = makeProj().project(c.x, c.y * 1.6, 0); if (!f) return; fit.S0.x += gv.w / 2 - f.x; fit.S0.y += gv.h * 0.55 - f.y; dirty = true; }
+solo('bFitPitch', 'Fit Pitch', () => { S.fitMode = 'pitch'; applyPreset(S.preset); syncUI(); });
+async function exportPng() { app.renderer.render(app.stage); const c = app.renderer.extract.canvas({ target: app.stage, frame: new Rectangle(gv.x || 0, gv.y || 0, gv.w, gv.h) }); return c.toDataURL ? c.toDataURL('image/png') : null; }
+window.__exportPng = exportPng;
+solo('bExport', 'Export PNG', async () => { const url = await exportPng(); const a = document.createElement('a'); a.href = url; a.download = 'goal-view-players.png'; a.click(); });
 solo('bFocus', 'Focus', () => focusOn(S.selected, 2.4));
 solo('bOpt', 'Options', () => { $('#opts').hidden = !$('#opts').hidden; });
 solo('bHud', 'Info', () => { $('#hud').hidden = !$('#hud').hidden; });
 solo('bDiag', 'Tests', () => { $('#diag').hidden = !$('#diag').hidden; });
 UIROOT = $('#opts');
-seg('Scaling', [['fixed', 'Fixed'], ['adaptive', 'Adaptive']], () => S.scaleMode, (v) => { S.scaleMode = v; });
-seg('Height law', [['physical', 'Physical'], ['smooth', 'Smooth']], () => S.hlaw, (v) => { S.hlaw = v; });
-seg('Fit', [['all', 'All players'], ['action', 'Action zone']], () => S.fitMode, (v) => { S.fitMode = v; applyPreset(S.preset); });
+seg('Fit', [['pitch', 'Fit Pitch'], ['all', 'Players'], ['action', 'Action zone']], () => S.fitMode, (v) => { S.fitMode = v; applyPreset(S.preset); });
 seg('Speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], () => orch.getSpeed(), (v) => orch.setSpeed(v));
 seg('Facing', [['attack', 'Fixed'], ['movement', 'From movement']], () => S.facing, (v) => { S.facing = v; });
-seg('Arrows', [['1', 'On'], ['0', 'Off']], () => (S.debug ? '1' : '0'), (v) => { S.debug = v === '1'; });
+seg('Heading debug', [['1', 'On'], ['0', 'Off']], () => (S.debug ? '1' : '0'), (v) => { S.debug = v === '1'; });
 { const g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<b>Moves</b>'; const mk = (id, t, f) => { const b = document.createElement('button'); b.id = id; b.textContent = t; b.onclick = () => { f(); dirty = true; }; g.appendChild(b); }; mk('bUndo', 'Undo', undo); mk('bRedo', 'Redo', redoMove); mk('bSave', 'Save', () => { savedJson = JSON.stringify(boardOf()); toast('Saved (lab model)'); }); mk('bRevert', 'Revert', () => { const s = JSON.parse(savedJson); s.tokens.forEach((t) => setPos(t.id, { x: t.x, y: t.y }, 'undo')); hist.length = 0; redo.length = 0; syncUI(); }); UIROOT.appendChild(g); }
 UIROOT = $('#bar');
 $('#hud').hidden = !S.hud;
@@ -111,7 +116,7 @@ function headingRun(mult) { // synchronous simulation of the production orchestr
   orch.stop(); window.__head = done; doReset(); return done;
 }
 
-// ---- A0.5 measurements -----------------------------------------------------------------------------------------------------------
+// ---- A0.6 measurements -----------------------------------------------------------------------------------------------------------
 const settle = (n = 4) => { S.smoothK = false; for (let i = 0; i < n; i++) updateGV(performance.now()); };
 async function preloadAll() { S.autoRelease = false; const need = []; for (const [kind, pats] of [['out', ['plain', 'hoops']], ['gk', ['plain']]]) for (let e = 0; e < ELEVS.length; e++) { need.push(() => getTex(kind, e, 'beauty', null, performance.now())); for (const pt of pats) need.push(() => getTex(kind, e, 'mask', pt, performance.now())); }
   for (let i = 0; i < 400; i++) { need.forEach((f) => f()); if (!pending.size && need.every((f) => f())) break; await new Promise((r) => setTimeout(r, 50)); } settle(2); return { texturesLoaded: tex.size }; }
@@ -140,6 +145,21 @@ function zoomSweep() { const out = {}; const keep = { m: S.scaleMode, p: S.prese
   S.scaleMode = keep.m; S.scale = keep.sc; applyPreset(keep.p); return out; }
 function invariance() { const sig = {}; for (const sc of [2, 3]) { S.scale = sc; orch.stop(); for (const p of roster) setPos(p.id, startPos.get(p.id), 'engine'); clearHeadings(); orch.start(); let h = 0, t = 0; const dt = 1000 / 60; while (playState.isPlaying && t < 20000) { orch.step(dt); t += dt; for (const p of roster) { track(p, dt, 1e6 + t); const c = store.get(p.id); h = (h * 31 + Math.round(c.x * 1e4) + 7 * Math.round(c.y * 1e4) + (p.hd.has ? Math.round(Math.atan2(p.hd.hy, p.hd.hx) * 1e3) : 0)) | 0; } } sig[sc] = { ticks: Math.round(t / dt), hash: h }; orch.stop(); }
   doReset(); S.scale = 2.4; return { ...sig, identical: sig[2].hash === sig[3].hash && sig[2].ticks === sig[3].ticks }; }
+
+function pitchCoverage() { const pr = makeProj(); const poly0 = [[0, 0], [100, 0], [100, 160], [0, 160]].map(([a, b]) => pr.project(a, b, 0)); if (poly0.some((q) => !q)) return null; let poly = poly0.map((q) => [q.x, q.y]);
+  const clip = (P, inside, inter) => { const o = []; for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], ia = inside(A), ib = inside(B); if (ia) o.push(A); if (ia !== ib) o.push(inter(A, B)); } return o; };
+  const W = gv.w, H = gv.h, X = (x) => (A, B) => [x, A[1] + (B[1] - A[1]) * (x - A[0]) / (B[0] - A[0])], Y = (y) => (A, B) => [A[0] + (B[0] - A[0]) * (y - A[1]) / (B[1] - A[1]), y];
+  const area = (P) => { let s = 0; for (let i = 0; i < P.length; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length]; s += x1 * y2 - x2 * y1; } return Math.abs(s) / 2; }, full = area(poly);
+  for (const [f, i] of [[(p) => p[0] >= 0, X(0)], [(p) => p[0] <= W, X(W)], [(p) => p[1] >= 0, Y(0)], [(p) => p[1] <= H, Y(H)]]) { if (poly.length) poly = clip(poly, f, i); }
+  const pitchPct = +(100 * area(poly) / (W * H)).toFixed(1), wholePct = +(100 * area(poly) / full).toFixed(1);
+  const hs = roster.filter((p) => p.sh > 0 && p.sx != null).map((p) => p.sh); return { pitchFillsViewportPct: pitchPct, pitchVisiblePct: wholePct, medianSpritePx: +median(hs).toFixed(0), medianSpriteFracOfViewportH: +(median(hs) / H).toFixed(3) }; }
+function elevSweep(scenes, elevs, yaws) { const out = {}; const keep = { sc: S.scale, sn: S.scene, p: S.preset, fm: S.fitMode }; S.scale = 2.6;
+  for (const sn of scenes) { loadScene(sn); out[sn] = {}; for (const E of elevs) { let best = null; for (const y of yaws) { applyPreset('diag', { yaw: y, elev: E }); settle(4); const r = readNow(); r.yaw = y; if (!best || r.meanVisiblePct > best.meanVisiblePct) best = r; } out[sn][E] = { bestYaw: best.yaw, meanVisiblePct: best.meanVisiblePct, pctHalfVisible: best.pctPlayersHalfVisible, medianPx: best.medianSpriteHeightPx, tapNearest: best.tapPickNearestPct }; } }
+  S.scale = keep.sc; loadScene(keep.sn); S.fitMode = keep.fm; applyPreset(keep.p); return out; }
+function exportSig() { return exportPng().then((u) => { let h = 5381; for (let i = 0; i < u.length; i += 7) h = ((h << 5) + h + u.charCodeAt(i)) | 0; return { len: u.length, hash: h }; }); }
+function toggleInvariance() { const run = () => { orch.stop(); for (const p of roster) setPos(p.id, startPos.get(p.id), 'engine'); clearHeadings(); orch.start(); let h = 0, t = 0, ticks = 0; const dt = 1000 / 60; while (playState.isPlaying && t < 20000) { orch.step(dt); t += dt; ticks++; for (const p of roster) { const c = store.get(p.id); h = (h * 31 + Math.round(c.x * 1000) + Math.round(c.y * 1000) * 7) | 0; } } const routes = JSON.stringify([...sampledRoute].map(([k, v]) => [k, v.length])); return { hash: h, ticks, routes }; };
+  const res = {}; const keep = { n: S.numbers, a: S.arrows, s: S.scale }; for (const [k, n, a, s] of [['base', true, true, 2.6], ['noNum', false, true, 2.6], ['noArrows', true, false, 2.6], ['neither', false, false, 2.6], ['small', true, true, 2], ['large', true, true, 3]]) { S.numbers = n; S.arrows = a; S.scale = s; res[k] = run(); }
+  S.numbers = keep.n; S.arrows = keep.a; S.scale = keep.s; doReset(); const b = res.base; res.identical = Object.values(res).every((r) => r.hash === b.hash && r.ticks === b.ticks && r.routes === b.routes); return res; }
 function showJson(title, o) { say(title + '\n' + JSON.stringify(o, null, 1)); return o; }
 { const d = $('#diagBtns'); [['Inverse sweep', () => showJson('INVERSE PROJECTION', sweepInverse())], ['Hit-test sweep', () => showJson('HIT-TEST', hitSweep())], ['Drag test', () => showJson('DRAG', dragTest())], ['Anchor test', () => showJson('ANCHOR', anchorTest())], ['Height sweep', async () => { await preloadAll(); showJson('HEIGHT CONTINUITY', heightSweep()); }], ['Zoom sweep', async () => { await preloadAll(); showJson('ZOOM CONTINUITY', zoomSweep()); }], ['Readability', async () => { await preloadAll(); showJson('READABILITY (current view, 4 scenes × 4 sizes)', readMatrix(['kickout', 'man', 'press', 'overload'], [2, 2.4, 2.6, 3], 'diag')); }], ['Heading run', () => showJson('HEADING (simulated, normal speed)', headingRun('normal'))]].forEach(([t, f]) => { const b = document.createElement('button'); b.className = 'solo'; b.textContent = t; b.onclick = f; d.appendChild(b); }); }
 
@@ -149,5 +169,5 @@ try { await Promise.race([document.fonts.load('900 40px "Barlow Condensed"'), ne
 function rebuildTextObjects() { buildFlatTokens(); dirty = true; }
 layout(); applyPreset(S.preset); syncUI(); $('#spl').textContent = 'Loading player sprites…';
 let rz = 0; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { app.renderer.resolution = dprNow(); app.renderer.resize(stageEl.clientWidth, stageEl.clientHeight); layout(); applyPreset(S.preset); }, 120); }).observe(stageEl);
-window.__demo = { focusOn, loadScene, setLayout, settle, preloadAll, readNow, readMatrix, anchorTest, heightSweep, zoomSweep, invariance, SCENES, ADAPT, __with: withCam, S, store, roster, byId, orch, writes, hist, redo, applyPreset, sweepInverse, hitSweep, dragTest, headingRun, pickGV, pickFlat, flatPx, flatInv, commit, doReset, savedStatus, get gv() { return gv; }, get flat() { return flat; }, get proj() { return proj; }, get inv() { return inv; }, get playState() { return playState; }, GLINFO, log, markDirty: () => { dirty = true; }, get ready() { return firstCompleteMs != null; } };
+window.__demo = { pitchCoverage, elevSweep, exportPng, exportSig, toggleInvariance, setNumbers, zoomCap, focusOn, loadScene, setLayout, settle, preloadAll, readNow, readMatrix, anchorTest, heightSweep, zoomSweep, invariance, SCENES, ADAPT, __with: withCam, S, store, roster, byId, orch, writes, hist, redo, applyPreset, sweepInverse, hitSweep, dragTest, headingRun, pickGV, pickFlat, flatPx, flatInv, commit, doReset, savedStatus, get gv() { return gv; }, get flat() { return flat; }, get proj() { return proj; }, get inv() { return inv; }, get playState() { return playState; }, GLINFO, log, markDirty: () => { dirty = true; }, get ready() { return firstCompleteMs != null; } };
 requestAnimationFrame(loop);
