@@ -1,0 +1,26 @@
+--- a/src/experimental/goal-view/tacticalPlayer/tacticalPlayerLayer.ts	2026-12-10 18:28:34.737536611 +0000
++++ b/src/experimental/goal-view/tacticalPlayer/tacticalPlayerLayer.ts	2026-12-10 19:29:45.020559036 +0000
+@@ -233,7 +233,22 @@
+     for (const v of this.source.getBallViews()) {
+       seen.add(v.id);
+       let sp = this.ballSprites.get(v.id);
+-      const b = worldToBoard(end, { x: v.worldX, y: v.worldY });
++      let b = worldToBoard(end, { x: v.worldX, y: v.worldY });
++      // PRESENTATION ONLY: a carried ball is drawn on the ground just ahead of its holder's feet instead of at
++      // Slate's carry offset. Ball coordinates, carry logic, routes and playback are never touched.
++      if (v.attachedPlayerId && (globalThis as { __tpAttached?: string }).__tpAttached === "foot") {
++        const hv = this.source.getPlayerViews().find((q) => q.id === v.attachedPlayerId && q.visible);
++        const hs = hv ? this.slots.get(hv.id) : undefined;
++        if (hv && hs) {
++          const h0 = worldToBoard(end, { x: hv.worldX, y: hv.worldY });
++          const f = hs.heading.has ? { x: hs.heading.hx, y: hs.heading.hy } : defaultFacing(hv.team);
++          const h1 = worldToBoard(end, { x: hv.worldX + f.x, y: hv.worldY + f.y });
++          const da = h1.a - h0.a, db = h1.b - h0.b, dl = Math.hypot(da, db) || 1;
++          const AHEAD_M = 0.35, SIDE_M = 0.40; // hand-side of the feet, so it never hides behind the body
++          const ua = da / dl, ub = db / dl;
++          b = { a: h0.a + (ua * AHEAD_M - ub * SIDE_M) * U_ACROSS, b: h0.b + (ub * AHEAD_M + ua * SIDE_M) * U_ACROSS };
++        }
++      }
+       const p = v.visible ? projection.project(b.a, b.b, 0) : null;
+       const tex = p ? this.ballTexture(v.type) : null;
+       if (!p || !tex) { if (sp) sp.visible = false; continue; }
