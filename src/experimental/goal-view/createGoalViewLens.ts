@@ -643,7 +643,12 @@ export function createGoalViewLens(
     app.renderer.off("resize", onResize);
     if (mesh) {
       app.stage.removeChild(mesh);
+      // Mesh.destroy() does not destroy its geometry, so the vertex/index GL
+      // buffers of every attach would otherwise stay allocated until the
+      // context dies (measured: ~1.5 buffers leaked per Goal View entry).
+      const meshGeometry = mesh.geometry;
       mesh.destroy();
+      meshGeometry.destroy(true);
       mesh = null;
     }
     app.stage.removeChild(goalUnderlay);
