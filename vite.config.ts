@@ -40,7 +40,7 @@ export default defineConfig({
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//, /\/[^/?]+\.[^/]+$/],
         // woff2: the bundled PDF font (Inter) must be available offline for PDF export.
-        globPatterns: ["**/*.{js,css,html,svg,json,webmanifest,woff2}"],
+        globPatterns: ["**/*.{js,css,html,svg,json,webmanifest,woff2}", "tactical-player/*.{webp,png}"],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       },
     }),

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import { ConfirmSheet, type ConfirmSheetProps } from "../components/ConfirmSheet";
 import { createPortal } from "react-dom";
 
@@ -125,6 +125,10 @@ import {
   type GoalViewHost,
 } from "../experimental/goal-view/sequenceGoalView";
 import { createSlateGoalViewHost } from "../experimental/goal-view/slateGoalView";
+import { TACTICAL_PLAYER_ENABLED } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerFlag";
+import { createTacticalPlayerController, type TacticalPlayerController } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerController";
+import { TacticalPlayerMenuSection, TacticalPlayerQuickToggle } from "../experimental/goal-view/tacticalPlayer/TacticalPlayerMenu";
+import { useTacticalPlayer } from "../experimental/goal-view/tacticalPlayer/useTacticalPlayer";
 import {
   FULL_VIEW_ROOT_PADDING,
   resolveFullViewContentStyle,
@@ -1257,9 +1261,12 @@ export function PlayerTokensSelector({
   onToggle,
   onStyleChange,
   onSizeChange,
+  extra,
 }: {
   style: TacticalPlayerTokenStyle;
   size: PlayerTokenSize;
+  /** Tactical Player launcher (device preference, not a token style); shown at the end of the open Tokens menu. */
+  extra?: ReactNode;
   open: boolean;
   onToggle: () => void;
   onStyleChange: (style: TacticalPlayerTokenStyle) => void;
@@ -1315,6 +1322,12 @@ export function PlayerTokensSelector({
               </button>
             ))}
           </div>
+          {extra ? (
+            <>
+              <div style={PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE} />
+              {extra}
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -2966,6 +2979,9 @@ export default function TacticalPadLiteClean({
   // whiteboard or stats modes. Read-only: editing stays in Top-Down.
   const goalViewSupported = GOAL_VIEW_ENABLED && !isWhiteboardMode && !isStatsMode;
   const [goalViewHost, setGoalViewHost] = useState<GoalViewHost | null>(null);
+  // Tactical Player (sprite players in Goal View): device preference, never saved with a board.
+  const [tacticalPlayer, setTacticalPlayer] = useState<TacticalPlayerController | null>(null);
+  const tacticalPlayerState = useTacticalPlayer(tacticalPlayer);
   const goalView = useGoalView(goalViewSupported ? goalViewHost : null);
   const goalViewActive = goalViewSupported && goalView.isGoalView;
   const releaseGoalViewRef = useRef(goalView.releaseBeforeShellDestroy);
@@ -3493,12 +3509,16 @@ export default function TacticalPadLiteClean({
       surfaceRef.current = surface;
       destroySurface = surface.destroy;
       if (GOAL_VIEW_ENABLED && !isWhiteboardMode) {
+        // Tactical Player is gaelic-only (the internal rugby Slate stays Classic) and flag-gated.
+        const tp = TACTICAL_PLAYER_ENABLED ? createTacticalPlayerController(surface, { supported: sport === "gaelic" }) : null;
         // The lens must hand the world back before the surface is destroyed.
         destroySurface = () => {
           releaseGoalViewRef.current();
+          tp?.destroy();
           surface.destroy();
         };
-        setGoalViewHost(createSlateGoalViewHost(surface, resolveSurfacePitchTheme(slateSurface, sport)));
+        setTacticalPlayer(tp);
+        setGoalViewHost(createSlateGoalViewHost(surface, resolveSurfacePitchTheme(slateSurface, sport), tp ? () => tp.overlay : undefined));
       }
       const initialDrawTool = isWhiteboardMode ? whiteboardTool : tacticalTool;
       const initialDrawColor = isWhiteboardMode ? whiteboardPenColor : tacticalPenColor;
@@ -3574,6 +3594,7 @@ export default function TacticalPadLiteClean({
       setIsShapeLinksPanelOpen(false);
       setPracticeAreaSelection(null);
       if (GOAL_VIEW_ENABLED) setGoalViewHost(null);
+      setTacticalPlayer(null);
       destroySurface?.();
     };
   }, [isStatsMode, isWhiteboardMode]);
@@ -5589,6 +5610,11 @@ export default function TacticalPadLiteClean({
               mode={goalView.mode}
               onChange={goalView.setMode}
               camera={goalView.camera}
+              cameraExtra={
+                tacticalPlayer && tacticalPlayerState.supported ? (
+                  <TacticalPlayerQuickToggle controller={tacticalPlayer} snapshot={tacticalPlayerState} />
+                ) : undefined
+              }
             />
           ) : null}
         </div>
@@ -6872,6 +6898,17 @@ export default function TacticalPadLiteClean({
               onToggle={() => setPlayerTokensSubmenuOpen((open) => !open)}
               onStyleChange={handlePlayerTokenStyleChange}
               onSizeChange={handlePlayerTokenSizeChange}
+              extra={
+                tacticalPlayer && tacticalPlayerState.supported && goalViewSupported ? (
+                  <TacticalPlayerMenuSection
+                    controller={tacticalPlayer}
+                    snapshot={tacticalPlayerState}
+                    goalViewMode={goalView.mode}
+                    camera={goalView.camera}
+                    onEnterGoalView={() => goalView.setMode("left-end")}
+                  />
+                ) : undefined
+              }
             />
             {sport === "gaelic" ? (
               <div style={TOKEN_STYLE_MENU_SECTION_STYLE}>

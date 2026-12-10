@@ -28,6 +28,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
@@ -165,6 +166,12 @@ export type GoalViewCamera = {
   distance: GoalViewDistance;
   /** Next distance preset; keeps the current camera direction and tilt. */
   cycleDistance: () => void;
+  /**
+   * Sets the camera tilt (clamped to the orbit limits; null = the end's own
+   * preset). Keeps Fit Pitch a whole-pitch fit at the new tilt. Used by the
+   * Tactical Player "Elevated" view; optional so other camera providers need none.
+   */
+  setElevation?: (elevationDeg: number | null) => void;
   surfaceProps: GoalViewOrbitSurfaceProps;
 };
 
@@ -345,6 +352,17 @@ export function useGoalView(shell: GoalViewHost | null): SequenceGoalView {
     }
   }, []);
 
+  const setElevation = useCallback((elevationDeg: number | null) => {
+    cancelPendingOrbit();
+    const current = orbitRef.current;
+    const next: GoalViewOrbit = { ...current, elevationDeg };
+    const screen = lensRef.current?.lens.getProjection()?.screen;
+    if (current.zoom !== 1 && screen) {
+      next.zoom = wholePitchFitZoom(cameraForDistance(distanceRef.current), screen, elevationDeg);
+    }
+    setOrbit(next);
+  }, [cancelPendingOrbit]);
+
   const surfaceProps = useMemo<GoalViewOrbitSurfaceProps>(() => {
     // One state update per animation frame, however fast pointer events arrive.
     const queue = (next: GoalViewOrbit) => {
@@ -376,8 +394,8 @@ export function useGoalView(shell: GoalViewHost | null): SequenceGoalView {
   }, []);
 
   const camera = useMemo<GoalViewCamera>(
-    () => ({ orbit, moved: !isIdentityOrbit(orbit), fitted: orbit.zoom !== 1, reset, toggleFit, distance, cycleDistance, surfaceProps }),
-    [orbit, reset, toggleFit, distance, cycleDistance, surfaceProps],
+    () => ({ orbit, moved: !isIdentityOrbit(orbit), fitted: orbit.zoom !== 1, reset, toggleFit, distance, cycleDistance, setElevation, surfaceProps }),
+    [orbit, reset, toggleFit, distance, cycleDistance, setElevation, surfaceProps],
   );
 
   return {
@@ -491,6 +509,8 @@ export function GoalViewQuickToggle(props: {
   placement?: "above" | "side";
   /** Shows the camera controls (Fit pitch, Reset Camera) beside the selector in a goal view. */
   camera?: GoalViewCamera;
+  /** Optional extra 44px control at the start of the camera row (Tactical Player's Classic switch). */
+  cameraExtra?: ReactNode;
 }) {
   const index = GOAL_VIEW_MODE_OPTIONS.findIndex((o) => o.id === props.mode);
   const current = GOAL_VIEW_MODE_OPTIONS[index] ?? GOAL_VIEW_MODE_OPTIONS[0];
@@ -500,7 +520,7 @@ export function GoalViewQuickToggle(props: {
   const camera = goalView ? props.camera : undefined;
   return (
     <>
-    {camera ? <GoalViewCameraControls camera={camera} placement={placement} /> : null}
+    {camera ? <GoalViewCameraControls camera={camera} placement={placement} extra={props.cameraExtra} /> : null}
     <button
       type="button"
       style={{
@@ -566,7 +586,7 @@ const DISTANCE_PILL_STYLE: CSSProperties = {
   letterSpacing: 0,
 };
 
-export function GoalViewCameraControls({ camera, placement }: { camera: GoalViewCamera; placement: "above" | "side" }) {
+export function GoalViewCameraControls({ camera, placement, extra }: { camera: GoalViewCamera; placement: "above" | "side"; extra?: ReactNode }) {
   const distanceIndex = Math.max(0, GOAL_VIEW_DISTANCES.findIndex((d) => d.id === camera.distance));
   const distanceInfo = GOAL_VIEW_DISTANCES[distanceIndex];
   const nextDistance = GOAL_VIEW_DISTANCES[(distanceIndex + 1) % GOAL_VIEW_DISTANCES.length];
@@ -574,6 +594,7 @@ export function GoalViewCameraControls({ camera, placement }: { camera: GoalView
     on ? { ...CAMERA_PILL_STYLE, background: "rgba(124, 255, 114, 0.9)", color: "#06150F" } : CAMERA_PILL_STYLE;
   return (
     <div style={{ ...CAMERA_CONTROLS_STYLE, ...CAMERA_CONTROLS_PLACEMENT[placement] }} data-experimental="goal-view-camera-controls">
+      {extra}
       <button
         type="button"
         style={CAMERA_BUTTON_STYLE}
