@@ -11,7 +11,7 @@ const all = {};
 for (const j of jobs) {
   const page = await browser.newPage({ viewport: { width: 1800, height: 1200 } });
   page.on('console', (m) => { if (m.type() === 'error') console.log('[err]', m.text()); }); page.on('pageerror', (e) => console.log('[pageerror]', e.message));
-  await page.goto(`http://127.0.0.1:${port}/mock/mock.html?` + new URLSearchParams(j.q).toString());
+  await page.goto(`http://127.0.0.1:${port}/mock/${process.env.MOCK||"mock"}.html?` + new URLSearchParams(j.q).toString());
   await page.waitForFunction('window.__ready === true', null, { timeout: 120000 });
   const t = Date.now(); const url = await page.evaluate('window.__export()'); const ms = Date.now() - t;
   fs.writeFileSync(path.join(outDir, j.name + '.png'), Buffer.from(url.split(',')[1], 'base64'));

@@ -5,7 +5,7 @@ import { jerseyTexture, weaveBump } from '../../goal-view-3d-players/src/texture
 
 const q = new URLSearchParams(location.search);
 export const CFG = {
-  frame: +(q.get('frame') || 256), ppm: +(q.get('ppm') || 100),
+  frame: +(q.get('frame') || 256), ppm: +(q.get('ppm') || (+(q.get('frame') || 256) / 2.56)),
   yaws: 16, elevs: (q.get('elevs') || '10,25,40,60').split(',').map(Number),
   ax: 0.42, ay: 0.80, ss: 2,
 };
@@ -72,7 +72,10 @@ function orthoCam(elevDeg) {
 
 export function makeBaker(role) {
   const seed = role === 'gk' ? 101 : 107;
-  const parts = buildPlayerGeometry('C', KIT, 7, seed, role, { skin: SKIN0, hair: HAIR0, hs: 1.0, ws: 1.0 });
+  const POSE = role === 'gk'
+    ? { lFl: .27, rFl: .20, ab: .17, lean: .12, twist: .0, armAb: .62, armFl: .30, elbow: .85, armAbR: .62, armFlR: .30, elbowR: .85, headTilt: -.07, headTurn: 0, toeOut: .18, shY: 1.385, shX: .166, neckZ: .014, headZ: .034 }
+    : { lFl: .25, rFl: .14, ab: .10, lean: .11, twist: .05, armAb: .12, armFl: .16, elbow: .40, armAbR: .15, armFlR: .08, elbowR: .52, headTilt: -.05, headTurn: .03, toeOut: .16, shY: 1.385, shX: .166, neckZ: .012, headZ: .030 };
+  const parts = buildPlayerGeometry('C', KIT, 7, seed, role, { skin: SKIN0, hair: HAIR0, hs: 1.0, ws: 1.0, hipY: role === 'gk' ? .905 : .925, pose: POSE });
   [parts.skin, parts.cloth].forEach(tagGeometry);
   const beautyJerseyTex = jerseyTexture({ pattern: 'plain', primary: '#ffffff', secondary: '#ffffff' }, 2048, 1024, true);
   const bump = weaveBump();
@@ -89,7 +92,7 @@ export function makeBaker(role) {
   const sk = withBeautyColors(parts.skin), cl = withBeautyColors(parts.cloth);
   bgrp.add(mk(sk, mats.skin), mk(cl, mats.cloth), mk(parts.jersey, mats.jersey));
   bs.add(bgrp);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.42 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.36 }));
   ground.receiveShadow = true; bs.add(ground);
   bs.add(new THREE.HemisphereLight(0xdfe9ff, 0x56633f, 0.95));
   const sun = new THREE.DirectionalLight(0xfff0dc, 2.35); sun.position.set(-4.2, 8, 5.2); sun.castShadow = true;
@@ -117,10 +120,25 @@ function renderers() {
 }
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
-export function renderBeauty(baker, phiDeg, elevDeg) {
+const SHADOW_ONLY = new THREE.MeshBasicMaterial({ colorWrite: false });
+export function renderBeauty(baker, phiDeg, elevDeg, soft = true) {
   renderers(); baker.bgrp.rotation.y = phiDeg * Math.PI / 180;
-  beautyR.render(baker.bs, orthoCam(elevDeg));
-  const out = cv(F, F), g = out.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(beautyR.domElement, 0, 0, F, F); return out;
+  const cam = orthoCam(elevDeg), out = cv(F, F), g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
+  const ground = baker.bs.children.find((c) => c.material && c.material.isShadowMaterial);
+  if (soft) {
+    // pass 1: shadow only (bodies keep casting but write no colour), then blur + contact blob
+    const saved = []; baker.bgrp.traverse((m) => { if (m.isMesh) { saved.push([m, m.material]); m.material = SHADOW_ONLY; } });
+    ground.visible = true; beautyR.render(baker.bs, cam); saved.forEach(([m, mat]) => { m.material = mat; });
+    const sh = cv(F, F), sg = sh.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.filter = `blur(${(F / 256) * 2.4}px)`; sg.drawImage(beautyR.domElement, 0, 0, F, F);
+    const ax = CFG.ax * F, ay = CFG.ay * F, e = elevDeg * Math.PI / 180;
+    sg.filter = 'none'; const rx = 0.36 * CFG.ppm, ry = Math.max(0.1, 0.36 * Math.sin(e)) * CFG.ppm;
+    const gr = sg.createRadialGradient(ax, ay, 1, ax, ay, rx); gr.addColorStop(0, 'rgba(0,0,0,0.30)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    sg.save(); sg.translate(ax, ay); sg.scale(1, ry / rx); sg.translate(-ax, -ay); sg.fillStyle = gr; sg.beginPath(); sg.arc(ax, ay, rx, 0, 7); sg.fill(); sg.restore();
+    g.drawImage(sh, 0, 0);
+    ground.visible = false; beautyR.render(baker.bs, cam); ground.visible = true;
+    g.drawImage(beautyR.domElement, 0, 0, F, F); return out;
+  }
+  beautyR.render(baker.bs, cam); g.drawImage(beautyR.domElement, 0, 0, F, F); return out;
 }
 export function renderMask(baker, ms, phiDeg, elevDeg) {
   renderers(); ms.g.rotation.y = phiDeg * Math.PI / 180; maskR.render(ms.s, orthoCam(elevDeg));

@@ -44,7 +44,7 @@ const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 export function buildPlayerGeometry(concept, kit, number, seed, role, over = {}) {
   const L = CONCEPTS[concept];
   const r = rng(seed * 104729 + 7);
-  const pose = makePose(seed, role);
+  const pose = { ...makePose(seed, role), ...(over.pose || {}) };
   let hs = 0.965 + r() * 0.08, ws = 0.95 + r() * 0.1;
   if (over.hs != null) hs = over.hs; if (over.ws != null) ws = over.ws;
   let skin = SKIN[Math.floor(r() * SKIN.length)], hair = HAIR[Math.floor(r() * HAIR.length)];
@@ -57,7 +57,7 @@ export function buildPlayerGeometry(concept, kit, number, seed, role, over = {})
   const S = (x) => x * ws; // build scale for widths
 
   // ---------- legs ----------
-  const HIP_Y = 0.95, ANKLE_Y = 0.085, TARGET = HIP_Y - ANKLE_Y, L1 = 0.435;
+  const HIP_Y = over.hipY ?? 0.95, ANKLE_Y = 0.085, TARGET = HIP_Y - ANKLE_Y, L1 = 0.435;
   const feet = [];
   const legs = [];
   for (const side of [-1, 1]) {
@@ -135,19 +135,19 @@ export function buildPlayerGeometry(concept, kit, number, seed, role, over = {})
   }
 
   // ---------- neck, head ----------
-  const headC = V(0, 1.675, leanZ(1.5) + .014);
+  const headC = V(0, 1.675 + (over.headDy ?? 0), leanZ(1.5) + (pose.headZ ?? .014));
   {
-    const sec = [1.44, 1.52, 1.60, 1.66].map((y, i) => ({ c: V(0, y, leanZ(1.45) + .006 * i), side: V(1, 0, 0), front: V(0, 0, 1), rx: S(.058) , rz: .057 }));
+    const sec = [1.44, 1.52, 1.60, 1.66].map((y, i) => ({ c: V(0, y, leanZ(1.45) + (pose.neckZ ?? .006) * i), side: V(1, 0, 0), front: V(0, 0, 1), rx: S(.058) , rz: .057 }));
     geo.skin.push(loft(sec, { around: Math.max(10, A), color: skinC, caps: false }));
   }
   buildHead(geo, L, headC, pose, skinC, hair, hairStyle, concept, r);
 
   // ---------- arms ----------
-  const shoulderY = 1.395;
+  const shoulderY = pose.shY ?? 1.395;
   for (const side of [-1, 1]) {
     const ab = side < 0 ? pose.armAb : pose.armAbR, fl = side < 0 ? pose.armFl : pose.armFlR, el = side < 0 ? pose.elbow : pose.elbowR;
     const f = frameAt(shoulderY);
-    const sh = V(side * (S(.168)), shoulderY, leanZ(shoulderY));
+    const sh = V(side * (S(pose.shX ?? .168)), shoulderY, leanZ(shoulderY));
     const dU = V(side * Math.sin(ab), -Math.cos(ab) * Math.cos(fl), Math.cos(ab) * Math.sin(fl)).normalize();
     const elbow = sh.clone().addScaledVector(dU, .295);
     const dF = V(side * Math.sin(ab) * .6, -Math.cos(ab * .7) * Math.cos(fl + el), Math.cos(ab * .7) * Math.sin(fl + el)).normalize();
@@ -166,13 +166,8 @@ export function buildPlayerGeometry(concept, kit, number, seed, role, over = {})
     geo.cloth.push(loft(sectionsBetween(curve, sleeveT - .035, sleeveT, 2, armProf, .0065), { around: aa, color: col(concept === 'A' ? kit.sleeve : kit.cuff), caps: false }));
     // deltoid cap closes the shoulder inside the sleeve colour
     geo.cloth.push(sphereGeo(.046, Math.max(8, A * .8 | 0), kit.sleeve, 1.0, 1.0, 1.0, sh.clone().add(V(side * .002, .002, 0))));
-    // hand
-    const dh = dF.clone().add(V(-side * .12, 0, .22)).normalize();
-    const hand = tubeSections([wrist.clone(), wrist.clone().addScaledVector(dh, .08), wrist.clone().addScaledVector(dh, .15).add(V(0, .01, .01))], 5,
-      (t) => ({ rx: S(lerp(.031, t < .55 ? .042 : .027, smooth(0, .5, t))), rz: lerp(.026, t < .55 ? .026 : .017, smooth(0, .5, t)) }),
-      V(side * .2, 0, 1).normalize());
-    const handC = gk ? col(kit.gloves) : skinC;
-    (gk ? geo.cloth : geo.skin).push(loft(hand.sections, { around: Math.max(8, A - 4), color: handC, caps: true }));
+    // hand: relaxed palm + curled fingers + thumb (offline bake can afford the triangles)
+    buildHand(geo, wrist, dF, side, S, Math.max(8, A - 4), gk ? col(kit.gloves) : skinC, gk, L);
   }
 
   // ---------- merge ----------
@@ -185,6 +180,29 @@ export function buildPlayerGeometry(concept, kit, number, seed, role, over = {})
   out.decal = decalPatch(jSections, ws, concept === 'A' ? 4 : concept === 'B' ? 8 : 14);
   out.meta = { pose, hs, ws, skin, hair, number };
   return out;
+}
+
+function buildHand(geo, wrist, dF, side, S, around, color, gk, L) {
+  const k = gk ? 1.18 : 1;
+  const dh = dF.clone().add(V(-side * .10, 0, .10)).normalize();
+  const nIn = V(-side, 0, 0.0).addScaledVector(dh, -dh.x * -side * 0).normalize(); // palm faces the thigh
+  const target = L.face >= 2 ? around : Math.max(6, around - 2);
+  const palm = tubeSections([wrist.clone(), wrist.clone().addScaledVector(dh, .045 * k), wrist.clone().addScaledVector(dh, .092 * k)], 6,
+    (t) => ({ rx: S(lerp(.030, .040, smooth(0, .6, t)) * k * (t > .85 ? .95 : 1)), rz: lerp(.022, .017, t) * k }), nIn);
+  geo[gk ? 'cloth' : 'skin'].push(loft(palm.sections, { around: target, color, caps: true }));
+  const across = new THREE.Vector3().crossVectors(dh, nIn).normalize();
+  const lens = [0.94, 1.0, 0.95, 0.78];
+  for (let i = 0; i < 4; i++) {
+    const base = wrist.clone().addScaledVector(dh, .088 * k).addScaledVector(across, (i - 1.5) * .0158 * k);
+    const len = lens[i] * k, c = 0.55 + i * 0.05;
+    const p0 = base, p1 = base.clone().addScaledVector(dh, .030 * len).addScaledVector(nIn, .006), p2 = p1.clone().addScaledVector(dh, .022 * len).addScaledVector(nIn, .020 * c), p3 = p2.clone().addScaledVector(dh, .006 * len).addScaledVector(nIn, .020 * c);
+    const f = tubeSections([p0, p1, p2, p3], 4, (t) => ({ rx: .0088 * k * (1 - .28 * t), rz: .0082 * k * (1 - .28 * t) }), nIn);
+    geo[gk ? 'cloth' : 'skin'].push(loft(f.sections, { around: 6, color, caps: true }));
+  }
+  const tb = wrist.clone().addScaledVector(dh, .040 * k).addScaledVector(across, -.030 * k);
+  const th = tubeSections([tb, tb.clone().addScaledVector(dh, .030 * k).addScaledVector(across, -.012 * k).addScaledVector(nIn, .006), tb.clone().addScaledVector(dh, .052 * k).addScaledVector(across, -.010 * k).addScaledVector(nIn, .016)], 4,
+    (t) => ({ rx: .0105 * k * (1 - .2 * t), rz: .0095 * k * (1 - .2 * t) }), nIn);
+  geo[gk ? 'cloth' : 'skin'].push(loft(th.sections, { around: 6, color, caps: true }));
 }
 
 function stripAttrs(g) {
