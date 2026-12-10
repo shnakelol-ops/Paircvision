@@ -151,7 +151,7 @@ export function createTacticalPlayerController(
     },
   };
   if (import.meta.env.DEV && typeof window !== "undefined") {
-    (window as unknown as { __tacticalPlayer?: unknown }).__tacticalPlayer = { controller, get layer() { return layer; } };
+    (window as unknown as { __tacticalPlayer?: unknown }).__tacticalPlayer = { controller, surface, get layer() { return layer; } }; // dev-server test hook (compiled out of builds)
   }
   return controller;
 }

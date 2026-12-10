@@ -3,7 +3,7 @@
 // on top of the Goal View lens. It owns NO board state: positions, kits, labels
 // and balls all come from the Slate surface every frame.
 import { Container, Sprite, Text, type Application, type Texture } from "pixi.js";
-import type { FlowItemType, TacticalBallView, TacticalPlayerView } from "../../../engine/pixi/createTacticalPadLiteSurface";
+import { resolveBallDrawRadius, type FlowItemType, type TacticalBallView, type TacticalPlayerView } from "../../../engine/pixi/createTacticalPadLiteSurface";
 import type { GoalViewEnd, GoalViewProjection } from "../goalViewCamera";
 import { worldToBoard } from "../goalViewCamera";
 import { AtlasTextureManager, beautyKey, maskKey, type AtlasKind, type SpriteManifest } from "./tacticalPlayerAssets";
@@ -17,6 +17,8 @@ const U_ACROSS = 96 / 88; // board units per metre across the pitch
 /** A sprite never exceeds this fraction of the viewport height (keeps Large readable when zoomed in). */
 export const MAX_SPRITE_VIEWPORT_FRACTION = 0.3;
 const IDLE_RELEASE_MS = 15000;
+const BALL_DIAMETER_M = 0.55;
+const BALL_REF_RADIUS = resolveBallDrawRadius("football") ?? 1;
 
 export type TacticalPlayerSource = {
   getPlayerViews: () => TacticalPlayerView[];
@@ -214,12 +216,12 @@ export class TacticalPlayerLayer {
       if (!placed) { mesh.visible = false; if (slot.label) slot.label.visible = false; }
     }
     for (const [id, s] of [...this.slots]) if (!seen.has(id)) this.removeSlot(id, s);
-    this.updateBalls(projection, end);
+    this.updateBalls(projection, end, scale);
     this.drawn = drawn;
     if (now - this.lastSweep > 2000) { this.lastSweep = now; this.sweep(now); }
   }
 
-  private updateBalls(projection: GoalViewProjection, end: GoalViewEnd): void {
+  private updateBalls(projection: GoalViewProjection, end: GoalViewEnd, scale: number): void {
     const seen = new Set<string>();
     for (const v of this.source.getBallViews()) {
       seen.add(v.id);
@@ -232,8 +234,12 @@ export class TacticalPlayerLayer {
         sp = new Sprite(tex); sp.anchor.set(0.5, 0.5); sp.eventMode = "none";
         this.ballSprites.set(v.id, sp); this.playersLayer.addChild(sp);
       } else if (sp.texture !== tex) sp.texture = tex;
-      const gs = projection.groundScale(b.a, b.b);
-      const dia = Math.max(6, 2 * (v.radiusWorld ?? 2) * v.scale * gs.across);
+      // Sized with the players, not from Slate's top-down ball: a real ball is ~0.22 m, which
+      // would vanish next to x2.6 players, so it is drawn at ~0.55 m x the player scale
+      // (about a third of a player's height), relative to this ball type's own size.
+      const rel = (v.radiusWorld ?? BALL_REF_RADIUS) / BALL_REF_RADIUS;
+      const pxPerM = projection.cameraGroundScale(b.a, b.b).across * U_ACROSS;
+      const dia = Math.max(8, BALL_DIAMETER_M * pxPerM * scale * rel * v.scale);
       sp.width = dia; sp.height = dia;
       sp.position.set(p.x, p.y - dia / 2);
       sp.zIndex = projection.depthOf(b.a, b.b) + 0.5;
