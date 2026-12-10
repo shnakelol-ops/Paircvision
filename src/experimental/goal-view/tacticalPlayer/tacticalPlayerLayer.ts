@@ -18,6 +18,9 @@ const U_ACROSS = 96 / 88; // board units per metre across the pitch
 export const MAX_SPRITE_VIEWPORT_FRACTION = 0.3;
 const IDLE_RELEASE_MS = 15000;
 const BALL_DIAMETER_M = 0.55;
+/** Sprite height (px) at which a label is drawn at full size, and the smallest label scale. */
+const LABEL_FULL_SPRITE_PX = 56;
+const LABEL_MIN_SCALE = 0.6;
 const BALL_REF_RADIUS = resolveBallDrawRadius("football") ?? 1;
 
 export type TacticalPlayerSource = {
@@ -208,6 +211,10 @@ export class TacticalPlayerLayer {
         this.used.add(beautyKey(kind, e)); this.used.add(maskKey(kind, e, pat));
         if (opts.labels && v.label) {
           const t = this.labelFor(slot, v.label);
+          // Labels follow the figure: full size on tall sprites, shrinking (never below ~60%) on small ones so a
+          // label never dwarfs its player on a phone at the whole-pitch camera.
+          const k = Math.max(LABEL_MIN_SCALE, Math.min(1, ((ay * F - fr[5]) * s) / LABEL_FULL_SPRITE_PX));
+          t.scale.set(k);
           t.position.set(foot.x, top - 2); t.visible = true;
         } else if (slot.label) slot.label.visible = false;
         placed = true; drawn++;

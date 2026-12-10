@@ -1,0 +1,50 @@
+{
+ "precached": {
+  "count": 25,
+  "files": [
+   "gk_e0_beauty.webp?__WB_REVISION__=13642a2515a50efa107ac92c95ba4b86",
+   "gk_e0_mask_plain.png?__WB_REVISION__=de4a83f3f741f4f21f64e01b4a108917",
+   "gk_e1_beauty.webp?__WB_REVISION__=aa6d9fc4e29237a1c28128cf48d47eb7",
+   "gk_e1_mask_plain.png?__WB_REVISION__=c2e6369fecf674cf3b52fe3870d70e2e",
+   "gk_e2_beauty.webp?__WB_REVISION__=821f61e8a66d567db3280b865e971b0b",
+   "gk_e2_mask_plain.png?__WB_REVISION__=eebd2300ea0b1ea89d446492d601ccca",
+   "gk_e3_beauty.webp?__WB_REVISION__=c94fc9877ff0d165a46193bc6744789f",
+   "gk_e3_mask_plain.png?__WB_REVISION__=a7a8b0187b91121a51875ec13ebe28c2",
+   "manifest.json?__WB_REVISION__=db2b1cdc6817fea6d247c9d7f180df97",
+   "out_e0_beauty.webp?__WB_REVISION__=77e599d9379b79146051219b9ede6fec",
+   "out_e0_mask_band.png?__WB_REVISION__=09cbe26801f829ff0ebc638b85dca2c2",
+   "out_e0_mask_hoops.png?__WB_REVISION__=a4c239aed1e18cad3ed3ca06ea5b8c7a",
+   "out_e0_mask_plain.png?__WB_REVISION__=a6c099843682ea02a549946ce52b174f",
+   "out_e1_beauty.webp?__WB_REVISION__=789971f2ff12aa23f2eb3cfa2b047b64",
+   "out_e1_mask_band.png?__WB_REVISION__=a5d309cca23ba1dac3f8a35f2d94515f",
+   "out_e1_mask_hoops.png?__WB_REVISION__=e5938d39773f12ddc37b6717466a7d6d",
+   "out_e1_mask_plain.png?__WB_REVISION__=aa4ef94b66f64f8eeb37b268ce800866",
+   "out_e2_beauty.webp?__WB_REVISION__=9f5d17a406ef5d63224d8f6c0e6ed955",
+   "out_e2_mask_band.png?__WB_REVISION__=327996ecf1cd711e647e96e1775cc6b2",
+   "out_e2_mask_hoops.png?__WB_REVISION__=d1178c186642c87e9b6b46c55032ab41",
+   "out_e2_mask_plain.png?__WB_REVISION__=5afa9c1b53848a4eb661a0d26937f929",
+   "out_e3_beauty.webp?__WB_REVISION__=b9fc701c61abbf5b2f57c8ce24da2beb",
+   "out_e3_mask_band.png?__WB_REVISION__=cd23610056957c83191eee7a80ad9419",
+   "out_e3_mask_hoops.png?__WB_REVISION__=63f0a10326b57c19fe00988ee99394a1",
+   "out_e3_mask_plain.png?__WB_REVISION__=c2dbaca40dfd6125f64f5b77cd6c476b"
+  ]
+ },
+ "offlineRequests": {
+  "atlases": 16,
+  "fromServiceWorker": 16,
+  "statuses": [
+   200
+  ]
+ },
+ "screens": {
+  "classic": {
+   "colours": 154,
+   "mean": 283
+  },
+  "tp": {
+   "colours": 117,
+   "mean": 282
+  }
+ },
+ "fails": []
+}

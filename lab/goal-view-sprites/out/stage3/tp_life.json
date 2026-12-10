@@ -1,0 +1,320 @@
+{
+ "scenarios": {
+  "appearanceSwitching": {
+   "snaps": [
+    {
+     "tag": "baseline",
+     "tex": 34,
+     "buf": 15,
+     "fb": 2,
+     "lis": 188,
+     "heapMB": 40,
+     "canvases": 1,
+     "drawn": -1,
+     "shaders": -1,
+     "slots": -1,
+     "atlasTex": -1
+    },
+    {
+     "tag": "sw13",
+     "tex": 56,
+     "buf": 45,
+     "fb": 2,
+     "lis": 189,
+     "heapMB": 40,
+     "canvases": 1,
+     "drawn": 15,
+     "shaders": 3,
+     "slots": 15,
+     "atlasTex": 6
+    },
+    {
+     "tag": "sw26",
+     "tex": 56,
+     "buf": 45,
+     "fb": 2,
+     "lis": 189,
+     "heapMB": 40,
+     "canvases": 1,
+     "drawn": 0,
+     "shaders": 3,
+     "slots": 15,
+     "atlasTex": 6
+    },
+    {
+     "tag": "sw39",
+     "tex": 56,
+     "buf": 45,
+     "fb": 2,
+     "lis": 189,
+     "heapMB": 40,
+     "canvases": 1,
+     "drawn": 15,
+     "shaders": 3,
+     "slots": 15,
+     "atlasTex": 6
+    },
+    {
+     "tag": "sw52",
+     "tex": 56,
+     "buf": 45,
+     "fb": 2,
+     "lis": 189,
+     "heapMB": 40,
+     "canvases": 1,
+     "drawn": 0,
+     "shaders": 3,
+     "slots": 15,
+     "atlasTex": 6
+    },
+    {
+     "tag": "sw65",
+     "tex": 56,
+     "buf": 45,
+     "fb": 2,
+     "lis": 189,
+     "heapMB": 40,
+     "canvases": 1,
+     "drawn": 15,
+     "shaders": 3,
+     "slots": 15,
+     "atlasTex": 6
+    },
+    {
+     "tag": "sw78",
+     "tex": 56,
+     "buf": 45,
+     "fb": 2,
+     "lis": 189,
+     "heapMB": 40,
+     "canvases": 1,
+     "drawn": 0,
+     "shaders": 3,
+     "slots": 15,
+     "atlasTex": 6
+    },
+    {
+     "tag": "sw91",
+     "tex": 56,
+     "buf": 45,
+     "fb": 2,
+     "lis": 189,
+     "heapMB": 40,
+     "canvases": 1,
+     "drawn": 15,
+     "shaders": 3,
+     "slots": 15,
+     "atlasTex": 6
+    },
+    {
+     "tag": "sw104",
+     "tex": 56,
+     "buf": 45,
+     "fb": 2,
+     "lis": 189,
+     "heapMB": 40,
+     "canvases": 1,
+     "drawn": 0,
+     "shaders": 3,
+     "slots": 15,
+     "atlasTex": 6
+    }
+   ],
+   "shots": [
+    {
+     "i": 13,
+     "colours": 116,
+     "mean": [
+      94,
+      118,
+      71
+     ],
+     "overlays": 1,
+     "meshes": 1
+    },
+    {
+     "i": 26,
+     "colours": 157,
+     "mean": [
+      92,
+      117,
+      73
+     ],
+     "overlays": 1,
+     "meshes": 1
+    },
+    {
+     "i": 39,
+     "colours": 116,
+     "mean": [
+      94,
+      118,
+      71
+     ],
+     "overlays": 1,
+     "meshes": 1
+    },
+    {
+     "i": 52,
+     "colours": 157,
+     "mean": [
+      92,
+      117,
+      73
+     ],
+     "overlays": 1,
+     "meshes": 1
+    },
+    {
+     "i": 65,
+     "colours": 116,
+     "mean": [
+      94,
+      118,
+      71
+     ],
+     "overlays": 1,
+     "meshes": 1
+    },
+    {
+     "i": 78,
+     "colours": 157,
+     "mean": [
+      92,
+      117,
+      73
+     ],
+     "overlays": 1,
+     "meshes": 1
+    },
+    {
+     "i": 91,
+     "colours": 116,
+     "mean": [
+      94,
+      118,
+      71
+     ],
+     "overlays": 1,
+     "meshes": 1
+    },
+    {
+     "i": 104,
+     "colours": 157,
+     "mean": [
+      92,
+      117,
+      73
+     ],
+     "overlays": 1,
+     "meshes": 1
+    }
+   ],
+   "assert": {
+    "bufBand": 0,
+    "texBand": 0,
+    "lisBand": 0,
+    "heapBand": 0,
+    "bufGrowth": 0,
+    "texGrowth": 0,
+    "lisGrowth": 0,
+    "heapGrowth": 0,
+    "shaderBand": 0,
+    "slotBand": 0
+   },
+   "ok": true
+  },
+  "modeCyclingWithSprites": {
+   "samples": 6,
+   "ok": true
+  },
+  "topDownRestoresArrowsAndOverlay": {
+   "hidden": true,
+   "ok": true
+  },
+  "fullViewOpenClose": {
+   "out": [
+    {
+     "overlays": 1,
+     "meshes": 1,
+     "colours": 86
+    },
+    {
+     "overlays": 1,
+     "meshes": 1,
+     "colours": 86
+    },
+    {
+     "overlays": 1,
+     "meshes": 1,
+     "colours": 86
+    }
+   ],
+   "ok": true
+  },
+  "switchDuringPlayback": {
+   "out": [
+    {
+     "drawn": 0,
+     "colours": 155
+    },
+    {
+     "drawn": 15,
+     "colours": 114
+    },
+    {
+     "drawn": 0,
+     "colours": 155
+    },
+    {
+     "drawn": 15,
+     "colours": 114
+    },
+    {
+     "drawn": 0,
+     "colours": 155
+    },
+    {
+     "drawn": 15,
+     "colours": 114
+    },
+    {
+     "drawn": 0,
+     "colours": 155
+    },
+    {
+     "drawn": 15,
+     "colours": 114
+    }
+   ],
+   "ok": true
+  },
+  "newBoard": {
+   "drawn": 15,
+   "ok": true
+  },
+  "webglContextLossRestore": {
+   "before": 15,
+   "after": 15,
+   "status": "on",
+   "ok": true
+  },
+  "overlayFailureFallsBackToClassic": {
+   "status": "unavailable",
+   "error": "forced overlay failure",
+   "mode": "Goal View: Left End. Tap for Right End",
+   "ok": true
+  },
+  "disposal": {
+   "texBefore": 105,
+   "texEnabled": 112,
+   "texAfter": 105,
+   "bufBefore": 60,
+   "bufEnabled": 90,
+   "bufAfter": 60,
+   "ok": true
+  }
+ },
+ "fails": [],
+ "errors": []
+}

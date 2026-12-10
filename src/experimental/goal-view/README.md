@@ -438,3 +438,31 @@ stripes hidden, is drawn once offscreen; the colour just inside each boundary
 is read back and continued outwards, with the stripes redrawn in phase. The
 boundary matches, but the gradient and vignette continue as faint radiating
 wedges, so it is not used on the board.
+
+## Tactical Player (sprite players in Goal View)
+
+Optional presentation layer on the Slate Goal View: baked sprite players, labels and a ball
+billboard drawn over the existing lens. It owns **no board state** — everything is read each
+frame from the Slate surface (`getPlayerViews()` / `getBallViews()`), so positions, kits,
+labels, balls, playback, drawings and saved boards are untouched. Tactical Play is unaffected.
+
+| | |
+|---|---|
+| Code | `tacticalPlayer/` (controller, layer, shader, assets, prefs, heading, maths, menu UI) |
+| Assets | `public/tactical-player/` — 24 atlases + `manifest.json`, precached by the service worker (`vite.config.ts` glob) |
+| Flag | `TACTICAL_PLAYER_ENABLED`: needs Goal View; **off in public builds** unless built with `VITE_GOAL_VIEW_PLAYERS=true`; `=false` is the kill switch; always on in internal testing builds |
+| Where | Gaelic Slate surfaces only (the internal rugby Slate stays Classic) |
+| Entry | Tokens menu → Tactical Player (launcher + settings) and a one-tap switch in the Goal View camera row |
+| Preferences | per device (`paircvision_tactical_player_v1` in localStorage): appearance (Classic default), size Small ×2.0 / Normal ×2.6 / Large ×3.0, labels, movement arrows. Never saved with a board; `playerTokenStyle` is not involved |
+| Movement Arrows Off | hides exactly `straight-arrow`, `curved-arrow`, `dashed-arrow`, `wavy-line` (`movementArrowKinds.ts`), only while Tactical Player is drawing; Top-Down always shows them |
+
+Lifecycle rules (do not break): the lens is created **once per shell** and retained; Classic ↔
+Tactical Player is a state flip inside stable overlay hooks (`controller.overlay`), never a lens
+rebuild. Any overlay error disables Tactical Player for the session and the lens carries on as
+Classic Goal View. The lens destroys its mesh geometry buffers on detach (`geometry.destroy(true)`)
+— without that every Goal View entry leaked GPU buffers.
+
+Repeatable browser checks (real `/vision-board`, dev server started with `VITE_GOAL_VIEW_PLAYERS=true`):
+`lab/goal-view-sprites/stage3/` — `lifecycle.mjs` (Goal View GPU-resource plateau), `lifecycle-tp.mjs`
+(appearance switching, Full View, playback, New Board, context loss, forced failure, disposal),
+`parity-tp.mjs`, `exports-tp.mjs`, `offline-tp.mjs` (production build + service worker), `devices-tp.mjs`.
