@@ -1,19 +1,56 @@
 
+// ------------------------------------------------------------ test scenes (lab layouts: positions + optional routes; same store/engine/routes machinery)
+const DEFPOS = new Map(roster.map((p) => [p.id, { x: p.x0, y: p.y0 }]));
+const off = (id, list) => list; // readability helper
+const SCENES = {
+  default: { label: 'Default', pos: {}, routes: ROUTES, meta: META, action: null },
+  kickout: { label: 'Kickout pod', action: ['A8', 'A9', 'A10', 'A11', 'A12', 'A6', 'A5', 'A7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B6'],
+    pos: { A8: [47.5, 60], A9: [53, 59], A10: [44, 56.5], A11: [57, 62.5], A12: [50, 54.5], A6: [50, 66.5], A5: [41, 63], A7: [59, 66.5], B8: [50.5, 61.5], B9: [46, 59.5], B10: [55, 57], B11: [51.5, 64], B12: [42.5, 61], B6: [58, 60] },
+    routes: { A8: [[1.5, -1.5]], B8: [[-1.5, -1.5]], A9: [[-2, 0.5]], B10: [[-2.5, 3]], A11: [[-3, -3]], B11: [[-0.5, -4]], A12: [[2, 4]] }, meta: {} },
+  man: { label: 'Man-to-man', action: ['A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14'], pos: Object.fromEntries(Array.from({ length: 14 }, (_, i) => i + 2).map((n) => { const a = DEFPOS.get('A' + n); return ['B' + n, [Math.min(99, a.x + 1.4), Math.max(1, a.y - 2.2)]]; })),
+    routes: Object.fromEntries(Object.entries(ROUTES).filter(([k]) => k[0] === 'A').flatMap(([k, v]) => [[k, v], ['B' + k.slice(1), v]])), meta: { ...META, B13: { delayMs: 650 }, B14: { triggeredBy: 'B12' } } },
+  press: { label: 'High press', action: ['A6', 'A5', 'A7', 'A4', 'A2', 'A3', 'A8', 'A9', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14'],
+    pos: { A6: [50, 83], A5: [40, 86], A7: [60, 86], A4: [29, 90], A2: [71, 90], A3: [50, 92], A8: [43, 76.5], A9: [57, 76.5], B8: [50, 76], B9: [43, 72.5], B10: [57, 72.5], B11: [35, 77], B12: [65, 77], B13: [46, 66.5], B14: [54, 66.5] },
+    routes: { B8: [[0, 5]], B9: [[3, 6]], B10: [[-3, 6]], B11: [[8, 5]], B12: [[-8, 5]], B13: [[2, 6]], B14: [[-2, 6]], A6: [[-4, 3]], A5: [[3, -2]] }, meta: { B11: { delayMs: 250 }, B12: { delayMs: 250 } } },
+  overload: { label: 'Overload', action: ['A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'B2', 'B3', 'B4', 'B5', 'B6'],
+    pos: { A8: [72, 26], A9: [80, 24], A10: [66, 30], A11: [76, 34], A12: [86, 30], A13: [70, 18], A14: [82, 16], A15: [62, 24], B2: [74, 22], B3: [80, 28], B4: [68, 26], B5: [78, 18], B6: [60, 30] },
+    routes: { A13: [[4, -8], [-4, -14]], A14: [[-6, -8]], A9: [[-8, -6], [-14, -10]], A11: [[-4, -10]], A12: [[-10, -8]], A15: [[6, -6]], B2: [[-2, -2]], B3: [[-3, 0]], B4: [[3, -2]], B5: [[-2, 3]] }, meta: { A14: { delayMs: 400 } } },
+};
+function loadScene(name) {
+  const sc = SCENES[name]; orch.stop(); S.scene = name; routes.clear(); meta.clear(); sampledRoute.clear();
+  for (const p of roster) { const q = sc.pos[p.id], d = DEFPOS.get(p.id), v = q ? { x: q[0], y: q[1] } : { ...d }; startPos.set(p.id, { ...v }); setPos(p.id, v, 'engine'); }
+  const R = sc.routes || {}; for (const [id, offs] of Object.entries(R)) { const p = byId.get(id), s0 = startPos.get(id); routes.set(id, [{ ...s0 }, ...offs.map(([dx, dy]) => ({ x: cl(s0.x + dx), y: cl(s0.y + dy) }))]); }
+  for (const [id, m] of Object.entries(sc.meta || {})) meta.set(id, m);
+  for (const [id, r] of routes) sampledRoute.set(id, sampleRoutePoints(r));
+  clearHeadings(); hist.length = 0; redo.length = 0; savedJson = JSON.stringify(boardOf()); S.fitMode = sc.action ? 'action' : 'all'; applyPreset(S.preset); syncUI(); dirty = true;
+}
+function setLayout(v) { S.layout = v; layout(); applyPreset(S.preset); dirty = true; syncUI(); }
+
 // ------------------------------------------------------------ UI
+let UIROOT = $('#bar');
 const syncs = []; const syncUI = () => { syncs.forEach((f) => f()); const u = $('#bUndo'), r = $('#bRedo'); if (u) { u.disabled = !hist.length; r.disabled = !redo.length; u.style.opacity = hist.length ? 1 : 0.4; r.style.opacity = redo.length ? 1 : 0.4; } const pb = $('#bPlay'); if (pb) pb.textContent = playState.isPlaying ? '⏸ Pause' : '▶ Play'; };
-function seg(label, opts, get, set) { const g = document.createElement('div'); g.className = 'grp'; g.innerHTML = label ? `<b>${label}</b>` : ''; opts.forEach(([v, txt]) => { const b = document.createElement('button'); b.textContent = txt; b.dataset.v = v; b.onclick = () => { set(v); syncUI(); dirty = true; }; g.appendChild(b); }); g.sync = () => [...g.querySelectorAll('button')].forEach((b) => b.classList.toggle('on', String(get()) === b.dataset.v)); $('#bar').appendChild(g); syncs.push(g.sync); return g; }
-function solo(id, txt, fn) { const b = document.createElement('button'); b.className = 'solo'; b.id = id; b.textContent = txt; b.onclick = () => { fn(); dirty = true; }; $('#bar').appendChild(b); return b; }
+function seg(label, opts, get, set) { const g = document.createElement('div'); g.className = 'grp'; g.innerHTML = label ? `<b>${label}</b>` : ''; opts.forEach(([v, txt]) => { const b = document.createElement('button'); b.textContent = txt; b.dataset.v = v; b.onclick = () => { set(v); syncUI(); dirty = true; }; g.appendChild(b); }); g.sync = () => [...g.querySelectorAll('button')].forEach((b) => b.classList.toggle('on', String(get()) === b.dataset.v)); UIROOT.appendChild(g); syncs.push(g.sync); return g; }
+function solo(id, txt, fn) { const b = document.createElement('button'); b.className = 'solo'; b.id = id; b.textContent = txt; b.onclick = () => { fn(); dirty = true; }; UIROOT.appendChild(b); return b; }
 solo('bPlay', '▶ Play', () => { if (playState.isPlaying) orch.pause(); else if (playState.isPaused) orch.resume(); else { clearHeadings(); orch.start(); } });
 solo('bReset', '⟲ Reset', doReset);
+seg('Size', [[2, '×2.0'], [2.4, '×2.4'], [2.6, '×2.6'], [3, '×3.0']], () => S.scale, (v) => { S.scale = +v; });
+seg('Scene', Object.entries(SCENES).map(([k, v]) => [k, v.label]), () => S.scene, (v) => loadScene(v));
+seg('View', Object.entries(PRESETS).map(([k, v]) => [k, v.label]), () => S.preset, (v) => applyPreset(v));
+seg('Layout', [['goal', 'Goal only'], ['split', 'With board']], () => S.layout, setLayout);
+function focusOn(id, uz) { const p = byId.get(id), c = store.get(id); S.uz = uz; const f = makeProj().project(c.x, c.y * 1.6, 0); if (!f) return; fit.S0.x += gv.w / 2 - f.x; fit.S0.y += gv.h * 0.55 - f.y; dirty = true; }
+solo('bFocus', 'Focus', () => focusOn(S.selected, 2.4));
+solo('bOpt', 'Options', () => { $('#opts').hidden = !$('#opts').hidden; });
+solo('bHud', 'Info', () => { $('#hud').hidden = !$('#hud').hidden; });
+solo('bDiag', 'Tests', () => { $('#diag').hidden = !$('#diag').hidden; });
+UIROOT = $('#opts');
+seg('Scaling', [['fixed', 'Fixed'], ['adaptive', 'Adaptive']], () => S.scaleMode, (v) => { S.scaleMode = v; });
+seg('Height law', [['physical', 'Physical'], ['smooth', 'Smooth']], () => S.hlaw, (v) => { S.hlaw = v; });
+seg('Fit', [['all', 'All players'], ['action', 'Action zone']], () => S.fitMode, (v) => { S.fitMode = v; applyPreset(S.preset); });
 seg('Speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], () => orch.getSpeed(), (v) => orch.setSpeed(v));
 seg('Facing', [['attack', 'Fixed'], ['movement', 'From movement']], () => S.facing, (v) => { S.facing = v; });
 seg('Arrows', [['1', 'On'], ['0', 'Off']], () => (S.debug ? '1' : '0'), (v) => { S.debug = v === '1'; });
-seg('View', Object.entries(PRESETS).map(([k, v]) => [k, v.label]), () => S.preset, (v) => applyPreset(v));
-{ const g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<b>Moves</b>'; const mk = (id, t, f) => { const b = document.createElement('button'); b.id = id; b.textContent = t; b.onclick = () => { f(); dirty = true; }; g.appendChild(b); }; mk('bUndo', 'Undo', undo); mk('bRedo', 'Redo', redoMove); mk('bSave', 'Save', () => { savedJson = JSON.stringify(boardOf()); toast('Saved (lab model)'); }); mk('bRevert', 'Revert', () => { const s = JSON.parse(savedJson); s.tokens.forEach((t) => setPos(t.id, { x: t.x, y: t.y }, 'undo')); hist.length = 0; redo.length = 0; syncUI(); }); $('#bar').appendChild(g); }
-function focusOn(id, uz) { const p = byId.get(id), c = store.get(id); S.uz = uz; const f = makeProj().project(c.x, c.y * 1.6, 0); if (!f) return; fit.S0.x += gv.w / 2 - f.x; fit.S0.y += gv.h * 0.55 - f.y; dirty = true; }
-solo('bFocus', 'Focus', () => focusOn(S.selected, 2.4));
-solo('bHud', 'Info', () => { $('#hud').hidden = !$('#hud').hidden; });
-solo('bDiag', 'Tests', () => { $('#diag').hidden = !$('#diag').hidden; });
+{ const g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<b>Moves</b>'; const mk = (id, t, f) => { const b = document.createElement('button'); b.id = id; b.textContent = t; b.onclick = () => { f(); dirty = true; }; g.appendChild(b); }; mk('bUndo', 'Undo', undo); mk('bRedo', 'Redo', redoMove); mk('bSave', 'Save', () => { savedJson = JSON.stringify(boardOf()); toast('Saved (lab model)'); }); mk('bRevert', 'Revert', () => { const s = JSON.parse(savedJson); s.tokens.forEach((t) => setPos(t.id, { x: t.x, y: t.y }, 'undo')); hist.length = 0; redo.length = 0; syncUI(); }); UIROOT.appendChild(g); }
+UIROOT = $('#bar');
 $('#hud').hidden = !S.hud;
 const say = (t) => { const o = $('#dOut'); if (o) o.textContent = t; return t; };
 const f1 = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '–');
@@ -22,7 +59,7 @@ function refreshHud() {
   const h = $('#hud'); if (h.hidden) return; const p = byId.get(S.selected), c = store.get(p.id), hd = p.hd, st = savedStatus(), M = U_PER_M;
   const ang = hd.has ? ((Math.atan2(hd.hy, hd.hx) * 180 / Math.PI + 90 + 360) % 360) : null; // 0° = toward far goal (up the flat board), clockwise
   $('#hudT').innerHTML = `<b>${p.id}</b> · #${p.n} · ${p.side === 'A' ? S.kits.A.name : S.kits.B.name}${p.gk ? ' (GK)' : ''}`;
-  $('#hudB').innerHTML = [['Store position', `x ${f1(c.x, 1)} · y ${f1(c.y, 1)} (0–100)`], ['Speed', `${f1(hd.spd)} units/s → <b>${gaitOf(hd.spd)}</b>`], ['Heading', ang == null ? 'none yet' : `${f1(ang, 0)}° (clockwise from far goal)`], ['Facing source', `<b>${S.facing === 'movement' && hd.has ? 'movement' : 'team attack direction'}</b>`], ['Sprite yaw frame', p.yi >= 0 ? `${p.yi}/16 (${(p.yi * 22.5).toFixed(1)}° rel. camera)` : '–'],
+  $('#hudB').innerHTML = [['Store position', `x ${f1(c.x, 1)} · y ${f1(c.y, 1)} (0–100)`], ['Speed', `${f1(hd.spd)} units/s → <b>${gaitOf(hd.spd)}</b>`], ['Heading', ang == null ? 'none yet' : `${f1(ang, 0)}° (clockwise from far goal)`], ['Facing source', `<b>${S.facing === 'movement' && hd.has ? 'movement' : 'team attack direction'}</b>`], ['Size (effective)', `×${f1(S.scale * S.kUsed, 2)} · sprite ${f1(p.sh, 0)} px tall`], ['Sprite yaw frame', p.yi >= 0 ? `${p.yi}/16 (${(p.yi * 22.5).toFixed(1)}° rel. camera)` : '–'],
     ['Writes (engine/flat/goal/undo)', `${writes.engine}/${writes.flat}/${writes.goal}/${writes.undo || 0}`], ['Saved board', playState.isPlaying || playState.isPaused ? 'playback (not an edit)' : st.changed ? `<span class="e">${st.changed} position(s) differ from saved copy</span>` : '<span class="m">unchanged</span>'], ['Saved schema keys', st.schemaSame ? '<span class="m">identical</span>' : '<span class="n">CHANGED</span>'], ['Engine', `${playState.isPlaying ? 'playing' : playState.isPaused ? 'paused' : 'stopped'} · ${orch.getSpeed()} ×${orch.getSpeedMultiplier()}`]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   const cvs = $('#spd'), g = cvs.getContext('2d'), W = cvs.width, H = cvs.height; g.clearRect(0, 0, W, H); const vmax = 40; const bands = [[0, 1.5, '#334155'], [1.5, 7, '#1e3a8a'], [7, 14, '#14532d'], [14, 40, '#7c2d12']];
   bands.forEach(([a, b, col]) => { g.fillStyle = col; g.globalAlpha = 0.45; g.fillRect(0, H - b / vmax * H, W, (b - a) / vmax * H); }); g.globalAlpha = 1; g.strokeStyle = '#4ade80'; g.lineWidth = 1.5; g.beginPath();
@@ -73,8 +110,38 @@ function headingRun(mult) { // synchronous simulation of the production orchestr
     gaitTicks: gait, peakSpeedUnitsPerS: +Math.max(...Object.values(maxSpd)).toFixed(1), firstHeadingAfterMs: Object.values(firstH).length ? +(Math.min(...Object.values(firstH))).toFixed(0) : null, headingsEstablished: Object.keys(firstH).length, perPlayer: Object.fromEntries(Object.entries(perP).map(([k, v]) => [k, { mean: +(v.sum / v.n).toFixed(1), max: +v.max.toFixed(0), worst: v.worst }])) };
   orch.stop(); window.__head = done; doReset(); return done;
 }
+
+// ---- A0.5 measurements -----------------------------------------------------------------------------------------------------------
+const settle = (n = 4) => { S.smoothK = false; for (let i = 0; i < n; i++) updateGV(performance.now()); };
+async function preloadAll() { S.autoRelease = false; const need = []; for (const [kind, pats] of [['out', ['plain', 'hoops']], ['gk', ['plain']]]) for (let e = 0; e < ELEVS.length; e++) { need.push(() => getTex(kind, e, 'beauty', null, performance.now())); for (const pt of pats) need.push(() => getTex(kind, e, 'mask', pt, performance.now())); }
+  for (let i = 0; i < 400; i++) { need.forEach((f) => f()); if (!pending.size && need.every((f) => f())) break; await new Promise((r) => setTimeout(r, 50)); } settle(2); return { texturesLoaded: tex.size }; }
+function readNow() {
+  const P = roster.filter((p) => p.sx != null && p.sh > 0), box = (q) => ({ x0: q.sx - Math.max(q.sw * 1.15, 6) / 2, x1: q.sx + Math.max(q.sw * 1.15, 6) / 2, y0: q.sy - q.sh, y1: q.sy });
+  const hs = P.map((p) => p.sh), fr = []; let ok1 = 0, ok2 = 0, nT = 0, seed = 777; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (const p of P) { const b = box(p); let vis = 0, tot = 0; for (let i = 0; i < 5; i++) for (let j = 0; j < 8; j++) { const x = b.x0 + (i + 0.5) / 5 * (b.x1 - b.x0), y = b.y0 + (j + 0.5) / 8 * (b.y1 - b.y0); tot++; let cov = false; for (const q of P) { if (q === p || q.z <= p.z) continue; const c = box(q); if (x >= c.x0 && x <= c.x1 && y >= c.y0 && y <= c.y1) { cov = true; break; } } if (!cov) { vis++; if (rnd() < 0.5) { nT++; if (pickGV(x, y, 'nearest') === p) ok2++; if (pickGV(x, y, 'depth') === p) ok1++; } } } fr.push(vis / tot); }
+  const sorted = [...hs].sort((a, b) => a - b), pc = (a, f) => a.filter(f).length / a.length * 100;
+  return { players: P.length, effScale: +(S.scale * S.kUsed).toFixed(2), medianSpriteHeightPx: +median(hs).toFixed(0), minSpriteHeightPx: +sorted[0].toFixed(0), pctSpritesAtLeast36px: +pc(hs, (h) => h >= 36).toFixed(0),
+    meanVisiblePct: +(100 * fr.reduce((a, b) => a + b, 0) / fr.length).toFixed(0), pctPlayersHalfVisible: +pc(fr, (v) => v >= 0.5).toFixed(0), pctPlayersThreeQuarterVisible: +pc(fr, (v) => v >= 0.75).toFixed(0), tapPickNearestPct: +(100 * ok2 / nT).toFixed(0), tapPickTopmostPct: +(100 * ok1 / nT).toFixed(0) };
+}
+function readMatrix(scenes, scales, preset) { const out = {}; const keep = { sc: S.scale, sn: S.scene, sm: S.scaleMode };
+  for (const sn of scenes) { loadScene(sn); applyPreset(preset); out[sn] = {}; for (const sc of scales) { S.scale = sc; settle(4); out[sn][sc] = readNow(); } } S.scale = keep.sc; loadScene(keep.sn); return out; }
+function anchorTest() { const res = { scales: {}, note: 'anchor computed from the quad vertex buffer actually sent to the GPU; error vs the projected ground point (px)' }; const snap = JSON.stringify([...store]); applyPreset('diag');
+  for (const sc of [2, 2.4, 2.6, 3]) { S.scale = sc; settle(4); let mx = 0, n = 0; for (const p of roster) { if (p.sx == null || !p.mesh.visible || !p.pr) continue; const d = p.mesh._d, r = p.pr, ax = d[0] + (AX * F - r.fr4) * r.s, ay = d[1] + (AY * F - r.fr5) * r.s; mx = Math.max(mx, Math.hypot(ax - p.sx, ay - p.sy)); n++; } res.scales[sc] = { players: n, maxAnchorErrorPx: +mx.toExponential(2) }; }
+  res.storeUnchangedAcrossScales = JSON.stringify([...store]) === snap; return res; }
+function heightSweep() { const out = {}; const keep = { hl: S.hlaw, e: S.elev, p: S.preset };
+  for (const law of ['physical', 'smooth']) { S.hlaw = law; applyPreset('diag'); S.yaw = -34; const rows = []; for (let E = 20; E <= 75.01; E += 0.25) { S.elev = E; settle(2); rows.push([E, median(roster.filter((p) => p.sx != null).map((p) => p.sh))]); }
+    let worst = [], max = 0; for (let i = 1; i < rows.length; i++) { const st = Math.abs(rows[i][1] - rows[i - 1][1]) / rows[i - 1][1]; worst.push([+st.toFixed(4), rows[i][0]]); max = Math.max(max, st); } worst.sort((a, b) => b[0] - a[0]);
+    out[law] = { maxStepPctPer0_25deg: +(max * 100).toFixed(2), worstFive: worst.slice(0, 5).map(([s, e]) => `${(s * 100).toFixed(1)}% @${e}°`), heightAt20deg: +rows[0][1].toFixed(1), heightAt75deg: +rows[rows.length - 1][1].toFixed(1) }; }
+  for (const law of ['physical', 'smooth']) { S.hlaw = law; applyPreset('diag'); S.elev = 30; let max = 0, prev = null; for (let y = -180; y <= 180; y += 1) { S.yaw = y; settle(2); const h = median(roster.filter((p) => p.sx != null).map((p) => p.sh)); if (prev) max = Math.max(max, Math.abs(h - prev) / prev); prev = h; } out[law].maxStepPctPer1degYaw = +(max * 100).toFixed(2); }
+  S.hlaw = keep.hl; S.elev = keep.e; applyPreset(keep.p); return out; }
+function zoomSweep() { const out = {}; const keep = { m: S.scaleMode, p: S.preset, sc: S.scale }; for (const base of [2, 2.4, 3]) for (const mode of ['fixed', 'adaptive']) { S.scale = base; S.scaleMode = mode; applyPreset('full'); const rows = []; for (let uz = 0.4; uz <= 3.001; uz *= 1.01) { S.uz = uz; settle(3); rows.push([uz, median(roster.filter((p) => p.sx != null).map((p) => p.sh)), S.kUsed]); }
+    let max = 0; for (let i = 1; i < rows.length; i++) max = Math.max(max, Math.abs(rows[i][1] - rows[i - 1][1]) / rows[i - 1][1]);
+    const at = (z) => rows.reduce((b, r) => (Math.abs(r[0] - z) < Math.abs(b[0] - z) ? r : b))[1]; out[`x${base} ${mode}`] = { maxStepPctPer1pctZoom: +(max * 100).toFixed(2), heightPx_at_zoom_0_5: +at(0.5).toFixed(0), at_1: +at(1).toFixed(0), at_2: +at(2).toFixed(0), at_3: +at(3).toFixed(0), maxK: +Math.max(...rows.map((r) => r[2])).toFixed(2) }; }
+  S.scaleMode = keep.m; S.scale = keep.sc; applyPreset(keep.p); return out; }
+function invariance() { const sig = {}; for (const sc of [2, 3]) { S.scale = sc; orch.stop(); for (const p of roster) setPos(p.id, startPos.get(p.id), 'engine'); clearHeadings(); orch.start(); let h = 0, t = 0; const dt = 1000 / 60; while (playState.isPlaying && t < 20000) { orch.step(dt); t += dt; for (const p of roster) { track(p, dt, 1e6 + t); const c = store.get(p.id); h = (h * 31 + Math.round(c.x * 1e4) + 7 * Math.round(c.y * 1e4) + (p.hd.has ? Math.round(Math.atan2(p.hd.hy, p.hd.hx) * 1e3) : 0)) | 0; } } sig[sc] = { ticks: Math.round(t / dt), hash: h }; orch.stop(); }
+  doReset(); S.scale = 2.4; return { ...sig, identical: sig[2].hash === sig[3].hash && sig[2].ticks === sig[3].ticks }; }
 function showJson(title, o) { say(title + '\n' + JSON.stringify(o, null, 1)); return o; }
-{ const d = $('#diagBtns'); [['Inverse sweep', () => showJson('INVERSE PROJECTION', sweepInverse())], ['Hit-test sweep', () => showJson('HIT-TEST', hitSweep())], ['Drag test', () => showJson('DRAG', dragTest())], ['Heading run', () => showJson('HEADING (simulated, normal speed)', headingRun('normal'))]].forEach(([t, f]) => { const b = document.createElement('button'); b.className = 'solo'; b.textContent = t; b.onclick = f; d.appendChild(b); }); }
+{ const d = $('#diagBtns'); [['Inverse sweep', () => showJson('INVERSE PROJECTION', sweepInverse())], ['Hit-test sweep', () => showJson('HIT-TEST', hitSweep())], ['Drag test', () => showJson('DRAG', dragTest())], ['Anchor test', () => showJson('ANCHOR', anchorTest())], ['Height sweep', async () => { await preloadAll(); showJson('HEIGHT CONTINUITY', heightSweep()); }], ['Zoom sweep', async () => { await preloadAll(); showJson('ZOOM CONTINUITY', zoomSweep()); }], ['Readability', async () => { await preloadAll(); showJson('READABILITY (current view, 4 scenes × 4 sizes)', readMatrix(['kickout', 'man', 'press', 'overload'], [2, 2.4, 2.6, 3], 'diag')); }], ['Heading run', () => showJson('HEADING (simulated, normal speed)', headingRun('normal'))]].forEach(([t, f]) => { const b = document.createElement('button'); b.className = 'solo'; b.textContent = t; b.onclick = f; d.appendChild(b); }); }
 
 // ------------------------------------------------------------ boot
 try { await Promise.race([document.fonts.load('900 40px "Barlow Condensed"'), new Promise((r) => setTimeout(r, 2000))]); } catch (e) {}
@@ -82,5 +149,5 @@ try { await Promise.race([document.fonts.load('900 40px "Barlow Condensed"'), ne
 function rebuildTextObjects() { buildFlatTokens(); dirty = true; }
 layout(); applyPreset(S.preset); syncUI(); $('#spl').textContent = 'Loading player sprites…';
 let rz = 0; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { app.renderer.resolution = dprNow(); app.renderer.resize(stageEl.clientWidth, stageEl.clientHeight); layout(); applyPreset(S.preset); }, 120); }).observe(stageEl);
-window.__demo = { focusOn, __with: withCam, S, store, roster, byId, orch, writes, hist, redo, applyPreset, sweepInverse, hitSweep, dragTest, headingRun, pickGV, pickFlat, flatPx, flatInv, commit, doReset, savedStatus, get gv() { return gv; }, get flat() { return flat; }, get proj() { return proj; }, get inv() { return inv; }, get playState() { return playState; }, GLINFO, log, markDirty: () => { dirty = true; }, get ready() { return firstCompleteMs != null; } };
+window.__demo = { focusOn, loadScene, setLayout, settle, preloadAll, readNow, readMatrix, anchorTest, heightSweep, zoomSweep, invariance, SCENES, ADAPT, __with: withCam, S, store, roster, byId, orch, writes, hist, redo, applyPreset, sweepInverse, hitSweep, dragTest, headingRun, pickGV, pickFlat, flatPx, flatInv, commit, doReset, savedStatus, get gv() { return gv; }, get flat() { return flat; }, get proj() { return proj; }, get inv() { return inv; }, get playState() { return playState; }, GLINFO, log, markDirty: () => { dirty = true; }, get ready() { return firstCompleteMs != null; } };
 requestAnimationFrame(loop);

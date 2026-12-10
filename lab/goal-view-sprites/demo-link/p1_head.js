@@ -26,7 +26,7 @@ const DEF_KITS = () => ({
   B: { name: 'Carraturk', pattern: 'plain', primary: '#1d4ed8', secondary: '#facc15', shorts: '#1e3a8a', socks: '#1d4ed8', gloves: '#a3e635', num: '#facc15' },
   BG: { name: 'Carraturk GK', pattern: 'plain', primary: '#111827', secondary: '#a3e635', shorts: '#111827', socks: '#111827', gloves: '#f97316', num: '#a3e635' },
 });
-const S = { kits: DEF_KITS(), scale: 2.0, preset: Q.get('view') || 'diag', yaw: 0, elev: null, baseZoom: 1, uz: 1, dprCap: +(Q.get('dpr') || 2), autoRelease: true, releaseMs: 15000,
+const S = { kits: DEF_KITS(), scale: +(Q.get('scale') || 2.4), layout: Q.get('layout') || 'goal', scaleMode: Q.get('scaling') || 'fixed', hlaw: Q.get('hlaw') || 'smooth', fitMode: 'action', scene: 'default', kUsed: 1, preset: Q.get('view') || 'diag', yaw: 0, elev: null, baseZoom: 1, uz: 1, dprCap: +(Q.get('dpr') || 2), autoRelease: true, releaseMs: 15000,
   facing: Q.get('facing') || 'movement', debug: true, selected: 'A11', hud: !!Q.get('hud') };
 const SKINS = ['#f1c9a5', '#e0ac86', '#c98f67', '#a86f4c', '#7d4f35'].map(hexRgb), HAIRS = ['#2b1d12', '#4a3020', '#6b4a2a', '#1a1a1a', '#9a6b3a', '#8a8a86'].map(hexRgb);
 

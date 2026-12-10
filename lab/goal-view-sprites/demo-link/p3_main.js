@@ -2,10 +2,13 @@
 // ------------------------------------------------------------ layout
 let gv = { x: 0, y: 0, w: 100, h: 100 }, flat = { x: 0, y: 0, w: 100, h: 100 }, fp = { x0: 0, y0: 0, s: 1 }; // fp: pitch origin (panel-local) + px per normalised-x unit
 function layout() {
-  const W = app.screen.width, H = app.screen.height;
-  if (W > H * 1.05) { const fw = Math.round(W * 0.3); flat = { x: 0, y: 0, w: fw, h: H }; gv = { x: fw, y: 0, w: W - fw, h: H }; }
+  const W = app.screen.width, H = app.screen.height, split = S.layout === 'split';
+  flatRoot.visible = split;
+  if (!split) { flat = { x: 0, y: 0, w: 0, h: 0 }; gv = { x: 0, y: 0, w: W, h: H }; }
+  else if (W > H * 1.05) { const fw = Math.round(W * 0.3); flat = { x: 0, y: 0, w: fw, h: H }; gv = { x: fw, y: 0, w: W - fw, h: H }; }
   else { const fh = Math.round(H * 0.36); flat = { x: 0, y: 0, w: W, h: fh }; gv = { x: 0, y: fh, w: W, h: H - fh }; }
   gvRoot.position.set(gv.x, gv.y); gvMask.clear().rect(0, 0, gv.w, gv.h).fill(0xffffff);
+  if (!split) return;
   const land = W > H * 1.05, pad = land ? [10, 40, 70, 10] : [10, 38, 8, 10];
   const s = Math.min((flat.w - pad[0] - pad[3]) / 100, (flat.h - pad[1] - pad[2]) / 160);
   fp = { s, x0: flat.x + (flat.w - 100 * s) / 2, y0: flat.y + pad[1] + (flat.h - pad[1] - pad[2] - 160 * s) / 2 };
@@ -32,7 +35,7 @@ function buildFlatTokens() {
   if (flatLabel) { flatLabel.destroy(); } flatLabel = new Text({ text: 'Tactical board · Vision V3 tokens', style: { fill: 0xe2e8f0, fontSize: 11, fontWeight: '700', fontFamily: 'Arial' } }); flatLabel.alpha = 0.85; flatRoot.addChild(flatLabel); flatLabel.position.set(flat.x + 8, flat.y + 8);
 }
 function updateFlat() {
-  flatDbg.clear();
+  flatDbg.clear(); if (!flatRoot.visible) return;
   for (const p of roster) { const t = flatTok.get(p.id); if (!t) continue; const c = store.get(p.id), q = flatPx(c.x, c.y); t.token.position.set(q.x, q.y); t.shadow.position.set(q.x, q.y);
     if (p.id === S.selected) flatDbg.circle(q.x, q.y, flat.discPx + 3.5).stroke({ color: 0xfacc15, width: 2 });
     if (S.debug && p.hd.has) { const r = flat.discPx, a = Math.atan2(p.hd.hy, p.hd.hx), x1 = q.x + Math.cos(a) * r * 2.3, y1 = q.y + Math.sin(a) * r * 2.3; arrow(flatDbg, q.x + Math.cos(a) * r * 1.05, q.y + Math.sin(a) * r * 1.05, x1, y1, 0x38bdf8); } }
@@ -44,20 +47,22 @@ const PRESETS = {
   full: { label: 'Full', camera: DEFAULT_GOAL_VIEW_CAMERA, yaw: 0, elev: null, zoom: 1, focus: () => true },
   half: { label: 'Half', camera: { heightUnits: 90, distanceBehindUnits: 70, lookAtUnits: 118, nearCropUnits: 30 }, yaw: 0, elev: null, zoom: 1.9, focus: (p) => zOf(p) >= -16 },
   behind: { label: 'Behind', camera: { heightUnits: 22, distanceBehindUnits: 40, lookAtUnits: 30, nearCropUnits: 30 }, yaw: 0, elev: null, zoom: 1, focus: () => true, anchorY: 0.7 },
-  diag: { label: 'Diagonal', camera: DEFAULT_GOAL_VIEW_CAMERA, yaw: -34, elev: 26, zoom: 1, focus: (p) => p.y0 <= 72 },
+  diag: { label: 'Diagonal', camera: DEFAULT_GOAL_VIEW_CAMERA, yaw: -34, elev: 26, zoom: 1, focus: (p) => store.get(p.id).y <= 72 },
 };
-const zOf = (p) => (p.y0 * 1.6 - 80) / U_ALONG;
+const zOf = (p) => (store.get(p.id).y * 1.6 - 80) / U_ALONG;
+const FIT_REF = 2.4; // framing is computed for a fixed reference player size so changing Size never moves the camera
 let fit = null, proj = null, inv = null;
 const screenWH = () => [gv.w, gv.h];
 const orbitObj = () => ({ yawDeg: S.yaw, elevationDeg: S.elev, zoom: S.baseZoom });
 function baseProj() { const [W, H] = screenWH(); return createGoalViewProjection(PRESETS[S.preset].camera, { width: W, height: H }, { orbit: orbitObj() }); }
 function applyPreset(name) {
   S.preset = name; const P = PRESETS[name]; S.yaw = P.yaw; S.elev = P.elev; S.baseZoom = P.zoom; S.uz = 1;
-  const [W, H] = screenWH(), base = baseProj(), pad = [16, 36, 72, 16];
+  const [W, H] = screenWH(), base = baseProj(), pad = S.layout === 'goal' ? [18, 14, 70, 18] : [16, 36, 72, 16];
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ca = 0, cb = 0, cn = 0;
-  for (const p of roster) { if (!P.focus(p)) continue; const a = p.x0, b = p.y0 * 1.6, f = base.project(a, b, 0), h = base.project(a, b, 1.85 * U_PER_M * 2), hw = 0.42 * base.cameraGroundScale(a, b).across * U_ACROSS * 2; if (!f || !h) continue;
+  const sc = SCENES[S.scene], act = S.fitMode === 'action' && sc.action ? new Set(sc.action) : null, inFocus = (p) => (act ? act.has(p.id) : S.scene === 'default' ? P.focus(p) : true);
+  for (const p of roster) { if (!inFocus(p)) continue; const c0 = store.get(p.id), a = c0.x, b = c0.y * 1.6, f = base.project(a, b, 0), h = base.project(a, b, 1.85 * U_PER_M * FIT_REF), hw = 0.42 * base.cameraGroundScale(a, b).across * U_ACROSS * FIT_REF; if (!f || !h) continue;
     x0 = Math.min(x0, f.x - hw, h.x - hw); x1 = Math.max(x1, f.x + hw, h.x + hw); y0 = Math.min(y0, f.y, h.y); y1 = Math.max(y1, f.y, h.y); ca += a; cb += b; cn++; }
-  const k = Math.min(4, (W - pad[0] - pad[3]) / (x1 - x0), (H - pad[1] - pad[2]) / (y1 - y0)), tx = (W - (x1 - x0) * k) / 2 - x0 * k, ty = pad[1] + ((H - pad[1] - pad[2]) - (y1 - y0) * k) * (P.anchorY ?? 0.5) - y0 * k;
+  const k = Math.min(act ? 6 : 4, (W - pad[0] - pad[3]) / (x1 - x0), (H - pad[1] - pad[2]) / (y1 - y0)), tx = (W - (x1 - x0) * k) / 2 - x0 * k, ty = pad[1] + ((H - pad[1] - pad[2]) - (y1 - y0) * k) * (P.anchorY ?? 0.5) - y0 * k;
   const C0 = { a: ca / cn, b: cb / cn }, p0 = base.project(C0.a, C0.b, 0); fit = { k, C0, S0: { x: p0.x * k + tx, y: p0.y * k + ty } }; dirty = true;
 }
 function makeProj() {
@@ -99,6 +104,13 @@ function track(p, dt, now) {
 function clearHeadings() { for (const p of roster) { const c = store.get(p.id), h = p.hd; h.has = false; h.init = true; h.ax = h.lastX = c.x; h.ay = h.lastY = c.y; h.spd = 0; } }
 
 // ------------------------------------------------------------ Goal View update (sprites read the store; nothing else)
+// ------------------------------------------------------------ presentation scaling (all continuous in the camera — no steps)
+const hBin = {}; for (const kind of ['out', 'gk']) { hBin[kind] = manifest.ELEV_H || ELEVS.map((_, e) => { const fr = manifest.atlases[`${kind}_e${e}`].frames.map((f) => AY * F - f[5]).sort((a, b) => a - b); return fr[fr.length >> 1]; }); }
+const Tlaw = (Edeg) => 0.5 + 0.5 * Math.cos(Edeg * Math.PI / 180); // presentation height law: gentler than the physical cos(E) foreshortening
+function hkOf(kind, fr5, Edeg) { const Ec = Math.max(ELEVS[0], Math.min(90, Edeg)); return (hBin[kind][0] * Tlaw(Ec) / Tlaw(ELEVS[0])) / (AY * F - fr5); } // per-FRAME: drawn head-to-foot height follows the continuous law, so neither elevation-bin switches nor yaw-frame switches change a player's size
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+const ADAPT = { target: 56, kmax: 1.6 }; // px
+function adaptiveTarget() { if (S.scaleMode !== 'adaptive') return 1; const hs = roster.filter((p) => p.sh0 > 0).map((p) => p.sh0); if (hs.length < 4) return 1; return Math.max(1, Math.min(ADAPT.kmax, ADAPT.target / median(hs))); }
 let lastUsed = new Set(), lastStats = {};
 function updateGV(now) {
   const [W, H] = screenWH(); proj = makeProj(); inv = groundInverse(proj); sky.width = W; sky.height = H;
@@ -109,14 +121,14 @@ function updateGV(now) {
     for (const s of G.netLines) { const a = toS(s.from), b = toS(s.to); if (a && b) goalG.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0xffffff, width: 0.7, alpha: 0.25 }); }
     const gs = proj.groundScale(50, end === 'near' ? 158 : 2), k = Math.max(1.5, gs.across * 0.35);
     for (const s of [...G.uprights, G.crossbar]) { const a = toS(s.from), b = toS(s.to); if (a && b) goalG.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0xf5f7f5, width: k, alpha: 1 }); } }
-  dbgG.clear(); const usedKeys = new Set(); let drawn = 0;
+  dbgG.clear(); const usedKeys = new Set(); let drawn = 0; const kT = adaptiveTarget(), dtk = now - (updateGV.t || now); updateGV.t = now; S.kUsed += (kT - S.kUsed) * (S.smoothK === false ? 1 : 1 - Math.exp(-dtk / 140)); if (Math.abs(kT - S.kUsed) > 0.002) dirty = true; const eff = S.scale * S.kUsed;
   for (const p of roster) {
     const c = store.get(p.id); p.a = c.x; p.b = c.y * 1.6; const h = p.hd;
     if (S.facing === 'movement' && h.has) { p.fa = h.hx; p.fb = h.hy; p.fsrc = 'movement'; } else { p.fa = 0; p.fb = p.attack; p.fsrc = 'attack'; }
     const foot = proj.project(p.a, p.b, 0); if (!foot) { p.mesh.visible = false; p.sx = null; continue; }
     const gs = proj.cameraGroundScale(p.a, p.b), pxPerM = gs.across * U_ACROSS, depth = proj.depthOf(p.a, p.b);
-    const r = placePlayer(p.mesh, p, foot, pxPerM, gs.along / gs.across, proj.yawRad, S.scale, now, usedKeys);
-    p.sx = foot.x; p.sy = foot.y; p.sw = 0.62 * pxPerM * S.scale; p.sh = r.ok ? r.spriteH : 1.8 * pxPerM * S.scale; p.z = depth; p.yi = r.ok ? r.yi : -1; if (r.ok) { drawn++; p.mesh.zIndex = depth; }
+    const r = placePlayer(p.mesh, p, foot, pxPerM, gs.along / gs.across, proj.yawRad, eff, now, usedKeys);
+    p.sx = foot.x; p.sy = foot.y; p.sw = 0.62 * pxPerM * eff; p.sh = r.ok ? (p.sy - r.topPx) : 1.8 * pxPerM * eff; p.sh0 = p.sh / S.kUsed; p.z = depth; p.pr = r.ok ? r : null; p.yi = r.ok ? r.yi : -1; if (r.ok) { drawn++; p.mesh.zIndex = depth; }
     if (p.id === S.selected) { const rx = gs.across * 1.6, ry = gs.along * 1.6; dbgG.ellipse(foot.x, foot.y, rx, Math.max(2, ry)).stroke({ color: 0xfacc15, width: 2 }); }
     if (S.debug && h.has) { const q = proj.project(p.a + h.hx * 5, p.b + h.hy * 5, 0); if (q) arrow(dbgG, foot.x, foot.y, q.x, q.y, 0x38bdf8); }
   }

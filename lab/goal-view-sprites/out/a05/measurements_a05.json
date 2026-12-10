@@ -1,0 +1,2222 @@
+{
+ "note": "Nominal CSS viewport sizes (approximate usable browser area) — NOT real-device tests. Maths/layout metrics only; no GPU timings.",
+ "devices": {
+  "phone_portrait_360x680": {
+   "fixed": {
+    "kickout": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 63,
+      "minSpriteHeightPx": 48,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 83,
+      "tapPickNearestPct": 91,
+      "tapPickTopmostPct": 94
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 94,
+      "minSpriteHeightPx": 71,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 82,
+      "pctPlayersHalfVisible": 83,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 85,
+      "tapPickTopmostPct": 98
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 75,
+      "minSpriteHeightPx": 57,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 87,
+      "tapPickTopmostPct": 94
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 81,
+      "minSpriteHeightPx": 62,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 84,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 86,
+      "tapPickTopmostPct": 94
+     }
+    },
+    "man": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 24,
+      "minSpriteHeightPx": 18,
+      "pctSpritesAtLeast36px": 0,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 66
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 36,
+      "minSpriteHeightPx": 28,
+      "pctSpritesAtLeast36px": 50,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 99,
+      "tapPickTopmostPct": 66
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 29,
+      "minSpriteHeightPx": 22,
+      "pctSpritesAtLeast36px": 0,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 65
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 31,
+      "minSpriteHeightPx": 24,
+      "pctSpritesAtLeast36px": 23,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 65
+     }
+    },
+    "press": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 24,
+      "minSpriteHeightPx": 18,
+      "pctSpritesAtLeast36px": 0,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 76
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 36,
+      "minSpriteHeightPx": 26,
+      "pctSpritesAtLeast36px": 53,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 80
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 29,
+      "minSpriteHeightPx": 21,
+      "pctSpritesAtLeast36px": 0,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 79
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 32,
+      "minSpriteHeightPx": 23,
+      "pctSpritesAtLeast36px": 7,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 78
+     }
+    },
+    "overload": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 43,
+      "minSpriteHeightPx": 33,
+      "pctSpritesAtLeast36px": 97,
+      "meanVisiblePct": 97,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 93,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 95
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 64,
+      "minSpriteHeightPx": 50,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 87,
+      "tapPickNearestPct": 92,
+      "tapPickTopmostPct": 94
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 51,
+      "minSpriteHeightPx": 40,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 97
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 55,
+      "minSpriteHeightPx": 43,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 94,
+      "tapPickTopmostPct": 96
+     }
+    }
+   },
+   "adaptive_2_4": {
+    "kickout": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 75,
+      "minSpriteHeightPx": 57,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 87,
+      "tapPickTopmostPct": 94
+     }
+    },
+    "man": {
+     "2.4": {
+      "players": 30,
+      "effScale": 3.84,
+      "medianSpriteHeightPx": 46,
+      "minSpriteHeightPx": 35,
+      "pctSpritesAtLeast36px": 97,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 70
+     }
+    },
+    "press": {
+     "2.4": {
+      "players": 30,
+      "effScale": 3.84,
+      "medianSpriteHeightPx": 47,
+      "minSpriteHeightPx": 34,
+      "pctSpritesAtLeast36px": 97,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 92,
+      "tapPickTopmostPct": 83
+     }
+    },
+    "overload": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.63,
+      "medianSpriteHeightPx": 56,
+      "minSpriteHeightPx": 44,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 94,
+      "tapPickTopmostPct": 96
+     }
+    }
+   },
+   "errors": []
+  },
+  "phone_large_portrait_412x780": {
+   "fixed": {
+    "kickout": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 73,
+      "minSpriteHeightPx": 55,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 83,
+      "tapPickNearestPct": 92,
+      "tapPickTopmostPct": 96
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 109,
+      "minSpriteHeightPx": 83,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 82,
+      "pctPlayersHalfVisible": 83,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 86,
+      "tapPickTopmostPct": 99
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 87,
+      "minSpriteHeightPx": 66,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 89,
+      "tapPickTopmostPct": 97
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 94,
+      "minSpriteHeightPx": 72,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 84,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 89,
+      "tapPickTopmostPct": 98
+     }
+    },
+    "man": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 28,
+      "minSpriteHeightPx": 21,
+      "pctSpritesAtLeast36px": 0,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 77
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 42,
+      "minSpriteHeightPx": 32,
+      "pctSpritesAtLeast36px": 90,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 99,
+      "tapPickTopmostPct": 77
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 33,
+      "minSpriteHeightPx": 26,
+      "pctSpritesAtLeast36px": 37,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 78
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 36,
+      "minSpriteHeightPx": 28,
+      "pctSpritesAtLeast36px": 53,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 78
+     }
+    },
+    "press": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 28,
+      "minSpriteHeightPx": 20,
+      "pctSpritesAtLeast36px": 0,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 84
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 42,
+      "minSpriteHeightPx": 31,
+      "pctSpritesAtLeast36px": 77,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 85
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 34,
+      "minSpriteHeightPx": 24,
+      "pctSpritesAtLeast36px": 20,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 85
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 37,
+      "minSpriteHeightPx": 26,
+      "pctSpritesAtLeast36px": 53,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 84
+     }
+    },
+    "overload": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 49,
+      "minSpriteHeightPx": 38,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 97,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 93,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 97
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 74,
+      "minSpriteHeightPx": 58,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 87,
+      "tapPickNearestPct": 92,
+      "tapPickTopmostPct": 96
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 59,
+      "minSpriteHeightPx": 46,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 98
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 64,
+      "minSpriteHeightPx": 50,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 94,
+      "tapPickTopmostPct": 97
+     }
+    }
+   },
+   "adaptive_2_4": {
+    "kickout": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 87,
+      "minSpriteHeightPx": 66,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 89,
+      "tapPickTopmostPct": 97
+     }
+    },
+    "man": {
+     "2.4": {
+      "players": 30,
+      "effScale": 3.84,
+      "medianSpriteHeightPx": 54,
+      "minSpriteHeightPx": 41,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 78
+     }
+    },
+    "press": {
+     "2.4": {
+      "players": 30,
+      "effScale": 3.84,
+      "medianSpriteHeightPx": 54,
+      "minSpriteHeightPx": 39,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 92,
+      "tapPickTopmostPct": 88
+     }
+    },
+    "overload": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 59,
+      "minSpriteHeightPx": 46,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 98
+     }
+    }
+   },
+   "errors": []
+  },
+  "phone_landscape_780x340": {
+   "fixed": {
+    "kickout": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 66,
+      "minSpriteHeightPx": 50,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 83,
+      "tapPickNearestPct": 91,
+      "tapPickTopmostPct": 94
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 98,
+      "minSpriteHeightPx": 75,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 82,
+      "pctPlayersHalfVisible": 83,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 85,
+      "tapPickTopmostPct": 99
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 79,
+      "minSpriteHeightPx": 60,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 87,
+      "tapPickTopmostPct": 95
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 85,
+      "minSpriteHeightPx": 65,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 84,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 88,
+      "tapPickTopmostPct": 96
+     }
+    },
+    "man": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 38,
+      "minSpriteHeightPx": 29,
+      "pctSpritesAtLeast36px": 63,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 94
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 57,
+      "minSpriteHeightPx": 44,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 99,
+      "tapPickTopmostPct": 94
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 46,
+      "minSpriteHeightPx": 35,
+      "pctSpritesAtLeast36px": 97,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 95
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 50,
+      "minSpriteHeightPx": 38,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 95
+     }
+    },
+    "press": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 31,
+      "minSpriteHeightPx": 22,
+      "pctSpritesAtLeast36px": 3,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 86
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 46,
+      "minSpriteHeightPx": 33,
+      "pctSpritesAtLeast36px": 97,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 88
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 37,
+      "minSpriteHeightPx": 26,
+      "pctSpritesAtLeast36px": 53,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 88
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 40,
+      "minSpriteHeightPx": 29,
+      "pctSpritesAtLeast36px": 63,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 87
+     }
+    },
+    "overload": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 71,
+      "minSpriteHeightPx": 56,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 97,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 93,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 99
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 107,
+      "minSpriteHeightPx": 83,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 87,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 99
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 86,
+      "minSpriteHeightPx": 67,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 93,
+      "minSpriteHeightPx": 72,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 99
+     }
+    }
+   },
+   "adaptive_2_4": {
+    "kickout": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 79,
+      "minSpriteHeightPx": 60,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 87,
+      "tapPickTopmostPct": 95
+     }
+    },
+    "man": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.94,
+      "medianSpriteHeightPx": 56,
+      "minSpriteHeightPx": 43,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 99,
+      "tapPickTopmostPct": 94
+     }
+    },
+    "press": {
+     "2.4": {
+      "players": 30,
+      "effScale": 3.66,
+      "medianSpriteHeightPx": 56,
+      "minSpriteHeightPx": 40,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 93,
+      "tapPickTopmostPct": 91
+     }
+    },
+    "overload": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 86,
+      "minSpriteHeightPx": 67,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     }
+    }
+   },
+   "errors": []
+  },
+  "phone_large_landscape_915x380": {
+   "fixed": {
+    "kickout": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 76,
+      "minSpriteHeightPx": 58,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 83,
+      "tapPickNearestPct": 92,
+      "tapPickTopmostPct": 96
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 114,
+      "minSpriteHeightPx": 86,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 82,
+      "pctPlayersHalfVisible": 83,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 86,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 91,
+      "minSpriteHeightPx": 69,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 89,
+      "tapPickTopmostPct": 97
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 98,
+      "minSpriteHeightPx": 75,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 84,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 89,
+      "tapPickTopmostPct": 99
+     }
+    },
+    "man": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 44,
+      "minSpriteHeightPx": 34,
+      "pctSpritesAtLeast36px": 97,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 99
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 66,
+      "minSpriteHeightPx": 51,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 99,
+      "tapPickTopmostPct": 97
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 53,
+      "minSpriteHeightPx": 40,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 99
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 57,
+      "minSpriteHeightPx": 44,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 99
+     }
+    },
+    "press": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 35,
+      "minSpriteHeightPx": 25,
+      "pctSpritesAtLeast36px": 43,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 91
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 53,
+      "minSpriteHeightPx": 38,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 92
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 42,
+      "minSpriteHeightPx": 31,
+      "pctSpritesAtLeast36px": 77,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 92
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 46,
+      "minSpriteHeightPx": 33,
+      "pctSpritesAtLeast36px": 97,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 91
+     }
+    },
+    "overload": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 81,
+      "minSpriteHeightPx": 63,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 97,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 93,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 99
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 121,
+      "minSpriteHeightPx": 94,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 87,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 99
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 97,
+      "minSpriteHeightPx": 75,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 105,
+      "minSpriteHeightPx": 81,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 99
+     }
+    }
+   },
+   "adaptive_2_4": {
+    "kickout": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 91,
+      "minSpriteHeightPx": 69,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 89,
+      "tapPickTopmostPct": 97
+     }
+    },
+    "man": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.54,
+      "medianSpriteHeightPx": 56,
+      "minSpriteHeightPx": 43,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 99
+     }
+    },
+    "press": {
+     "2.4": {
+      "players": 30,
+      "effScale": 3.17,
+      "medianSpriteHeightPx": 56,
+      "minSpriteHeightPx": 40,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 94,
+      "tapPickTopmostPct": 92
+     }
+    },
+    "overload": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 97,
+      "minSpriteHeightPx": 75,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     }
+    }
+   },
+   "errors": []
+  },
+  "tablet_portrait_800x1180": {
+   "fixed": {
+    "kickout": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 147,
+      "minSpriteHeightPx": 111,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 83,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 220,
+      "minSpriteHeightPx": 167,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 82,
+      "pctPlayersHalfVisible": 83,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 87,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 176,
+      "minSpriteHeightPx": 134,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 91,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 191,
+      "minSpriteHeightPx": 145,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 84,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 90,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "man": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 57,
+      "minSpriteHeightPx": 43,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 85,
+      "minSpriteHeightPx": 65,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 68,
+      "minSpriteHeightPx": 52,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 74,
+      "minSpriteHeightPx": 56,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "press": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 57,
+      "minSpriteHeightPx": 41,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 86,
+      "minSpriteHeightPx": 62,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 69,
+      "minSpriteHeightPx": 50,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 75,
+      "minSpriteHeightPx": 54,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     }
+    },
+    "overload": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 101,
+      "minSpriteHeightPx": 78,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 97,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 93,
+      "tapPickNearestPct": 98,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 151,
+      "minSpriteHeightPx": 117,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 87,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 121,
+      "minSpriteHeightPx": 94,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 131,
+      "minSpriteHeightPx": 102,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     }
+    }
+   },
+   "adaptive_2_4": {
+    "kickout": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 176,
+      "minSpriteHeightPx": 134,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 91,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "man": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 68,
+      "minSpriteHeightPx": 52,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "press": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 69,
+      "minSpriteHeightPx": 50,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     }
+    },
+    "overload": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 121,
+      "minSpriteHeightPx": 94,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     }
+    }
+   },
+   "errors": []
+  },
+  "tablet_landscape_1280x760": {
+   "fixed": {
+    "kickout": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 171,
+      "minSpriteHeightPx": 129,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 83,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 256,
+      "minSpriteHeightPx": 194,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 82,
+      "pctPlayersHalfVisible": 83,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 87,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 205,
+      "minSpriteHeightPx": 155,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 91,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 222,
+      "minSpriteHeightPx": 168,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 84,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 90,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "man": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 92,
+      "minSpriteHeightPx": 70,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 138,
+      "minSpriteHeightPx": 106,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 111,
+      "minSpriteHeightPx": 84,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 120,
+      "minSpriteHeightPx": 92,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "press": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 81,
+      "minSpriteHeightPx": 58,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 121,
+      "minSpriteHeightPx": 87,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 97,
+      "minSpriteHeightPx": 70,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 105,
+      "minSpriteHeightPx": 76,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "overload": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 164,
+      "minSpriteHeightPx": 127,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 97,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 93,
+      "tapPickNearestPct": 98,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 246,
+      "minSpriteHeightPx": 191,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 87,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 196,
+      "minSpriteHeightPx": 153,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 213,
+      "minSpriteHeightPx": 165,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     }
+    }
+   },
+   "adaptive_2_4": {
+    "kickout": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 205,
+      "minSpriteHeightPx": 155,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 91,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "man": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 111,
+      "minSpriteHeightPx": 84,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "press": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 97,
+      "minSpriteHeightPx": 70,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "overload": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 196,
+      "minSpriteHeightPx": 153,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     }
+    }
+   },
+   "errors": []
+  },
+  "whiteboard_1366x690": {
+   "fixed": {
+    "kickout": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 154,
+      "minSpriteHeightPx": 117,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 83,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 231,
+      "minSpriteHeightPx": 176,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 82,
+      "pctPlayersHalfVisible": 83,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 87,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 185,
+      "minSpriteHeightPx": 141,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 91,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 201,
+      "minSpriteHeightPx": 152,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 84,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 90,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "man": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 90,
+      "minSpriteHeightPx": 69,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 135,
+      "minSpriteHeightPx": 103,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 108,
+      "minSpriteHeightPx": 83,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 117,
+      "minSpriteHeightPx": 90,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "press": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 72,
+      "minSpriteHeightPx": 52,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 109,
+      "minSpriteHeightPx": 78,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 87,
+      "minSpriteHeightPx": 63,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 94,
+      "minSpriteHeightPx": 68,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     }
+    },
+    "overload": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 151,
+      "minSpriteHeightPx": 117,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 97,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 93,
+      "tapPickNearestPct": 98,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 226,
+      "minSpriteHeightPx": 176,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 87,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 181,
+      "minSpriteHeightPx": 141,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 196,
+      "minSpriteHeightPx": 152,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     }
+    }
+   },
+   "adaptive_2_4": {
+    "kickout": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 185,
+      "minSpriteHeightPx": 141,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 91,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "man": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 108,
+      "minSpriteHeightPx": 83,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "press": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 87,
+      "minSpriteHeightPx": 63,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 99
+     }
+    },
+    "overload": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 181,
+      "minSpriteHeightPx": 141,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     }
+    }
+   },
+   "errors": []
+  },
+  "whiteboard_1920x1000": {
+   "fixed": {
+    "kickout": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 226,
+      "minSpriteHeightPx": 172,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 91,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 83,
+      "tapPickNearestPct": 95,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 339,
+      "minSpriteHeightPx": 258,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 82,
+      "pctPlayersHalfVisible": 83,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 87,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 271,
+      "minSpriteHeightPx": 206,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 91,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 294,
+      "minSpriteHeightPx": 223,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 84,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 70,
+      "tapPickNearestPct": 90,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "man": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 137,
+      "minSpriteHeightPx": 104,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 205,
+      "minSpriteHeightPx": 156,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 164,
+      "minSpriteHeightPx": 125,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 177,
+      "minSpriteHeightPx": 136,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "press": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 109,
+      "minSpriteHeightPx": 79,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 164,
+      "minSpriteHeightPx": 118,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 131,
+      "minSpriteHeightPx": 95,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 142,
+      "minSpriteHeightPx": 102,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 90,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "overload": {
+     "2": {
+      "players": 30,
+      "effScale": 2,
+      "medianSpriteHeightPx": 221,
+      "minSpriteHeightPx": 172,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 97,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 93,
+      "tapPickNearestPct": 98,
+      "tapPickTopmostPct": 100
+     },
+     "3": {
+      "players": 30,
+      "effScale": 3,
+      "medianSpriteHeightPx": 331,
+      "minSpriteHeightPx": 258,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 93,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 87,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     },
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 265,
+      "minSpriteHeightPx": 206,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     },
+     "2.6": {
+      "players": 30,
+      "effScale": 2.6,
+      "medianSpriteHeightPx": 287,
+      "minSpriteHeightPx": 223,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 96,
+      "tapPickTopmostPct": 100
+     }
+    }
+   },
+   "adaptive_2_4": {
+    "kickout": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 271,
+      "minSpriteHeightPx": 206,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 87,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 73,
+      "tapPickNearestPct": 91,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "man": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 164,
+      "minSpriteHeightPx": 125,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 100,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 100,
+      "tapPickNearestPct": 100,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "press": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 131,
+      "minSpriteHeightPx": 95,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 94,
+      "pctPlayersHalfVisible": 93,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     }
+    },
+    "overload": {
+     "2.4": {
+      "players": 30,
+      "effScale": 2.4,
+      "medianSpriteHeightPx": 265,
+      "minSpriteHeightPx": 206,
+      "pctSpritesAtLeast36px": 100,
+      "meanVisiblePct": 95,
+      "pctPlayersHalfVisible": 100,
+      "pctPlayersThreeQuarterVisible": 90,
+      "tapPickNearestPct": 97,
+      "tapPickTopmostPct": 100
+     }
+    }
+   },
+   "errors": []
+  }
+ },
+ "global": {
+  "anchor": {
+   "scales": {
+    "2": {
+     "players": 30,
+     "maxAnchorErrorPx": 0.0000182
+    },
+    "3": {
+     "players": 30,
+     "maxAnchorErrorPx": 0.0000228
+    },
+    "2.4": {
+     "players": 30,
+     "maxAnchorErrorPx": 0.0000295
+    },
+    "2.6": {
+     "players": 30,
+     "maxAnchorErrorPx": 0.0000303
+    }
+   },
+   "note": "anchor computed from the quad vertex buffer actually sent to the GPU; error vs the projected ground point (px)",
+   "storeUnchangedAcrossScales": true
+  },
+  "movementInvariance": {
+   "2": {
+    "ticks": 256,
+    "hash": -834241908
+   },
+   "3": {
+    "ticks": 256,
+    "hash": -834241908
+   },
+   "identical": true
+  },
+  "heightContinuity": {
+   "physical": {
+    "maxStepPctPer0_25deg": 4.05,
+    "worstFive": [
+     "4.0% @41.75°",
+     "3.4% @51.25°",
+     "3.1% @31°",
+     "2.3% @29.75°",
+     "2.2% @22°"
+    ],
+    "heightAt20deg": 30.5,
+    "heightAt75deg": 19.1,
+    "maxStepPctPer1degYaw": 3.58
+   },
+   "smooth": {
+    "maxStepPctPer0_25deg": 0.58,
+    "worstFive": [
+     "0.6% @46.25°",
+     "0.5% @51°",
+     "0.5% @50.5°",
+     "0.5% @50.75°",
+     "0.5% @48°"
+    ],
+    "heightAt20deg": 31.3,
+    "heightAt75deg": 18.4,
+    "maxStepPctPer1degYaw": 0.4
+   }
+  },
+  "zoomContinuity": {
+   "x2 fixed": {
+    "maxStepPctPer1pctZoom": 1,
+    "heightPx_at_zoom_0_5": 9,
+    "at_1": 17,
+    "at_2": 34,
+    "at_3": 51,
+    "maxK": 1
+   },
+   "x2 adaptive": {
+    "maxStepPctPer1pctZoom": 1,
+    "heightPx_at_zoom_0_5": 14,
+    "at_1": 27,
+    "at_2": 55,
+    "at_3": 56,
+    "maxK": 1.6
+   },
+   "x2.4 fixed": {
+    "maxStepPctPer1pctZoom": 1,
+    "heightPx_at_zoom_0_5": 10,
+    "at_1": 21,
+    "at_2": 41,
+    "at_3": 62,
+    "maxK": 1
+   },
+   "x2.4 adaptive": {
+    "maxStepPctPer1pctZoom": 1,
+    "heightPx_at_zoom_0_5": 16,
+    "at_1": 33,
+    "at_2": 56,
+    "at_3": 62,
+    "maxK": 1.6
+   },
+   "x3 fixed": {
+    "maxStepPctPer1pctZoom": 1,
+    "heightPx_at_zoom_0_5": 13,
+    "at_1": 26,
+    "at_2": 52,
+    "at_3": 77,
+    "maxK": 1
+   },
+   "x3 adaptive": {
+    "maxStepPctPer1pctZoom": 1,
+    "heightPx_at_zoom_0_5": 21,
+    "at_1": 41,
+    "at_2": 56,
+    "at_3": 77,
+    "maxK": 1.6
+   }
+  }
+ }
+}
