@@ -480,3 +480,10 @@ Repeatable browser checks (real `/vision-board`, dev server started with `VITE_G
 - Parity checks added: `stage3/parity2-tp.mjs` (four surfaces, Shape Links, Practice Areas / Dead Zone,
   Angled Zones, My Boards, saved data untouched, recording, rugby), `stage3/ball-compare.mjs` and
   `stage3/framing-tp.mjs` (presentation investigations; evidence in `lab/goal-view-sprites/stage4/`).
+
+## Tactical Player framing and compact menu (Stage 5)
+
+- **Framing profile.** `useGoalView(shell, framing)` takes a `GoalViewFramingProfile` (`id`, `defaultDistance`, `cameraFor`). Classic keeps the existing presets and its Balanced default. Tactical Player (`tacticalPlayer/tacticalPlayerFraming.ts`) defaults to **Near** and keeps its own distance memory per profile id. Switching appearance changes framing only; positions, timing and the ball are untouched.
+- **Camera-aware sprite scale.** `tacticalPlayerScale(size, camera)` picks a bounded scale from the distance preset (never from yaw/elevation), so rotation causes no size change and the foot anchor is unchanged. Near values are the approved 2.0 / 2.6 / 3.0 and Wide/Balanced are at most 1.23× Near.
+- **Tighter crop and vertical shift.** Tactical Player crops 15 / 45 / 65 (Wide / Balanced / Near). `verticalShift` (optional camera param, 0.10 / 0.06 / 0) moves the pitch up into the empty band on tall (portrait) screens. It is clamped so it can never crop, and is zero on landscape and for Classic.
+- **Menu.** A compact, collapsed-by-default section that reuses the Slate Player Tokens menu styles (`src/pages/slateMenuStyles.ts`); Player Labels and Movement Arrows are inline toggles. The camera-toolbar emoji is now a Heroicons "user" SVG. See `lab/goal-view-sprites/REPORT_STAGE5.md`.

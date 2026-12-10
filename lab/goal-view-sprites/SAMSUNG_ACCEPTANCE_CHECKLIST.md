@@ -71,3 +71,10 @@ current Tactical Player settings. It is **not** a GPU-time or battery measuremen
 For each section send: **pass / fail / not sure**, the device (model + browser) and any screenshot.
 Things I most want your eye on: phone legibility at the default camera, label clutter in 15 v 15,
 the attached-ball placement, and whether Normal or Large should be the default on a phone.
+
+## Stage 5 additions
+- [ ] **S5-1** Tactical Player opens at **Near**; Classic Goal View still opens at Balanced.
+- [ ] **S5-2** Balanced and Wide: players are readable, empty background reduced, no clipped pitch.
+- [ ] **S5-3** Crowded kickout pods at Wide/Balanced: overlap acceptable; rotating the view shows no size jumps.
+- [ ] **S5-4** Compact Tactical Player menu: collapsed by default, Player Labels / Movement Arrows inline, no horizontal scroll, touch targets comfortable.
+- [ ] **S5-5** Camera-toolbar player icon looks native to Slate.
