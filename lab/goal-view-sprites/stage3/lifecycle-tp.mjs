@@ -125,9 +125,16 @@ await scenario('overlayFailureFallsBackToClassic', async () => {
 });
 
 await scenario('disposal', async () => {
-  const before = await snap('pre-destroy');
-  await p.evaluate(() => window.__tacticalPlayer.controller.destroy()); await p.waitForTimeout(500); const after = await snap('post-destroy'); const info = await stageInfo();
-  A(info.overlays === 0, 'overlay still on stage after destroy'); return { texBefore: before.tex, texAfter: after.tex, bufBefore: before.buf, bufAfter: after.buf };
+  // a fresh request after the forced failure must recover (retry), then destroy must give every GL resource back
+  const before = await snap('pre-enable');
+  await p.evaluate(() => window.__tacticalPlayer.controller.setPrefs({ appearance: 'classic' })); await p.waitForTimeout(300);
+  await p.evaluate(() => window.__tacticalPlayer.controller.setPrefs({ appearance: 'tacticalPlayer' })); await p.waitForTimeout(3500);
+  const mid = await snap('enabled'); A(mid.drawn > 0, `sprites did not recover after a failure + new request (drawn ${mid.drawn})`);
+  A(mid.tex > before.tex, `enabling allocated no textures (${before.tex} -> ${mid.tex})`);
+  await p.evaluate(() => window.__tacticalPlayer.controller.destroy()); await p.waitForTimeout(700); const after = await snap('post-destroy'); const info = await stageInfo();
+  A(info.overlays === 0, 'overlay still on stage after destroy');
+  A(after.tex <= before.tex + 2, `textures not released on destroy (${before.tex} -> ${mid.tex} -> ${after.tex})`); A(after.buf <= before.buf + 2, `buffers not released on destroy (${before.buf} -> ${mid.buf} -> ${after.buf})`);
+  return { texBefore: before.tex, texEnabled: mid.tex, texAfter: after.tex, bufBefore: before.buf, bufEnabled: mid.buf, bufAfter: after.buf };
 });
 const real = errs.filter((e) => !/ServiceWorker|MIME type|forced overlay failure|CONTEXT_LOST|WebGL context|Context Lost|context lost/i.test(e)); A(real.length === 0, 'page errors: ' + [...new Set(real)].slice(0, 3).join(' | '));
 res.fails = fails; res.errors = [...new Set(real)].slice(0, 6); if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(res, null, 1));
