@@ -35,10 +35,10 @@ import {
 import type { GoalViewLens, GoalViewLensOptions, GoalViewRenderTargets } from "./createGoalViewLens";
 import {
   DEFAULT_GOAL_VIEW_CAMERA,
-  DEFAULT_GOAL_VIEW_DISTANCE,
+  CLASSIC_GOAL_VIEW_FRAMING,
+  type GoalViewFramingProfile,
   DEFAULT_GOAL_VIEW_ORBIT,
   GOAL_VIEW_DISTANCES,
-  cameraForDistance,
   isIdentityOrbit,
   quarterTurnsForMode,
   wholePitchFitZoom,
@@ -208,11 +208,16 @@ export type GoalViewHost = {
   lensOptions?: Partial<GoalViewLensOptions>;
 };
 
-export function useGoalView(shell: GoalViewHost | null): SequenceGoalView {
+export function useGoalView(shell: GoalViewHost | null, framing: GoalViewFramingProfile = CLASSIC_GOAL_VIEW_FRAMING): SequenceGoalView {
   const [mode, setModeState] = useState<GoalViewMode>("top-down");
   const [orbit, setOrbit] = useState<GoalViewOrbit>(DEFAULT_GOAL_VIEW_ORBIT);
   // Presentation-only, like the orbit: never saved with the board.
-  const [distance, setDistance] = useState<GoalViewDistance>(DEFAULT_GOAL_VIEW_DISTANCE);
+  // Each framing profile remembers its own distance, so Tactical Player's Near default never
+  // overrides (or leaks into) the Classic Goal View choice.
+  const [distances, setDistances] = useState<Readonly<Record<string, GoalViewDistance>>>({});
+  const framingRef = useRef(framing);
+  framingRef.current = framing;
+  const distance: GoalViewDistance = distances[framing.id] ?? framing.defaultDistance;
   const distanceRef = useRef(distance);
   distanceRef.current = distance;
   const lensRef = useRef<{ lens: GoalViewLens; shell: GoalViewHost } | null>(null);
@@ -284,7 +289,7 @@ export function useGoalView(shell: GoalViewHost | null): SequenceGoalView {
         if (!lensRef.current) {
           const lens = createGoalViewLens(shell.getExperimentalRenderTargets(), fallBackToTopDown);
           lensRef.current = { lens, shell };
-          lens.setOptions({ ...shell.lensOptions, ...readSamplingOverride(), camera: cameraForDistance(distanceRef.current) });
+          lens.setOptions({ ...shell.lensOptions, ...readSamplingOverride(), camera: framingRef.current.cameraFor(distanceRef.current) });
         }
         lensRef.current.lens.setEnd(mode);
         lensRef.current.lens.setOptions({ orbit: orbitRef.current });
@@ -317,8 +322,14 @@ export function useGoalView(shell: GoalViewHost | null): SequenceGoalView {
   // Distance only changes the framing; the orbit (direction, tilt) is untouched.
   useEffect(() => {
     if (!GOAL_VIEW_ENABLED) return;
-    lensRef.current?.lens.setOptions({ camera: cameraForDistance(distance) });
-  }, [distance]);
+    lensRef.current?.lens.setOptions({ camera: framing.cameraFor(distance) });
+    // Fit Pitch stays a whole-pitch fit when the framing profile changes under it.
+    const current = orbitRef.current;
+    const screen = lensRef.current?.lens.getProjection()?.screen;
+    if (current.zoom !== 1 && screen) {
+      setOrbit({ ...current, zoom: wholePitchFitZoom(framing.cameraFor(distance), screen, current.elevationDeg) });
+    }
+  }, [distance, framing]);
 
   useEffect(() => () => cancelAnimationFrame(frameRef.current), []);
 
@@ -336,19 +347,19 @@ export function useGoalView(shell: GoalViewHost | null): SequenceGoalView {
     }
     const screen = lensRef.current?.lens.getProjection()?.screen;
     if (!screen) return;
-    setOrbit({ ...current, zoom: wholePitchFitZoom(cameraForDistance(distanceRef.current), screen, current.elevationDeg) });
+    setOrbit({ ...current, zoom: wholePitchFitZoom(framingRef.current.cameraFor(distanceRef.current), screen, current.elevationDeg) });
   }, []);
 
   const cycleDistance = useCallback(() => {
     const index = GOAL_VIEW_DISTANCES.findIndex((d) => d.id === distanceRef.current);
     const next = GOAL_VIEW_DISTANCES[(index + 1) % GOAL_VIEW_DISTANCES.length].id;
-    setDistance(next);
+    setDistances((d) => ({ ...d, [framingRef.current.id]: next }));
     // Fit Pitch stays a whole-pitch fit: its zoom is relative to the framing,
     // so recompute it for the new distance. Direction and tilt are unchanged.
     const current = orbitRef.current;
     const screen = lensRef.current?.lens.getProjection()?.screen;
     if (current.zoom !== 1 && screen) {
-      setOrbit({ ...current, zoom: wholePitchFitZoom(cameraForDistance(next), screen, current.elevationDeg) });
+      setOrbit({ ...current, zoom: wholePitchFitZoom(framingRef.current.cameraFor(next), screen, current.elevationDeg) });
     }
   }, []);
 
@@ -358,7 +369,7 @@ export function useGoalView(shell: GoalViewHost | null): SequenceGoalView {
     const next: GoalViewOrbit = { ...current, elevationDeg };
     const screen = lensRef.current?.lens.getProjection()?.screen;
     if (current.zoom !== 1 && screen) {
-      next.zoom = wholePitchFitZoom(cameraForDistance(distanceRef.current), screen, elevationDeg);
+      next.zoom = wholePitchFitZoom(framingRef.current.cameraFor(distanceRef.current), screen, elevationDeg);
     }
     setOrbit(next);
   }, [cancelPendingOrbit]);

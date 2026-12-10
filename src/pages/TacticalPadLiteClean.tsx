@@ -129,6 +129,8 @@ import { TACTICAL_PLAYER_ENABLED } from "../experimental/goal-view/tacticalPlaye
 import { createTacticalPlayerController, type TacticalPlayerController } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerController";
 import { TacticalPlayerMenuSection, TacticalPlayerQuickToggle } from "../experimental/goal-view/tacticalPlayer/TacticalPlayerMenu";
 import { useTacticalPlayer } from "../experimental/goal-view/tacticalPlayer/useTacticalPlayer";
+import { TACTICAL_PLAYER_FRAMING } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerFraming";
+import { CLASSIC_GOAL_VIEW_FRAMING } from "../experimental/goal-view/goalViewCamera";
 import {
   FULL_VIEW_ROOT_PADDING,
   resolveFullViewContentStyle,
@@ -143,6 +145,19 @@ import {
   writeTacticalSlateTourState,
 } from "../components/TacticalSlateTour";
 import { SELECTABLE_PLAYER_TOKEN_STYLES } from "../engine/pixi/playerTokenRenderer";
+import {
+  ACTIONS_MENU_BUTTON_STYLE,
+  TOKEN_STYLE_MENU_SECTION_STYLE,
+  TOKEN_STYLE_MENU_LABEL_STYLE,
+  TOKEN_STYLE_MENU_ROW_STYLE,
+  TOKEN_STYLE_MENU_BUTTON_STYLE,
+  TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE,
+  PLAYER_TOKENS_MENU_TRIGGER_STYLE,
+  PLAYER_TOKENS_MENU_TRIGGER_TITLE_ROW_STYLE,
+  PLAYER_TOKENS_MENU_TRIGGER_CURRENT_STYLE,
+  PLAYER_TOKENS_SUBMENU_STYLE,
+  PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE,
+} from "./slateMenuStyles";
 
 type PadMode = "tactical" | "stats" | "whiteboard";
 type TacticalPadLiteCleanProps = {
@@ -1115,26 +1130,6 @@ const PORTRAIT_ACTIONS_POPOUT_STYLE: CSSProperties = {
   maxWidth: "calc(100vw - 32px)",
 };
 
-const ACTIONS_MENU_BUTTON_STYLE: CSSProperties = {
-  borderRadius: "8px",
-  border: "1px solid rgba(224, 236, 248, 0.28)",
-  color: "rgba(255, 255, 255, 0.95)",
-  fontFamily: "Inter, system-ui, sans-serif",
-  fontWeight: 620,
-  width: "100%",
-  height: "30px",
-  minWidth: 0,
-  fontSize: "10px",
-  letterSpacing: "0.2px",
-  padding: "0 9px",
-  cursor: "pointer",
-  backdropFilter: "blur(12px)",
-  WebkitBackdropFilter: "blur(12px)",
-  textAlign: "left",
-  background: "rgba(15, 24, 31, 0.82)",
-  boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.12)",
-};
-
 // Tactical Sequence — approved coach-facing product identity for the
 // existing Game Timing experience, and the route it already lives at
 // (TacticalPlaySurface.tsx via VisionTacticsShell.tsx's resolveView —
@@ -1162,91 +1157,6 @@ const ACTIONS_MENU_BUTTON_SUBTITLE_STYLE: CSSProperties = {
   fontWeight: 500,
   letterSpacing: "0.1px",
   opacity: 0.68,
-};
-
-const TOKEN_STYLE_MENU_SECTION_STYLE: CSSProperties = {
-  borderRadius: "8px",
-  border: "1px solid rgba(224, 236, 248, 0.22)",
-  background: "rgba(12, 21, 27, 0.76)",
-  padding: "5px",
-  display: "grid",
-  gap: "4px",
-};
-
-const TOKEN_STYLE_MENU_LABEL_STYLE: CSSProperties = {
-  margin: 0,
-  color: "rgba(220, 233, 246, 0.9)",
-  fontFamily: "Inter, system-ui, sans-serif",
-  fontSize: "9px",
-  fontWeight: 650,
-  letterSpacing: "0.18px",
-  textTransform: "uppercase",
-};
-
-const TOKEN_STYLE_MENU_ROW_STYLE: CSSProperties = {
-  display: "grid",
-  gap: "3px",
-};
-
-const TOKEN_STYLE_MENU_BUTTON_STYLE: CSSProperties = {
-  borderRadius: "7px",
-  border: "1px solid rgba(170, 196, 220, 0.3)",
-  background: "rgba(15, 24, 31, 0.82)",
-  color: "rgba(232, 241, 249, 0.95)",
-  fontFamily: "Inter, system-ui, sans-serif",
-  fontSize: "10px",
-  fontWeight: 620,
-  letterSpacing: "0.14px",
-  height: "26px",
-  width: "100%",
-  cursor: "pointer",
-  padding: "0 8px",
-  textAlign: "left",
-};
-
-const TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE: CSSProperties = {
-  ...TOKEN_STYLE_MENU_BUTTON_STYLE,
-  border: "1px solid rgba(124, 255, 114, 0.5)",
-  background: "rgba(124, 255, 114, 0.12)",
-  color: "#f3fff1",
-};
-
-const PLAYER_TOKENS_MENU_TRIGGER_STYLE: CSSProperties = {
-  ...ACTIONS_MENU_BUTTON_STYLE,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-start",
-  justifyContent: "center",
-  gap: "2px",
-  height: "38px",
-  padding: "4px 9px",
-};
-
-const PLAYER_TOKENS_MENU_TRIGGER_TITLE_ROW_STYLE: CSSProperties = {
-  width: "100%",
-  whiteSpace: "nowrap",
-};
-
-const PLAYER_TOKENS_MENU_TRIGGER_CURRENT_STYLE: CSSProperties = {
-  color: "rgba(200, 218, 232, 0.68)",
-  fontWeight: 560,
-  fontSize: "9px",
-  letterSpacing: "0.14px",
-};
-
-const PLAYER_TOKENS_SUBMENU_STYLE: CSSProperties = {
-  borderRadius: "8px",
-  border: "1px solid rgba(224, 236, 248, 0.22)",
-  background: "rgba(12, 21, 27, 0.76)",
-  padding: "6px",
-  display: "grid",
-  gap: "5px",
-};
-
-const PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE: CSSProperties = {
-  height: "1px",
-  background: "rgba(224, 236, 248, 0.16)",
-  margin: "1px 0",
 };
 
 /**
@@ -2982,7 +2892,12 @@ export default function TacticalPadLiteClean({
   // Tactical Player (sprite players in Goal View): device preference, never saved with a board.
   const [tacticalPlayer, setTacticalPlayer] = useState<TacticalPlayerController | null>(null);
   const tacticalPlayerState = useTacticalPlayer(tacticalPlayer);
-  const goalView = useGoalView(goalViewSupported ? goalViewHost : null);
+  // Tactical Player brings its own camera framing (Near by default, tighter Balanced/Wide); Classic keeps its own.
+  const tacticalPlayerFraming =
+    tacticalPlayerState.supported && tacticalPlayerState.prefs.appearance === "tacticalPlayer" && tacticalPlayerState.status !== "unavailable"
+      ? TACTICAL_PLAYER_FRAMING
+      : CLASSIC_GOAL_VIEW_FRAMING;
+  const goalView = useGoalView(goalViewSupported ? goalViewHost : null, tacticalPlayerFraming);
   const goalViewActive = goalViewSupported && goalView.isGoalView;
   const releaseGoalViewRef = useRef(goalView.releaseBeforeShellDestroy);
   useEffect(() => {

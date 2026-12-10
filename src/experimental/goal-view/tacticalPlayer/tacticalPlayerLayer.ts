@@ -9,7 +9,8 @@ import { worldToBoard } from "../goalViewCamera";
 import { AtlasTextureManager, beautyKey, maskKey, type AtlasKind, type SpriteManifest } from "./tacticalPlayerAssets";
 import { defaultFacing, createHeadingState, trackHeading, type HeadingState } from "./tacticalPlayerHeading";
 import { SPRITE_ELEVATIONS, deriveKit, elevationFromRatio, elevationOrder, heightLaw, median, resolveMaskPattern, yawFrameIndex } from "./tacticalPlayerMath";
-import { TACTICAL_PLAYER_SCALE, type TacticalPlayerSize } from "./tacticalPlayerPrefs";
+import { type TacticalPlayerSize } from "./tacticalPlayerPrefs";
+import { tacticalPlayerScale } from "./tacticalPlayerFraming";
 import { createKitShader, createNumberAtlas, createPlayerMesh, destroyPlayerMesh, writeQuad, type NumberAtlas, type PlayerMesh } from "./tacticalPlayerShader";
 import type { Shader } from "pixi.js";
 
@@ -163,7 +164,8 @@ export class TacticalPlayerLayer {
   /** Called after every lens pass. Throws are caught by the lens and reported to the controller. */
   update(projection: GoalViewProjection, end: GoalViewEnd, now: number, opts: TacticalPlayerFrameOptions): void {
     if (this.destroyedFlag) return;
-    const scale = TACTICAL_PLAYER_SCALE[opts.size];
+    if (import.meta.env.DEV) (this as unknown as { lastProjection?: GoalViewProjection }).lastProjection = projection; // dev-server test hook (compiled out of builds)
+    const scale = tacticalPlayerScale(opts.size, projection.camera);
     const viewH = projection.screen.height;
     const views = this.source.getPlayerViews();
     const seen = new Set<string>();

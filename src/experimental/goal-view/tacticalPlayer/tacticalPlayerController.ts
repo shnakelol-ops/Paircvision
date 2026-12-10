@@ -7,6 +7,7 @@ import type { TacticalPadLiteSurface } from "../../../engine/pixi/createTactical
 import type { SlateGoalViewOverlay } from "../slateGoalView";
 import { loadSpriteManifest } from "./tacticalPlayerAssets";
 import { TacticalPlayerLayer } from "./tacticalPlayerLayer";
+import { TACTICAL_PLAYER_NEAR_CROP, TACTICAL_PLAYER_SCALE_MATRIX } from "./tacticalPlayerFraming";
 import {
   loadTacticalPlayerPrefs, saveTacticalPlayerPrefs, type TacticalPlayerPrefs,
 } from "./tacticalPlayerPrefs";
@@ -151,7 +152,7 @@ export function createTacticalPlayerController(
     },
   };
   if (import.meta.env.DEV && typeof window !== "undefined") {
-    (window as unknown as { __tacticalPlayer?: unknown }).__tacticalPlayer = { controller, surface, get layer() { return layer; } }; // dev-server test hook (compiled out of builds)
+    (window as unknown as { __tacticalPlayer?: unknown }).__tacticalPlayer = { controller, surface, get layer() { return layer; }, tables: { crop: TACTICAL_PLAYER_NEAR_CROP, scale: TACTICAL_PLAYER_SCALE_MATRIX } }; // dev-server test hook (compiled out of builds)
   }
   return controller;
 }
