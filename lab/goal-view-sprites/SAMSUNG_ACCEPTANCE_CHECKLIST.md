@@ -95,3 +95,12 @@ the attached-ball placement, and whether Normal or Large should be the default o
 - [ ] **S8-1** Small looks exactly as before; Large looks exactly like the previous Normal; the oversized Large is gone.
 - [ ] **S8-2** The new Normal (default) sits visibly halfway between Small and Large.
 - [ ] **S8-3** The three sizes keep their relative proportions while orbiting and during playback.
+
+## Stage 9 additions (Player Tokens menu dropdowns)
+
+- [ ] Player Tokens opens with Style, Size and Tactical Player all collapsed; each shows its current value beneath the heading.
+- [ ] Opening one dropdown collapses the other; chevrons point down (closed) / up (open).
+- [ ] Picking a Style or Size collapses it and the current line updates; Tactical Player stays open while changing size, labels, arrows.
+- [ ] Collapsing and reopening changes no setting; reopening Player Tokens starts collapsed.
+- [ ] Taps are comfortable; nothing scrolls sideways on a narrow screen (portrait and landscape).
+- [ ] All other Slate menu entries behave as before.
