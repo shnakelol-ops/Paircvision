@@ -18,8 +18,8 @@ import type { TacticalPlayerSize } from "./tacticalPlayerPrefs";
 export const TACTICAL_PLAYER_NEAR_CROP: Record<GoalViewDistance, number> = { wide: 15, balanced: 45, near: 65 };
 
 /**
- * Camera-aware sprite scale per size and distance preset (Stage 6 legibility pass; Stage 7 trimmed Large by ~12.5%
- * after owner review, Small and Normal unchanged). Coaching clarity comes before
+ * Camera-aware sprite scale per size and distance preset (Stage 6 legibility pass; Stage 8 final calibration: Small is the
+ * accepted Small, Large is the previously accepted Normal, and the new Normal is exactly halfway between them). Coaching clarity comes before
  * physical proportions, so the full-body players are the dominant element: about 1.35-1.6x the Stage 5 on-screen
  * body height (Normal at Near is x3.7, up from x2.6). Wide and Balanced are a little larger than Near because the
  * pitch is framed further away. The scale depends only on the camera's distance framing (never on rotation or
@@ -27,8 +27,8 @@ export const TACTICAL_PLAYER_NEAR_CROP: Record<GoalViewDistance, number> = { wid
  */
 export const TACTICAL_PLAYER_SCALE_MATRIX: Record<TacticalPlayerSize, Record<GoalViewDistance, number>> = {
   small: { near: 2.7, balanced: 3.1, wide: 3.6 },
-  normal: { near: 3.7, balanced: 4.2, wide: 4.7 },
-  large: { near: 4.0, balanced: 4.55, wide: 5.0 },
+  normal: { near: 3.2, balanced: 3.65, wide: 4.15 },
+  large: { near: 3.7, balanced: 4.2, wide: 4.7 },
 };
 
 /**

@@ -34,24 +34,26 @@ describe("Tactical Player framing profile", () => {
     }
   });
 
-  it("keeps the owner-approved Near framing; sizes are the Stage 6 legibility matrix", () => {
+  it("keeps the owner-approved Near framing; sizes are the Stage 8 calibration", () => {
     expect(TACTICAL_PLAYER_NEAR_CROP.near).toBe(65);
     expect(TACTICAL_PLAYER_VERTICAL_SHIFT.near).toBe(0);
     expect(TACTICAL_PLAYER_SCALE_MATRIX.small.near).toBe(2.7);
-    expect(TACTICAL_PLAYER_SCALE_MATRIX.normal.near).toBe(3.7);
-    expect(TACTICAL_PLAYER_SCALE_MATRIX.large.near).toBe(4.0);
+    expect(TACTICAL_PLAYER_SCALE_MATRIX.normal.near).toBe(3.2);
+    expect(TACTICAL_PLAYER_SCALE_MATRIX.large.near).toBe(3.7);
   });
 
-  it("Stage 7: Small and Normal are the accepted Stage 6 values; Large is ~10-15% below its Stage 6 value yet still above Normal", () => {
-    expect(TACTICAL_PLAYER_SCALE_MATRIX.small).toEqual({ near: 2.7, balanced: 3.1, wide: 3.6 });
-    expect(TACTICAL_PLAYER_SCALE_MATRIX.normal).toEqual({ near: 3.7, balanced: 4.2, wide: 4.7 });
-    const stage6Large = { near: 4.6, balanced: 5.2, wide: 5.7 } as const;
+  it("Stage 8: Small = previous Small, Large = previous Normal, Normal exactly halfway between them", () => {
+    const prevSmall = { near: 2.7, balanced: 3.1, wide: 3.6 } as const;
+    const prevNormal = { near: 3.7, balanced: 4.2, wide: 4.7 } as const;
+    expect(TACTICAL_PLAYER_SCALE_MATRIX.small).toEqual(prevSmall);
+    expect(TACTICAL_PLAYER_SCALE_MATRIX.large).toEqual(prevNormal);
     for (const { id } of GOAL_VIEW_DISTANCES) {
-      const k = TACTICAL_PLAYER_SCALE_MATRIX.large[id] / stage6Large[id];
-      expect(k).toBeGreaterThanOrEqual(0.85);
-      expect(k).toBeLessThanOrEqual(0.9);
-      expect(TACTICAL_PLAYER_SCALE_MATRIX.large[id]).toBeGreaterThan(TACTICAL_PLAYER_SCALE_MATRIX.normal[id]);
-      expect(TACTICAL_PLAYER_SCALE_MATRIX.normal[id]).toBeGreaterThan(TACTICAL_PLAYER_SCALE_MATRIX.small[id]);
+      expect(TACTICAL_PLAYER_SCALE_MATRIX.normal[id]).toBeCloseTo(prevSmall[id] + 0.5 * (prevNormal[id] - prevSmall[id]), 9);
+    }
+    // the progression holds at every in-between camera too (interpolation is linear in the crop)
+    for (let c = 0; c <= 70; c += 5) {
+      const at = (size: "small" | "normal" | "large") => tacticalPlayerScale(size, { ...DEFAULT_GOAL_VIEW_CAMERA, nearCropUnits: c });
+      expect(at("normal")).toBeCloseTo((at("small") + at("large")) / 2, 9);
     }
   });
 

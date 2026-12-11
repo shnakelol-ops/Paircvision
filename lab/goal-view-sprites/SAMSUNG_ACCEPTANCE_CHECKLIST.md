@@ -90,3 +90,8 @@ the attached-ball placement, and whether Normal or Large should be the default o
 - [ ] **S7-2** Goalkeepers at both ends face out into play (not at their own goal), from every rotation, for both teams.
 - [ ] **S7-3** Carried ball sits centred just ahead of the holder (goalkeeper: in front, towards the field); clear in Near / Balanced / Wide / Elevated; no pop on pass, release or pick-up; Free Ball unchanged.
 - [ ] **S7-4** Movement Arrows On shows coach-drawn arrows; Off hides them and On restores them, nothing deleted. (Recorded player/ball routes are not drawn by Slate: see REPORT_STAGE7.md section 4.)
+
+## Stage 8 additions (final size calibration)
+- [ ] **S8-1** Small looks exactly as before; Large looks exactly like the previous Normal; the oversized Large is gone.
+- [ ] **S8-2** The new Normal (default) sits visibly halfway between Small and Large.
+- [ ] **S8-3** The three sizes keep their relative proportions while orbiting and during playback.
