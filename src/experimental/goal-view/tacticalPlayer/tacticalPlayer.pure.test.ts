@@ -4,7 +4,8 @@ import {
   loadTacticalPlayerPrefs, sanitizeTacticalPlayerPrefs, saveTacticalPlayerPrefs,
 } from "./tacticalPlayerPrefs";
 import {
-  HEADING_GATE_WORLD, HEADING_TELEPORT_WORLD, createHeadingState, defaultFacing, trackHeading,
+  GOALKEEPER_SETTLE_MS, HEADING_GATE_WORLD, HEADING_TELEPORT_WORLD, createHeadingState, defaultFacing, goalkeeperFacing,
+  resolveFacing, settleGoalkeeperHeading, trackHeading,
 } from "./tacticalPlayerHeading";
 import {
   darken, deriveKit, elevationFromRatio, elevationOrder, heightLaw, luminance, resolveMaskPattern, yawFrameIndex,
@@ -58,6 +59,54 @@ describe("heading tracker", () => {
   it("default facing is towards the attacking goal", () => {
     expect(defaultFacing("BLUE")).toEqual({ x: 1, y: 0 });
     expect(defaultFacing("RED")).toEqual({ x: -1, y: 0 });
+  });
+});
+
+describe("goalkeeper facing (renderer-only)", () => {
+  it("faces outfield, away from the goal they defend, at either end and for either team", () => {
+    expect(goalkeeperFacing(12.8)).toEqual({ x: 1, y: 0 }); // keeper at the low-x goal looks up the pitch
+    expect(goalkeeperFacing(147.2)).toEqual({ x: -1, y: 0 }); // keeper at the high-x goal looks down the pitch
+    const h = createHeadingState();
+    for (const team of ["BLUE", "RED"] as const) {
+      expect(resolveFacing(h, { team, isGoalkeeper: true, worldX: 12.8 })).toEqual({ x: 1, y: 0 });
+      expect(resolveFacing(h, { team, isGoalkeeper: true, worldX: 147.2 })).toEqual({ x: -1, y: 0 });
+    }
+  });
+  it("outfield players keep the team default and never depend on position", () => {
+    const h = createHeadingState();
+    expect(resolveFacing(h, { team: "BLUE", isGoalkeeper: false, worldX: 147 })).toEqual({ x: 1, y: 0 });
+    expect(resolveFacing(h, { team: "RED", isGoalkeeper: false, worldX: 12 })).toEqual({ x: -1, y: 0 });
+  });
+  it("a movement heading always wins while there is one, then the stationary default returns", () => {
+    const h = createHeadingState();
+    trackHeading(h, 12, 50, 0);
+    for (let i = 1; i <= 5; i++) { trackHeading(h, 12 - i * 2, 50, i * 16); settleGoalkeeperHeading(h, 12 - i * 2, 50, i * 16); }
+    expect(h.has).toBe(true);
+    expect(resolveFacing(h, { team: "BLUE", isGoalkeeper: true, worldX: 2 }).x).toBeLessThan(0); // still moving at the goal: meaningful heading kept
+    // stands still, pointing back at his own goal, for long enough: the stationary default (outfield) returns
+    settleGoalkeeperHeading(h, 2, 50, 100); // (the keeper last moved at t = 80)
+    settleGoalkeeperHeading(h, 2, 50, 80 + GOALKEEPER_SETTLE_MS - 1);
+    expect(h.has).toBe(true);
+    settleGoalkeeperHeading(h, 2, 50, 80 + GOALKEEPER_SETTLE_MS + 1);
+    expect(h.has).toBe(false);
+    expect(resolveFacing(h, { team: "BLUE", isGoalkeeper: true, worldX: 2 })).toEqual({ x: 1, y: 0 });
+  });
+  it("a heading that points into play or sideways is kept when the keeper stops", () => {
+    const h = createHeadingState();
+    trackHeading(h, 12, 50, 0);
+    for (let i = 1; i <= 5; i++) { trackHeading(h, 12 + i * 2, 50, i * 16); settleGoalkeeperHeading(h, 12 + i * 2, 50, i * 16); }
+    settleGoalkeeperHeading(h, 22, 50, 200);
+    settleGoalkeeperHeading(h, 22, 50, 200 + GOALKEEPER_SETTLE_MS * 3);
+    expect(h.has).toBe(true);
+    expect(h.hx).toBeGreaterThan(0.99);
+  });
+  it("keeps the teleport guard: a phase jump clears the heading and the settle timer", () => {
+    const h = createHeadingState();
+    trackHeading(h, 12, 50, 0);
+    for (let i = 1; i <= 5; i++) { trackHeading(h, 12 + i * 2, 50, i * 16); settleGoalkeeperHeading(h, 12 + i * 2, 50, i * 16); }
+    trackHeading(h, 12 + 10 + HEADING_TELEPORT_WORLD + 20, 50, 200);
+    expect(h.has).toBe(false);
+    expect(h.stillInit).toBe(false);
   });
 });
 

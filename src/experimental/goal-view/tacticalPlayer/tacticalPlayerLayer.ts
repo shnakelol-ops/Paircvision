@@ -7,7 +7,7 @@ import { resolveBallDrawRadius, type FlowItemType, type TacticalBallView, type T
 import type { GoalViewEnd, GoalViewProjection } from "../goalViewCamera";
 import { worldToBoard } from "../goalViewCamera";
 import { AtlasTextureManager, beautyKey, maskKey, type AtlasKind, type SpriteManifest } from "./tacticalPlayerAssets";
-import { defaultFacing, createHeadingState, trackHeading, type HeadingState } from "./tacticalPlayerHeading";
+import { createHeadingState, resolveFacing, settleGoalkeeperHeading, trackHeading, type HeadingState } from "./tacticalPlayerHeading";
 import { SPRITE_ELEVATIONS, deriveKit, elevationFromRatio, elevationOrder, heightLaw, median, resolveMaskPattern, yawFrameIndex } from "./tacticalPlayerMath";
 import { type TacticalPlayerSize } from "./tacticalPlayerPrefs";
 import { tacticalPlayerScale } from "./tacticalPlayerFraming";
@@ -23,6 +23,16 @@ const BALL_DIAMETER_M = 0.55;
 const LABEL_FULL_SPRITE_PX = 56;
 const LABEL_MIN_SCALE = 0.6;
 const BALL_REF_RADIUS = resolveBallDrawRadius("football") ?? 1;
+/**
+ * Where a carried ball is DRAWN relative to its holder (presentation only; the authoritative ball coordinates, carry
+ * offset, possession and routes are never touched). The ball sits on the ground straight ahead of the holder along
+ * their facing: a goalkeeper (preparing a kickout) a little further out than an outfield player. Distances are in
+ * metres per unit of sprite scale, so the ball clears the enlarged body at every size and camera.
+ */
+export const ATTACHED_BALL_AHEAD_PER_SCALE_M = { outfield: 0.26, goalkeeper: 0.34 } as const;
+/** Time constant (ms) of the ease between the carried and the released ball position, so release never pops. */
+const BALL_BLEND_TAU_MS = 110;
+type BallDisplay = { blend: number; offA: number; offB: number; t: number };
 
 export type TacticalPlayerSource = {
   getPlayerViews: () => TacticalPlayerView[];
@@ -47,6 +57,7 @@ export class TacticalPlayerLayer {
   private readonly playersLayer = new Container();
   private readonly slots = new Map<string, PlayerSlot>();
   private readonly ballSprites = new Map<string, Sprite>();
+  private readonly ballDisplay = new Map<string, BallDisplay>();
   private readonly ballTex = new Map<string, Texture>();
   private readonly shaders = new Map<string, ShaderEntry>();
   private readonly numberAtlases = new Map<number, NumberAtlas>();
@@ -168,6 +179,7 @@ export class TacticalPlayerLayer {
     const scale = tacticalPlayerScale(opts.size, projection.camera);
     const viewH = projection.screen.height;
     const views = this.source.getPlayerViews();
+    const viewById = new Map<string, TacticalPlayerView>(); for (const q of views) viewById.set(q.id, q);
     const seen = new Set<string>();
     this.used = new Set<string>();
     let drawn = 0;
@@ -176,12 +188,14 @@ export class TacticalPlayerLayer {
       const slot = this.slot(v.id);
       const mesh = slot.mesh;
       trackHeading(slot.heading, v.worldX, v.worldY, now);
+      if (v.isGoalkeeper) settleGoalkeeperHeading(slot.heading, v.worldX, v.worldY, now);
       if (!v.visible) { mesh.visible = false; if (slot.label) slot.label.visible = false; continue; }
       const b0 = worldToBoard(end, { x: v.worldX, y: v.worldY });
       const foot = projection.project(b0.a, b0.b, 0);
       if (!foot) { mesh.visible = false; if (slot.label) slot.label.visible = false; continue; }
-      // facing: smoothed heading, else the team's attacking direction (world axes → board axes)
-      const f = slot.heading.has ? { x: slot.heading.hx, y: slot.heading.hy } : defaultFacing(v.team);
+      // facing: smoothed movement heading, else the stationary default (outfield: team attacking direction; goalkeeper:
+      // out into play, away from the goal they defend) — world axes → board axes, never from the camera
+      const f = resolveFacing(slot.heading, v);
       const b1 = worldToBoard(end, { x: v.worldX + f.x, y: v.worldY + f.y });
       const fa = b1.a - b0.a, fb = b1.b - b0.b;
       const gs = projection.cameraGroundScale(b0.a, b0.b);
@@ -226,17 +240,41 @@ export class TacticalPlayerLayer {
       if (!placed) { mesh.visible = false; if (slot.label) slot.label.visible = false; }
     }
     for (const [id, s] of [...this.slots]) if (!seen.has(id)) this.removeSlot(id, s);
-    this.updateBalls(projection, end, scale);
+    this.updateBalls(projection, end, scale, now, viewById);
     this.drawn = drawn;
     if (now - this.lastSweep > 2000) { this.lastSweep = now; this.sweep(now); }
   }
 
-  private updateBalls(projection: GoalViewProjection, end: GoalViewEnd, scale: number): void {
+  private updateBalls(projection: GoalViewProjection, end: GoalViewEnd, scale: number, now: number, viewById: Map<string, TacticalPlayerView>): void {
     const seen = new Set<string>();
     for (const v of this.source.getBallViews()) {
       seen.add(v.id);
       let sp = this.ballSprites.get(v.id);
-      const b = worldToBoard(end, { x: v.worldX, y: v.worldY });
+      const b0 = worldToBoard(end, { x: v.worldX, y: v.worldY });
+      // Carried ball: drawn straight ahead of its holder instead of at Slate's carry offset (see the constant above).
+      // A small per-ball ease carries the display offset in and out, so attach / release / pass never pop.
+      const hv = v.attachedPlayerId ? viewById.get(v.attachedPlayerId) : undefined;
+      const hs = hv && hv.visible ? this.slots.get(hv.id) : undefined;
+      let disp = this.ballDisplay.get(v.id);
+      let holderDepth = -Infinity;
+      if (hv && hs) {
+        const h0 = worldToBoard(end, { x: hv.worldX, y: hv.worldY });
+        const f = resolveFacing(hs.heading, hv);
+        const h1 = worldToBoard(end, { x: hv.worldX + f.x, y: hv.worldY + f.y });
+        const da = h1.a - h0.a, db = h1.b - h0.b, dl = Math.hypot(da, db) || 1;
+        const ahead = (hv.isGoalkeeper ? ATTACHED_BALL_AHEAD_PER_SCALE_M.goalkeeper : ATTACHED_BALL_AHEAD_PER_SCALE_M.outfield) * scale * U_ACROSS;
+        const wantA = h0.a + (da / dl) * ahead, wantB = h0.b + (db / dl) * ahead;
+        // a ball first seen already carried starts in place; one that becomes carried later (a pass arriving) eases in
+        if (!disp) disp = { blend: sp ? 0 : 1, offA: 0, offB: 0, t: now };
+        disp.offA = wantA - b0.a; disp.offB = wantB - b0.b;
+        holderDepth = projection.depthOf(h0.a, h0.b);
+      }
+      if (disp) {
+        const k = 1 - Math.exp(-Math.max(0, now - disp.t) / BALL_BLEND_TAU_MS);
+        disp.blend += ((hv && hs ? 1 : 0) - disp.blend) * k; disp.t = now;
+        if (!(hv && hs) && disp.blend < 0.004) { this.ballDisplay.delete(v.id); disp = undefined; }
+      }
+      const b = disp ? { a: b0.a + disp.offA * disp.blend, b: b0.b + disp.offB * disp.blend } : b0;
       const p = v.visible ? projection.project(b.a, b.b, 0) : null;
       const tex = p ? this.ballTexture(v.type) : null;
       if (!p || !tex) { if (sp) sp.visible = false; continue; }
@@ -252,10 +290,11 @@ export class TacticalPlayerLayer {
       const dia = Math.max(8, BALL_DIAMETER_M * pxPerM * scale * rel * v.scale);
       sp.width = dia; sp.height = dia;
       sp.position.set(p.x, p.y - dia / 2);
-      sp.zIndex = projection.depthOf(b.a, b.b) + 0.5;
+      // a carried ball is drawn in front of its holder so it stays visible when it is ahead of them (away from the camera)
+      sp.zIndex = Math.max(projection.depthOf(b.a, b.b), disp && disp.blend > 0.004 ? holderDepth : -Infinity) + 0.5;
       sp.visible = true;
     }
-    for (const [id, sp] of [...this.ballSprites]) if (!seen.has(id)) { this.playersLayer.removeChild(sp); sp.destroy(); this.ballSprites.delete(id); }
+    for (const [id, sp] of [...this.ballSprites]) if (!seen.has(id)) { this.playersLayer.removeChild(sp); sp.destroy(); this.ballSprites.delete(id); this.ballDisplay.delete(id); }
   }
 
   private removeSlot(id: string, s: PlayerSlot): void {
@@ -276,7 +315,7 @@ export class TacticalPlayerLayer {
   rebuildAfterContextRestore(): void {
     for (const s of this.slots.values()) if (s.label) { this.labelLayer.removeChild(s.label); s.label.destroy(); s.label = null; s.labelText = ""; }
     for (const sp of this.ballSprites.values()) { this.playersLayer.removeChild(sp); sp.destroy(); }
-    this.ballSprites.clear();
+    this.ballSprites.clear(); this.ballDisplay.clear();
     for (const t of this.ballTex.values()) t.destroy(true);
     this.ballTex.clear();
     for (const h of this.shaders.values()) h.shader.destroy();
@@ -290,7 +329,7 @@ export class TacticalPlayerLayer {
     this.destroyedFlag = true;
     for (const [id, s] of [...this.slots]) this.removeSlot(id, s);
     for (const sp of this.ballSprites.values()) sp.destroy();
-    this.ballSprites.clear();
+    this.ballSprites.clear(); this.ballDisplay.clear();
     for (const t of this.ballTex.values()) t.destroy(true);
     this.ballTex.clear();
     for (const h of this.shaders.values()) h.shader.destroy();

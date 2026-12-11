@@ -39,19 +39,19 @@ describe("Tactical Player framing profile", () => {
     expect(TACTICAL_PLAYER_VERTICAL_SHIFT.near).toBe(0);
     expect(TACTICAL_PLAYER_SCALE_MATRIX.small.near).toBe(2.7);
     expect(TACTICAL_PLAYER_SCALE_MATRIX.normal.near).toBe(3.7);
-    expect(TACTICAL_PLAYER_SCALE_MATRIX.large.near).toBe(4.6);
+    expect(TACTICAL_PLAYER_SCALE_MATRIX.large.near).toBe(4.0);
   });
 
-  it("Stage 6: bodies are 1.3-1.65x the Stage 5 scale, and Large is a meaningful step above Normal", () => {
-    const stage5 = { small: { near: 2.0, balanced: 2.3, wide: 2.6 }, normal: { near: 2.6, balanced: 2.9, wide: 3.2 }, large: { near: 3.0, balanced: 3.3, wide: 3.6 } } as const;
-    for (const size of TACTICAL_PLAYER_SIZES) for (const { id } of GOAL_VIEW_DISTANCES) {
-      const k = TACTICAL_PLAYER_SCALE_MATRIX[size][id] / stage5[size][id];
-      expect(k).toBeGreaterThanOrEqual(1.3);
-      expect(k).toBeLessThanOrEqual(1.65);
-    }
+  it("Stage 7: Small and Normal are the accepted Stage 6 values; Large is ~10-15% below its Stage 6 value yet still above Normal", () => {
+    expect(TACTICAL_PLAYER_SCALE_MATRIX.small).toEqual({ near: 2.7, balanced: 3.1, wide: 3.6 });
+    expect(TACTICAL_PLAYER_SCALE_MATRIX.normal).toEqual({ near: 3.7, balanced: 4.2, wide: 4.7 });
+    const stage6Large = { near: 4.6, balanced: 5.2, wide: 5.7 } as const;
     for (const { id } of GOAL_VIEW_DISTANCES) {
-      expect(TACTICAL_PLAYER_SCALE_MATRIX.large[id] / TACTICAL_PLAYER_SCALE_MATRIX.normal[id]).toBeGreaterThanOrEqual(1.2);
-      expect(TACTICAL_PLAYER_SCALE_MATRIX.normal[id] / TACTICAL_PLAYER_SCALE_MATRIX.small[id]).toBeGreaterThanOrEqual(1.2);
+      const k = TACTICAL_PLAYER_SCALE_MATRIX.large[id] / stage6Large[id];
+      expect(k).toBeGreaterThanOrEqual(0.85);
+      expect(k).toBeLessThanOrEqual(0.9);
+      expect(TACTICAL_PLAYER_SCALE_MATRIX.large[id]).toBeGreaterThan(TACTICAL_PLAYER_SCALE_MATRIX.normal[id]);
+      expect(TACTICAL_PLAYER_SCALE_MATRIX.normal[id]).toBeGreaterThan(TACTICAL_PLAYER_SCALE_MATRIX.small[id]);
     }
   });
 
