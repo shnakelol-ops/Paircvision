@@ -204,6 +204,7 @@ export class TacticalPlayerLayer {
         const cap = MAX_SPRITE_VIEWPORT_FRACTION * viewH;
         if (spriteH > cap) s *= cap / spriteH;
         const left = foot.x + (fr[4] - ax * F) * s, top = foot.y + (fr[5] - ay * F) * s;
+        if (import.meta.env.DEV) { (slot as unknown as { bodyH?: number; capped?: boolean }).bodyH = (ay * F - fr[5]) * s; (slot as unknown as { capped?: boolean }).capped = spriteH > cap; (slot as unknown as { foot?: { x: number; y: number }; quad?: number[] }).foot = { x: foot.x, y: foot.y }; (slot as unknown as { quad?: number[] }).quad = [left, top, fr[2] * s, fr[3] * s, fr[4], fr[5], ax * F, ay * F, s]; } // dev-server measuring hook (compiled out of builds)
         const skin = SKINS[(v.number * 7 + (v.team === "RED" ? 3 : 0)) % SKINS.length];
         const hair = HAIRS[(v.number * 5 + hashId(v.id)) % HAIRS.length];
         writeQuad(mesh, left, top, fr[2] * s, fr[3] * s, fr, at.w, at.h, skin, hair, sh.numbers.cellFor(v.number));
@@ -244,7 +245,7 @@ export class TacticalPlayerLayer {
         this.ballSprites.set(v.id, sp); this.playersLayer.addChild(sp);
       } else if (sp.texture !== tex) sp.texture = tex;
       // Sized with the players, not from Slate's top-down ball: a real ball is ~0.22 m, which
-      // would vanish next to x2.6 players, so it is drawn at ~0.55 m x the player scale
+      // would vanish next to enlarged players, so it is drawn at ~0.55 m x the player scale
       // (about a third of a player's height), relative to this ball type's own size.
       const rel = (v.radiusWorld ?? BALL_REF_RADIUS) / BALL_REF_RADIUS;
       const pxPerM = projection.cameraGroundScale(b.a, b.b).across * U_ACROSS;

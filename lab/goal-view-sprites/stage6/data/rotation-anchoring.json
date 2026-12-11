@@ -1,0 +1,58 @@
+{
+ "phone-portrait/Near": {
+  "medRange": [
+   27.76,
+   28.68
+  ],
+  "maxStepPx": 0.3,
+  "maxAnchorErrPx": 0,
+  "samplesWithFootOutsideBounds": 0
+ },
+ "phone-portrait/Balanced": {
+  "medRange": [
+   28.65,
+   29.6
+  ],
+  "maxStepPx": 0.31,
+  "maxAnchorErrPx": 0,
+  "samplesWithFootOutsideBounds": 0
+ },
+ "phone-portrait/Wide": {
+  "medRange": [
+   26.92,
+   27.81
+  ],
+  "maxStepPx": 0.29,
+  "maxAnchorErrPx": 0,
+  "samplesWithFootOutsideBounds": 0
+ },
+ "phone-landscape/Near": {
+  "medRange": [
+   24.99,
+   25.82
+  ],
+  "maxStepPx": 0.27,
+  "maxAnchorErrPx": 0,
+  "samplesWithFootOutsideBounds": 0
+ },
+ "phone-landscape/Balanced": {
+  "medRange": [
+   28.25,
+   29.19
+  ],
+  "maxStepPx": 0.31,
+  "maxAnchorErrPx": 0,
+  "samplesWithFootOutsideBounds": 0
+ },
+ "phone-landscape/Wide": {
+  "medRange": [
+   30.97,
+   31.99
+  ],
+  "maxStepPx": 0.34,
+  "maxAnchorErrPx": 0,
+  "samplesWithFootOutsideBounds": 0
+ },
+ "pass": true,
+ "fails": []
+}

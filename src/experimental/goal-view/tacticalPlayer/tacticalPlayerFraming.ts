@@ -18,16 +18,16 @@ import type { TacticalPlayerSize } from "./tacticalPlayerPrefs";
 export const TACTICAL_PLAYER_NEAR_CROP: Record<GoalViewDistance, number> = { wide: 15, balanced: 45, near: 65 };
 
 /**
- * Camera-aware sprite scale per size and distance preset. Near is the owner-approved size (x2.0 / x2.6 / x3.0);
- * Balanced and Wide are bounded boosts (at most 1.23x Near) that bring figures back to roughly Near's on-screen
- * height as the pitch is framed further away, while Wide still reads a touch smaller than Near. It depends only
- * on the preset (never on camera rotation or tilt), so figures never change size while orbiting, and the natural
- * near/far perspective difference between players is untouched.
+ * Camera-aware sprite scale per size and distance preset (Stage 6 legibility pass). Coaching clarity comes before
+ * physical proportions, so the full-body players are the dominant element: about 1.35-1.6x the Stage 5 on-screen
+ * body height (Normal at Near is x3.7, up from x2.6). Wide and Balanced are a little larger than Near because the
+ * pitch is framed further away. The scale depends only on the camera's distance framing (never on rotation or
+ * tilt), so figures never change size while orbiting, and the natural near/far perspective is untouched.
  */
 export const TACTICAL_PLAYER_SCALE_MATRIX: Record<TacticalPlayerSize, Record<GoalViewDistance, number>> = {
-  small: { near: 2.0, balanced: 2.3, wide: 2.6 },
-  normal: { near: 2.6, balanced: 2.9, wide: 3.2 },
-  large: { near: 3.0, balanced: 3.3, wide: 3.6 },
+  small: { near: 2.7, balanced: 3.1, wide: 3.6 },
+  normal: { near: 3.7, balanced: 4.2, wide: 4.7 },
+  large: { near: 4.6, balanced: 5.2, wide: 5.7 },
 };
 
 /**
@@ -59,6 +59,17 @@ export function distanceFromCamera(camera: GoalViewCameraParams): GoalViewDistan
   return best;
 }
 
+/**
+ * Scale for a camera: the preset values, linearly interpolated by how far the camera's crop sits between presets,
+ * so a distance change (or any in-between crop) never makes figures jump in size.
+ */
 export function tacticalPlayerScale(size: TacticalPlayerSize, camera: GoalViewCameraParams): number {
-  return TACTICAL_PLAYER_SCALE_MATRIX[size][distanceFromCamera(camera)];
+  const row = TACTICAL_PLAYER_SCALE_MATRIX[size];
+  const pts = GOAL_VIEW_DISTANCES.map(({ id }) => [TACTICAL_PLAYER_NEAR_CROP[id], row[id]] as const).sort((p, q) => p[0] - q[0]);
+  const c = camera.nearCropUnits;
+  if (c <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    if (c <= pts[i][0]) { const [c0, s0] = pts[i - 1], [c1, s1] = pts[i]; return s0 + ((c - c0) / (c1 - c0)) * (s1 - s0); }
+  }
+  return pts[pts.length - 1][1];
 }

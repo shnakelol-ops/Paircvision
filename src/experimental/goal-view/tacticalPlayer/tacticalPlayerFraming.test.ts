@@ -34,12 +34,35 @@ describe("Tactical Player framing profile", () => {
     }
   });
 
-  it("keeps the owner-approved Near framing and sizes unchanged", () => {
+  it("keeps the owner-approved Near framing; sizes are the Stage 6 legibility matrix", () => {
     expect(TACTICAL_PLAYER_NEAR_CROP.near).toBe(65);
     expect(TACTICAL_PLAYER_VERTICAL_SHIFT.near).toBe(0);
-    expect(TACTICAL_PLAYER_SCALE_MATRIX.small.near).toBe(2.0);
-    expect(TACTICAL_PLAYER_SCALE_MATRIX.normal.near).toBe(2.6);
-    expect(TACTICAL_PLAYER_SCALE_MATRIX.large.near).toBe(3.0);
+    expect(TACTICAL_PLAYER_SCALE_MATRIX.small.near).toBe(2.7);
+    expect(TACTICAL_PLAYER_SCALE_MATRIX.normal.near).toBe(3.7);
+    expect(TACTICAL_PLAYER_SCALE_MATRIX.large.near).toBe(4.6);
+  });
+
+  it("Stage 6: bodies are 1.3-1.65x the Stage 5 scale, and Large is a meaningful step above Normal", () => {
+    const stage5 = { small: { near: 2.0, balanced: 2.3, wide: 2.6 }, normal: { near: 2.6, balanced: 2.9, wide: 3.2 }, large: { near: 3.0, balanced: 3.3, wide: 3.6 } } as const;
+    for (const size of TACTICAL_PLAYER_SIZES) for (const { id } of GOAL_VIEW_DISTANCES) {
+      const k = TACTICAL_PLAYER_SCALE_MATRIX[size][id] / stage5[size][id];
+      expect(k).toBeGreaterThanOrEqual(1.3);
+      expect(k).toBeLessThanOrEqual(1.65);
+    }
+    for (const { id } of GOAL_VIEW_DISTANCES) {
+      expect(TACTICAL_PLAYER_SCALE_MATRIX.large[id] / TACTICAL_PLAYER_SCALE_MATRIX.normal[id]).toBeGreaterThanOrEqual(1.2);
+      expect(TACTICAL_PLAYER_SCALE_MATRIX.normal[id] / TACTICAL_PLAYER_SCALE_MATRIX.small[id]).toBeGreaterThanOrEqual(1.2);
+    }
+  });
+
+  it("scale is continuous in the camera crop: in-between crops interpolate and never jump", () => {
+    const at = (crop: number) => tacticalPlayerScale("normal", { ...DEFAULT_GOAL_VIEW_CAMERA, nearCropUnits: crop });
+    let prev = at(0);
+    for (let c = 0; c <= 80; c += 0.5) { const s = at(c); expect(Math.abs(s - prev)).toBeLessThan(0.1); prev = s; }
+    const mid = (TACTICAL_PLAYER_NEAR_CROP.balanced + TACTICAL_PLAYER_NEAR_CROP.near) / 2;
+    expect(at(mid)).toBeCloseTo((TACTICAL_PLAYER_SCALE_MATRIX.normal.balanced + TACTICAL_PLAYER_SCALE_MATRIX.normal.near) / 2, 6);
+    expect(at(-10)).toBe(TACTICAL_PLAYER_SCALE_MATRIX.normal.wide);
+    expect(at(500)).toBe(TACTICAL_PLAYER_SCALE_MATRIX.normal.near);
   });
 
   it("crop widens from Wide to Near, and scale never shrinks as the camera moves away", () => {

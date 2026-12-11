@@ -78,3 +78,9 @@ the attached-ball placement, and whether Normal or Large should be the default o
 - [ ] **S5-3** Crowded kickout pods at Wide/Balanced: overlap acceptable; rotating the view shows no size jumps.
 - [ ] **S5-4** Compact Tactical Player menu: collapsed by default, Player Labels / Movement Arrows inline, no horizontal scroll, touch targets comfortable.
 - [ ] **S5-5** Camera-toolbar player icon looks native to Slate.
+
+## Stage 6 additions (player legibility)
+- [ ] **S6-1** Players are the dominant element at Near, Balanced and Wide; shirt number/orientation easy to read.
+- [ ] **S6-2** Large is clearly bigger than Normal; Small is still readable.
+- [ ] **S6-3** Kickout pods remain readable at Near; foreground players are not excessively large.
+- [ ] **S6-4** Orbit and Elevated: no size jumps, feet stay on the ground; attached ball clear.
