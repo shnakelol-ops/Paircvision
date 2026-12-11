@@ -89,7 +89,7 @@ function editTo(raw: any, before: Sq, nameFor: (side: "home" | "away", p: any) =
   const h = buildNamePatch("home", before.home, drafts("home", before.home)), a = buildNamePatch("away", before.away, drafts("away", before.away));
   expect([...h.problems, ...a.problems]).toEqual([]);
   const r = applyNamePatches(squadsOf(raw, before.home, before.away), { home: h.patch, away: a.patch });
-  if (!r.ok) throw new Error(`patch refused: ${JSON.stringify(r.problems)}`);
+  if (!r.ok) throw new Error(`patch refused: ${JSON.stringify((r as { problems?: unknown }).problems)}`);
   return { home: r.squads.homeSquad.players as any[], away: r.squads.awaySquad.players as any[] };
 }
 const tokenise = (value: unknown, names: Map<string, string>): unknown => {
