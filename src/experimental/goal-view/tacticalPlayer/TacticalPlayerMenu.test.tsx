@@ -56,7 +56,7 @@ describe("Tactical Player menu section (compact)", () => {
       expect(parseInt(b.style.height, 10)).toBeGreaterThanOrEqual(32);
       expect(parseInt(b.style.minWidth, 10)).toBe(0);
     }
-    for (const g of Array.from(document.querySelectorAll<HTMLElement>('[role="group"]'))) expect(g.style.gridTemplateColumns).toContain("minmax(0, 1fr)");
+    for (const g of Array.from(document.querySelectorAll<HTMLElement>('[role="group"]'))) expect(g.style.gridTemplateColumns).toContain("auto-fit");
   });
 
   it("camera row (Elevated / Fit Pitch) only shows in Goal View with Tactical Player on, and drives the camera", () => {

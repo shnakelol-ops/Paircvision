@@ -145,10 +145,10 @@ import {
   writeTacticalSlateTourState,
 } from "../components/TacticalSlateTour";
 import { SELECTABLE_PLAYER_TOKEN_STYLES } from "../engine/pixi/playerTokenRenderer";
+import { SlateMenuDropdown } from "./SlateMenuDropdown";
 import {
   ACTIONS_MENU_BUTTON_STYLE,
   TOKEN_STYLE_MENU_SECTION_STYLE,
-  TOKEN_STYLE_MENU_LABEL_STYLE,
   TOKEN_STYLE_MENU_ROW_STYLE,
   TOKEN_STYLE_MENU_BUTTON_STYLE,
   TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE,
@@ -1159,10 +1159,16 @@ const ACTIONS_MENU_BUTTON_SUBTITLE_STYLE: CSSProperties = {
   opacity: 0.68,
 };
 
+/** The three independent dropdowns inside Player Tokens; only one is expanded at a time. */
+type PlayerTokensSection = "style" | "size" | "tactical";
+
 /**
  * The one Player Tokens selector, used unchanged on every Tactical Slate
- * surface: Style (the five selectable styles), then Size (Normal / Compact /
- * Mini). Both are saved with the board.
+ * surface: three collapsible dropdowns (all collapsed by default, one open at a
+ * time) — Style (the five selectable styles), Size (Normal / Compact / Mini),
+ * and, where supported, Tactical Player. Style and Size are saved with the
+ * board and collapse after a pick; Tactical Player is a device preference and
+ * stays open while its controls are adjusted. Collapsing never changes a setting.
  */
 export function PlayerTokensSelector({
   style,
@@ -1175,14 +1181,27 @@ export function PlayerTokensSelector({
 }: {
   style: TacticalPlayerTokenStyle;
   size: PlayerTokenSize;
-  /** Tactical Player launcher (device preference, not a token style); shown at the end of the open Tokens menu. */
-  extra?: ReactNode;
+  /**
+   * Tactical Player dropdown (device preference, not a token style), rendered as the third dropdown of the open
+   * Tokens menu. It receives the accordion state so only one dropdown is open at a time.
+   */
+  extra?: (accordion: { open: boolean; onToggle: () => void }) => ReactNode;
   open: boolean;
   onToggle: () => void;
   onStyleChange: (style: TacticalPlayerTokenStyle) => void;
   onSizeChange: (size: PlayerTokenSize) => void;
 }) {
+  const [section, setSection] = useState<PlayerTokensSection | null>(null);
+  // Every dropdown starts collapsed each time Player Tokens is opened (settings live elsewhere and are untouched).
+  useEffect(() => { if (!open) setSection(null); }, [open]);
+  const toggleSection = (next: PlayerTokensSection) => setSection((current) => (current === next ? null : next));
   const sizeLabel = PLAYER_TOKEN_SIZE_CHOICES.find((choice) => choice.value === size)?.label ?? "";
+  const styleLabel = TOKEN_STYLE_LABEL[style] ?? "";
+  const optionStyle = (active: boolean): CSSProperties => ({
+    ...(active ? TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE : TOKEN_STYLE_MENU_BUTTON_STYLE),
+    height: 32,
+    touchAction: "manipulation",
+  });
   return (
     <div style={TOKEN_STYLE_MENU_SECTION_STYLE}>
       <button
@@ -1194,48 +1213,50 @@ export function PlayerTokensSelector({
       >
         <span style={PLAYER_TOKENS_MENU_TRIGGER_TITLE_ROW_STYLE}>Player Tokens</span>
         <span style={PLAYER_TOKENS_MENU_TRIGGER_CURRENT_STYLE}>
-          Current: {TOKEN_STYLE_LABEL[style] ?? ""} · {sizeLabel} {open ? "⌄" : "›"}
+          Current: {styleLabel} · {sizeLabel} {open ? "⌄" : "›"}
         </span>
       </button>
       {open ? (
         <div style={PLAYER_TOKENS_SUBMENU_STYLE}>
-          <p style={TOKEN_STYLE_MENU_LABEL_STYLE}>Style</p>
-          <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token style">
-            {TOKEN_STYLE_CHOICES.map((choice) => (
-              <button
-                key={`token-style-${choice.value}`}
-                type="button"
-                className="control-button"
-                style={style === choice.value ? TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE : TOKEN_STYLE_MENU_BUTTON_STYLE}
-                aria-pressed={style === choice.value}
-                onClick={() => onStyleChange(choice.value)}
-              >
-                {style === choice.value ? "✓ " : ""}
-                {choice.label}
-              </button>
-            ))}
-          </div>
+          <SlateMenuDropdown title="Style" current={styleLabel} open={section === "style"} onToggle={() => toggleSection("style")} dataAction="player-tokens-style">
+            <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token style">
+              {TOKEN_STYLE_CHOICES.map((choice) => (
+                <button
+                  key={`token-style-${choice.value}`}
+                  type="button"
+                  className="control-button"
+                  style={optionStyle(style === choice.value)}
+                  aria-pressed={style === choice.value}
+                  onClick={() => { onStyleChange(choice.value); setSection(null); }}
+                >
+                  {style === choice.value ? "✓ " : ""}
+                  {choice.label}
+                </button>
+              ))}
+            </div>
+          </SlateMenuDropdown>
           <div style={PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE} />
-          <p style={TOKEN_STYLE_MENU_LABEL_STYLE}>Size</p>
-          <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token size">
-            {PLAYER_TOKEN_SIZE_CHOICES.map((choice) => (
-              <button
-                key={`player-token-size-${choice.value}`}
-                type="button"
-                className="control-button"
-                style={size === choice.value ? TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE : TOKEN_STYLE_MENU_BUTTON_STYLE}
-                aria-pressed={size === choice.value}
-                onClick={() => onSizeChange(choice.value)}
-              >
-                {size === choice.value ? "✓ " : ""}
-                {choice.label}
-              </button>
-            ))}
-          </div>
+          <SlateMenuDropdown title="Size" current={sizeLabel} open={section === "size"} onToggle={() => toggleSection("size")} dataAction="player-tokens-size">
+            <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token size">
+              {PLAYER_TOKEN_SIZE_CHOICES.map((choice) => (
+                <button
+                  key={`player-token-size-${choice.value}`}
+                  type="button"
+                  className="control-button"
+                  style={optionStyle(size === choice.value)}
+                  aria-pressed={size === choice.value}
+                  onClick={() => { onSizeChange(choice.value); setSection(null); }}
+                >
+                  {size === choice.value ? "✓ " : ""}
+                  {choice.label}
+                </button>
+              ))}
+            </div>
+          </SlateMenuDropdown>
           {extra ? (
             <>
               <div style={PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE} />
-              {extra}
+              {extra({ open: section === "tactical", onToggle: () => toggleSection("tactical") })}
             </>
           ) : null}
         </div>
@@ -6825,15 +6846,19 @@ export default function TacticalPadLiteClean({
               onStyleChange={handlePlayerTokenStyleChange}
               onSizeChange={handlePlayerTokenSizeChange}
               extra={
-                tacticalPlayer && tacticalPlayerState.supported && goalViewSupported ? (
-                  <TacticalPlayerMenuSection
-                    controller={tacticalPlayer}
-                    snapshot={tacticalPlayerState}
-                    goalViewMode={goalView.mode}
-                    camera={goalView.camera}
-                    onEnterGoalView={() => goalView.setMode("left-end")}
-                  />
-                ) : undefined
+                tacticalPlayer && tacticalPlayerState.supported && goalViewSupported
+                  ? (accordion) => (
+                      <TacticalPlayerMenuSection
+                        controller={tacticalPlayer}
+                        snapshot={tacticalPlayerState}
+                        goalViewMode={goalView.mode}
+                        camera={goalView.camera}
+                        onEnterGoalView={() => goalView.setMode("left-end")}
+                        open={accordion.open}
+                        onToggle={accordion.onToggle}
+                      />
+                    )
+                  : undefined
               }
             />
             {sport === "gaelic" ? (

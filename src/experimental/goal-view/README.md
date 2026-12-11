@@ -493,3 +493,7 @@ Repeatable browser checks (real `/vision-board`, dev server started with `VITE_G
 - A goalkeeper with no movement heading faces out into play, away from the goal they defend; the end is taken from where the keeper stands (`goalkeeperFacing` in `tacticalPlayerHeading.ts`), never from team colour or the camera. Movement headings still win; a stopped keeper pointing back at their own goal for 1.2 s returns to the stationary default; the teleport guard is unchanged.
 - A carried ball is drawn on the ground straight ahead of its holder (goalkeeper 0.34, outfield 0.26 m per unit of sprite scale), in front of the holder, with a 110 ms ease so attach / release / pass never pop. Authoritative ball coordinates, possession, carry offsets and playback are untouched; a free ball is never offset.
 - Movement Arrows covers the four coach-drawn kinds only (straight, curved, dashed, wavy). Recorded player and ball routes are not drawn by Slate (see `lab/goal-view-sprites/REPORT_STAGE7.md`).
+
+## Player Tokens menu dropdowns (Stage 9, presentation only)
+
+Style, Size and Tactical Player are three independent collapsible dropdowns (`src/pages/SlateMenuDropdown.tsx`) inside the Player Tokens section: collapsed by default, one open at a time, Style/Size collapse after a pick, Tactical Player stays open while adjusting. No preference, size, model or rendering change. See `lab/goal-view-sprites/REPORT_STAGE9.md`.
