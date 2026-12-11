@@ -84,3 +84,9 @@ the attached-ball placement, and whether Normal or Large should be the default o
 - [ ] **S6-2** Large is clearly bigger than Normal; Small is still readable.
 - [ ] **S6-3** Kickout pods remain readable at Near; foreground players are not excessively large.
 - [ ] **S6-4** Orbit and Elevated: no size jumps, feet stay on the ground; attached ball clear.
+
+## Stage 7 additions (final owner polish)
+- [ ] **S7-1** Large is about 12% smaller than before; Small and Normal look exactly as before.
+- [ ] **S7-2** Goalkeepers at both ends face out into play (not at their own goal), from every rotation, for both teams.
+- [ ] **S7-3** Carried ball sits centred just ahead of the holder (goalkeeper: in front, towards the field); clear in Near / Balanced / Wide / Elevated; no pop on pass, release or pick-up; Free Ball unchanged.
+- [ ] **S7-4** Movement Arrows On shows coach-drawn arrows; Off hides them and On restores them, nothing deleted. (Recorded player/ball routes are not drawn by Slate: see REPORT_STAGE7.md section 4.)
