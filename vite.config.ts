@@ -21,19 +21,6 @@ const goalViewBranchPreview = vercelEnv === "preview" && vercelBranch === GOAL_V
 const goalViewPreviewEligible =
   vercelEnv !== "production" && (!vercelBranch || vercelBranch === GOAL_VIEW_EXPERIMENT_BRANCH);
 
-// PRIVATE PREVIEW ONLY (Tactical Player Stage 4). Vercel Preview builds of the development branch
-// build with VITE_GOAL_VIEW_PLAYERS=true so the owner can test on real devices, with no change to any
-// Vercel environment variable. Never true for production builds or other branches; an explicit
-// VITE_GOAL_VIEW_PLAYERS value (e.g. the "false" kill switch) always wins. REMOVE before any merge.
-const TACTICAL_PLAYER_PREVIEW_BRANCH = "claude/intelligent-rubin-4n6u6l";
-if (
-  vercelEnv === "preview" &&
-  vercelBranch === TACTICAL_PLAYER_PREVIEW_BRANCH &&
-  process.env.VITE_GOAL_VIEW_PLAYERS === undefined
-) {
-  process.env.VITE_GOAL_VIEW_PLAYERS = "true";
-}
-
 // Tactical Player sprite atlases (public/tactical-player, ~600 KiB). Precached only in builds that
 // include the feature (VITE_GOAL_VIEW_PLAYERS=true, the experimental branch preview or an internal
 // testing build), so a flag-off public build installs exactly what it did before.
