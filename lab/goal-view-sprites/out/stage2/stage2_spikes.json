@@ -1,0 +1,376 @@
+{
+ "note": "Real production Slate surface + Goal View lens in headless Chromium (SwiftShader). Correctness/plumbing evidence only; NOT real-GPU or timing evidence.",
+ "spikes": {
+  "s1_export_and_lens_parity": {
+   "baselineTopDown": {
+    "w": 1403,
+    "h": 896,
+    "magenta": 0,
+    "hash": 954944393
+   },
+   "classicGoalView_noHooks": {
+    "w": 1500,
+    "h": 900,
+    "magenta": 0,
+    "hash": -277682185
+   },
+   "topDownAfterGoalView_noHooks": {
+    "w": 1403,
+    "h": 896,
+    "magenta": 0,
+    "hash": 954944393
+   },
+   "determinism_second_load_topdown": {
+    "w": 1403,
+    "h": 896,
+    "magenta": 0,
+    "hash": 954944393
+   },
+   "determinismOk": true,
+   "baselineTopDown_hooksLens": {
+    "w": 1403,
+    "h": 896,
+    "magenta": 0,
+    "hash": 954944393
+   },
+   "classicGoalView_hooksInactive": {
+    "w": 1500,
+    "h": 900,
+    "magenta": 0,
+    "hash": -277682185
+   },
+   "classicParity_hooksInactive_vs_noHooks": true,
+   "tokensHiddenInTexture": {
+    "w": 1500,
+    "h": 900,
+    "magenta": 0,
+    "hash": -1844955602
+   },
+   "tokenLayerActuallyHidden": true,
+   "layersRestoredAfterPass": {
+    "players": true,
+    "ball": true
+   },
+   "playersOverlayExport": {
+    "w": 1500,
+    "h": 900,
+    "magenta": 68821,
+    "hash": 1474416352
+   },
+   "playersOverlayMainCanvas_recordingPath": {
+    "w": 1500,
+    "h": 900,
+    "magenta": 68689,
+    "hash": 1708913363
+   },
+   "overlayMeshCount": 15,
+   "projectionFrames": 27,
+   "exportContainsOverlay": true,
+   "recordingCanvasContainsOverlay": true,
+   "topDownAfterPlayersOverlay": {
+    "w": 1403,
+    "h": 896,
+    "magenta": 0,
+    "hash": 954944393
+   },
+   "topDownRestoredExactly": true,
+   "overlayErrors": [],
+   "pageErrors": []
+  },
+  "accessor_acceptance": {
+   "initial": {
+    "count": 15,
+    "nodeCount": 15,
+    "ids": [
+     "B1",
+     "B2",
+     "B3",
+     "B4",
+     "B5",
+     "B6",
+     "B7",
+     "B8",
+     "B9",
+     "B10",
+     "B11",
+     "B12",
+     "B13",
+     "B14",
+     "B15"
+    ],
+    "goalkeepers": [
+     "B1"
+    ],
+    "positionsMatchNodes": true
+   },
+   "tokenReplacement": {
+    "nodeIdentityChanged": true,
+    "nodeCountSame": true,
+    "idStable": true,
+    "positionUnchanged": true,
+    "kitBefore": [
+     "blue",
+     "plain"
+    ],
+    "kitAfter": [
+     "red",
+     "hoops",
+     "white"
+    ],
+    "viewStillMatchesNode": true
+   },
+   "labels": {
+    "number": "3",
+    "name": "Murphy",
+    "initials": "JM",
+    "backToNumber": "3"
+   },
+   "goalkeeperOverrides": {
+    "blueGK": {
+     "base": "black",
+     "pattern": "lime",
+     "isGK": true
+    },
+    "bluePlayerNotGK": true,
+    "redAfterAdd": [
+     {
+      "id": "R1",
+      "n": 1,
+      "gk": true,
+      "base": "navy"
+     }
+    ]
+   },
+   "rosterChange": {
+    "n0": 16,
+    "afterAdd": 17,
+    "afterRemove": 14,
+    "nodesMatchViews": true,
+    "uniqueIds": true
+   },
+   "ball": {
+    "free": {
+     "id": "ball1",
+     "type": "football",
+     "worldX": 72,
+     "worldY": 50,
+     "scale": 1,
+     "radiusWorld": 1.9800000000000002,
+     "attachedPlayerId": null,
+     "isFree": true,
+     "visible": true
+    },
+    "attachedByTap": {
+     "holder": "B5",
+     "isFree": false,
+     "ballToHolderWorldDist": 5.122499389946281
+    },
+    "followsDraggedHolder": {
+     "holder": "B5",
+     "dist": 5.122499389946292
+    },
+    "freeBallApi": {
+     "isFree": true,
+     "attached": null
+    },
+    "holderRemovedFreesBall": {
+     "holder": "B6",
+     "holderStillOnBoard": false,
+     "ballFree": true,
+     "attached": null
+    },
+    "types": {
+     "football": {
+      "view": {
+       "type": "football",
+       "scale": 1,
+       "radiusWorld": 1.9800000000000002
+      },
+      "textureSizePx": [
+       4,
+       4
+      ],
+      "opaquePixelShare": 0.838,
+      "viewMatchesNodeTypeLookup": true
+     },
+     "footballSmall": {
+      "view": {
+       "type": "footballSmall",
+       "scale": 1,
+       "radiusWorld": 1.584
+      },
+      "textureSizePx": [
+       3,
+       3
+      ],
+      "opaquePixelShare": 0.867,
+      "viewMatchesNodeTypeLookup": true
+     },
+     "footballLarge": {
+      "view": {
+       "type": "footballLarge",
+       "scale": 1,
+       "radiusWorld": 2.4640000000000004
+      },
+      "textureSizePx": [
+       5,
+       5
+      ],
+      "opaquePixelShare": 0.835,
+      "viewMatchesNodeTypeLookup": true
+     },
+     "sliotar": {
+      "view": {
+       "type": "sliotar",
+       "scale": 1,
+       "radiusWorld": 1.6280000000000001
+      },
+      "textureSizePx": [
+       3,
+       3
+      ],
+      "opaquePixelShare": 0.872,
+      "viewMatchesNodeTypeLookup": true
+     },
+     "sliotarSmall": {
+      "view": {
+       "type": "sliotarSmall",
+       "scale": 1,
+       "radiusWorld": 1.32
+      },
+      "textureSizePx": [
+       2,
+       2
+      ],
+      "opaquePixelShare": 0.882,
+      "viewMatchesNodeTypeLookup": true
+     },
+     "sliotarLarge": {
+      "view": {
+       "type": "sliotarLarge",
+       "scale": 1,
+       "radiusWorld": 1.9800000000000002
+      },
+      "textureSizePx": [
+       3,
+       3
+      ],
+      "opaquePixelShare": 0.883,
+      "viewMatchesNodeTypeLookup": true
+     },
+     "rugbyBall": {
+      "view": {
+       "type": "rugbyBall",
+       "scale": 1,
+       "radiusWorld": 1.9800000000000002
+      },
+      "textureSizePx": [
+       5,
+       3
+      ],
+      "opaquePixelShare": 0.857,
+      "viewMatchesNodeTypeLookup": true
+     }
+    }
+   }
+  },
+  "s3_heading_playback_arrows": {
+   "phasesAuthored": 2,
+   "playback": {
+    "topDownRun1": {
+     "frames": 68,
+     "hash": 1598685679
+    },
+    "topDownRun2": {
+     "frames": 69,
+     "hash": -1477589343
+    },
+    "goalViewPlayersOverlay": {
+     "frames": 66,
+     "hash": 1998004841
+    },
+    "finalPositionsIdentical_td1_td2": true,
+    "finalPositionsIdentical_td_vs_goalViewOverlay": true,
+    "pathLengthsMatch_td_vs_goalViewOverlay": true,
+    "ballDiag": {
+     "frames": 68,
+     "free": 0,
+     "maxDist": 8.7,
+     "holders": [
+      "B7"
+     ],
+     "firstFrameDist": 8.7
+    },
+    "ballFollowedHolderEveryFrame_excludingFirstSampledFrame": true
+   },
+   "heading": {
+    "smoothPlayback_guarded": {
+     "headingUpdates": 42,
+     "maxHeadingChangeDegPerUpdate": 33.8,
+     "updatesOver60deg": 0
+    },
+    "smoothPlayback_unguarded": {
+     "headingUpdates": 42,
+     "maxHeadingChangeDegPerUpdate": 33.8,
+     "updatesOver60deg": 0
+    },
+    "withTeleports_guarded": {
+     "headingUpdates": 42,
+     "maxHeadingChangeDegPerUpdate": 33.8,
+     "updatesOver60deg": 0
+    },
+    "withTeleports_unguarded": {
+     "headingUpdates": 54,
+     "maxHeadingChangeDegPerUpdate": 180,
+     "updatesOver60deg": 12
+    },
+    "teleportJumps_over12worldUnits": 10,
+    "maxSingleFrameMoveWorldUnits_inSmoothPlayback": 2.95
+   },
+   "arrowToggleOnRealSurface": {
+    "layerFound": true,
+    "childCount": 7,
+    "storeCount": 7,
+    "default": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "kindsInOrder": [
+     "plain-line",
+     "straight-arrow",
+     "curved-arrow",
+     "dashed-arrow",
+     "wavy-line",
+     "free-pen",
+     "rectangle-zone"
+    ],
+    "arrowsOff": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     true,
+     true
+    ],
+    "storeIdenticalWhileHidden": true,
+    "exportedBoardIdenticalWhileHidden": true,
+    "arrowsOn": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "getterFollows": true
+   }
+  }
+ }
+}

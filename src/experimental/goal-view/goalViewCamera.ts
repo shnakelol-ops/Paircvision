@@ -40,6 +40,11 @@ export type GoalViewCameraParams = {
    * (broadcast-style framing). 0 = whole pitch always visible.
    */
   nearCropUnits: number;
+  /**
+   * Optional: moves the framed scene up by this fraction of the screen height (0 or absent = centred, exactly
+   * as before). Used by Tactical Player to trim empty background above the far end on tall portrait screens.
+   */
+  verticalShift?: number;
 };
 
 // Configuration C ("DSS-inspired"): reproduces the DSS Coaching reference's
@@ -78,6 +83,22 @@ export function cameraForDistance(distance: GoalViewDistance): GoalViewCameraPar
     ? DEFAULT_GOAL_VIEW_CAMERA
     : { ...DEFAULT_GOAL_VIEW_CAMERA, nearCropUnits: preset.nearCropUnits };
 }
+
+/**
+ * A camera framing profile: which camera each distance preset uses and the distance a board starts on.
+ * The default (Classic) profile is exactly cameraForDistance + Balanced, so every existing caller is
+ * unchanged; Tactical Player supplies its own profile.
+ */
+export type GoalViewFramingProfile = {
+  readonly id: string;
+  readonly defaultDistance: GoalViewDistance;
+  readonly cameraFor: (distance: GoalViewDistance) => GoalViewCameraParams;
+};
+export const CLASSIC_GOAL_VIEW_FRAMING: GoalViewFramingProfile = {
+  id: "classic",
+  defaultDistance: DEFAULT_GOAL_VIEW_DISTANCE,
+  cameraFor: cameraForDistance,
+};
 
 /**
  * Interactive orbit (prototype). Presentation-only camera state: it never
@@ -311,7 +332,10 @@ export function createGoalViewProjection(
   const availH = Math.max(1, screen.height - padding * 2);
   const k = Math.min(availW / Math.max(1e-9, maxX - minX), availH / Math.max(1e-9, maxY - minY));
   const ox = (screen.width - (maxX - minX) * k) / 2 - minX * k;
-  const oy = (screen.height - (maxY - minY) * k) / 2 - minY * k;
+  // Optional upward shift, never more than the slack above the framed content (so it can never crop it).
+  const slackAbove = Math.max(0, (screen.height - (maxY - minY) * k) / 2 - padding);
+  const shiftUp = Math.min(Math.max(0, camera.verticalShift ?? 0) * screen.height, slackAbove);
+  const oy = (screen.height - (maxY - minY) * k) / 2 - minY * k - shiftUp;
 
   // Orbit: the framing (k, ox, oy) above always comes from the BASE camera,
   // so it is independent of yaw and elevation (no zoom breathing). The orbit

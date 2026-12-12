@@ -29,6 +29,7 @@ import {
   type NormalizedPoint,
 } from "../shared/normalization";
 import { createTacticalDrawingController } from "../../features/quickboard/drawing/tacticalDrawingController";
+import { isMovementArrowDrawing } from "../../features/quickboard/drawing/movementArrowKinds";
 import { drawGaaGoalItem, gaaGoalOuterRadius } from "./gaaGoalItemGraphic";
 import {
   isPracticeAreaEditorToggleTap,
@@ -216,6 +217,46 @@ export type TacticalPadLiteExperimentalRenderTargets = {
   /** The equipment type a child of itemsLayer/ballLayer draws, or null. */
   getItemTypeForNode: (node: Container) => FlowItemType | null;
 };
+/**
+ * Read-only description of one player as the board currently shows it — for
+ * presentation layers (Tactical Player). Never a second source of truth: every
+ * field is derived on demand from the surface's own player/kit/label state.
+ */
+export type TacticalPlayerView = {
+  id: string;
+  number: number;
+  team: "BLUE" | "RED";
+  /** Goalkeeper kit override applies (number 1) — Slate's own rule. */
+  isGoalkeeper: boolean;
+  /** The label Slate draws on the token (number, initials or name). */
+  label: string;
+  /** Effective kit, after the goalkeeper override. Colour names are Slate's KIT_COLOR_NAMES. */
+  kitBaseColor: string;
+  kitBaseColorNumeric: number;
+  kitPattern: TacticalKitPattern;
+  kitPatternColor: string;
+  kitPatternColorNumeric: number;
+  /** Token position in world units (the same space as the layer nodes) — reflects drags and playback. */
+  worldX: number;
+  worldY: number;
+  visible: boolean;
+};
+
+/** Read-only description of one ball item as the board currently shows it. */
+export type TacticalBallView = {
+  id: string;
+  type: FlowItemType;
+  worldX: number;
+  worldY: number;
+  /** Item scale (1 = default size). */
+  scale: number;
+  /** Ball radius in world units at scale 1, or null if unknown. */
+  radiusWorld: number | null;
+  attachedPlayerId: string | null;
+  isFree: boolean;
+  visible: boolean;
+};
+
 export type TacticalItem = {
   id: string;
   type: FlowItemType;
@@ -342,6 +383,21 @@ export type TacticalPadLiteSurface = {
    * it exists.
    */
   getExperimentalRenderTargets: () => TacticalPadLiteExperimentalRenderTargets;
+  /**
+   * Read-only live view of every player (see TacticalPlayerView). Re-read it
+   * every frame: tokens are replaced when a kit/label/style changes, so node
+   * identity is not stable — the id is.
+   */
+  getPlayerViews: () => TacticalPlayerView[];
+  /** Read-only live view of every ball item (see TacticalBallView). */
+  getBallViews: () => TacticalBallView[];
+  /**
+   * Presentation only: false hides movement-arrow drawings (see
+   * movementArrowKinds.ts). Never touches the stored drawings, the saved
+   * board, undo history, playback or routes. Default true; not persisted.
+   */
+  setMovementArrowsVisible: (visible: boolean) => void;
+  getMovementArrowsVisible: () => boolean;
   setWhiteboardTeamConfig: (config: {
     counts: { blue: number; red: number };
     colors: { blue: WhiteboardTokenColor; red: WhiteboardTokenColor };
@@ -1962,6 +2018,7 @@ export async function createTacticalPadLiteSurface(
   itemSelectionLayer.eventMode = "none";
   world.addChild(itemSelectionLayer);
   let whiteboardDrawingCounter = 0;
+  let movementArrowsVisible = true;
   // Training Practice Areas get their own layer directly beneath the other
   // drawings: it never takes part in the playback fade applied to
   // whiteboardDrawingsLayer, and the selection handles sit in the
@@ -1990,6 +2047,7 @@ export async function createTacticalPadLiteSurface(
     // Stroke-first eraser: a stroke inside a zone is erasable; the zone's
     // interior is only a fallback target (Tactical Slate, every surface).
     strokeFirstEraser: true,
+    isDrawingVisible: (drawing) => movementArrowsVisible || !isMovementArrowDrawing(drawing),
     // Refined zone look (Rect / Circle / Angled Zone): ~2px border at any board size.
     zoneStyleProvider: () => ({ worldUnitsPerScreenPx: 1 / Math.max(0.0001, mapper.transform.scale) }),
     ...(practiceAreasLayer ? { practiceAreasLayer } : {}),
@@ -4803,6 +4861,54 @@ export async function createTacticalPadLiteSurface(
     };
   }
 
+  function getPlayerViews(): TacticalPlayerView[] {
+    return players.map((player) => {
+      const baseColor = getEffectiveKitBaseColor(player);
+      const patternColor = getEffectiveKitPatternColor(player);
+      return {
+        id: player.id,
+        number: Number.isFinite(player.number) ? Math.max(0, Math.floor(player.number)) : 0,
+        team: player.team,
+        isGoalkeeper: getGoalkeeperKitOverride(player) != null,
+        label: resolvePlayerLabel(player),
+        kitBaseColor: baseColor,
+        kitBaseColorNumeric: KIT_COLOR_NUMERIC[baseColor],
+        kitPattern: getEffectiveKitPattern(player),
+        kitPatternColor: patternColor,
+        kitPatternColorNumeric: KIT_COLOR_NUMERIC[patternColor],
+        worldX: player.token.position.x,
+        worldY: player.token.position.y,
+        visible: player.token.visible,
+      };
+    });
+  }
+
+  function getBallViews(): TacticalBallView[] {
+    const views: TacticalBallView[] = [];
+    for (const item of tacticalItems) {
+      if (!isBallItem(item)) continue;
+      const state = getBallRuntimeState(item);
+      views.push({
+        id: item.id,
+        type: item.type,
+        worldX: item.graphic.position.x,
+        worldY: item.graphic.position.y,
+        scale: item.scale ?? 1,
+        radiusWorld: resolveBallDrawRadius(item.type),
+        attachedPlayerId: state.isFree ? null : state.attachedPlayerId,
+        isFree: state.isFree,
+        visible: item.graphic.visible,
+      });
+    }
+    return views;
+  }
+
+  function setMovementArrowsVisibleInternal(visible: boolean): void {
+    if (movementArrowsVisible === visible) return;
+    movementArrowsVisible = visible;
+    tacticalDrawingController.render();
+  }
+
   function rerenderTacticalPlayerToken(player: TacticalPlayer): void {
     if (surfaceVariant !== "tactical") return;
     const previousToken = player.token;
@@ -5983,6 +6089,10 @@ export async function createTacticalPadLiteSurface(
       orientationQuarterTurns = next;
       fitToHost();
     },
+    getPlayerViews,
+    getBallViews,
+    setMovementArrowsVisible: setMovementArrowsVisibleInternal,
+    getMovementArrowsVisible: () => movementArrowsVisible,
     getExperimentalRenderTargets: () => ({
       app,
       world,

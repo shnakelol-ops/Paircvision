@@ -438,3 +438,62 @@ stripes hidden, is drawn once offscreen; the colour just inside each boundary
 is read back and continued outwards, with the stripes redrawn in phase. The
 boundary matches, but the gradient and vignette continue as faint radiating
 wedges, so it is not used on the board.
+
+## Tactical Player (sprite players in Goal View)
+
+Optional presentation layer on the Slate Goal View: baked sprite players, labels and a ball
+billboard drawn over the existing lens. It owns **no board state** — everything is read each
+frame from the Slate surface (`getPlayerViews()` / `getBallViews()`), so positions, kits,
+labels, balls, playback, drawings and saved boards are untouched. Tactical Play is unaffected.
+
+| | |
+|---|---|
+| Code | `tacticalPlayer/` (controller, layer, shader, assets, prefs, heading, maths, menu UI) |
+| Assets | `public/tactical-player/` — 24 atlases + `manifest.json`, precached by the service worker (`vite.config.ts` glob) |
+| Flag | `TACTICAL_PLAYER_ENABLED`: needs Goal View; **off in public builds** unless built with `VITE_GOAL_VIEW_PLAYERS=true`; `=false` is the kill switch; always on in internal testing builds |
+| Where | Gaelic Slate surfaces only (the internal rugby Slate stays Classic) |
+| Entry | Tokens menu → Tactical Player (launcher + settings) and a one-tap switch in the Goal View camera row |
+| Preferences | per device (`paircvision_tactical_player_v1` in localStorage): appearance (Classic default), size Small ×2.0 / Normal ×2.6 / Large ×3.0, labels, movement arrows. Never saved with a board; `playerTokenStyle` is not involved |
+| Movement Arrows Off | hides exactly `straight-arrow`, `curved-arrow`, `dashed-arrow`, `wavy-line` (`movementArrowKinds.ts`), only while Tactical Player is drawing; Top-Down always shows them |
+
+Lifecycle rules (do not break): the lens is created **once per shell** and retained; Classic ↔
+Tactical Player is a state flip inside stable overlay hooks (`controller.overlay`), never a lens
+rebuild. Any overlay error disables Tactical Player for the session and the lens carries on as
+Classic Goal View. The lens destroys its mesh geometry buffers on detach (`geometry.destroy(true)`)
+— without that every Goal View entry leaked GPU buffers.
+
+Repeatable browser checks (real `/vision-board`, dev server started with `VITE_GOAL_VIEW_PLAYERS=true`):
+`lab/goal-view-sprites/stage3/` — `lifecycle.mjs` (Goal View GPU-resource plateau), `lifecycle-tp.mjs`
+(appearance switching, Full View, playback, New Board, context loss, forced failure, disposal),
+`parity-tp.mjs`, `exports-tp.mjs`, `offline-tp.mjs` (production build + service worker), `devices-tp.mjs`.
+
+## Private preview and device probe (Stage 4)
+
+- The Vercel Preview build of the development branch enables Tactical Player through a **branch-gated
+  line in `vite.config.ts`** (Vercel Preview + that branch only; production and every other branch stay
+  off; an explicit `VITE_GOAL_VIEW_PLAYERS` always wins). **Remove it before any merge.**
+- Real-device frame-cadence probe: add `?tpstats` to the board URL in a build that includes Tactical Player
+  (`tacticalPlayerPerfProbe.ts`, lazy chunk; no stored data, no board state). It records requestAnimationFrame
+  pacing (fps, p50/p95/p99, share of frames over 33 ms), the browser-reported GPU name and the current
+  Tactical Player settings, and copies a JSON report. It is a frame-pacing proxy, **not GPU time**.
+- Owner checklist: `lab/goal-view-sprites/SAMSUNG_ACCEPTANCE_CHECKLIST.md`.
+- Parity checks added: `stage3/parity2-tp.mjs` (four surfaces, Shape Links, Practice Areas / Dead Zone,
+  Angled Zones, My Boards, saved data untouched, recording, rugby), `stage3/ball-compare.mjs` and
+  `stage3/framing-tp.mjs` (presentation investigations; evidence in `lab/goal-view-sprites/stage4/`).
+
+## Tactical Player framing and compact menu (Stage 5)
+
+- **Framing profile.** `useGoalView(shell, framing)` takes a `GoalViewFramingProfile` (`id`, `defaultDistance`, `cameraFor`). Classic keeps the existing presets and its Balanced default. Tactical Player (`tacticalPlayer/tacticalPlayerFraming.ts`) defaults to **Near** and keeps its own distance memory per profile id. Switching appearance changes framing only; positions, timing and the ball are untouched.
+- **Camera-aware sprite scale (Stage 8 calibration).** `tacticalPlayerScale(size, camera)` reads the camera's distance framing only (never yaw/elevation) and linearly interpolates between the presets, so rotation and distance changes never cause size jumps and the foot anchor is unchanged. Values (Near / Balanced / Wide): Small 2.7 / 3.1 / 3.6, Normal 3.2 / 3.65 / 4.15 (exactly halfway between Small and Large), Large 3.7 / 4.2 / 4.7. The viewport clamp (`MAX_SPRITE_VIEWPORT_FRACTION`, 30% of canvas height) is unchanged and never engages. Normal remains the default. See `lab/goal-view-sprites/REPORT_STAGE8.md`.
+- **Tighter crop and vertical shift.** Tactical Player crops 15 / 45 / 65 (Wide / Balanced / Near). `verticalShift` (optional camera param, 0.10 / 0.06 / 0) moves the pitch up into the empty band on tall (portrait) screens. It is clamped so it can never crop, and is zero on landscape and for Classic.
+- **Menu.** A compact, collapsed-by-default section that reuses the Slate Player Tokens menu styles (`src/pages/slateMenuStyles.ts`); Player Labels and Movement Arrows are inline toggles. The camera-toolbar emoji is now a Heroicons "user" SVG. See `lab/goal-view-sprites/REPORT_STAGE5.md`.
+
+## Goalkeeper facing and attached ball (Stage 7, renderer only)
+
+- A goalkeeper with no movement heading faces out into play, away from the goal they defend; the end is taken from where the keeper stands (`goalkeeperFacing` in `tacticalPlayerHeading.ts`), never from team colour or the camera. Movement headings still win; a stopped keeper pointing back at their own goal for 1.2 s returns to the stationary default; the teleport guard is unchanged.
+- A carried ball is drawn on the ground straight ahead of its holder (goalkeeper 0.34, outfield 0.26 m per unit of sprite scale), in front of the holder, with a 110 ms ease so attach / release / pass never pop. Authoritative ball coordinates, possession, carry offsets and playback are untouched; a free ball is never offset.
+- Movement Arrows covers the four coach-drawn kinds only (straight, curved, dashed, wavy). Recorded player and ball routes are not drawn by Slate (see `lab/goal-view-sprites/REPORT_STAGE7.md`).
+
+## Player Tokens menu dropdowns (Stage 9, presentation only)
+
+Style, Size and Tactical Player are three independent collapsible dropdowns (`src/pages/SlateMenuDropdown.tsx`) inside the Player Tokens section: collapsed by default, one open at a time, Style/Size collapse after a pick, Tactical Player stays open while adjusting. No preference, size, model or rendering change. See `lab/goal-view-sprites/REPORT_STAGE9.md`.

@@ -21,6 +21,14 @@ const goalViewBranchPreview = vercelEnv === "preview" && vercelBranch === GOAL_V
 const goalViewPreviewEligible =
   vercelEnv !== "production" && (!vercelBranch || vercelBranch === GOAL_VIEW_EXPERIMENT_BRANCH);
 
+// Tactical Player sprite atlases (public/tactical-player, ~600 KiB). Precached only in builds that
+// include the feature (VITE_GOAL_VIEW_PLAYERS=true, the experimental branch preview or an internal
+// testing build), so a flag-off public build installs exactly what it did before.
+const tacticalPlayerPrecache =
+  process.env.VITE_GOAL_VIEW_PLAYERS === "true" ||
+  process.env.VITE_EXPERIMENTAL_GOAL_VIEW === "true" ||
+  goalViewBranchPreview;
+
 export default defineConfig({
   define: {
     __GOAL_VIEW_PREVIEW_ELIGIBLE__: JSON.stringify(goalViewPreviewEligible),
@@ -40,9 +48,17 @@ export default defineConfig({
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//, /\/[^/?]+\.[^/]+$/],
         // woff2: the bundled PDF font (Inter) must be available offline for PDF export.
-        globPatterns: ["**/*.{js,css,html,svg,json,webmanifest,woff2}"],
+        globPatterns: [
+          "**/*.{js,css,html,svg,json,webmanifest,woff2}",
+          ...(tacticalPlayerPrecache ? ["tactical-player/*.{webp,png}"] : []),
+        ],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       },
     }),
   ],
+  // Dependency pre-bundling scans only the app entry. Without this Vite crawls every *.html in the
+  // repo, including laboratory demo pages under lab/ that import build outputs which are not
+  // committed; that scan fails, pre-bundling is skipped, and the first page load of every
+  // dev-server test pays for lazy dependency discovery. Dev server only; builds are unaffected.
+  optimizeDeps: { entries: ["index.html"] },
 });

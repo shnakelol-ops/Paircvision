@@ -1,0 +1,78 @@
+{
+ "exports": {
+  "classic": {
+   "tag": "classic",
+   "w": 1190,
+   "h": 744,
+   "hash": 82510844,
+   "colours": 138
+  },
+  "normal": {
+   "tag": "normal",
+   "w": 1190,
+   "h": 744,
+   "hash": 1485638486,
+   "colours": 126
+  },
+  "small": {
+   "tag": "small",
+   "w": 1190,
+   "h": 744,
+   "hash": -288035610,
+   "colours": 112
+  },
+  "large": {
+   "tag": "large",
+   "w": 1190,
+   "h": 744,
+   "hash": -880320272,
+   "colours": 131
+  },
+  "noLabels": {
+   "tag": "nolabels",
+   "w": 1190,
+   "h": 744,
+   "hash": 862940167,
+   "colours": 118
+  },
+  "noArrows": {
+   "tag": "noarrows",
+   "w": 1190,
+   "h": 744,
+   "hash": -950122609,
+   "colours": 123
+  },
+  "elevated": {
+   "tag": "elevated",
+   "w": 1190,
+   "h": 744,
+   "hash": -1785719581,
+   "colours": 110
+  },
+  "fit": {
+   "tag": "fit",
+   "w": 1190,
+   "h": 744,
+   "hash": -216810854,
+   "colours": 86
+  }
+ },
+ "elevatedPressed": "true",
+ "pipeline": {
+  "png": {
+   "type": "image/png",
+   "size": 84592
+  },
+  "thumb": {
+   "prefix": "data:image/webp;base64",
+   "len": 2135
+  }
+ },
+ "recording": {
+  "vw": 1190,
+  "vh": 744,
+  "colours": 156,
+  "drawn": 15
+ },
+ "fails": []
+}

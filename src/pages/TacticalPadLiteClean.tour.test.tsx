@@ -880,7 +880,9 @@ const tokenSetterCalls = () =>
 async function chooseTokenAppearance(style: string, size: string) {
   fireEvent.click(screen.getByRole("button", { name: "Open actions" }));
   await click(/Player Tokens/);
+  await click(/^Style/);
   await click(style);
+  await click(/^Size/);
   await click(size);
   fireEvent.click(screen.getByRole("button", { name: "Open actions" })); // close menu
   await settle();

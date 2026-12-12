@@ -1,0 +1,259 @@
+{
+ "switches": 102,
+ "snaps": [
+  {
+   "tag": "baseline",
+   "tex": 33,
+   "buf": 6,
+   "fb": 0,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 75,
+   "canvases": 1
+  },
+  {
+   "tag": "sw10",
+   "tex": 34,
+   "buf": 15,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 83,
+   "canvases": 1
+  },
+  {
+   "tag": "sw20",
+   "tex": 34,
+   "buf": 15,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 83,
+   "canvases": 1
+  },
+  {
+   "tag": "sw30",
+   "tex": 34,
+   "buf": 12,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 75,
+   "canvases": 1
+  },
+  {
+   "tag": "sw40",
+   "tex": 34,
+   "buf": 15,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 83,
+   "canvases": 1
+  },
+  {
+   "tag": "sw50",
+   "tex": 34,
+   "buf": 15,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 83,
+   "canvases": 1
+  },
+  {
+   "tag": "sw60",
+   "tex": 34,
+   "buf": 12,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 75,
+   "canvases": 1
+  },
+  {
+   "tag": "sw70",
+   "tex": 34,
+   "buf": 15,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 83,
+   "canvases": 1
+  },
+  {
+   "tag": "sw80",
+   "tex": 34,
+   "buf": 15,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 83,
+   "canvases": 1
+  },
+  {
+   "tag": "sw90",
+   "tex": 34,
+   "buf": 12,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 75,
+   "canvases": 1
+  },
+  {
+   "tag": "sw100",
+   "tex": 34,
+   "buf": 15,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 83,
+   "canvases": 1
+  },
+  {
+   "tag": "sw102",
+   "tex": 34,
+   "buf": 12,
+   "fb": 2,
+   "lis": 187,
+   "heapMB": 35,
+   "dom": 75,
+   "canvases": 1
+  }
+ ],
+ "shots": [
+  {
+   "tag": "top-down-0",
+   "colours": 131,
+   "mean": [
+    84,
+    107,
+    70
+   ]
+  },
+  {
+   "tag": "sw10",
+   "goalView": true,
+   "colours": 152,
+   "mean": [
+    92,
+    117,
+    74
+   ]
+  },
+  {
+   "tag": "sw20",
+   "goalView": true,
+   "colours": 149,
+   "mean": [
+    92,
+    117,
+    73
+   ]
+  },
+  {
+   "tag": "sw30",
+   "goalView": false,
+   "colours": 131,
+   "mean": [
+    84,
+    107,
+    70
+   ]
+  },
+  {
+   "tag": "sw40",
+   "goalView": true,
+   "colours": 152,
+   "mean": [
+    92,
+    117,
+    74
+   ]
+  },
+  {
+   "tag": "sw50",
+   "goalView": true,
+   "colours": 149,
+   "mean": [
+    92,
+    117,
+    73
+   ]
+  },
+  {
+   "tag": "sw60",
+   "goalView": false,
+   "colours": 131,
+   "mean": [
+    84,
+    107,
+    70
+   ]
+  },
+  {
+   "tag": "sw70",
+   "goalView": true,
+   "colours": 152,
+   "mean": [
+    92,
+    117,
+    74
+   ]
+  },
+  {
+   "tag": "sw80",
+   "goalView": true,
+   "colours": 149,
+   "mean": [
+    92,
+    117,
+    73
+   ]
+  },
+  {
+   "tag": "sw90",
+   "goalView": false,
+   "colours": 131,
+   "mean": [
+    84,
+    107,
+    70
+   ]
+  },
+  {
+   "tag": "sw100",
+   "goalView": true,
+   "colours": 152,
+   "mean": [
+    92,
+    117,
+    74
+   ]
+  },
+  {
+   "tag": "sw102",
+   "goalView": false,
+   "colours": 131,
+   "mean": [
+    84,
+    107,
+    70
+   ]
+  }
+ ],
+ "assert": {
+  "bufBand": 3,
+  "texBand": 0,
+  "lisBand": 0,
+  "heapBand": 0,
+  "bufGrowth": -3,
+  "texGrowth": 0,
+  "lisGrowth": 0,
+  "heapGrowth": 0,
+  "domBand": 8
+ },
+ "errors": [],
+ "fails": []
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import { ConfirmSheet, type ConfirmSheetProps } from "../components/ConfirmSheet";
 import { createPortal } from "react-dom";
 
@@ -125,6 +125,12 @@ import {
   type GoalViewHost,
 } from "../experimental/goal-view/sequenceGoalView";
 import { createSlateGoalViewHost } from "../experimental/goal-view/slateGoalView";
+import { TACTICAL_PLAYER_ENABLED } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerFlag";
+import { createTacticalPlayerController, type TacticalPlayerController } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerController";
+import { TacticalPlayerMenuSection, TacticalPlayerQuickToggle } from "../experimental/goal-view/tacticalPlayer/TacticalPlayerMenu";
+import { useTacticalPlayer } from "../experimental/goal-view/tacticalPlayer/useTacticalPlayer";
+import { TACTICAL_PLAYER_FRAMING } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerFraming";
+import { CLASSIC_GOAL_VIEW_FRAMING } from "../experimental/goal-view/goalViewCamera";
 import {
   FULL_VIEW_ROOT_PADDING,
   resolveFullViewContentStyle,
@@ -139,6 +145,19 @@ import {
   writeTacticalSlateTourState,
 } from "../components/TacticalSlateTour";
 import { SELECTABLE_PLAYER_TOKEN_STYLES } from "../engine/pixi/playerTokenRenderer";
+import { SlateMenuDropdown } from "./SlateMenuDropdown";
+import {
+  ACTIONS_MENU_BUTTON_STYLE,
+  TOKEN_STYLE_MENU_SECTION_STYLE,
+  TOKEN_STYLE_MENU_ROW_STYLE,
+  TOKEN_STYLE_MENU_BUTTON_STYLE,
+  TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE,
+  PLAYER_TOKENS_MENU_TRIGGER_STYLE,
+  PLAYER_TOKENS_MENU_TRIGGER_TITLE_ROW_STYLE,
+  PLAYER_TOKENS_MENU_TRIGGER_CURRENT_STYLE,
+  PLAYER_TOKENS_SUBMENU_STYLE,
+  PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE,
+} from "./slateMenuStyles";
 
 type PadMode = "tactical" | "stats" | "whiteboard";
 type TacticalPadLiteCleanProps = {
@@ -1111,26 +1130,6 @@ const PORTRAIT_ACTIONS_POPOUT_STYLE: CSSProperties = {
   maxWidth: "calc(100vw - 32px)",
 };
 
-const ACTIONS_MENU_BUTTON_STYLE: CSSProperties = {
-  borderRadius: "8px",
-  border: "1px solid rgba(224, 236, 248, 0.28)",
-  color: "rgba(255, 255, 255, 0.95)",
-  fontFamily: "Inter, system-ui, sans-serif",
-  fontWeight: 620,
-  width: "100%",
-  height: "30px",
-  minWidth: 0,
-  fontSize: "10px",
-  letterSpacing: "0.2px",
-  padding: "0 9px",
-  cursor: "pointer",
-  backdropFilter: "blur(12px)",
-  WebkitBackdropFilter: "blur(12px)",
-  textAlign: "left",
-  background: "rgba(15, 24, 31, 0.82)",
-  boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.12)",
-};
-
 // Tactical Sequence — approved coach-facing product identity for the
 // existing Game Timing experience, and the route it already lives at
 // (TacticalPlaySurface.tsx via VisionTacticsShell.tsx's resolveView —
@@ -1160,95 +1159,16 @@ const ACTIONS_MENU_BUTTON_SUBTITLE_STYLE: CSSProperties = {
   opacity: 0.68,
 };
 
-const TOKEN_STYLE_MENU_SECTION_STYLE: CSSProperties = {
-  borderRadius: "8px",
-  border: "1px solid rgba(224, 236, 248, 0.22)",
-  background: "rgba(12, 21, 27, 0.76)",
-  padding: "5px",
-  display: "grid",
-  gap: "4px",
-};
-
-const TOKEN_STYLE_MENU_LABEL_STYLE: CSSProperties = {
-  margin: 0,
-  color: "rgba(220, 233, 246, 0.9)",
-  fontFamily: "Inter, system-ui, sans-serif",
-  fontSize: "9px",
-  fontWeight: 650,
-  letterSpacing: "0.18px",
-  textTransform: "uppercase",
-};
-
-const TOKEN_STYLE_MENU_ROW_STYLE: CSSProperties = {
-  display: "grid",
-  gap: "3px",
-};
-
-const TOKEN_STYLE_MENU_BUTTON_STYLE: CSSProperties = {
-  borderRadius: "7px",
-  border: "1px solid rgba(170, 196, 220, 0.3)",
-  background: "rgba(15, 24, 31, 0.82)",
-  color: "rgba(232, 241, 249, 0.95)",
-  fontFamily: "Inter, system-ui, sans-serif",
-  fontSize: "10px",
-  fontWeight: 620,
-  letterSpacing: "0.14px",
-  height: "26px",
-  width: "100%",
-  cursor: "pointer",
-  padding: "0 8px",
-  textAlign: "left",
-};
-
-const TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE: CSSProperties = {
-  ...TOKEN_STYLE_MENU_BUTTON_STYLE,
-  border: "1px solid rgba(124, 255, 114, 0.5)",
-  background: "rgba(124, 255, 114, 0.12)",
-  color: "#f3fff1",
-};
-
-const PLAYER_TOKENS_MENU_TRIGGER_STYLE: CSSProperties = {
-  ...ACTIONS_MENU_BUTTON_STYLE,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-start",
-  justifyContent: "center",
-  gap: "2px",
-  height: "38px",
-  padding: "4px 9px",
-};
-
-const PLAYER_TOKENS_MENU_TRIGGER_TITLE_ROW_STYLE: CSSProperties = {
-  width: "100%",
-  whiteSpace: "nowrap",
-};
-
-const PLAYER_TOKENS_MENU_TRIGGER_CURRENT_STYLE: CSSProperties = {
-  color: "rgba(200, 218, 232, 0.68)",
-  fontWeight: 560,
-  fontSize: "9px",
-  letterSpacing: "0.14px",
-};
-
-const PLAYER_TOKENS_SUBMENU_STYLE: CSSProperties = {
-  borderRadius: "8px",
-  border: "1px solid rgba(224, 236, 248, 0.22)",
-  background: "rgba(12, 21, 27, 0.76)",
-  padding: "6px",
-  display: "grid",
-  gap: "5px",
-};
-
-const PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE: CSSProperties = {
-  height: "1px",
-  background: "rgba(224, 236, 248, 0.16)",
-  margin: "1px 0",
-};
+/** The three independent dropdowns inside Player Tokens; only one is expanded at a time. */
+type PlayerTokensSection = "style" | "size" | "tactical";
 
 /**
  * The one Player Tokens selector, used unchanged on every Tactical Slate
- * surface: Style (the five selectable styles), then Size (Normal / Compact /
- * Mini). Both are saved with the board.
+ * surface: three collapsible dropdowns (all collapsed by default, one open at a
+ * time) — Style (the five selectable styles), Size (Normal / Compact / Mini),
+ * and, where supported, Tactical Player. Style and Size are saved with the
+ * board and collapse after a pick; Tactical Player is a device preference and
+ * stays open while its controls are adjusted. Collapsing never changes a setting.
  */
 export function PlayerTokensSelector({
   style,
@@ -1257,15 +1177,31 @@ export function PlayerTokensSelector({
   onToggle,
   onStyleChange,
   onSizeChange,
+  extra,
 }: {
   style: TacticalPlayerTokenStyle;
   size: PlayerTokenSize;
+  /**
+   * Tactical Player dropdown (device preference, not a token style), rendered as the third dropdown of the open
+   * Tokens menu. It receives the accordion state so only one dropdown is open at a time.
+   */
+  extra?: (accordion: { open: boolean; onToggle: () => void }) => ReactNode;
   open: boolean;
   onToggle: () => void;
   onStyleChange: (style: TacticalPlayerTokenStyle) => void;
   onSizeChange: (size: PlayerTokenSize) => void;
 }) {
+  const [section, setSection] = useState<PlayerTokensSection | null>(null);
+  // Every dropdown starts collapsed each time Player Tokens is opened (settings live elsewhere and are untouched).
+  useEffect(() => { if (!open) setSection(null); }, [open]);
+  const toggleSection = (next: PlayerTokensSection) => setSection((current) => (current === next ? null : next));
   const sizeLabel = PLAYER_TOKEN_SIZE_CHOICES.find((choice) => choice.value === size)?.label ?? "";
+  const styleLabel = TOKEN_STYLE_LABEL[style] ?? "";
+  const optionStyle = (active: boolean): CSSProperties => ({
+    ...(active ? TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE : TOKEN_STYLE_MENU_BUTTON_STYLE),
+    height: 32,
+    touchAction: "manipulation",
+  });
   return (
     <div style={TOKEN_STYLE_MENU_SECTION_STYLE}>
       <button
@@ -1277,44 +1213,52 @@ export function PlayerTokensSelector({
       >
         <span style={PLAYER_TOKENS_MENU_TRIGGER_TITLE_ROW_STYLE}>Player Tokens</span>
         <span style={PLAYER_TOKENS_MENU_TRIGGER_CURRENT_STYLE}>
-          Current: {TOKEN_STYLE_LABEL[style] ?? ""} · {sizeLabel} {open ? "⌄" : "›"}
+          Current: {styleLabel} · {sizeLabel} {open ? "⌄" : "›"}
         </span>
       </button>
       {open ? (
         <div style={PLAYER_TOKENS_SUBMENU_STYLE}>
-          <p style={TOKEN_STYLE_MENU_LABEL_STYLE}>Style</p>
-          <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token style">
-            {TOKEN_STYLE_CHOICES.map((choice) => (
-              <button
-                key={`token-style-${choice.value}`}
-                type="button"
-                className="control-button"
-                style={style === choice.value ? TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE : TOKEN_STYLE_MENU_BUTTON_STYLE}
-                aria-pressed={style === choice.value}
-                onClick={() => onStyleChange(choice.value)}
-              >
-                {style === choice.value ? "✓ " : ""}
-                {choice.label}
-              </button>
-            ))}
-          </div>
+          <SlateMenuDropdown title="Style" current={styleLabel} open={section === "style"} onToggle={() => toggleSection("style")} dataAction="player-tokens-style">
+            <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token style">
+              {TOKEN_STYLE_CHOICES.map((choice) => (
+                <button
+                  key={`token-style-${choice.value}`}
+                  type="button"
+                  className="control-button"
+                  style={optionStyle(style === choice.value)}
+                  aria-pressed={style === choice.value}
+                  onClick={() => { onStyleChange(choice.value); setSection(null); }}
+                >
+                  {style === choice.value ? "✓ " : ""}
+                  {choice.label}
+                </button>
+              ))}
+            </div>
+          </SlateMenuDropdown>
           <div style={PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE} />
-          <p style={TOKEN_STYLE_MENU_LABEL_STYLE}>Size</p>
-          <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token size">
-            {PLAYER_TOKEN_SIZE_CHOICES.map((choice) => (
-              <button
-                key={`player-token-size-${choice.value}`}
-                type="button"
-                className="control-button"
-                style={size === choice.value ? TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE : TOKEN_STYLE_MENU_BUTTON_STYLE}
-                aria-pressed={size === choice.value}
-                onClick={() => onSizeChange(choice.value)}
-              >
-                {size === choice.value ? "✓ " : ""}
-                {choice.label}
-              </button>
-            ))}
-          </div>
+          <SlateMenuDropdown title="Size" current={sizeLabel} open={section === "size"} onToggle={() => toggleSection("size")} dataAction="player-tokens-size">
+            <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token size">
+              {PLAYER_TOKEN_SIZE_CHOICES.map((choice) => (
+                <button
+                  key={`player-token-size-${choice.value}`}
+                  type="button"
+                  className="control-button"
+                  style={optionStyle(size === choice.value)}
+                  aria-pressed={size === choice.value}
+                  onClick={() => { onSizeChange(choice.value); setSection(null); }}
+                >
+                  {size === choice.value ? "✓ " : ""}
+                  {choice.label}
+                </button>
+              ))}
+            </div>
+          </SlateMenuDropdown>
+          {extra ? (
+            <>
+              <div style={PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE} />
+              {extra({ open: section === "tactical", onToggle: () => toggleSection("tactical") })}
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -2966,7 +2910,15 @@ export default function TacticalPadLiteClean({
   // whiteboard or stats modes. Read-only: editing stays in Top-Down.
   const goalViewSupported = GOAL_VIEW_ENABLED && !isWhiteboardMode && !isStatsMode;
   const [goalViewHost, setGoalViewHost] = useState<GoalViewHost | null>(null);
-  const goalView = useGoalView(goalViewSupported ? goalViewHost : null);
+  // Tactical Player (sprite players in Goal View): device preference, never saved with a board.
+  const [tacticalPlayer, setTacticalPlayer] = useState<TacticalPlayerController | null>(null);
+  const tacticalPlayerState = useTacticalPlayer(tacticalPlayer);
+  // Tactical Player brings its own camera framing (Near by default, tighter Balanced/Wide); Classic keeps its own.
+  const tacticalPlayerFraming =
+    tacticalPlayerState.supported && tacticalPlayerState.prefs.appearance === "tacticalPlayer" && tacticalPlayerState.status !== "unavailable"
+      ? TACTICAL_PLAYER_FRAMING
+      : CLASSIC_GOAL_VIEW_FRAMING;
+  const goalView = useGoalView(goalViewSupported ? goalViewHost : null, tacticalPlayerFraming);
   const goalViewActive = goalViewSupported && goalView.isGoalView;
   const releaseGoalViewRef = useRef(goalView.releaseBeforeShellDestroy);
   useEffect(() => {
@@ -3493,12 +3445,27 @@ export default function TacticalPadLiteClean({
       surfaceRef.current = surface;
       destroySurface = surface.destroy;
       if (GOAL_VIEW_ENABLED && !isWhiteboardMode) {
+        // Tactical Player is gaelic-only (the internal rugby Slate stays Classic) and flag-gated.
+        const tp = TACTICAL_PLAYER_ENABLED ? createTacticalPlayerController(surface, { supported: sport === "gaelic" }) : null;
         // The lens must hand the world back before the surface is destroyed.
+        // Opt-in real-device frame-cadence probe (owner testing): only with ?tpstats in a Tactical Player build.
+        let disposePerfProbe: (() => void) | null = null;
+        let perfProbeStopped = false;
+        if (tp && new URLSearchParams(window.location.search).has("tpstats")) {
+          void import("../experimental/goal-view/tacticalPlayer/tacticalPlayerPerfProbe").then((m) => {
+            if (perfProbeStopped) return;
+            disposePerfProbe = m.startTacticalPlayerPerfProbe({ getCanvas: () => surface.getCanvas(), controller: tp });
+          });
+        }
         destroySurface = () => {
+          perfProbeStopped = true;
+          disposePerfProbe?.();
           releaseGoalViewRef.current();
+          tp?.destroy();
           surface.destroy();
         };
-        setGoalViewHost(createSlateGoalViewHost(surface, resolveSurfacePitchTheme(slateSurface, sport)));
+        setTacticalPlayer(tp);
+        setGoalViewHost(createSlateGoalViewHost(surface, resolveSurfacePitchTheme(slateSurface, sport), tp ? () => tp.overlay : undefined));
       }
       const initialDrawTool = isWhiteboardMode ? whiteboardTool : tacticalTool;
       const initialDrawColor = isWhiteboardMode ? whiteboardPenColor : tacticalPenColor;
@@ -3574,6 +3541,7 @@ export default function TacticalPadLiteClean({
       setIsShapeLinksPanelOpen(false);
       setPracticeAreaSelection(null);
       if (GOAL_VIEW_ENABLED) setGoalViewHost(null);
+      setTacticalPlayer(null);
       destroySurface?.();
     };
   }, [isStatsMode, isWhiteboardMode]);
@@ -5589,6 +5557,11 @@ export default function TacticalPadLiteClean({
               mode={goalView.mode}
               onChange={goalView.setMode}
               camera={goalView.camera}
+              cameraExtra={
+                tacticalPlayer && tacticalPlayerState.supported ? (
+                  <TacticalPlayerQuickToggle controller={tacticalPlayer} snapshot={tacticalPlayerState} />
+                ) : undefined
+              }
             />
           ) : null}
         </div>
@@ -6872,6 +6845,21 @@ export default function TacticalPadLiteClean({
               onToggle={() => setPlayerTokensSubmenuOpen((open) => !open)}
               onStyleChange={handlePlayerTokenStyleChange}
               onSizeChange={handlePlayerTokenSizeChange}
+              extra={
+                tacticalPlayer && tacticalPlayerState.supported && goalViewSupported
+                  ? (accordion) => (
+                      <TacticalPlayerMenuSection
+                        controller={tacticalPlayer}
+                        snapshot={tacticalPlayerState}
+                        goalViewMode={goalView.mode}
+                        camera={goalView.camera}
+                        onEnterGoalView={() => goalView.setMode("left-end")}
+                        open={accordion.open}
+                        onToggle={accordion.onToggle}
+                      />
+                    )
+                  : undefined
+              }
             />
             {sport === "gaelic" ? (
               <div style={TOKEN_STYLE_MENU_SECTION_STYLE}>
