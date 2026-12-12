@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node node_modules/vite/bin/vite.js build",
+  "buildCommand": "VITE_GOAL_VIEW_PLAYERS=true node node_modules/vite/bin/vite.js build",
   "redirects": [
     {
       "source": "/tacticalpad-lite",
