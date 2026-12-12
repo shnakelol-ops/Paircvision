@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import type { CSSProperties, TouchEvent as ReactTouchEvent } from "react";
 import { NotesQuickPanel } from "../features/notes";
 import type { ProTaggerSession, ProTaggerSquadPlayer } from "./pro-tagger-session";
@@ -11,6 +11,7 @@ import { buildDisciplineStatusMap, redCardRecordablePlayers, resolveDisciplineMo
 import type { ProTaggerSport } from "./pro-tagger-session";
 import {
   deleteProTaggerMatchResult,
+  readProTaggerMatches,
   saveFailureText,
   saveProTaggerMatchFullResult,
   saveProTaggerMatchResult,
@@ -39,6 +40,15 @@ import type { SelectedPlayer } from "./ProTaggerPlayerPicker";
 import { ProTaggerPitchView } from "./ProTaggerPitchView";
 import { ProTaggerMiniJersey } from "./ProTaggerMiniJersey";
 import { ProTaggerReviewScreen } from "./ProTaggerReviewScreen";
+import { ProTaggerPlayerNameEditor, type NameEditorNotice } from "./ProTaggerPlayerNameEditor";
+import {
+  applyNamePatches,
+  findDisallowedRecordDifferences,
+  storedHasPatchedNames,
+  verifyPersistedMatch,
+  type SquadNamePatches,
+  type SquadsForNameEdit,
+} from "./pro-tagger-player-name-edit";
 import { computeScoreSide, fmtGP, fmtScore } from "./pro-tagger-score";
 import { QuickReviewPage1 } from "./QuickReviewPage1";
 import { buildQuickReviewMatchOverview } from "../stats/reporting/quickReviewMatchOverview";
@@ -380,7 +390,16 @@ const CB: Record<string, CSSProperties> = {
 
 // ── ProTaggerLiveScreen ───────────────────────────────────────────────────────
 
-export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
+export function ProTaggerLiveScreen({ session: sessionProp, onEnd, restoreState }: Props) {
+  // Edit Players V1: player names can be corrected at Half Time / Full Time. The
+  // setup squads (what every report reads) then differ from the ones the screen
+  // was mounted with, so the screen reads an EFFECTIVE session. Until a names
+  // edit has been saved and verified this is exactly the session passed in.
+  const [setupNameOverride, setSetupNameOverride] = useState<{ home: ProTaggerSession["homeSquad"]; away: ProTaggerSession["awaySquad"] } | null>(null);
+  const session = useMemo<ProTaggerSession>(
+    () => (setupNameOverride ? { ...sessionProp, homeSquad: setupNameOverride.home, awaySquad: setupNameOverride.away } : sessionProp),
+    [sessionProp, setupNameOverride],
+  );
   const [phase, setPhase]               = useState<CapturePhase>("IDLE");
   const [pending, setPending]           = useState<PendingAction | null>(null);
   const [loggedEvents, setLoggedEvents] = useState<readonly LoggedMatchEvent[]>(
@@ -429,10 +448,10 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
 
   // ── Live squad state (substitutions) ─────────────────────────────────────
   const [homeSquadState, setHomeSquadState] = useState<ProTaggerSquadPlayer[]>(() =>
-    restoreState ? restoreState.homeSquadLiveState : initSquad(session.homeSquad.players),
+    restoreState ? restoreState.homeSquadLiveState : initSquad(sessionProp.homeSquad.players),
   );
   const [awaySquadState, setAwaySquadState] = useState<ProTaggerSquadPlayer[]>(() =>
-    restoreState ? restoreState.awaySquadLiveState : initSquad(session.awaySquad.players),
+    restoreState ? restoreState.awaySquadLiveState : initSquad(sessionProp.awaySquad.players),
   );
   const [subSheetOpen, setSubSheetOpen] = useState(false);
   const [subTeam, setSubTeam]           = useState<"home" | "away">("home");
@@ -828,7 +847,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
   // field derivation. Previously each call site minted a fresh random matchId,
   // which meant saving twice in one live session created two separate saved
   // matches instead of updating one.
-  const buildSaveRecords = useCallback((events: readonly LoggedMatchEvent[]): {
+  const buildSaveRecords = useCallback((events: readonly LoggedMatchEvent[], squads?: SquadsForNameEdit): {
     record: SavedMatch;
     fullRecord: ProTaggerSavedMatch;
   } => {
@@ -874,10 +893,10 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
       scorelineSnapshot:   scoreSnap,
       eventCount:          events.length,
       events:              events as LoggedMatchEvent[],
-      homeSquad:           session.homeSquad,
-      awaySquad:           session.awaySquad,
-      homeSquadLiveState:  homeSquadState,
-      awaySquadLiveState:  awaySquadState,
+      homeSquad:           squads?.homeSquad ?? session.homeSquad,
+      awaySquad:           squads?.awaySquad ?? session.awaySquad,
+      homeSquadLiveState:  (squads?.homeLive as ProTaggerSquadPlayer[] | undefined) ?? homeSquadState,
+      awaySquadLiveState:  (squads?.awayLive as ProTaggerSquadPlayer[] | undefined) ?? awaySquadState,
       restoreContext: {
         matchState:                  restoreMatchState,
         currentHalf:                 halfRef.current,
@@ -891,6 +910,89 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
 
     return { record, fullRecord };
   }, [session, homeSquadState, awaySquadState]);
+
+
+  // ── Edit Players V1 ───────────────────────────────────────────────────────
+  // Names only, by player id, at Half Time / Full Time. The order is fixed:
+  //   1. build the patched squads and the record they would produce, and require
+  //      that record to differ from today's only in name fields (strict allowlist);
+  //   2. write it, then READ IT BACK and verify it;
+  //   3. only then change the live and setup squads in memory.
+  // A failed write changes nothing. A write that cannot be confirmed changes
+  // nothing in memory either — the editor stays open with the coach's draft.
+  const [nameEditorOpen, setNameEditorOpen]     = useState(false);
+  const [nameEditorNotice, setNameEditorNotice] = useState<NameEditorNotice | null>(null);
+  const [nameEditorSaving, setNameEditorSaving] = useState(false);
+  const [namesSavedFlash, setNamesSavedFlash]   = useState(false);
+  const unconfirmedNameEditRef = useRef<{ intended: ProTaggerSavedMatch; squads: SquadsForNameEdit; patches: SquadNamePatches } | null>(null);
+  const namesFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const commitNameEdit = useCallback((squads: SquadsForNameEdit) => {
+    // Same synchronous handler → React batches these into one render.
+    setHomeSquadState(squads.homeLive as ProTaggerSquadPlayer[]);
+    setAwaySquadState(squads.awayLive as ProTaggerSquadPlayer[]);
+    setSetupNameOverride({ home: squads.homeSquad, away: squads.awaySquad });
+    // The record in storage already holds everything: clear any stale autosave warning.
+    unsavedChangesRef.current = false;
+    autosaveFailedRef.current = false;
+    setAutosaveFailed(false);
+    unconfirmedNameEditRef.current = null;
+    setNameEditorNotice(null);
+    setNameEditorSaving(false);
+    setNameEditorOpen(false);
+    setNamesSavedFlash(true);
+    if (namesFlashTimerRef.current) clearTimeout(namesFlashTimerRef.current);
+    namesFlashTimerRef.current = setTimeout(() => setNamesSavedFlash(false), 2500);
+  }, []);
+
+  const handleSaveNames = useCallback((patches: SquadNamePatches) => {
+    setNameEditorSaving(true);
+    setNameEditorNotice(null);
+    const current: SquadsForNameEdit = {
+      homeSquad: session.homeSquad, awaySquad: session.awaySquad,
+      homeLive: homeSquadStateRef.current, awayLive: awaySquadStateRef.current,
+    };
+    const fail = (text: string) => { setNameEditorNotice({ kind: "error", text }); setNameEditorSaving(false); };
+    const applied = applyNamePatches(current, patches);
+    if (!applied.ok) { fail("Names were not saved: one of the names could not be applied."); return; }
+    const events = loggedRef.current;
+    const before   = buildSaveRecords(events, current).fullRecord;
+    const intended = buildSaveRecords(events, applied.squads).fullRecord;
+    if (findDisallowedRecordDifferences(before, intended).length > 0) {
+      fail("Names were not saved: the update would have changed more than names. Nothing was changed.");
+      return;
+    }
+    const written = saveProTaggerMatchFullResult(intended);
+    if (!written.ok) { fail(`${saveFailureText(written.reason)} Names were not saved; nothing was changed.`); return; }
+    const stored = readProTaggerMatches().find((m) => m.id === intended.id);
+    const verified = verifyPersistedMatch(intended, stored);
+    if (!verified.ok || !stored || !storedHasPatchedNames(stored, patches)) {
+      unconfirmedNameEditRef.current = { intended, squads: applied.squads, patches };
+      setNameEditorNotice({ kind: "uncertain", text: "Could not confirm the names were saved. Your changes are still here and the match is unchanged. Tap Check storage again, or Cancel." });
+      setNameEditorSaving(false);
+      return;
+    }
+    commitNameEdit(applied.squads);
+  }, [session, buildSaveRecords, commitNameEdit]);
+
+  // Read-only: looks at storage again, never writes.
+  const handleRecheckNames = useCallback(() => {
+    const pending = unconfirmedNameEditRef.current;
+    if (!pending) return;
+    const stored = readProTaggerMatches().find((m) => m.id === pending.intended.id);
+    if (verifyPersistedMatch(pending.intended, stored).ok && stored && storedHasPatchedNames(stored, pending.patches)) {
+      commitNameEdit(pending.squads);
+    } else {
+      setNameEditorNotice({ kind: "uncertain", text: "Still could not confirm the names were saved. Nothing was changed. Check storage again or Cancel." });
+    }
+  }, [commitNameEdit]);
+
+  const closeNameEditor = useCallback(() => {
+    unconfirmedNameEditRef.current = null;
+    setNameEditorNotice(null);
+    setNameEditorSaving(false);
+    setNameEditorOpen(false);
+  }, []);
 
   // ── Autosave ────────────────────────────────────────────────────────────────
   // Every committed change is written immediately (see
@@ -1385,6 +1487,12 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
           <button onClick={handleStartSecondHalf} style={S.resumeBtn}>
             START SECOND HALF
           </button>
+          <button
+            style={S.breakEditPlayersBtn}
+            onClick={() => { setNameEditorNotice(null); setNameEditorOpen(true); }}
+          >
+            Edit Players
+          </button>
           {loggedEvents.length > 0 && (
             <button style={S.reviewMapBtn} onClick={openReview}>
               Event Map
@@ -1396,6 +1504,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
           >
             ⋯ Options
           </button>
+          {namesSavedFlash && <span style={S.saveFeedbackText}>✓ Names saved</span>}
           {displayedSaveFeedback && <span style={S.saveFeedbackText}>{displayedSaveFeedback}</span>}
         </div>
       )}
@@ -1421,6 +1530,12 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
               Finish
             </button>
           )}
+          <button
+            style={S.breakEditPlayersBtn}
+            onClick={() => { setNameEditorNotice(null); setNameEditorOpen(true); }}
+          >
+            Edit Players
+          </button>
           {loggedEvents.length > 0 && (
             <button style={S.reviewMapBtn} onClick={openReview}>
               Event Map
@@ -1435,6 +1550,7 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
           >
             ⋯ Options
           </button>
+          {namesSavedFlash && <span style={S.saveFeedbackText}>✓ Names saved</span>}
           {displayedSaveFeedback && <span style={S.saveFeedbackText}>{displayedSaveFeedback}</span>}
         </div>
       )}
@@ -1993,6 +2109,20 @@ export function ProTaggerLiveScreen({ session, onEnd, restoreState }: Props) {
       )}
 
       {/* ── Live review overlay ────────────────────────────────────── */}
+      {nameEditorOpen && (matchState === "HALF_TIME" || matchState === "FULL_TIME") && (
+        <ProTaggerPlayerNameEditor
+          homeTeamName={homeLabel}
+          awayTeamName={awayLabel}
+          homePlayers={session.homeSquad.players}
+          awayPlayers={session.awaySquad.players}
+          notice={nameEditorNotice}
+          saving={nameEditorSaving}
+          onSave={handleSaveNames}
+          onCancel={closeNameEditor}
+          onRecheck={handleRecheckNames}
+        />
+      )}
+
       {reviewOpen && reviewMatch && (
         <div style={{ position: "fixed", inset: 0, zIndex: 200 }}>
           <ProTaggerReviewScreen
@@ -2366,6 +2496,18 @@ const S: Record<string, CSSProperties> = {
     border: "1px solid #388bfd",
     borderRadius: 8,
     color: "#79c0ff",
+    fontSize: 13,
+    fontWeight: 700,
+    padding: "10px 24px",
+    cursor: "pointer",
+    outline: "none",
+    WebkitTapHighlightColor: "transparent",
+  },
+  breakEditPlayersBtn: {
+    background: "rgba(167,139,250,0.08)",
+    border: "1px solid #a78bfa",
+    borderRadius: 8,
+    color: "#a78bfa",
     fontSize: 13,
     fontWeight: 700,
     padding: "10px 24px",
