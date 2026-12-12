@@ -36,6 +36,7 @@ import type { MatchEventKind } from "../core/stats/stats-event-model";
 import { formatMatchClock } from "../core/match/match-state-store";
 import { computeScoreSide, computeScorelineSnapshot } from "./pro-tagger-score";
 import { deriveDisciplineModel } from "./pro-tagger-discipline";
+import { resolveEventPlayerLabel } from "./pro-tagger-event-player-label";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -406,13 +407,12 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
     setSelectedMapEventId(id);
   };
 
+  // Display only: the squad roster's current name first (so a name entered at
+  // Half Time / Full Time shows on earlier events), then the name copy stored on
+  // the event. Never rewrites the event. See pro-tagger-event-player-label.ts.
   const selectedMapPlayerLabel = selectedMapEvent == null
     ? null
-    : selectedMapEvent.playerName
-      ? (selectedMapEvent.playerNumber
-          ? `#${selectedMapEvent.playerNumber} ${selectedMapEvent.playerName}`
-          : selectedMapEvent.playerName)
-      : "No player";
+    : resolveEventPlayerLabel(match, selectedMapEvent);
 
   // Builds the corrected match object, applies it locally, and propagates it to
   // the owning screen (live in-memory state or saved-match storage) so the edit
