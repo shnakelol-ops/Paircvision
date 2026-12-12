@@ -56,4 +56,9 @@ export default defineConfig({
       },
     }),
   ],
+  // Dependency pre-bundling scans only the app entry. Without this Vite crawls every *.html in the
+  // repo, including laboratory demo pages under lab/ that import build outputs which are not
+  // committed; that scan fails, pre-bundling is skipped, and the first page load of every
+  // dev-server test pays for lazy dependency discovery. Dev server only; builds are unaffected.
+  optimizeDeps: { entries: ["index.html"] },
 });
