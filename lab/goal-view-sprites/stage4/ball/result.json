@@ -1,0 +1,246 @@
+{
+ "runs": [
+  {
+   "vn": "desktop",
+   "cam": "default",
+   "team": "BLUE",
+   "mode": "carry",
+   "dist": 48,
+   "ratioToHeight": 1.06,
+   "ballPx": 13,
+   "playerH": 45
+  },
+  {
+   "vn": "desktop",
+   "cam": "default",
+   "team": "BLUE",
+   "mode": "foot",
+   "dist": 16,
+   "ratioToHeight": 0.35,
+   "ballPx": 14,
+   "playerH": 45
+  },
+  {
+   "vn": "desktop",
+   "cam": "default",
+   "team": "RED",
+   "mode": "carry",
+   "dist": 9,
+   "ratioToHeight": 0.3,
+   "ballPx": 9,
+   "playerH": 30
+  },
+  {
+   "vn": "desktop",
+   "cam": "default",
+   "team": "RED",
+   "mode": "foot",
+   "dist": 10,
+   "ratioToHeight": 0.33,
+   "ballPx": 9,
+   "playerH": 30
+  },
+  {
+   "vn": "desktop",
+   "cam": "elevated",
+   "team": "BLUE",
+   "mode": "carry",
+   "dist": 42,
+   "ratioToHeight": 0.93,
+   "ballPx": 13,
+   "playerH": 45
+  },
+  {
+   "vn": "desktop",
+   "cam": "elevated",
+   "team": "BLUE",
+   "mode": "foot",
+   "dist": 16,
+   "ratioToHeight": 0.35,
+   "ballPx": 14,
+   "playerH": 45
+  },
+  {
+   "vn": "desktop",
+   "cam": "elevated",
+   "team": "RED",
+   "mode": "carry",
+   "dist": 9,
+   "ratioToHeight": 0.3,
+   "ballPx": 9,
+   "playerH": 30
+  },
+  {
+   "vn": "desktop",
+   "cam": "elevated",
+   "team": "RED",
+   "mode": "foot",
+   "dist": 10,
+   "ratioToHeight": 0.33,
+   "ballPx": 9,
+   "playerH": 30
+  },
+  {
+   "vn": "phone-portrait",
+   "cam": "default",
+   "team": "BLUE",
+   "mode": "carry",
+   "dist": 20,
+   "ratioToHeight": 1.09,
+   "ballPx": 8,
+   "playerH": 18
+  },
+  {
+   "vn": "phone-portrait",
+   "cam": "default",
+   "team": "BLUE",
+   "mode": "foot",
+   "dist": 8,
+   "ratioToHeight": 0.44,
+   "ballPx": 8,
+   "playerH": 18
+  },
+  {
+   "vn": "phone-portrait",
+   "cam": "default",
+   "team": "RED",
+   "mode": "carry",
+   "dist": 3,
+   "ratioToHeight": 0.24,
+   "ballPx": 8,
+   "playerH": 12
+  },
+  {
+   "vn": "phone-portrait",
+   "cam": "default",
+   "team": "RED",
+   "mode": "foot",
+   "dist": 6,
+   "ratioToHeight": 0.49,
+   "ballPx": 8,
+   "playerH": 12
+  },
+  {
+   "vn": "phone-portrait",
+   "cam": "elevated",
+   "team": "BLUE",
+   "mode": "carry",
+   "dist": 18,
+   "ratioToHeight": 0.98,
+   "ballPx": 8,
+   "playerH": 18
+  },
+  {
+   "vn": "phone-portrait",
+   "cam": "elevated",
+   "team": "BLUE",
+   "mode": "foot",
+   "dist": 8,
+   "ratioToHeight": 0.44,
+   "ballPx": 8,
+   "playerH": 18
+  },
+  {
+   "vn": "phone-portrait",
+   "cam": "elevated",
+   "team": "RED",
+   "mode": "carry",
+   "dist": 3,
+   "ratioToHeight": 0.24,
+   "ballPx": 8,
+   "playerH": 12
+  },
+  {
+   "vn": "phone-portrait",
+   "cam": "elevated",
+   "team": "RED",
+   "mode": "foot",
+   "dist": 6,
+   "ratioToHeight": 0.49,
+   "ballPx": 8,
+   "playerH": 12
+  },
+  {
+   "vn": "tablet-landscape",
+   "cam": "default",
+   "team": "BLUE",
+   "mode": "carry",
+   "dist": 40,
+   "ratioToHeight": 1.06,
+   "ballPx": 11,
+   "playerH": 38
+  },
+  {
+   "vn": "tablet-landscape",
+   "cam": "default",
+   "team": "BLUE",
+   "mode": "foot",
+   "dist": 13,
+   "ratioToHeight": 0.34,
+   "ballPx": 11,
+   "playerH": 38
+  },
+  {
+   "vn": "tablet-landscape",
+   "cam": "default",
+   "team": "RED",
+   "mode": "carry",
+   "dist": 8,
+   "ratioToHeight": 0.31,
+   "ballPx": 8,
+   "playerH": 25
+  },
+  {
+   "vn": "tablet-landscape",
+   "cam": "default",
+   "team": "RED",
+   "mode": "foot",
+   "dist": 9,
+   "ratioToHeight": 0.35,
+   "ballPx": 8,
+   "playerH": 25
+  },
+  {
+   "vn": "tablet-landscape",
+   "cam": "elevated",
+   "team": "BLUE",
+   "mode": "carry",
+   "dist": 35,
+   "ratioToHeight": 0.93,
+   "ballPx": 11,
+   "playerH": 38
+  },
+  {
+   "vn": "tablet-landscape",
+   "cam": "elevated",
+   "team": "BLUE",
+   "mode": "foot",
+   "dist": 13,
+   "ratioToHeight": 0.34,
+   "ballPx": 11,
+   "playerH": 38
+  },
+  {
+   "vn": "tablet-landscape",
+   "cam": "elevated",
+   "team": "RED",
+   "mode": "carry",
+   "dist": 7,
+   "ratioToHeight": 0.28,
+   "ballPx": 8,
+   "playerH": 25
+  },
+  {
+   "vn": "tablet-landscape",
+   "cam": "elevated",
+   "team": "RED",
+   "mode": "foot",
+   "dist": 9,
+   "ratioToHeight": 0.35,
+   "ballPx": 8,
+   "playerH": 25
+  }
+ ],
+ "pass": true,
+ "fails": []
+}

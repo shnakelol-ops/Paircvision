@@ -260,8 +260,10 @@ async function expectTokens(page: Page, description: RegExp) {
 async function selectTokens(page: Page, style: string, size: string) {
   const tokens = await openActions(page);
   if (await tokens.getAttribute("aria-expanded") !== "true") await tokens.click();
+  await page.locator('[data-action="player-tokens-style"]').click();
   const styleChoice = page.getByRole("group", { name: "Player token style" }).getByRole("button", { name: style });
   await styleChoice.click();
+  await page.locator('[data-action="player-tokens-size"]').click();
   const sizeChoice = page.getByRole("group", { name: "Player token size" }).getByRole("button", { name: size });
   await sizeChoice.click();
 }

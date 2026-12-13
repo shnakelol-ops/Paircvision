@@ -1,0 +1,380 @@
+{
+ "runs": [
+  {
+   "dn": "portrait",
+   "id": "B3",
+   "tag": "near",
+   "ballDx": -8.9,
+   "ballDy": -9.1,
+   "ballD": 8,
+   "bodyH": 19.5
+  },
+  {
+   "dn": "portrait",
+   "id": "R1",
+   "tag": "near",
+   "ballDx": -0.6,
+   "ballDy": -21.8,
+   "ballD": 10,
+   "bodyH": 28.2
+  },
+  {
+   "dn": "portrait",
+   "id": "R1",
+   "tag": "near_small",
+   "ballDx": -0.6,
+   "ballDy": -20.8,
+   "ballD": 8,
+   "bodyH": 20.6
+  },
+  {
+   "dn": "portrait",
+   "id": "R1",
+   "tag": "near_large",
+   "ballDx": -0.6,
+   "ballDy": -23,
+   "ballD": 12.4,
+   "bodyH": 35.1
+  },
+  {
+   "dn": "portrait",
+   "id": "R1",
+   "tag": "balanced",
+   "ballDx": -0.5,
+   "ballDy": -20.5,
+   "ballD": 10.4,
+   "bodyH": 29.2
+  },
+  {
+   "dn": "portrait",
+   "id": "R1",
+   "tag": "wide",
+   "ballDx": -0.5,
+   "ballDy": -18.1,
+   "ballD": 9.9,
+   "bodyH": 28
+  },
+  {
+   "dn": "portrait",
+   "id": "R1",
+   "tag": "rotated",
+   "ballDx": -18.8,
+   "ballDy": -12.7,
+   "ballD": 8.9,
+   "bodyH": 25.5
+  },
+  {
+   "dn": "portrait",
+   "id": "R1",
+   "tag": "right_end",
+   "ballDx": 0.4,
+   "ballDy": 1.7,
+   "ballD": 8,
+   "bodyH": 18.5
+  },
+  {
+   "dn": "portrait",
+   "id": "R1",
+   "tag": "elevated",
+   "ballDx": -0.6,
+   "ballDy": -24.7,
+   "ballD": 9.3,
+   "bodyH": 19.3
+  },
+  {
+   "dn": "portrait",
+   "id": "R1",
+   "tag": "sliotar",
+   "ballDx": -14.5,
+   "ballDy": -17.8,
+   "ballD": 8.3,
+   "bodyH": 28.2
+  },
+  {
+   "dn": "portrait",
+   "id": "R3",
+   "tag": "near",
+   "ballDx": -4.4,
+   "ballDy": 9.4,
+   "ballD": 9.5,
+   "bodyH": 26.6
+  },
+  {
+   "dn": "portrait",
+   "id": "R3",
+   "tag": "near_small",
+   "ballDx": -4.4,
+   "ballDy": 10.1,
+   "ballD": 8,
+   "bodyH": 19.4
+  },
+  {
+   "dn": "portrait",
+   "id": "R3",
+   "tag": "near_large",
+   "ballDx": -4.4,
+   "ballDy": 8.2,
+   "ballD": 11.8,
+   "bodyH": 33.1
+  },
+  {
+   "dn": "portrait",
+   "id": "R3",
+   "tag": "balanced",
+   "ballDx": -4,
+   "ballDy": 8,
+   "ballD": 9.9,
+   "bodyH": 27.6
+  },
+  {
+   "dn": "portrait",
+   "id": "R3",
+   "tag": "wide",
+   "ballDx": -3.4,
+   "ballDy": 6.3,
+   "ballD": 9.5,
+   "bodyH": 26.5
+  },
+  {
+   "dn": "portrait",
+   "id": "R3",
+   "tag": "rotated",
+   "ballDx": 14.6,
+   "ballDy": 5.2,
+   "ballD": 8.7,
+   "bodyH": 24.9
+  },
+  {
+   "dn": "portrait",
+   "id": "R3",
+   "tag": "right_end",
+   "ballDx": 2.8,
+   "ballDy": -10.1,
+   "ballD": 8,
+   "bodyH": 19.5
+  },
+  {
+   "dn": "portrait",
+   "id": "R3",
+   "tag": "elevated",
+   "ballDx": -4.1,
+   "ballDy": 13.2,
+   "ballD": 8.9,
+   "bodyH": 20.8
+  },
+  {
+   "dn": "portrait",
+   "id": "R3",
+   "tag": "sliotar",
+   "ballDx": -13.1,
+   "ballDy": -15.1,
+   "ballD": 8,
+   "bodyH": 26.6
+  },
+  {
+   "dn": "landscape",
+   "id": "B1",
+   "tag": "near",
+   "ballDx": -7.5,
+   "ballDy": -8,
+   "ballD": 8,
+   "bodyH": 16.6
+  },
+  {
+   "dn": "landscape",
+   "id": "B3",
+   "tag": "near",
+   "ballDx": -1.7,
+   "ballDy": -9.6,
+   "ballD": 8,
+   "bodyH": 17.6
+  },
+  {
+   "dn": "landscape",
+   "id": "R1",
+   "tag": "near",
+   "ballDx": -0.5,
+   "ballDy": -19.6,
+   "ballD": 9,
+   "bodyH": 25.4
+  },
+  {
+   "dn": "landscape",
+   "id": "R1",
+   "tag": "near_small",
+   "ballDx": -0.5,
+   "ballDy": -19.1,
+   "ballD": 8,
+   "bodyH": 18.5
+  },
+  {
+   "dn": "landscape",
+   "id": "R1",
+   "tag": "near_large",
+   "ballDx": -0.5,
+   "ballDy": -20.7,
+   "ballD": 11.2,
+   "bodyH": 31.6
+  },
+  {
+   "dn": "landscape",
+   "id": "R1",
+   "tag": "balanced",
+   "ballDx": -0.5,
+   "ballDy": -20.2,
+   "ballD": 10.2,
+   "bodyH": 28.8
+  },
+  {
+   "dn": "landscape",
+   "id": "R1",
+   "tag": "wide",
+   "ballDx": -0.5,
+   "ballDy": -20.8,
+   "ballD": 11.4,
+   "bodyH": 32.3
+  },
+  {
+   "dn": "landscape",
+   "id": "R1",
+   "tag": "rotated",
+   "ballDx": -16.9,
+   "ballDy": -11.4,
+   "ballD": 8,
+   "bodyH": 23
+  },
+  {
+   "dn": "landscape",
+   "id": "R1",
+   "tag": "right_end",
+   "ballDx": 0.3,
+   "ballDy": 1.1,
+   "ballD": 8,
+   "bodyH": 16.6
+  },
+  {
+   "dn": "landscape",
+   "id": "R1",
+   "tag": "elevated",
+   "ballDx": -0.5,
+   "ballDy": -22.3,
+   "ballD": 8.3,
+   "bodyH": 17.4
+  },
+  {
+   "dn": "landscape",
+   "id": "R1",
+   "tag": "sliotar",
+   "ballDx": -13,
+   "ballDy": -16.3,
+   "ballD": 8,
+   "bodyH": 25.4
+  },
+  {
+   "dn": "landscape",
+   "id": "R3",
+   "tag": "near",
+   "ballDx": -3.9,
+   "ballDy": 8.4,
+   "ballD": 8.6,
+   "bodyH": 24
+  },
+  {
+   "dn": "landscape",
+   "id": "R3",
+   "tag": "near_small",
+   "ballDx": -3.9,
+   "ballDy": 8.7,
+   "ballD": 8,
+   "bodyH": 17.5
+  },
+  {
+   "dn": "landscape",
+   "id": "R3",
+   "tag": "near_large",
+   "ballDx": -3.9,
+   "ballDy": 7.4,
+   "ballD": 10.6,
+   "bodyH": 29.8
+  },
+  {
+   "dn": "landscape",
+   "id": "R3",
+   "tag": "balanced",
+   "ballDx": -3.9,
+   "ballDy": 7.9,
+   "ballD": 9.7,
+   "bodyH": 27.2
+  },
+  {
+   "dn": "landscape",
+   "id": "R3",
+   "tag": "wide",
+   "ballDx": -3.9,
+   "ballDy": 7.3,
+   "ballD": 10.9,
+   "bodyH": 30.5
+  },
+  {
+   "dn": "landscape",
+   "id": "R3",
+   "tag": "rotated",
+   "ballDx": 13.2,
+   "ballDy": 4.6,
+   "ballD": 8,
+   "bodyH": 22.4
+  },
+  {
+   "dn": "landscape",
+   "id": "R3",
+   "tag": "right_end",
+   "ballDx": 2.5,
+   "ballDy": -9.5,
+   "ballD": 8,
+   "bodyH": 17.6
+  },
+  {
+   "dn": "landscape",
+   "id": "R3",
+   "tag": "elevated",
+   "ballDx": -3.7,
+   "ballDy": 11.8,
+   "ballD": 8,
+   "bodyH": 18.7
+  },
+  {
+   "dn": "landscape",
+   "id": "R3",
+   "tag": "sliotar",
+   "ballDx": -11.8,
+   "ballDy": -14,
+   "ballD": 8,
+   "bodyH": 24
+  }
+ ],
+ "pass": [
+  {
+   "dn": "portrait",
+   "n": 62,
+   "med": 0,
+   "max": 13.49867988495716,
+   "transitions": [
+    0.53,
+    8.96
+   ]
+  },
+  {
+   "dn": "landscape",
+   "n": 70,
+   "med": 0,
+   "max": 11.743169983180954,
+   "transitions": [
+    0.49,
+    1.39
+   ]
+  }
+ ],
+ "fails": [
+  "portrait/B1: ball did not attach"
+ ]
+}

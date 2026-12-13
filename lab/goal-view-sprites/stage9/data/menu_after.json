@@ -1,0 +1,119 @@
+{
+ "devices": {
+  "samsung-narrow-portrait": {
+   "mainMenuEntries": [
+    "How to use Tactical Slate",
+    "Player TokensCurrent: Vision V3 · Normal",
+    "SurfaceCurrent: Gaelic Pitch ›",
+    "Share Board",
+    "⛶ Full View",
+    "My Boards",
+    "New Board",
+    "Home",
+    "Tactical SequenceBuild in-game movement "
+   ],
+   "collapsedMetrics": {
+    "hOverflow": false,
+    "minTouchH": 38,
+    "sectionH": 208
+   },
+   "hasDropdowns": 1,
+   "currentLines": {
+    "style": "StyleCurrent: Vision V3",
+    "size": "SizeCurrent: Normal",
+    "tactical": "Tactical PlayerCurrent: On · Normal"
+   },
+   "styleMetrics": {
+    "hOverflow": false,
+    "minTouchH": 32,
+    "sectionH": 386
+   },
+   "tacticalMetrics": {
+    "hOverflow": false,
+    "minTouchH": 32,
+    "sectionH": 331
+   },
+   "prefsKeptAfterCollapse": {
+    "appearance": "tacticalPlayer",
+    "size": "large",
+    "labels": false,
+    "arrows": true
+   },
+   "styleOptions": [
+    "✓ Vision V3",
+    "Pixi",
+    "Phosphor",
+    "Name Badge",
+    "Bib Token"
+   ],
+   "sizeOptions": [
+    "✓ Normal",
+    "Compact",
+    "Mini"
+   ],
+   "finalMetrics": {
+    "hOverflow": false,
+    "minTouchH": 32,
+    "sectionH": 351
+   }
+  },
+  "phone-landscape": {
+   "mainMenuEntries": [
+    "How to use Tactical Slate",
+    "Player TokensCurrent: Vision V3 · Normal",
+    "SurfaceCurrent: Gaelic Pitch ›",
+    "Share Board",
+    "⛶ Full View",
+    "My Boards",
+    "New Board",
+    "Home",
+    "Tactical SequenceBuild in-game movement "
+   ],
+   "collapsedMetrics": {
+    "hOverflow": false,
+    "minTouchH": 40,
+    "sectionH": 244
+   },
+   "hasDropdowns": 1,
+   "currentLines": {
+    "style": "StyleCurrent: Vision V3",
+    "size": "SizeCurrent: Normal",
+    "tactical": "Tactical PlayerCurrent: On · Normal"
+   },
+   "styleMetrics": {
+    "hOverflow": false,
+    "minTouchH": 32,
+    "sectionH": 422
+   },
+   "tacticalMetrics": {
+    "hOverflow": false,
+    "minTouchH": 32,
+    "sectionH": 487
+   },
+   "prefsKeptAfterCollapse": {
+    "appearance": "tacticalPlayer",
+    "size": "large",
+    "labels": false,
+    "arrows": true
+   },
+   "styleOptions": [
+    "✓ Vision V3",
+    "Pixi",
+    "Phosphor",
+    "Name Badge",
+    "Bib Token"
+   ],
+   "sizeOptions": [
+    "✓ Normal",
+    "Compact",
+    "Mini"
+   ],
+   "finalMetrics": {
+    "hOverflow": false,
+    "minTouchH": 32,
+    "sectionH": 542
+   }
+  }
+ },
+ "fails": []
+}

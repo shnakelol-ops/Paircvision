@@ -1,0 +1,306 @@
+{
+ "phone-portrait": {
+  "name": "phone-portrait",
+  "w": 390,
+  "h": 844,
+  "quickSwitchBox": {
+   "x": 116,
+   "y": 70.40625,
+   "width": 44,
+   "height": 44
+  },
+  "launcher": true,
+  "targets": [
+   {
+    "t": "Tactical PlayerOn ",
+    "w": 316,
+    "h": 44
+   },
+   {
+    "t": "Classic",
+    "w": 155,
+    "h": 44
+   },
+   {
+    "t": "Tactical Player",
+    "w": 155,
+    "h": 44
+   },
+   {
+    "t": "Small",
+    "w": 101,
+    "h": 44
+   },
+   {
+    "t": "Normal",
+    "w": 101,
+    "h": 44
+   },
+   {
+    "t": "Large",
+    "w": 101,
+    "h": 44
+   },
+   {
+    "t": "On",
+    "w": 155,
+    "h": 44
+   },
+   {
+    "t": "Off",
+    "w": 155,
+    "h": 44
+   },
+   {
+    "t": "On",
+    "w": 155,
+    "h": 44
+   },
+   {
+    "t": "Off",
+    "w": 155,
+    "h": 44
+   },
+   {
+    "t": "Elevated",
+    "w": 155,
+    "h": 44
+   },
+   {
+    "t": "Fit Pitch",
+    "w": 155,
+    "h": 44
+   }
+  ],
+  "minTargetH": 44,
+  "errors": []
+ },
+ "phone-landscape": {
+  "name": "phone-landscape",
+  "w": 844,
+  "h": 390,
+  "quickSwitchBox": {
+   "x": 443.1875,
+   "y": 6,
+   "width": 44,
+   "height": 44
+  },
+  "launcher": true,
+  "targets": [
+   {
+    "t": "Tactical PlayerOn ",
+    "w": 195,
+    "h": 44
+   },
+   {
+    "t": "Classic",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Tactical Player",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Small",
+    "w": 57,
+    "h": 44
+   },
+   {
+    "t": "Normal",
+    "w": 68,
+    "h": 44
+   },
+   {
+    "t": "Large",
+    "w": 58,
+    "h": 44
+   },
+   {
+    "t": "On",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Off",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "On",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Off",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Elevated",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Fit Pitch",
+    "w": 95,
+    "h": 44
+   }
+  ],
+  "minTargetH": 44,
+  "errors": []
+ },
+ "tablet-portrait": {
+  "name": "tablet-portrait",
+  "w": 820,
+  "h": 1180,
+  "quickSwitchBox": {
+   "x": 485.25,
+   "y": 30,
+   "width": 44,
+   "height": 44
+  },
+  "launcher": true,
+  "targets": [
+   {
+    "t": "Tactical PlayerOn ",
+    "w": 746,
+    "h": 44
+   },
+   {
+    "t": "Classic",
+    "w": 370,
+    "h": 44
+   },
+   {
+    "t": "Tactical Player",
+    "w": 370,
+    "h": 44
+   },
+   {
+    "t": "Small",
+    "w": 245,
+    "h": 44
+   },
+   {
+    "t": "Normal",
+    "w": 245,
+    "h": 44
+   },
+   {
+    "t": "Large",
+    "w": 245,
+    "h": 44
+   },
+   {
+    "t": "On",
+    "w": 370,
+    "h": 44
+   },
+   {
+    "t": "Off",
+    "w": 370,
+    "h": 44
+   },
+   {
+    "t": "On",
+    "w": 370,
+    "h": 44
+   },
+   {
+    "t": "Off",
+    "w": 370,
+    "h": 44
+   },
+   {
+    "t": "Elevated",
+    "w": 370,
+    "h": 44
+   },
+   {
+    "t": "Fit Pitch",
+    "w": 370,
+    "h": 44
+   }
+  ],
+  "minTargetH": 44,
+  "errors": []
+ },
+ "tablet-landscape": {
+  "name": "tablet-landscape",
+  "w": 1180,
+  "h": 820,
+  "quickSwitchBox": {
+   "x": 906,
+   "y": 26.75,
+   "width": 44,
+   "height": 44
+  },
+  "launcher": true,
+  "targets": [
+   {
+    "t": "Tactical PlayerOn ",
+    "w": 195,
+    "h": 44
+   },
+   {
+    "t": "Classic",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Tactical Player",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Small",
+    "w": 57,
+    "h": 44
+   },
+   {
+    "t": "Normal",
+    "w": 68,
+    "h": 44
+   },
+   {
+    "t": "Large",
+    "w": 58,
+    "h": 44
+   },
+   {
+    "t": "On",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Off",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "On",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Off",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Elevated",
+    "w": 95,
+    "h": 44
+   },
+   {
+    "t": "Fit Pitch",
+    "w": 95,
+    "h": 44
+   }
+  ],
+  "minTargetH": 44,
+  "errors": []
+ }
+}

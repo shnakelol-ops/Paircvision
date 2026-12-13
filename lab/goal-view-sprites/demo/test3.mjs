@@ -1,0 +1,13 @@
+import { createRequire } from 'module'; import path from 'path'; import fs from 'fs'; import http from 'http'; import { fileURLToPath } from 'url';
+const require = createRequire(import.meta.url); const { chromium } = require('playwright'); const here = path.join(path.dirname(fileURLToPath(import.meta.url)), 'site'); const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp' };
+const server = http.createServer((req, res) => { let u = decodeURIComponent(req.url.split('?')[0]); if (u === '/') u = '/index.html'; const f = path.join(here, u); if (!fs.existsSync(f)) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
+await new Promise((r) => server.listen(0, '127.0.0.1', r)); const port = server.address().port;
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await (await b.newContext({ viewport: { width: 900, height: 460 }, deviceScaleFactor: 1.5 })).newPage(); p.on('pageerror', (e) => console.log('pageerror', e.message));
+await p.goto(`http://127.0.0.1:${port}/?view=diag`); await p.waitForFunction('window.__demo && window.__demo.ready', null, { timeout: 90000 });
+await p.mouse.move(450, 200); await p.mouse.down(); await p.mouse.move(600, 150, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(1500); await p.screenshot({ path: out + '/dragged.png' });
+console.log('yaw/elev', await p.evaluate(() => [__demo.S.yaw, __demo.S.elev]));
+await p.click('text=Kit check'); await p.waitForTimeout(3000); await p.screenshot({ path: out + '/kitcheck.png' });
+await p.click('#bDiag'); await p.waitForTimeout(800); await p.screenshot({ path: out + '/diag.png' });
+await b.close(); server.close();

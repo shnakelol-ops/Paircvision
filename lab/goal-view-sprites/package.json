@@ -1,0 +1,1 @@
+{"name":"goal-view-sprites-lab","private":true,"type":"module","version":"0.0.0","description":"Isolated sprite-approach audit prototype. Not part of the PáircVision build.","dependencies":{"esbuild":"^0.28.2","pixi.js":"^8.18.1","three":"^0.170.0"}}

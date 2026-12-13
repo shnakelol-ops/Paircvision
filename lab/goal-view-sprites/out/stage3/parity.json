@@ -1,0 +1,108 @@
+{
+ "full": {
+  "views": 30,
+  "slots": 30,
+  "drawn": 30
+ },
+ "reduced": {
+  "views": 12,
+  "slots": 12,
+  "drawn": 12
+ },
+ "kits": [
+  {
+   "id": "R2",
+   "base": "yellow",
+   "pat": "hoops",
+   "matchFraction": 0.093
+  },
+  {
+   "id": "B6",
+   "base": "green",
+   "pat": "plain",
+   "matchFraction": 0.152
+  }
+ ],
+ "gk": {
+  "kit": "black",
+  "matchFraction": 0.163
+ },
+ "labels": {
+  "initials": {
+   "slate": "AB",
+   "sprite": "AB"
+  },
+  "name": {
+   "slate": "Murphy",
+   "sprite": "Murphy"
+  },
+  "number": {
+   "slate": "6",
+   "sprite": "6"
+  }
+ },
+ "freeBall": {
+  "balls": [
+   {
+    "id": "ball-1",
+    "type": "football",
+    "att": null,
+    "free": true,
+    "vis": true
+   }
+  ],
+  "sprites": 1
+ },
+ "ballPx": 11,
+ "holder": {
+  "id": "B2",
+  "g": {
+   "x": 259.3072000000001,
+   "y": 567.8208
+  },
+  "n": 12
+ },
+ "attachedBall": {
+  "balls": [
+   {
+    "id": "ball-1",
+    "type": "football",
+    "att": "B2",
+    "free": false,
+    "vis": true
+   }
+  ],
+  "sprites": 1
+ },
+ "attachedBallDistance": {
+  "px": 55,
+  "playerH": 45
+ },
+ "hide": {
+  "n": 2,
+  "players": true,
+  "ball": true,
+  "items": false
+ },
+ "itemsChanged": true,
+ "arrows": {
+  "hiddenFlag": false,
+  "shownFlag": true,
+  "boardStateIdentical": true
+ },
+ "reimport": {
+  "views": 12,
+  "slots": 12,
+  "drawn": 12
+ },
+ "sizes": {
+  "small": 25,
+  "normal": 33,
+  "large": 38
+ },
+ "sizeRatios": {
+  "normalOverSmall": 1.32,
+  "largeOverNormal": 1.15
+ },
+ "fails": []
+}
