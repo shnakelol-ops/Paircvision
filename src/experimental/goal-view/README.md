@@ -497,3 +497,13 @@ Repeatable browser checks (real `/vision-board`, dev server started with `VITE_G
 ## Player Tokens menu dropdowns (Stage 9, presentation only)
 
 Style, Size and Tactical Player are three independent collapsible dropdowns (`src/pages/SlateMenuDropdown.tsx`) inside the Player Tokens section: collapsed by default, one open at a time, Style/Size collapse after a pick, Tactical Player stays open while adjusting. No preference, size, model or rendering change. See `lab/goal-view-sprites/REPORT_STAGE9.md`.
+
+## Public activation and rollback (V1)
+
+Tactical Player is on in public builds because `vercel.json` builds with
+`VITE_GOAL_VIEW_PLAYERS=${VITE_GOAL_VIEW_PLAYERS:-true}`: the flag defaults to `true` and a Vercel
+environment variable of the same name overrides it. Classic remains the default appearance for new users.
+
+**Rollback (kill switch), no code change:** in Vercel set `VITE_GOAL_VIEW_PLAYERS=false` for Production and
+redeploy (build cache off). Tactical Player is then compiled out of the menu and Goal View exactly as before.
+**Permanent rollback:** revert the `vercel.json` change. The flag logic itself (`tacticalPlayerFlag.ts`) is unchanged.
