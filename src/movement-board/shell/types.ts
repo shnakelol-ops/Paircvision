@@ -255,6 +255,11 @@ export type MovementCanvasShellHandle = {
    * because it exists.
    */
   getExperimentalRenderTargets: () => MovementCanvasExperimentalRenderTargets;
+  /**
+   * Read-only: a token's current position in world units (the space of the layer nodes), or null if
+   * the token does not exist. Reflects drags and playback. Used by the Tactical Player overlay.
+   */
+  getTokenWorldPosition: (tokenId: string) => { x: number; y: number } | null;
   // Tactical drawing (PR4) — thin pass-through to the same shared
   // src/features/quickboard/drawing/tacticalDrawingController used by
   // Standard Slate. Pointer routing into it (while mode === "draw") lives

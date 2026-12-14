@@ -87,7 +87,16 @@ import {
   GoalViewReadOnlyShield,
   preloadGoalViewBeforeShell,
   useSequenceGoalView,
+  type GoalViewHost,
 } from "../../experimental/goal-view/sequenceGoalView";
+// Tactical Player in Goal View (same device-wide appearance preference as Tactical Slate; Classic by default).
+import { CLASSIC_GOAL_VIEW_FRAMING } from "../../experimental/goal-view/goalViewCamera";
+import { TACTICAL_PLAYER_ENABLED } from "../../experimental/goal-view/tacticalPlayer/tacticalPlayerFlag";
+import { createTacticalPlayerController, type TacticalPlayerController } from "../../experimental/goal-view/tacticalPlayer/tacticalPlayerController";
+import { createSequenceTacticalPlayerSurface } from "../../experimental/goal-view/tacticalPlayer/sequenceTacticalPlayerSurface";
+import { TacticalPlayerQuickToggle } from "../../experimental/goal-view/tacticalPlayer/TacticalPlayerMenu";
+import { useTacticalPlayer } from "../../experimental/goal-view/tacticalPlayer/useTacticalPlayer";
+import { TACTICAL_PLAYER_FRAMING } from "../../experimental/goal-view/tacticalPlayer/tacticalPlayerFraming";
 import {
   SETUP_SITUATIONS,
   TP_SPEED_OPTIONS,
@@ -1137,8 +1146,15 @@ export default function TacticalPlaySurface() {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const shellRef = useRef<MovementCanvasShellHandle | null>(null);
   // EXPERIMENTAL Goal View: the live shell (only tracked when the flag is on).
-  const [goalViewShell, setGoalViewShell] = useState<MovementCanvasShellHandle | null>(null);
-  const goalView = useSequenceGoalView(goalViewShell);
+  const [goalViewShell, setGoalViewShell] = useState<GoalViewHost | null>(null);
+  const [tacticalPlayer, setTacticalPlayer] = useState<TacticalPlayerController | null>(null);
+  const tacticalPlayerState = useTacticalPlayer(tacticalPlayer);
+  // Tactical Player brings its own camera framing; Classic keeps its own.
+  const tacticalPlayerFraming =
+    tacticalPlayerState.supported && tacticalPlayerState.prefs.appearance === "tacticalPlayer" && tacticalPlayerState.status !== "unavailable"
+      ? TACTICAL_PLAYER_FRAMING
+      : CLASSIC_GOAL_VIEW_FRAMING;
+  const goalView = useSequenceGoalView(goalViewShell, tacticalPlayerFraming);
   const releaseGoalViewRef = useRef(goalView.releaseBeforeShellDestroy);
   const [menuMode, setMenuMode] = useState<MovementMenuMode>("move");
   const [imageShareOpen, setImageShareOpen] = useState(false);
@@ -1484,11 +1500,33 @@ export default function TacticalPlaySurface() {
         if (GOAL_VIEW_ENABLED) {
           // The lens must hand the world back before the shell is destroyed
           // (unmount or WebGL-loss remount); a remount re-attaches it.
+          // Tactical Player (flag-gated) draws sprite players over the same lens; with it off the shell
+          // itself is the Goal View host, exactly as before.
+          const tp = TACTICAL_PLAYER_ENABLED ? createTacticalPlayerController(createSequenceTacticalPlayerSurface(shell), { supported: true }) : null;
+          let disposePerfProbe: (() => void) | null = null;
+          let perfProbeStopped = false;
+          if (tp && new URLSearchParams(window.location.search).has("tpstats")) {
+            void import("../../experimental/goal-view/tacticalPlayer/tacticalPlayerPerfProbe").then((m) => {
+              if (perfProbeStopped) return;
+              disposePerfProbe = m.startTacticalPlayerPerfProbe({ getCanvas: () => shell.getCanvas(), controller: tp });
+            });
+          }
           destroyShell = () => {
+            perfProbeStopped = true;
+            disposePerfProbe?.();
             releaseGoalViewRef.current();
+            tp?.destroy();
             shell.destroy();
           };
-          setGoalViewShell(shell);
+          setTacticalPlayer(tp);
+          setGoalViewShell(
+            tp
+              ? {
+                  setOrientation: (quarterTurns) => shell.setOrientation(quarterTurns),
+                  getExperimentalRenderTargets: () => ({ ...shell.getExperimentalRenderTargets(), ...tp.overlay }),
+                }
+              : shell,
+          );
         }
 
         // After a WebGL context-loss remount, restore the full board state that
@@ -2515,6 +2553,11 @@ export default function TacticalPlaySurface() {
               onChange={goalView.setMode}
               placement={compactLandscapeControls ? "side" : "above"}
               camera={goalView.camera}
+              cameraExtra={
+                tacticalPlayer && tacticalPlayerState.supported ? (
+                  <TacticalPlayerQuickToggle controller={tacticalPlayer} snapshot={tacticalPlayerState} />
+                ) : undefined
+              }
             />
           ) : null}
         </div>
