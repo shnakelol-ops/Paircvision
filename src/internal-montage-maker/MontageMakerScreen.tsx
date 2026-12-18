@@ -135,7 +135,7 @@ export async function deviceSnapshot(): Promise<string> {
   return parts.length ? parts.join(", ") : "not available on this browser";
 }
 
-export function reportText(caps: Capabilities | null, project: MontageProject, result: RenderResult | null, error: string | null, deviceNote: string | null = null, limits: { seconds: number; items: number; trialMinutes: number | null } | null = null): string {
+export function reportText(caps: Capabilities | null, project: MontageProject, result: RenderResult | null, error: string | null, deviceNote: string | null = null, limits: { seconds: number; items: number } | null = null): string {
   const lines = ["PáircCreations report", new Date().toISOString(), ""];
   if (caps) lines.push(...capabilityLines(caps), "");
   const t = planTimeline(project);
@@ -150,7 +150,7 @@ export function reportText(caps: Capabilities | null, project: MontageProject, r
   if (project.closing.enabled) lines.push(`Closing title: ${project.closing.seconds} s`);
   const a = project.audio;
   lines.push(`Sound: video ${Math.round(a.videoVolume * 100)}%, music ${a.music ? `${a.music.file.name} (${formatBytes(a.music.file.size)}, ${a.music.duration.toFixed(1)} s) from ${a.music.start.toFixed(1)} s at ${Math.round(a.musicVolume * 100)}%, loop ${a.music.loop ? "on" : "off"}` : "none"}, fade in ${a.fadeIn ? "on" : "off"}, fade out ${a.fadeOut ? "on" : "off"}`);
-  if (limits?.trialMinutes) lines.push(`TRIAL limits in force: ${limits.trialMinutes} min / ${limits.items} items (opened with ?trial=${limits.trialMinutes}).`);
+  if (limits) lines.push(`Limits in force: ${limits.seconds} s / ${limits.items} items (provisional two-minute limit).`);
   if (deviceNote) lines.push(`After the last render: ${deviceNote}.`);
   if (error) lines.push("", `Error: ${error}`);
   if (result) {
@@ -466,7 +466,6 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
     <main style={S.page}>
       {!workspace && <a href="/internal" style={S.back}>← Internal</a>}
       {!workspace && <h1 style={S.h1}>PáircCreations</h1>}
-      {limits.trialMinutes && <p style={S.warn} role="status" data-testid="trial-banner">Trial limits: up to {limits.trialMinutes} min and {limits.items} items. For device testing only; normal limit is 1 min and 20 items.</p>}
       <p style={S.muted}>Videos, screenshots and titles → one MP4, made on this phone. Nothing is uploaded.</p>
       {interrupted !== null && <p style={S.warn} role="alert">The last render was stopped before it finished (the phone may have closed the page). Nothing was kept; try again.</p>}
 

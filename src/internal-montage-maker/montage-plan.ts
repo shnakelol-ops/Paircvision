@@ -18,24 +18,13 @@ export const AUDIO_SAMPLE_RATE = 48_000;
 export const AUDIO_CHANNELS = 2;
 export const DURATION_TOLERANCE_SECONDS = 0.25;
 
-export const MAX_MONTAGE_SECONDS = 60;
-export const MAX_ITEMS = 20;
+/** PROVISIONAL (owner decision, V1.2): two minutes / 40 items, pending repeat Samsung acceptance testing. */
+export const MAX_MONTAGE_SECONDS = 120;
+export const MAX_ITEMS = 40;
 
-/**
- * Limits in force. Production is always 60 s / 20 items. `?trial=2|3|5` (minutes) is an opt-in,
- * internal way to test longer montages on a device step by step; it changes nothing unless the
- * address carries it, and it is not linked from anywhere. Raising the real limits needs owner approval.
- */
-export const TRIAL_LIMITS: Record<string, { seconds: number; items: number }> = {
-  "2": { seconds: 120, items: 40 },
-  "3": { seconds: 180, items: 60 },
-  "5": { seconds: 300, items: 100 },
-};
-export interface Limits { seconds: number; items: number; trialMinutes: number | null }
-export function currentLimits(search: string = typeof window === "undefined" ? "" : window.location.search): Limits {
-  const t = new URLSearchParams(search).get("trial");
-  const trial = t ? TRIAL_LIMITS[t] : undefined;
-  return trial ? { ...trial, trialMinutes: Number(t) } : { seconds: MAX_MONTAGE_SECONDS, items: MAX_ITEMS, trialMinutes: null };
+export interface Limits { seconds: number; items: number }
+export function currentLimits(): Limits {
+  return { seconds: MAX_MONTAGE_SECONDS, items: MAX_ITEMS };
 }
 export const MIN_VIDEO_SECONDS = 0.5;
 /** Videos are read from the phone in pieces (never copied whole), so this guards the gallery picker, not memory. */

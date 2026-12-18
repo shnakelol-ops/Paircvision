@@ -202,11 +202,11 @@ describe("music", () => {
 });
 
 describe("checkProject", () => {
-  it("requires media, titles text, and the 60 s limit", () => {
+  it("requires media, titles text, and the two-minute limit", () => {
     expect(checkProject(project([])).map((p) => p.field)).toContain("items");
-    const long = project([video("v", 0, 30), video("w", 0, 30), image("a", 2)]);
-    expect(checkProject(long).find((p) => p.field === "duration")?.message).toContain("1:00.0");
-    const exact = project([video("v", 0, 30), video("w", 0, 30)]);
+    const long = project([video("v", 0, 60), video("w", 0, 60), image("a", 2)]);
+    expect(checkProject(long).find((p) => p.field === "duration")?.message).toContain("2:00.0");
+    const exact = project([video("v", 0, 60), video("w", 0, 60)]);
     expect(planTimeline(exact).seconds).toBe(MAX_MONTAGE_SECONDS);
     expect(checkProject(exact)).toEqual([]);
     const blank = project([image("a", 3)], { opening: { enabled: true, text: " ", subtitle: "", seconds: 3 } });

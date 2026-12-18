@@ -96,17 +96,17 @@ describe("Finding 3: the framing preview follows trim changes", () => {
 describe("Finding 4: auto-trim never exceeds the room left", () => {
   it("does not add a video when less than the minimum is left, and says so", async () => {
     let n = 0;
-    render(<MontageMakerScreen engine={engine({ probeVideo: async () => video(n++ === 0 ? 59.9 : 10) })} />);
+    render(<MontageMakerScreen engine={engine({ probeVideo: async () => video(n++ === 0 ? 119.9 : 10) })} />);
     await addMedia([mp4("a.mp4"), mp4("b.mp4")], 1);
-    await waitFor(() => expect(screen.getByText(/b\.mp4: not added\. Only 0:00\.1 is left of 1:00\.0/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/b\.mp4: not added\. Only 0:00\.1 is left of 2:00\.0/)).toBeTruthy());
   });
   it("trims to exactly the time left, so the montage is valid and can be created", async () => {
     let n = 0;
-    render(<MontageMakerScreen engine={engine({ probeVideo: async () => video(n++ === 0 ? 57.5 : 10) })} />);
+    render(<MontageMakerScreen engine={engine({ probeVideo: async () => video(n++ === 0 ? 117.5 : 10) })} />);
     await addMedia([mp4("a.mp4"), mp4("b.mp4")]);
     expect(screen.getByText(/b\.mp4: trimmed to the first 0:02\.5/)).toBeTruthy();
-    expect(screen.getByTestId("total").textContent).toContain("1:00.0");
-    expect(screen.queryByText(/the limit is 1:00\.0/)).toBeNull();
+    expect(screen.getByTestId("total").textContent).toContain("2:00.0");
+    expect(screen.queryByText(/the limit is 2:00\.0/)).toBeNull();
     await waitFor(() => expect((screen.getByRole("button", { name: "Create MP4" }) as HTMLButtonElement).disabled).toBe(false));
   });
 });

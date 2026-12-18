@@ -90,14 +90,14 @@ describe("Photo Duration control", () => {
 
   it("refuses, with a clear message and no change, when the result would pass the limit", async () => {
     render(<MontageMakerScreen engine={engine()} />);
-    await add(Array.from({ length: 14 }, (_, i) => jpg(`p${i}.jpg`)), 14); // 14 x 4 = 56 s of 60
-    fireEvent.click(screen.getByRole("button", { name: "5 s" })); // would be 70 s
-    expect(screen.getByTestId("photo-total").textContent).toMatch(/over the 1:00\.0 limit.*Nothing was changed/);
-    const apply = screen.getByRole("button", { name: "Apply to all photos (14)" }) as HTMLButtonElement;
+    await add(Array.from({ length: 29 }, (_, i) => jpg(`p${i}.jpg`)), 29); // 29 x 4 = 116 s of 120
+    fireEvent.click(screen.getByRole("button", { name: "5 s" })); // would be 145 s
+    expect(screen.getByTestId("photo-total").textContent).toMatch(/over the 2:00\.0 limit.*Nothing was changed/);
+    const apply = screen.getByRole("button", { name: "Apply to all photos (29)" }) as HTMLButtonElement;
     expect(apply.disabled).toBe(true);
     fireEvent.click(apply);
-    expect(screen.getByTestId("total").textContent).toContain("0:56.0");
-    expect(screen.getAllByTestId("item")).toHaveLength(14);
+    expect(screen.getByTestId("total").textContent).toContain("1:56.0");
+    expect(screen.getAllByTestId("item")).toHaveLength(29);
   });
 
   it("rejects an invalid custom duration", async () => {
