@@ -164,7 +164,7 @@ export function reportText(caps: Capabilities | null, project: MontageProject, r
   if (project.closing.enabled) lines.push(`Closing title: ${project.closing.seconds} s`);
   const a = project.audio;
   lines.push(`Sound (project now): video ${Math.round(a.videoVolume * 100)}%, music ${a.music ? `${a.music.file.name} (${formatBytes(a.music.file.size)}, ${a.music.duration.toFixed(1)} s) from ${a.music.start.toFixed(1)} s at ${Math.round(a.musicVolume * 100)}%, loop ${a.music.loop ? "on" : "off"}` : "none"}, fade in ${a.fadeIn ? "on" : "off"}, fade out ${a.fadeOut ? "on" : "off"}`);
-  if (limits) lines.push(`Limits in force: ${limits.seconds} s / ${limits.items} items (provisional two-minute limit).`);
+  if (limits) lines.push(`Limits in force: ${limits.seconds} s / ${limits.items} items.`);
   if (deviceNote) lines.push(`After the last render: ${deviceNote}.`);
   if (error) lines.push("", `Error: ${error}`);
   if (result) {

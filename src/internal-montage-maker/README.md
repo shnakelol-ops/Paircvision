@@ -17,9 +17,9 @@ Each image and video has Fit (default, whole item contained), Fill (covers the f
 geometry used by the live Edit preview, Preview frame and the MP4, always at a single uniform scale. The watermark
 and captions are drawn afterwards in output-canvas coordinates. Source files are never changed.
 
-## Limits (V1.2, provisional)
+## Limits (V1.2)
 
-Creation Studio: **120 s and 40 items** (owner decision; provisional until repeat Samsung acceptance). The
+Creation Studio: **120 s and 40 items** (owner-approved after Samsung acceptance). The
 V1.1 `?trial=` switches were retired. Create MP4 refuses to start when the browser reports free storage below
 1.5x the estimated MP4 size. The diagnostics report lists the limits in force and, after a render, JS heap
 (Chromium only; it does not include native codec, GPU or audio memory) and storage used/quota.
@@ -62,3 +62,11 @@ path, so it should be a separate, owner-approved change after the Samsung measur
 - **Background export.** The screen wake lock was requested once and, per the platform, dropped whenever the page is
   hidden; it is now requested again when the page becomes visible during an export, and the export panel says to
   keep Creation Studio open and the screen awake. No encoder changes.
+
+## V1.2 owner acceptance evidence (Samsung, recorded by the owner)
+
+Accepted: compact header and collapsible settings; Creation Studio naming; bulk photo duration; custom title
+colours and styles; custom backgrounds, gradients and gallery images; two-minute export; audio optimisation;
+private video copies; over-limit editing and recovery; unreadable-file replacement; MP4 playback and WhatsApp
+sharing. Final run: 118.83 s project, 1080x1920, 40 MB, exported in 69.6 s (audio 2.2 s), 3,565 of 3,565
+frames, all 10 output checks passed, WhatsApp share about 20 s. (Previously 357 s for 119.83 s of output.)

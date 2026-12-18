@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// V1.2: the provisional two-minute / 40-item limits; storage pre-flight (V1.1). The ?trial= options are retired.
+// V1.2: the two-minute / 40-item limits; storage pre-flight (V1.1). The ?trial= options are retired.
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import MontageMakerScreen, { type MakerEngine } from "./MontageMakerScreen";

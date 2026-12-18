@@ -18,7 +18,7 @@ export const AUDIO_SAMPLE_RATE = 48_000;
 export const AUDIO_CHANNELS = 2;
 export const DURATION_TOLERANCE_SECONDS = 0.25;
 
-/** PROVISIONAL (owner decision, V1.2): two minutes / 40 items, pending repeat Samsung acceptance testing. */
+/** Owner-approved limits (V1.2, accepted on Samsung): two minutes / 40 items. */
 export const MAX_MONTAGE_SECONDS = 120;
 export const MAX_ITEMS = 40;
 
