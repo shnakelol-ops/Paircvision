@@ -17,6 +17,7 @@ import {
   MAX_MONTAGE_SECONDS,
   MIN_VIDEO_SECONDS,
   NO_CROP,
+  OUTPUT_FPS,
   TITLE_SECONDS_CHOICES,
   checkProject,
   clampCrop,
@@ -223,7 +224,12 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         let thumb: Blob | null;
         if (isVideo) {
           const v = await engine.probeVideo(file);
-          const room = Math.max(3, MAX_MONTAGE_SECONDS - total);
+          // Whole frames only, so the trimmed clip can never push the montage past the limit.
+          const room = Math.floor((MAX_MONTAGE_SECONDS - total) * OUTPUT_FPS + 1e-6) / OUTPUT_FPS;
+          if (room < MIN_VIDEO_SECONDS) {
+            errs.push(`${file.name}: not added. Only ${formatClock(Math.max(0, room))} is left of ${formatClock(MAX_MONTAGE_SECONDS)}.`);
+            continue;
+          }
           const end = Math.min(v.sourceEnd, v.sourceStart + room);
           item = { id, kind: "video", file, caption: "", width: v.width, height: v.height, sourceStart: v.sourceStart, sourceEnd: v.sourceEnd, trimStart: v.sourceStart, trimEnd: end, hasAudio: v.hasAudio, keepAudio: v.hasAudio, rotation: v.rotation, codec: v.codec, crop: NO_CROP, framing: FIT };
           if (end < v.sourceEnd - 0.05) errs.push(`${file.name}: trimmed to the first ${formatClock(end - v.sourceStart)} to fit ${formatClock(MAX_MONTAGE_SECONDS)}. Adjust under Edit.`);
@@ -533,7 +539,9 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
             <div style={S.barOuter}><div style={{ ...S.barInner, width: `${Math.round(progress.fraction * 100)}%` }} /></div>
             <p style={S.progressText} role="status"><strong>{Math.round(progress.fraction * 100)}%</strong> · {PHASE_LABEL[progress.phase]} · {formatSeconds(elapsedMs)}</p>
             <p style={S.muted}>Keep this screen open until it finishes.</p>
-            <button type="button" style={S.secondary} onClick={() => abortRef.current?.abort()}>Cancel</button>
+            {progress.phase === "finalising" || progress.phase === "verifying"
+              ? <p style={S.muted} data-testid="no-cancel">Finishing up. This last step takes a few seconds and can't be cancelled.</p>
+              : <button type="button" style={S.secondary} onClick={() => abortRef.current?.abort()}>Cancel</button>}
           </div>
         )}
         {error && <p style={S.bad} role="alert">{error}</p>}
@@ -647,6 +655,8 @@ function FramingEditor({ item, format, background, branding, captionStyle, disab
   const zMax = maxZoom(src.width, src.height, W, H);
   const [url, setUrl] = useState<string | null>(null);
   const [resets, setResets] = useState(0);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const trimMid = item.kind === "video" ? item.trimStart + (item.trimEnd - item.trimStart) / 2 : null;
   const boxRef = useRef<HTMLDivElement | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const latest = useRef(item.framing);
@@ -657,6 +667,12 @@ function FramingEditor({ item, format, background, branding, captionStyle, disab
     setUrl(u);
     return () => URL.revokeObjectURL(u);
   }, [item.file]);
+
+  // The first seek happens on metadata load; later trim changes re-seek so the preview never shows cut footage.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v && trimMid !== null && v.readyState >= 1) v.currentTime = trimMid;
+  }, [trimMid]);
 
   const setFraming = (framing: Framing) => {
     latest.current = framing;
@@ -731,7 +747,7 @@ function FramingEditor({ item, format, background, branding, captionStyle, disab
       >
         <div data-testid="framing-media" style={{ position: "absolute", overflow: "hidden", left: pct(dest.x, W), top: pct(dest.y, H), width: pct(dest.width, W), height: pct(dest.height, H) }}>
           {url && (item.kind === "video"
-            ? <video src={url} muted playsInline preload="auto" style={mediaStyle} onLoadedMetadata={(e) => { e.currentTarget.currentTime = item.trimStart + (item.trimEnd - item.trimStart) / 2; }} />
+            ? <video ref={videoRef} data-testid="framing-video" src={url} muted playsInline preload="auto" style={mediaStyle} onLoadedMetadata={(e) => { e.currentTarget.currentTime = item.trimStart + (item.trimEnd - item.trimStart) / 2; }} />
             : <img src={url} alt="" draggable={false} style={mediaStyle} />)}
         </div>
         <CanvasLayer W={W} H={H} background={null} branding={branding} caption={item.caption} captionStyle={captionStyle} style={S.overlay} />

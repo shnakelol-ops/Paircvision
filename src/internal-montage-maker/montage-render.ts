@@ -15,11 +15,14 @@ import {
   AUDIO_CHANNELS,
   AUDIO_SAMPLE_RATE,
   FORMATS,
+  IMAGE_MAX_BYTES,
+  MUSIC_MAX_BYTES,
   OUTPUT_FPS,
   VIDEO_BITRATE,
   containRect,
   encodeSize,
   evaluateOutput,
+  formatBytes,
   readMp4HeaderDuration,
   musicGainPoints,
   musicWindow,
@@ -170,6 +173,8 @@ export async function snapshotFile(file: File): Promise<File> {
 }
 
 export async function probeImage(picked: File): Promise<ProbedImage> {
+  // Reject oversized files before any in-memory copy: checkProject stays as the final guard.
+  if (picked.size > IMAGE_MAX_BYTES) throw new MediaProbeError(`${picked.name} is ${formatBytes(picked.size)}; the limit for images is ${formatBytes(IMAGE_MAX_BYTES)}.`);
   let bmp: ImageBitmap | null = null;
   let file = picked;
   try {
@@ -188,6 +193,7 @@ export async function probeImage(picked: File): Promise<ProbedImage> {
 }
 
 export async function probeMusic(picked: File): Promise<ProbedMusic> {
+  if (picked.size > MUSIC_MAX_BYTES) throw new MediaProbeError(`${picked.name} is ${formatBytes(picked.size)}; the limit for music is ${formatBytes(MUSIC_MAX_BYTES)}.`);
   const file = await snapshotFile(picked).catch((err) => {
     throw new MediaProbeError(`${picked.name}: could not read this music file (${describe(err)}).`);
   });
@@ -500,6 +506,14 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
     const tFinal = performance.now();
     await output.finalize();
     finished = true;
+    // Cancel is not offered from here on; if an abort still arrives, discard the finished file rather than report success.
+    const discardIfCancelled = async (at: RenderPhase) => {
+      if (!signal.aborted) return;
+      writable = null;
+      await removeMakerFile(storedName);
+      throw new MontageRenderError("Cancelled.", at, true);
+    };
+    await discardIfCancelled("finalising");
     let blob: Blob;
     if (handle) {
       writable = null;
@@ -514,6 +528,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
     const facts = await readOutputFacts(mb, blob, timeline);
     const checks = evaluateOutput(facts, timeline, project.format, !!audioSource);
     const verifyMs = performance.now() - tVerify;
+    await discardIfCancelled("verifying");
 
     return {
       blob,
