@@ -44,8 +44,19 @@ export default function PairCreationsWorkspace({
   }, []);
 
   // Back / Forward between tabs.
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
+  const lockedRef = useRef(false);
+  lockedRef.current = locked;
   useEffect(() => {
-    const onPop = () => show(currentTab());
+    const onPop = () => {
+      // While an MP4 is being made, Back must not move away from the working tab.
+      if (lockedRef.current && currentTab() !== tabRef.current) {
+        window.history.pushState(null, "", WORKSPACE_PATHS[tabRef.current]);
+        return;
+      }
+      show(currentTab());
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [show]);
@@ -109,8 +120,17 @@ export default function PairCreationsWorkspace({
     <div className="pcw-root" data-testid="pcw-root">
       <style>{CSS}</style>
       <header className="pcw-header">
-        <a href="/internal" className="pcw-back">← Internal</a>
-        <h1 className="pcw-title">PáircCreations</h1>
+        <div className="pcw-bar">
+          <a
+            href="/internal"
+            className="pcw-back"
+            aria-disabled={locked ? true : undefined}
+            onClick={(e) => { if (locked) e.preventDefault(); }}
+          >
+            ← Internal
+          </a>
+          <h1 className="pcw-title">PáircCreations</h1>
+        </div>
         <div className="pcw-tabs" role="tablist" aria-label="PáircCreations">
           {TABS.map((t) => (
             <button
@@ -128,7 +148,7 @@ export default function PairCreationsWorkspace({
             </button>
           ))}
         </div>
-        {locked && <p className="pcw-lock" role="status" data-testid="pcw-lock">Working on an MP4 — tabs unlock when it finishes.</p>}
+        {locked && <p className="pcw-lock" role="status" data-testid="pcw-lock">Making an MP4 — tabs and Internal unlock when it finishes.</p>}
       </header>
       <div className="pcw-stage">
         {pane("maker", Maker)}
@@ -140,11 +160,13 @@ export default function PairCreationsWorkspace({
 
 const CSS = `
 .pcw-root { min-height: 100vh; background: #06150F; color: #F1F7F0; font-family: system-ui, sans-serif; }
-.pcw-header { position: sticky; top: 0; z-index: 20; background: #06150F; border-bottom: 1px solid #275C3B; padding: 10px 14px 10px; max-width: 720px; margin: 0 auto; display: grid; gap: 8px; }
-.pcw-back { color: #8FA099; text-decoration: none; font-size: 14px; min-height: 24px; }
-.pcw-title { margin: 0; font-size: 20px; font-weight: 800; }
-.pcw-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid #275C3B; border-radius: 12px; background: rgba(3,16,11,0.6); }
-.pcw-tab { min-height: 48px; border-radius: 9px; border: 0; background: transparent; color: #8FA099; font: inherit; font-size: 15px; font-weight: 750; cursor: pointer; }
+.pcw-header { position: sticky; top: 0; z-index: 20; background: #06150F; border-bottom: 1px solid #275C3B; padding: 2px 14px 6px; max-width: 720px; margin: 0 auto; display: grid; gap: 2px; }
+.pcw-bar { display: flex; align-items: center; gap: 12px; }
+.pcw-back { color: #8FA099; text-decoration: none; font-size: 14px; min-height: 40px; display: inline-flex; align-items: center; padding-right: 8px; }
+.pcw-back[aria-disabled="true"] { opacity: 0.4; }
+.pcw-title { margin: 0; font-size: 18px; font-weight: 800; }
+.pcw-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border: 1px solid #275C3B; border-radius: 12px; background: rgba(3,16,11,0.6); }
+.pcw-tab { min-height: 44px; border-radius: 9px; border: 0; background: transparent; color: #8FA099; font: inherit; font-size: 15px; font-weight: 750; cursor: pointer; }
 .pcw-tab-on { background: #7CFF72; color: #03100B; }
 .pcw-tab[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 .pcw-lock { margin: 0; font-size: 13px; color: #fbbf24; }

@@ -103,6 +103,21 @@ describe("PáircCreations workspace", () => {
     expect(tab("Match Clipper").getAttribute("aria-selected")).toBe("true");
   });
 
+  it("blocks the Internal link and Back-to-another-tab while an export runs", () => {
+    open();
+    const link = screen.getByRole("link", { name: /Internal/ });
+    act(() => setMakerBusy(true));
+    expect(fireEvent.click(link)).toBe(false); // locked: default prevented
+    expect(link.getAttribute("aria-disabled")).toBe("true");
+    act(() => setMakerBusy(false));
+    fireEvent.click(tab("Match Clipper"));
+    act(() => setMakerBusy(true)); // maker busy in background is not possible, but clipper busy is covered by the same flag
+    window.history.replaceState(null, "", "/internal/montage-maker");
+    act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
+    expect(tab("Match Clipper").getAttribute("aria-selected")).toBe("true");
+    expect(window.location.pathname).toBe("/internal/match-clipper");
+  });
+
   it("follows Back/Forward between tabs", () => {
     open();
     fireEvent.click(tab("Match Clipper"));
