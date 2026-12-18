@@ -2,7 +2,7 @@
 // Videos, images and title cards from the phone's gallery → one H.264/AAC MP4
 // made on this phone; nothing is uploaded. Save / Share reuse the Match
 // Clipper helpers (clip-share.ts) and the shared downloadClipBlob, unchanged.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { makeClipFile, shareClipFile, shareOutcomeMessage, shareSupport } from "../internal-match-clipper/clip-share";
 import { downloadClipBlob } from "../features/shared/mediaClipExport";
@@ -20,6 +20,10 @@ import {
   IMAGE_SECONDS_CHOICES,
   MAX_CROP,
   currentLimits,
+  GRADIENT_BACKGROUNDS,
+  SCENE_BACKGROUNDS,
+  SOLID_BACKGROUNDS,
+  normalizeBackground,
   TITLE_STYLES,
   storageShortfall,
   MIN_VIDEO_SECONDS,
@@ -62,6 +66,7 @@ import {
 } from "./montage-plan";
 import { takeInterruptedRun } from "./montage-storage";
 import { drawBackground, drawCaption, drawWatermark } from "./montage-compose";
+import type { BackgroundPicture } from "./montage-background";
 import { loadCoverFonts } from "../internal-matchday-pack/matchday-cover-fonts";
 import { useReportBusy, useWorkspace } from "../internal-paircreations/workspace-context";
 import { forgetMusicPreview, playMusicPreview, type MusicPlayback } from "./music-preview";
@@ -173,6 +178,9 @@ function stamp(): string {
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
 }
 
+/** The decoded background photo (decoded once, shared by every preview canvas). */
+const BackgroundPictureContext = createContext<BackgroundPicture | null>(null);
+
 export default function MontageMakerScreen({ engine = realEngine }: { engine?: MakerEngine }) {
   const [caps, setCaps] = useState<Capabilities | null>(null);
   const [capsError, setCapsError] = useState<string | null>(null);
@@ -195,6 +203,9 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const [photoSeconds, setPhotoSeconds] = useState<number>(DEFAULT_IMAGE_SECONDS);
   const [photoCustom, setPhotoCustom] = useState(false);
   const [customText, setCustomText] = useState("");
+  const [bgPicture, setBgPicture] = useState<ImageBitmap | null>(null);
+  const [bgError, setBgError] = useState<string | null>(null);
+  const [bgBusy, setBgBusy] = useState(false);
   const [deviceNote, setDeviceNote] = useState<string | null>(null);
   const [musicPreview, setMusicPreview] = useState<"off" | "loading" | "playing">("off");
   const [musicError, setMusicError] = useState<string | null>(null);
@@ -221,6 +232,33 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   }, [engine]);
 
   const timeline = useMemo(() => planTimeline(project), [project]);
+
+  // Decode the background photo once when it is chosen (not per preview, never per frame).
+  const bgFile = project.backgroundImage?.file ?? null;
+  useEffect(() => {
+    if (!bgFile || typeof createImageBitmap !== "function") { setBgPicture(null); return; }
+    let live = true;
+    let made: ImageBitmap | null = null;
+    void createImageBitmap(bgFile, { imageOrientation: "from-image" }).then(
+      (b) => { if (!live) { b.close(); return; } made = b; setBgPicture(b); },
+      () => live && setBgPicture(null),
+    );
+    return () => { live = false; made?.close(); };
+  }, [bgFile]);
+
+  const pickBackgroundPhoto = async (picked: File | null) => {
+    if (!picked) return;
+    setBgError(null);
+    setBgBusy(true);
+    try {
+      const im = await engine.probeImage(picked); // size checked before reading; in-memory snapshot, like photo items
+      edit((p) => ({ ...p, background: "image", backgroundImage: { file: im.file, width: im.width, height: im.height } }));
+    } catch (e) {
+      setBgError(String((e as Error)?.message ?? e));
+    } finally {
+      setBgBusy(false);
+    }
+  };
   const limits = useMemo(() => currentLimits(), []);
   const problems = useMemo(() => checkProject(project, limits), [project, limits]);
   const layout = chooseLayout(project.format, caps);
@@ -414,7 +452,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
     media: project.items.length === 0 ? "Nothing added yet" : `${project.items.length} item${project.items.length === 1 ? "" : "s"} · ${formatClock(timeline.seconds)}`,
     titles: `Opening ${project.opening.enabled ? "on" : "off"} · Closing ${project.closing.enabled ? "on" : "off"}`,
     captions: `${project.captionStyle.preset[0].toUpperCase()}${project.captionStyle.preset.slice(1)} · ${project.captionStyle.size} · ${project.captionStyle.position}`,
-    format: `${FORMATS[project.format].label} · ${project.background === "brand" ? "Brand" : "Black"} background${project.branding ? " · watermark" : ""}`,
+    format: `${FORMATS[project.format].label} · ${backgroundName(project.background)} background${project.branding ? " · watermark" : ""}`,
     sound: `Video ${Math.round(a.videoVolume * 100)}% · ${music ? `Music ${Math.round(a.musicVolume * 100)}%` : "No music"}`,
   };
   // Any change to what the music would sound like (or the montage length) stops the preview; tap Play again to hear it.
@@ -424,6 +462,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   useEffect(() => { if (inactive) stopMusic(); }, [inactive, stopMusic]);
 
   return (
+    <BackgroundPictureContext.Provider value={bgPicture}>
     <main style={S.page}>
       {!workspace && <a href="/internal" style={S.back}>← Internal</a>}
       {!workspace && <h1 style={S.h1}>PáircCreations</h1>}
@@ -540,7 +579,15 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         </div>
         <p style={S.muted}>{FORMATS[project.format].width}×{FORMATS[project.format].height}, 30 fps, H.264. Each item is shown whole (Fit) unless you change its framing under Edit; spare space gets the background.</p>
         {caps && !layout && <p style={S.bad}>This phone cannot encode {FORMATS[project.format].label}. Choose another shape.</p>}
-        <label style={S.check}><input type="checkbox" checked={project.background === "brand"} onChange={(e) => edit((p) => ({ ...p, background: e.target.checked ? "brand" : "black" }))} /> PáircVision navy background (off = black)</label>
+        <BackgroundSelector
+          value={normalizeBackground(project.background)}
+          photoName={project.backgroundImage?.file.name ?? null}
+          disabled={lock}
+          busy={bgBusy}
+          error={bgError}
+          onPick={(background) => { setBgError(null); edit((p) => ({ ...p, background })); }}
+          onPhoto={(f) => void pickBackgroundPhoto(f)}
+        />
         <label style={S.check}><input type="checkbox" checked={project.branding} onChange={(e) => edit((p) => ({ ...p, branding: e.target.checked }))} /> PáircVision watermark in the corner</label>
       </Card>
 
@@ -640,6 +687,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         <pre style={S.pre}>{reportText(caps, project, result, error, deviceNote, limits)}</pre>
       </details>
     </main>
+    </BackgroundPictureContext.Provider>
   );
 }
 
@@ -707,6 +755,66 @@ function PhotoDuration({ seconds, custom, customText, disabled, project, limit, 
       <button type="button" style={{ ...S.secondary, ...(photos === 0 || over || !valid || disabled ? S.dim : null) }} disabled={photos === 0 || over || !valid || disabled} onClick={() => onApply(seconds)}>
         Apply to all photos ({photos})
       </button>
+    </div>
+  );
+}
+
+function backgroundName(bg: Background): string {
+  const b = normalizeBackground(bg);
+  if (b === "image") return "Photo";
+  if (b.startsWith("custom:")) return "Custom colour";
+  if (b.startsWith("gradient:")) return GRADIENT_BACKGROUNDS.find((g) => `gradient:${g.id}` === b)?.label ?? "Gradient";
+  if (b.startsWith("scene:")) return SCENE_BACKGROUNDS.find((g) => `scene:${g.id}` === b)?.label ?? "Scene";
+  return SOLID_BACKGROUNDS.find((x) => x.id === b)?.label ?? "PáircVision navy";
+}
+
+const NAVY_CHIP = "linear-gradient(#0b1428, #050a16)";
+const SCENE_CHIPS: Record<string, string> = {
+  christmas: "linear-gradient(#0a3d1f, #06210f)",
+  halloween: "linear-gradient(#2a1240, #4a1d0a)",
+  celebration: "linear-gradient(#3b1670, #6d1f6b)",
+};
+
+/** Solid colours, gradients, seasonal scenes, or a photo from the gallery. */
+function BackgroundSelector({ value, photoName, disabled, busy, error, onPick, onPhoto }: {
+  value: Background; photoName: string | null; disabled: boolean; busy: boolean; error: string | null;
+  onPick: (b: Background) => void; onPhoto: (f: File | null) => void;
+}) {
+  const custom = value.startsWith("custom:") ? value.slice(7) : null;
+  const chip = (b: Background, label: string, background: string) => (
+    <button key={b} type="button" aria-label={`Background ${label}`} aria-pressed={value === b} disabled={disabled}
+      style={{ ...S.swatch, background, ...(value === b ? S.swatchOn : null) }} onClick={() => onPick(b)} />
+  );
+  return (
+    <div style={S.field} role="group" aria-label="Background">
+      <span style={S.fieldLabel}>Background: {backgroundName(value)}</span>
+      <div style={S.swatchRow}>
+        {SOLID_BACKGROUNDS.map((s) => chip(s.id, s.label, s.hex ?? NAVY_CHIP))}
+        <label style={{ ...S.swatch, ...S.swatchCustom, ...(custom ? S.swatchOn : null), background: custom ?? undefined }}>
+          <span aria-hidden="true">＋</span>
+          <input type="color" aria-label="Background custom colour" value={custom ?? "#336699"} disabled={disabled} style={S.colourInput}
+            onChange={(e) => { const hex = normalizeHex(e.target.value); if (hex) onPick(`custom:${hex}`); }} />
+        </label>
+      </div>
+      <span style={S.mutedInline}>Gradients</span>
+      <div style={S.swatchRow}>
+        {GRADIENT_BACKGROUNDS.map((g) => chip(`gradient:${g.id}`, g.label, `linear-gradient(135deg, ${g.stops.join(", ")})`))}
+      </div>
+      <span style={S.mutedInline}>Seasonal</span>
+      <div style={S.swatchRow}>
+        {SCENE_BACKGROUNDS.map((c) => (
+          <button key={c.id} type="button" aria-label={`Background ${c.label}`} aria-pressed={value === `scene:${c.id}`} disabled={disabled}
+            style={{ ...S.sceneChip, background: SCENE_CHIPS[c.id], ...(value === `scene:${c.id}` ? S.swatchOn : null) }} onClick={() => onPick(`scene:${c.id}`)}>{c.label}</button>
+        ))}
+      </div>
+      <div style={S.swatchRow}>
+        <label style={{ ...S.secondary, ...(disabled || busy ? S.dim : null), cursor: "pointer", minHeight: 44, display: "inline-flex", alignItems: "center" }}>
+          {busy ? "Reading photo…" : "Choose background photo"}
+          <input type="file" accept="image/*" hidden disabled={disabled || busy} aria-label="Background photo" onChange={(e) => { const f = e.target.files?.[0] ?? null; e.target.value = ""; onPhoto(f); }} />
+        </label>
+        {value === "image" && photoName && <span style={S.mutedInline}>{photoName}</span>}
+      </div>
+      {error && <p style={S.bad} role="alert">{error}</p>}
     </div>
   );
 }
@@ -860,12 +968,13 @@ function FramingEditor({ item, format, background, branding, captionStyle, disab
         ref={boxRef}
         data-testid="framing-preview"
         aria-label="Framing preview: drag to move, pinch to zoom"
-        style={{ ...S.frameBox, aspectRatio: `${W} / ${H}`, maxWidth: W >= H ? "100%" : `${Math.round((260 * W) / H)}px`, background: background === "black" ? "#000" : "linear-gradient(#0b1428, #050a16)" }}
+        style={{ ...S.frameBox, aspectRatio: `${W} / ${H}`, maxWidth: W >= H ? "100%" : `${Math.round((260 * W) / H)}px` }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
       >
+        <CanvasLayer W={W} H={H} background={background} branding={false} caption="" captionStyle={captionStyle} style={S.overlay} />
         <div data-testid="framing-media" style={{ position: "absolute", overflow: "hidden", left: pct(dest.x, W), top: pct(dest.y, H), width: pct(dest.width, W), height: pct(dest.height, H) }}>
           {url && (item.kind === "video"
             ? <video ref={videoRef} data-testid="framing-video" src={url} muted playsInline preload="auto" style={mediaStyle} onLoadedMetadata={(e) => { e.currentTarget.currentTime = item.trimStart + (item.trimEnd - item.trimStart) / 2; }} />
@@ -901,6 +1010,7 @@ function CanvasLayer({ W, H, background, branding, caption, captionStyle, style,
   label?: string;
 }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
+  const bgPic = useContext(BackgroundPictureContext);
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
     let live = true;
@@ -915,10 +1025,10 @@ function CanvasLayer({ W, H, background, branding, caption, captionStyle, style,
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    if (background) drawBackground(ctx, W, H, background);
+    if (background) drawBackground(ctx, W, H, background, bgPic);
     if (branding) drawWatermark(ctx, W, H);
     drawCaption(ctx, caption, W, H, captionStyle);
-  }, [W, H, k, background, branding, caption, captionStyle, fontsReady]);
+  }, [W, H, k, background, branding, caption, captionStyle, fontsReady, bgPic]);
   return <canvas ref={ref} width={Math.round(W * k)} height={Math.round(H * k)} style={style} role={label ? "img" : undefined} aria-label={label} data-testid={label ? "caption-preview" : undefined} />;
 }
 
@@ -1069,6 +1179,7 @@ const S: Record<string, CSSProperties> = {
   swatchTextOn: { border: "3px solid #7CFF72" },
   photoBox: { display: "flex", flexDirection: "column", gap: 8, margin: "10px 0", padding: 10, border: "1px solid #173D28", borderRadius: 10 },
   photoRow: { display: "flex", flexWrap: "wrap", gap: 8 },
+  sceneChip: { minHeight: 44, minWidth: 96, padding: "0 12px", borderRadius: 22, border: "2px solid #173D28", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer" },
   card: { background: "#10291B", border: "1px solid #173D28", borderRadius: 12, padding: 14, marginTop: 14 },
   list: { margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.6, wordBreak: "break-word" },
   addBtn: { display: "block", textAlign: "center", background: "#7CFF72", color: "#03100B", borderRadius: 10, padding: "14px 18px", fontSize: 16, fontWeight: 700, cursor: "pointer" },

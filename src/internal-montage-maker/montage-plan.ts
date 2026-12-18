@@ -145,7 +145,46 @@ export interface AudioSettings {
   fadeOut: boolean;
 }
 
-export type Background = "brand" | "black";
+export type GradientId = "cinematic" | "warm" | "cool" | "festive";
+export type SceneId = "christmas" | "halloween" | "celebration";
+/**
+ * "brand" = the PáircVision navy (the original); "image" = the picked background photo (`MontageProject.backgroundImage`);
+ * `custom:#rrggbb` = a picked colour. Anything unrecognised is treated as "brand" (see normalizeBackground).
+ */
+export type Background = "brand" | "black" | "white" | "red" | "green" | "blue" | "image" | `custom:${string}` | `gradient:${GradientId}` | `scene:${SceneId}`;
+
+export const SOLID_BACKGROUNDS: readonly { id: Background; label: string; hex: string | null }[] = [
+  { id: "brand", label: "PáircVision navy", hex: null },
+  { id: "black", label: "Black", hex: "#000000" },
+  { id: "white", label: "White", hex: "#ffffff" },
+  { id: "red", label: "Red", hex: "#b91c1c" },
+  { id: "green", label: "Green", hex: "#15803d" },
+  { id: "blue", label: "Blue", hex: "#1d4ed8" },
+];
+export const GRADIENT_BACKGROUNDS: readonly { id: GradientId; label: string; stops: readonly string[] }[] = [
+  { id: "cinematic", label: "Dark cinematic", stops: ["#0f0c29", "#302b63", "#24243e"] },
+  { id: "warm", label: "Warm", stops: ["#7a1f1f", "#e8590c", "#f6b73c"] },
+  { id: "cool", label: "Cool", stops: ["#0f2027", "#203a43", "#2c5364"] },
+  { id: "festive", label: "Festive", stops: ["#0b3d1e", "#145a2c", "#8b1a1a"] },
+];
+export const SCENE_BACKGROUNDS: readonly { id: SceneId; label: string }[] = [
+  { id: "christmas", label: "Christmas" },
+  { id: "halloween", label: "Halloween" },
+  { id: "celebration", label: "Celebration" },
+];
+
+/** Returns a valid Background; unknown or malformed values fall back to the PáircVision navy. */
+export function normalizeBackground(b: unknown): Background {
+  if (typeof b !== "string") return "brand";
+  if (SOLID_BACKGROUNDS.some((s) => s.id === b) || b === "image") return b as Background;
+  if (b.startsWith("custom:")) { const hex = normalizeHex(b.slice(7)); return hex ? `custom:${hex}` : "brand"; }
+  if (b.startsWith("gradient:") && GRADIENT_BACKGROUNDS.some((g) => `gradient:${g.id}` === b)) return b as Background;
+  if (b.startsWith("scene:") && SCENE_BACKGROUNDS.some((c) => `scene:${c.id}` === b)) return b as Background;
+  return "brand";
+}
+
+/** A photograph chosen as the background: an in-memory snapshot (same safe route as photo items). */
+export interface BackgroundImage { file: File; width: number; height: number }
 
 export type CaptionPreset = "standard" | "bold" | "banner" | "signature";
 export type CaptionSize = "small" | "medium" | "large";
@@ -162,6 +201,7 @@ export interface MontageProject {
   closing: TitleCard;
   format: OutputFormat;
   background: Background;
+  backgroundImage?: BackgroundImage | null;
   branding: boolean;
   audio: AudioSettings;
 }
@@ -357,6 +397,10 @@ export function checkProject(p: MontageProject, limits: Limits = currentLimits()
     const limit = it.kind === "video" ? VIDEO_MAX_BYTES : IMAGE_MAX_BYTES;
     if (it.file.size > limit) problems.push({ field: it.id, message: `${it.file.name} is ${formatBytes(it.file.size)}; the limit is ${formatBytes(limit)}.` });
     if (it.kind === "video" && itemSeconds(it) < MIN_VIDEO_SECONDS) problems.push({ field: it.id, message: `${it.file.name}: keep at least ${MIN_VIDEO_SECONDS} s.` });
+  }
+  if (p.background === "image") {
+    if (!p.backgroundImage) problems.push({ field: "background", message: "Choose a background photo, or pick another background." });
+    else if (p.backgroundImage.file.size > IMAGE_MAX_BYTES) problems.push({ field: "background", message: `The background photo is ${formatBytes(p.backgroundImage.file.size)}; the limit is ${formatBytes(IMAGE_MAX_BYTES)}.` });
   }
   if (p.opening.enabled && !p.opening.text.trim()) problems.push({ field: "titles", message: "Type the opening title, or turn it off." });
   if (p.closing.enabled && !p.closing.text.trim()) problems.push({ field: "titles", message: "Type the closing title, or turn it off." });

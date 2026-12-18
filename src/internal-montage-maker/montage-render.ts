@@ -256,15 +256,35 @@ function overlayFor(caption: string, branding: boolean, style: CaptionStyle, W: 
   return o.canvas;
 }
 
+/**
+ * The project background drawn once at frame size. A background photo is decoded exactly once here and released
+ * straight away; callers stamp the returned canvas per frame instead of redrawing or re-decoding.
+ */
+export async function renderBackgroundLayer(project: MontageProject, W: number, H: number): Promise<{ canvas: OffscreenCanvas | HTMLCanvasElement; ctx: Ctx2D }> {
+  const layer = makeCanvas(W, H);
+  let bgBitmap: ImageBitmap | null = null;
+  try {
+    if (project.background === "image" && project.backgroundImage) {
+      bgBitmap = await createImageBitmap(project.backgroundImage.file, { imageOrientation: "from-image" }).catch((err) => {
+        throw new MontageRenderError(`The background photo could not be read (${describe(err)}). Choose it again.`, "preparing");
+      });
+    }
+    drawBackground(layer.ctx, W, H, project.background, bgBitmap);
+  } finally {
+    bgBitmap?.close();
+  }
+  return layer;
+}
+
 /** Draws one still (image or title) frame — shared by the renderer and the on-screen frame preview. */
-function drawStill(ctx: Ctx2D, W: number, H: number, project: MontageProject, seg: PlannedSegment, bitmap: ImageBitmap | null): void {
+function drawStill(ctx: Ctx2D, W: number, H: number, project: MontageProject, seg: PlannedSegment, bitmap: ImageBitmap | null, paint: (ctx: Ctx2D) => void): void {
   if (seg.kind === "title") {
     const card = seg.which === "opening" ? project.opening : project.closing;
-    drawTitleCard(ctx, card.text, card.subtitle, W, H, project.background, card.colour, card.style, card.underline);
+    drawTitleCard(ctx, card.text, card.subtitle, W, H, project.background, card.colour, card.style, card.underline, paint);
     return;
   }
   const item = project.items.find((i) => i.id === seg.itemId);
-  drawBackground(ctx, W, H, project.background);
+  paint(ctx);
   if (bitmap && item) drawItem(ctx, bitmap, bitmap.width, bitmap.height, item, W, H);
   if (item) {
     if (project.branding) drawWatermark(ctx, W, H);
@@ -289,7 +309,9 @@ export async function previewFrame(project: MontageProject, segIndex: number, wi
   await loadCoverFonts();
   const { canvas, ctx } = makeCanvas(W, H);
   let bitmap: ImageBitmap | null = null;
+  let bgBitmap: ImageBitmap | null = null;
   try {
+    if (project.background === "image" && project.backgroundImage) bgBitmap = await createImageBitmap(project.backgroundImage.file, { imageOrientation: "from-image" }).catch(() => null);
     const item = seg.kind === "title" ? null : project.items.find((i) => i.id === seg.itemId) ?? null;
     if (item?.kind === "image") bitmap = await createImageBitmap(item.file, { imageOrientation: "from-image" });
     if (item?.kind === "video") {
@@ -306,10 +328,11 @@ export async function previewFrame(project: MontageProject, segIndex: number, wi
         input.dispose();
       }
     }
-    drawStill(ctx, W, H, project, seg, bitmap);
+    drawStill(ctx, W, H, project, seg, bitmap, (c) => drawBackground(c, W, H, project.background, bgBitmap));
     return await canvasToBlob(canvas);
   } finally {
     bitmap?.close();
+    bgBitmap?.close();
   }
 }
 
@@ -433,6 +456,10 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
     };
 
     const comp = makeCanvas(W, H);
+    // The background is drawn ONCE into its own layer (the picture, if any, is decoded once and released),
+    // then stamped with a single drawImage wherever a frame needs it.
+    const bgLayer = await renderBackgroundLayer(project, W, H);
+    const stampBackground = (c: Ctx2D) => { c.drawImage(bgLayer.canvas, 0, 0); };
     const enc = layout === "native" ? comp : makeCanvas(encW, encH);
     const toEncodeCanvas = () => {
       if (enc === comp) return;
@@ -471,12 +498,12 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
           const sink = new mb.CanvasSink(track, { ...size, fit: "fill", poolSize: 2 });
           const overlay = overlayFor(item.caption, project.branding, project.captionStyle, W, H);
           const grid = Array.from({ length: seg.frames }, (_, i) => seg.sourceStart + i / OUTPUT_FPS);
-          drawBackground(comp.ctx, W, H, project.background);
+          stampBackground(comp.ctx);
           let i = 0;
           for await (const wrapped of sink.canvasesAtTimestamps(grid)) {
             checkAbort("video");
             if (wrapped) {
-              drawBackground(comp.ctx, W, H, project.background);
+              stampBackground(comp.ctx);
               drawItem(comp.ctx, wrapped.canvas, size.width, size.height, item, W, H);
               if (overlay) comp.ctx.drawImage(overlay, 0, 0);
             }
@@ -499,7 +526,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
               throw new MontageRenderError(`${item.file.name}: ${describe(err)}. If the file was moved or deleted, add it again.`, "video");
             });
           }
-          drawStill(comp.ctx, W, H, project, seg, bitmap);
+          drawStill(comp.ctx, W, H, project, seg, bitmap, stampBackground);
         } finally {
           bitmap?.close();
         }

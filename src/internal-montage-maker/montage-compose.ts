@@ -5,6 +5,7 @@
 
 import { fitText, type FittedText, type MeasureText } from "../internal-matchday-pack/matchday-cover-text";
 import { COVER_DISPLAY_STACK, COVER_TEXT_STACK } from "../internal-matchday-pack/matchday-cover-fonts";
+import { paintBackground, isLightBackground, type BackgroundPicture } from "./montage-background";
 import { DEFAULT_CAPTION_STYLE, normalizeHex, type TitleStyle, placeItem, type Background, type CaptionColour, type CaptionPreset, type CaptionSize, type CaptionStyle, type MediaItem, type Rect } from "./montage-plan";
 
 export type Ctx2D = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
@@ -184,22 +185,8 @@ export function watermarkLayout(W: number, H: number): WatermarkLayout {
   return { size, right: W - margin, baseline: margin + Math.round(size * 0.8), margin };
 }
 
-export function drawBackground(ctx: Ctx2D, W: number, H: number, bg: Background): void {
-  if (bg === "black") {
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, H);
-    return;
-  }
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, BRAND.navy);
-  g.addColorStop(1, BRAND.deep);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W / 2, H * 1.05, 0, W / 2, H * 1.05, Math.max(W, H) * 0.6);
-  glow.addColorStop(0, "rgba(22,163,74,0.20)");
-  glow.addColorStop(1, "rgba(22,163,74,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
+export function drawBackground(ctx: Ctx2D, W: number, H: number, bg: Background, image?: BackgroundPicture | null): void {
+  paintBackground(ctx, W, H, bg, image);
 }
 
 /** Draws the whole (cropped) source inside the frame, keeping its aspect ratio. */
@@ -320,15 +307,17 @@ export function drawWatermark(ctx: Ctx2D, W: number, H: number): void {
   ctx.restore();
 }
 
-export function drawTitleCard(ctx: Ctx2D, title: string, subtitle: string, W: number, H: number, bg: Background, colour?: string | null, style?: TitleStyle, underline?: boolean): void {
+export function drawTitleCard(ctx: Ctx2D, title: string, subtitle: string, W: number, H: number, bg: Background, colour?: string | null, style?: TitleStyle, underline?: boolean, paint?: (ctx: Ctx2D) => void): void {
   const custom = normalizeHex(colour);
+  const light = isLightBackground(bg);
   const look = titleLook(style);
   const line = underline !== false; // absent = the original green line
-  drawBackground(ctx, W, H, bg);
+  if (paint) paint(ctx);
+  else drawBackground(ctx, W, H, bg);
   const L = titleLayout(measureWith(ctx, look.font, look.spacingEm), measureWith(ctx, look.subFont, look.spacingEm), title, subtitle, W, H, look, line);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = custom ?? BRAND.text;
+  ctx.fillStyle = custom ?? (light ? BRAND.navy : BRAND.text);
   ctx.font = look.font(L.title.size);
   setSpacing(ctx, look.spacingEm * L.title.size);
   const titleLine = Math.round(L.title.size * look.lineK);
@@ -339,7 +328,7 @@ export function drawTitleCard(ctx: Ctx2D, title: string, subtitle: string, W: nu
     ctx.fillRect(L.accent.x, L.accent.y, L.accent.width, L.accent.height);
   }
   if (L.subtitle) {
-    ctx.fillStyle = custom ?? BRAND.muted;
+    ctx.fillStyle = custom ?? (light ? "#334155" : BRAND.muted);
     ctx.font = look.subFont(L.subtitle.size);
     setSpacing(ctx, look.spacingEm * L.subtitle.size);
     const subLine = Math.round(L.subtitle.size * 1.25);
