@@ -72,9 +72,54 @@ export interface VideoItem extends BaseItem {
   codec: string | null;
 }
 
+/** Slow camera movement over a photograph (V1.3). Absent = "none" = the original draw-once still. */
+export type PhotoMotion =
+  | "none" | "zoomIn" | "zoomOut" | "panLeft" | "panRight" | "panUp" | "panDown" | "cinematic"
+  // V1.3 Stage B: playful movement of the whole photograph
+  | "bounce" | "shake" | "wobble" | "swing" | "pulse" | "spin" | "dance" | "punch";
+export type MotionIntensity = "gentle" | "normal" | "wild";
+export const MOTION_INTENSITIES: readonly { value: MotionIntensity; label: string }[] = [
+  { value: "gentle", label: "Gentle" },
+  { value: "normal", label: "Normal" },
+  { value: "wild", label: "Wild" },
+];
+export const PHOTO_MOTIONS: readonly { value: PhotoMotion; label: string }[] = [
+  { value: "none", label: "None" },
+  { value: "zoomIn", label: "Zoom in" },
+  { value: "zoomOut", label: "Zoom out" },
+  { value: "panLeft", label: "Pan left" },
+  { value: "panRight", label: "Pan right" },
+  { value: "panUp", label: "Pan up" },
+  { value: "panDown", label: "Pan down" },
+  { value: "cinematic", label: "Cinematic" },
+  { value: "bounce", label: "Bounce" },
+  { value: "shake", label: "Shake" },
+  { value: "wobble", label: "Wobble" },
+  { value: "swing", label: "Swing" },
+  { value: "pulse", label: "Pulse" },
+  { value: "spin", label: "Spin" },
+  { value: "dance", label: "Dance" },
+  { value: "punch", label: "Punch-in" },
+];
+/** Camera moves (Stage A) and playful effects (Stage B), for grouping in the interface. */
+export const CAMERA_MOTIONS: readonly PhotoMotion[] = ["zoomIn", "zoomOut", "panLeft", "panRight", "panUp", "panDown", "cinematic"];
+export const FUN_MOTIONS: readonly PhotoMotion[] = ["bounce", "shake", "wobble", "swing", "pulse", "spin", "dance", "punch"];
+
 export interface ImageItem extends BaseItem {
   kind: "image";
   seconds: number;
+  motion?: PhotoMotion;
+  /** Strength of a playful effect; absent = "normal". Zoom and pan ignore it. */
+  intensity?: MotionIntensity;
+}
+
+export function intensityOf(item: MediaItem): MotionIntensity {
+  return item.kind === "image" && MOTION_INTENSITIES.some((m) => m.value === item.intensity) ? (item.intensity as MotionIntensity) : "normal";
+}
+
+export function motionOf(item: MediaItem): PhotoMotion {
+  if (item.kind !== "image") return "none";
+  return PHOTO_MOTIONS.some((m) => m.value === item.motion) ? (item.motion as PhotoMotion) : "none";
 }
 
 export type MediaItem = VideoItem | ImageItem;
@@ -509,6 +554,18 @@ export function photoDurationPreview(p: Pick<MontageProject, "items" | "opening"
   const swapped = { ...p, items: p.items.map((i) => (i.kind === "image" ? { ...i, seconds } : i)) };
   return { photos, totalAfter: planTimeline(swapped).seconds };
 }
+
+/** Sets the motion of every photograph; videos, order, durations, framing, captions and titles are untouched. */
+export function applyPhotoMotion(p: MontageProject, motion: PhotoMotion, intensity: MotionIntensity = "normal"): MontageProject {
+  return { ...p, items: p.items.map((i) => (i.kind === "image" ? setMotion(i, motion, intensity) : i)) };
+}
+/** "none" removes both fields; "normal" intensity is stored as absent, so untouched and reset photos compare equal. */
+export function setMotion(i: ImageItem, motion: PhotoMotion, intensity: MotionIntensity): ImageItem {
+  const { motion: _m, intensity: _i, ...rest } = i;
+  if (motion === "none") return rest;
+  return intensity === "normal" ? { ...rest, motion } : { ...rest, motion, intensity };
+}
+export const photoCount = (p: Pick<MontageProject, "items">) => p.items.filter((i) => i.kind === "image").length;
 
 /** Sets every photograph's duration; videos, order, captions, framing and titles are untouched. */
 export function applyPhotoDuration(p: MontageProject, seconds: number): MontageProject {

@@ -25,7 +25,7 @@ describe("performance probe", () => {
     const s = p.summary();
     expect(s.ms.draw).toBe(12);
     expect(s.ms.encodeAddStill).toBe(40);
-    expect(s.counts).toEqual({ videoFrames: 150, stillFrames: 150, audioNodes: 3, slowFrames: 1 });
+    expect(s.counts).toEqual({ videoFrames: 150, stillFrames: 150, motionFrames: 0, audioNodes: 3, slowFrames: 1 });
     expect(s.slowestFrameMs).toBe(SLOW_FRAME_MS + 1);
     expect(s.checkpoints).toEqual([[CHECKPOINT_EVERY, CHECKPOINT_EVERY * 10]]);
     expect(s.audioSampleRates).toEqual([44100, 48000]);

@@ -4,11 +4,11 @@
  */
 export type PerfPhase =
   | "audioDecode" | "audioRender" | "audioFeed"
-  | "videoDecodeWait" | "draw" | "sampleCreate" | "encodeAddVideo" | "encodeAddStill";
+  | "videoDecodeWait" | "draw" | "sampleCreate" | "encodeAddVideo" | "encodeAddStill" | "encodeAddMotion";
 
 export interface PerfSummary {
   ms: Record<PerfPhase, number>;
-  counts: { videoFrames: number; stillFrames: number; audioNodes: number; slowFrames: number };
+  counts: { videoFrames: number; stillFrames: number; motionFrames: number; audioNodes: number; slowFrames: number };
   slowestFrameMs: number;
   /** [frames done, elapsed ms since the video phase began] about every 300 frames. */
   checkpoints: [number, number][];
@@ -19,20 +19,20 @@ export interface PerfSummary {
 
 export interface PerfProbe {
   add(phase: PerfPhase, ms: number): void;
-  frame(kind: "video" | "still", ms: number, framesDone: number): void;
+  frame(kind: "video" | "still" | "motion", ms: number, framesDone: number): void;
   audioNode(sampleRate: number): void;
   beginVideo(): void;
   summary(): PerfSummary;
   dispose(): void;
 }
 
-const PHASES: PerfPhase[] = ["audioDecode", "audioRender", "audioFeed", "videoDecodeWait", "draw", "sampleCreate", "encodeAddVideo", "encodeAddStill"];
+const PHASES: PerfPhase[] = ["audioDecode", "audioRender", "audioFeed", "videoDecodeWait", "draw", "sampleCreate", "encodeAddVideo", "encodeAddStill", "encodeAddMotion"];
 export const SLOW_FRAME_MS = 100;
 export const CHECKPOINT_EVERY = 300;
 
 export function createPerfProbe(now: () => number = () => performance.now()): PerfProbe {
   const ms = Object.fromEntries(PHASES.map((p) => [p, 0])) as Record<PerfPhase, number>;
-  const counts = { videoFrames: 0, stillFrames: 0, audioNodes: 0, slowFrames: 0 };
+  const counts = { videoFrames: 0, stillFrames: 0, motionFrames: 0, audioNodes: 0, slowFrames: 0 };
   const checkpoints: [number, number][] = [];
   const rates = new Set<number>();
   let slowest = 0;
@@ -57,7 +57,7 @@ export function createPerfProbe(now: () => number = () => performance.now()): Pe
   return {
     add(phase, v) { ms[phase] += v; },
     frame(kind, v, done) {
-      if (kind === "video") counts.videoFrames++; else counts.stillFrames++;
+      if (kind === "video") counts.videoFrames++; else if (kind === "motion") counts.motionFrames++; else counts.stillFrames++;
       if (v > slowest) slowest = v;
       if (v > SLOW_FRAME_MS) counts.slowFrames++;
       if (done % CHECKPOINT_EVERY === 0) checkpoints.push([done, Math.round(now() - videoStart)]);
@@ -81,8 +81,8 @@ const s = (v: number) => `${(v / 1000).toFixed(1)} s`;
 export function perfReportLines(p: PerfSummary): string[] {
   const out: string[] = [];
   const v = p.ms;
-  out.push(`Video phase: waiting for decoded video ${s(v.videoDecodeWait)}, drawing ${s(v.draw)}, frame creation ${s(v.sampleCreate)}, encoding video frames ${s(v.encodeAddVideo)}, encoding photo frames ${s(v.encodeAddStill)}.`);
-  out.push(`Frames: ${p.counts.videoFrames} from video, ${p.counts.stillFrames} from photos/titles; ${p.counts.slowFrames} took over ${SLOW_FRAME_MS} ms (slowest ${Math.round(p.slowestFrameMs)} ms).`);
+  out.push(`Video phase: waiting for decoded video ${s(v.videoDecodeWait)}, drawing ${s(v.draw)}, frame creation ${s(v.sampleCreate)}, encoding video frames ${s(v.encodeAddVideo)}, encoding photo frames ${s(v.encodeAddStill)}, encoding moving-photo frames ${s(v.encodeAddMotion)}.`);
+  out.push(`Frames: ${p.counts.videoFrames} from video, ${p.counts.stillFrames} from still photos/titles, ${p.counts.motionFrames} from moving photos; ${p.counts.slowFrames} took over ${SLOW_FRAME_MS} ms (slowest ${Math.round(p.slowestFrameMs)} ms).`);
   out.push(`Audio phase: decoding ${s(v.audioDecode)}, mixing ${s(v.audioRender)}, encoding ${s(v.audioFeed)}; ${p.counts.audioNodes} decoded sound pieces (joined into ~1 s blocks before mixing)${p.audioSampleRates.length ? `, source rates ${p.audioSampleRates.join("/")} Hz` : ""}.`);
   if (p.checkpoints.length) {
     const rows = p.checkpoints.map(([f, t], i) => {
