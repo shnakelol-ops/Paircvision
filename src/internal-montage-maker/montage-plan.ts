@@ -20,6 +20,23 @@ export const DURATION_TOLERANCE_SECONDS = 0.25;
 
 export const MAX_MONTAGE_SECONDS = 60;
 export const MAX_ITEMS = 20;
+
+/**
+ * Limits in force. Production is always 60 s / 20 items. `?trial=2|3|5` (minutes) is an opt-in,
+ * internal way to test longer montages on a device step by step; it changes nothing unless the
+ * address carries it, and it is not linked from anywhere. Raising the real limits needs owner approval.
+ */
+export const TRIAL_LIMITS: Record<string, { seconds: number; items: number }> = {
+  "2": { seconds: 120, items: 40 },
+  "3": { seconds: 180, items: 60 },
+  "5": { seconds: 300, items: 100 },
+};
+export interface Limits { seconds: number; items: number; trialMinutes: number | null }
+export function currentLimits(search: string = typeof window === "undefined" ? "" : window.location.search): Limits {
+  const t = new URLSearchParams(search).get("trial");
+  const trial = t ? TRIAL_LIMITS[t] : undefined;
+  return trial ? { ...trial, trialMinutes: Number(t) } : { seconds: MAX_MONTAGE_SECONDS, items: MAX_ITEMS, trialMinutes: null };
+}
 export const MIN_VIDEO_SECONDS = 0.5;
 /** Videos are read from the phone in pieces (never copied whole), so this guards the gallery picker, not memory. */
 export const VIDEO_MAX_BYTES = 500 * 1024 * 1024;
@@ -315,10 +332,10 @@ export function musicGainPoints(volume: number, playSeconds: number, fadeIn: boo
 export type ProblemField = "items" | "duration" | "titles" | "music" | string;
 export interface Problem { field: ProblemField; message: string }
 
-export function checkProject(p: MontageProject): Problem[] {
+export function checkProject(p: MontageProject, limits: Limits = currentLimits()): Problem[] {
   const problems: Problem[] = [];
   if (p.items.length === 0) problems.push({ field: "items", message: "Add at least one video or image." });
-  if (p.items.length > MAX_ITEMS) problems.push({ field: "items", message: `Up to ${MAX_ITEMS} items per montage.` });
+  if (p.items.length > limits.items) problems.push({ field: "items", message: `Up to ${limits.items} items per montage.` });
   for (const it of p.items) {
     const limit = it.kind === "video" ? VIDEO_MAX_BYTES : IMAGE_MAX_BYTES;
     if (it.file.size > limit) problems.push({ field: it.id, message: `${it.file.name} is ${formatBytes(it.file.size)}; the limit is ${formatBytes(limit)}.` });
@@ -327,7 +344,7 @@ export function checkProject(p: MontageProject): Problem[] {
   if (p.opening.enabled && !p.opening.text.trim()) problems.push({ field: "titles", message: "Type the opening title, or turn it off." });
   if (p.closing.enabled && !p.closing.text.trim()) problems.push({ field: "titles", message: "Type the closing title, or turn it off." });
   const seconds = planTimeline(p).seconds;
-  if (seconds > MAX_MONTAGE_SECONDS + 1e-6) problems.push({ field: "duration", message: `The montage is ${formatClock(seconds)}; the limit is ${formatClock(MAX_MONTAGE_SECONDS)}. Trim videos or shorten images.` });
+  if (seconds > limits.seconds + 1e-6) problems.push({ field: "duration", message: `The montage is ${formatClock(seconds)}; the limit is ${formatClock(limits.seconds)}. Trim videos or shorten images.` });
   if (p.audio.music && p.audio.music.file.size > MUSIC_MAX_BYTES) problems.push({ field: "music", message: `Music file is ${formatBytes(p.audio.music.file.size)}; the limit is ${formatBytes(MUSIC_MAX_BYTES)}.` });
   return problems;
 }
@@ -420,4 +437,18 @@ export function formatClock(seconds: number): string {
   const m = Math.floor(s / 60);
   const rest = s - m * 60;
   return `${m}:${rest.toFixed(1).padStart(4, "0")}`;
+}
+
+/** Rough size of the finished MP4 (video + audio bitrate, with 10 % container/overhead margin). */
+export function estimateOutputBytes(seconds: number): number {
+  return Math.ceil((seconds * (VIDEO_BITRATE + AUDIO_BITRATE)) / 8 * 1.1);
+}
+
+/** A readable message when the browser says there is clearly not enough storage for the MP4, else null. */
+export function storageShortfall(estimate: { quota?: number; usage?: number } | null | undefined, seconds: number): string | null {
+  if (!estimate || typeof estimate.quota !== "number" || typeof estimate.usage !== "number") return null;
+  const need = estimateOutputBytes(seconds);
+  const free = estimate.quota - estimate.usage;
+  if (free >= need * 1.5) return null;
+  return `Not enough free storage on this phone for the MP4: about ${formatBytes(need)} is needed and about ${formatBytes(Math.max(0, free))} is free. Free some space and try again.`;
 }

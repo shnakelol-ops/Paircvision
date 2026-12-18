@@ -13,8 +13,8 @@ import {
   FORMATS,
   IMAGE_SECONDS_CHOICES,
   MAX_CROP,
-  MAX_ITEMS,
-  MAX_MONTAGE_SECONDS,
+  currentLimits,
+  storageShortfall,
   MIN_VIDEO_SECONDS,
   NO_CROP,
   OUTPUT_FPS,
@@ -113,7 +113,17 @@ export function chooseLayout(format: OutputFormat, caps: Capabilities | null): "
   return null;
 }
 
-export function reportText(caps: Capabilities | null, project: MontageProject, result: RenderResult | null, error: string | null): string {
+/** Memory and storage facts for long-montage trials (Chromium-only heap numbers; absent elsewhere). */
+export async function deviceSnapshot(): Promise<string> {
+  const parts: string[] = [];
+  const mem = (performance as Performance & { memory?: { usedJSHeapSize: number; jsHeapSizeLimit: number } }).memory;
+  if (mem) parts.push(`JS heap ${formatBytes(mem.usedJSHeapSize)} of ${formatBytes(mem.jsHeapSizeLimit)}`);
+  const est = await navigator.storage?.estimate?.().catch(() => null);
+  if (est?.quota !== undefined && est.usage !== undefined) parts.push(`storage used ${formatBytes(est.usage)} of ${formatBytes(est.quota)}`);
+  return parts.length ? parts.join(", ") : "not available on this browser";
+}
+
+export function reportText(caps: Capabilities | null, project: MontageProject, result: RenderResult | null, error: string | null, deviceNote: string | null = null, limits: { seconds: number; items: number; trialMinutes: number | null } | null = null): string {
   const lines = ["PáircCreations report", new Date().toISOString(), ""];
   if (caps) lines.push(...capabilityLines(caps), "");
   const t = planTimeline(project);
@@ -128,6 +138,8 @@ export function reportText(caps: Capabilities | null, project: MontageProject, r
   if (project.closing.enabled) lines.push(`Closing title: ${project.closing.seconds} s`);
   const a = project.audio;
   lines.push(`Sound: video ${Math.round(a.videoVolume * 100)}%, music ${a.music ? `${a.music.file.name} (${formatBytes(a.music.file.size)}, ${a.music.duration.toFixed(1)} s) from ${a.music.start.toFixed(1)} s at ${Math.round(a.musicVolume * 100)}%, loop ${a.music.loop ? "on" : "off"}` : "none"}, fade in ${a.fadeIn ? "on" : "off"}, fade out ${a.fadeOut ? "on" : "off"}`);
+  if (limits?.trialMinutes) lines.push(`TRIAL limits in force: ${limits.trialMinutes} min / ${limits.items} items (opened with ?trial=${limits.trialMinutes}).`);
+  if (deviceNote) lines.push(`After the last render: ${deviceNote}.`);
   if (error) lines.push("", `Error: ${error}`);
   if (result) {
     const tm = result.timings;
@@ -171,6 +183,8 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const [copied, setCopied] = useState(false);
   const [interrupted, setInterrupted] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const checkingRef = useRef(false);
+  const [deviceNote, setDeviceNote] = useState<string | null>(null);
   const [musicPreview, setMusicPreview] = useState<"off" | "loading" | "playing">("off");
   const [musicError, setMusicError] = useState<string | null>(null);
   const playbackRef = useRef<{ playback: MusicPlayback | null } | null>(null);
@@ -196,7 +210,8 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   }, [engine]);
 
   const timeline = useMemo(() => planTimeline(project), [project]);
-  const problems = useMemo(() => checkProject(project), [project]);
+  const limits = useMemo(() => currentLimits(), []);
+  const problems = useMemo(() => checkProject(project, limits), [project, limits]);
   const layout = chooseLayout(project.format, caps);
   const withAudio = !!caps?.aacNative;
   const canCreate = !busy && !adding && problems.length === 0 && !!layout;
@@ -220,7 +235,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
     let total = planTimeline(project).seconds;
     let count = project.items.length;
     for (const file of files) {
-      if (count >= MAX_ITEMS) { errs.push(`Up to ${MAX_ITEMS} items — ${file.name} not added.`); continue; }
+      if (count >= limits.items) { errs.push(`Up to ${limits.items} items — ${file.name} not added.`); continue; }
       setAdding(file.name);
       const isVideo = file.type.startsWith("video/") || /\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(file.name);
       try {
@@ -230,14 +245,14 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         if (isVideo) {
           const v = await engine.probeVideo(file);
           // Whole frames only, so the trimmed clip can never push the montage past the limit.
-          const room = Math.floor((MAX_MONTAGE_SECONDS - total) * OUTPUT_FPS + 1e-6) / OUTPUT_FPS;
+          const room = Math.floor((limits.seconds - total) * OUTPUT_FPS + 1e-6) / OUTPUT_FPS;
           if (room < MIN_VIDEO_SECONDS) {
-            errs.push(`${file.name}: not added. Only ${formatClock(Math.max(0, room))} is left of ${formatClock(MAX_MONTAGE_SECONDS)}.`);
+            errs.push(`${file.name}: not added. Only ${formatClock(Math.max(0, room))} is left of ${formatClock(limits.seconds)}.`);
             continue;
           }
           const end = Math.min(v.sourceEnd, v.sourceStart + room);
           item = { id, kind: "video", file, caption: "", width: v.width, height: v.height, sourceStart: v.sourceStart, sourceEnd: v.sourceEnd, trimStart: v.sourceStart, trimEnd: end, hasAudio: v.hasAudio, keepAudio: v.hasAudio, rotation: v.rotation, codec: v.codec, crop: NO_CROP, framing: FIT };
-          if (end < v.sourceEnd - 0.05) errs.push(`${file.name}: trimmed to the first ${formatClock(end - v.sourceStart)} to fit ${formatClock(MAX_MONTAGE_SECONDS)}. Adjust under Edit.`);
+          if (end < v.sourceEnd - 0.05) errs.push(`${file.name}: trimmed to the first ${formatClock(end - v.sourceStart)} to fit ${formatClock(limits.seconds)}. Adjust under Edit.`);
           thumb = v.thumbnail;
         } else {
           const im = await engine.probeImage(file);
@@ -338,7 +353,12 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
 
   const create = useCallback(async () => {
     if (!layout) return;
+    if (checkingRef.current) return;
     stopMusic();
+    checkingRef.current = true;
+    const shortfall = storageShortfall(await navigator.storage?.estimate?.().catch(() => null), timeline.seconds);
+    checkingRef.current = false;
+    if (shortfall) { setError(shortfall); return; }
     const controller = new AbortController();
     abortRef.current = controller;
     setResult(null);
@@ -356,12 +376,13 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
       setError(err?.cancelled ? "Cancelled — nothing was kept. Tap Create MP4 to try again." : String(err?.message ?? e));
     } finally {
       window.clearInterval(timer);
+      void deviceSnapshot().then(setDeviceNote);
       setElapsedMs(performance.now() - started);
       setProgress(null);
       abortRef.current = null;
       await lock?.release().catch(() => undefined);
     }
-  }, [engine, project, layout, withAudio, stopMusic]);
+  }, [engine, project, layout, withAudio, stopMusic, timeline.seconds]);
 
   const share = async () => {
     if (!shareFile) return;
@@ -369,7 +390,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   };
 
   const copyReport = async () => {
-    await navigator.clipboard?.writeText(reportText(caps, project, result, error)).then(() => setCopied(true), () => setCopied(false));
+    await navigator.clipboard?.writeText(reportText(caps, project, result, error, deviceNote, limits)).then(() => setCopied(true), () => setCopied(false));
   };
 
   const allPass = result?.checks.every((c) => c.pass) ?? false;
@@ -377,7 +398,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const setAudio = (patch: Partial<MontageProject["audio"]>) => edit((p) => ({ ...p, audio: { ...p.audio, ...patch } }));
   const music = a.music;
   const lock = busy || !!adding;
-  const overLimit = timeline.seconds > MAX_MONTAGE_SECONDS;
+  const overLimit = timeline.seconds > limits.seconds;
   const summaries = {
     media: project.items.length === 0 ? "Nothing added yet" : `${project.items.length} item${project.items.length === 1 ? "" : "s"} · ${formatClock(timeline.seconds)}`,
     titles: `Opening ${project.opening.enabled ? "on" : "off"} · Closing ${project.closing.enabled ? "on" : "off"}`,
@@ -395,12 +416,13 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
     <main style={S.page}>
       {!workspace && <a href="/internal" style={S.back}>← Internal</a>}
       {!workspace && <h1 style={S.h1}>PáircCreations</h1>}
+      {limits.trialMinutes && <p style={S.warn} role="status" data-testid="trial-banner">Trial limits: up to {limits.trialMinutes} min and {limits.items} items. For device testing only; normal limit is 1 min and 20 items.</p>}
       <p style={S.muted}>Videos, screenshots and titles → one MP4, made on this phone. Nothing is uploaded.</p>
       {interrupted !== null && <p style={S.warn} role="alert">The last render was stopped before it finished (the phone may have closed the page). Nothing was kept; try again.</p>}
 
       <div style={S.sticky} data-testid="total">
         <span style={overLimit ? S.badText : undefined}>Total {formatClock(timeline.seconds)}</span>
-        <span style={S.mutedInline}> / {formatClock(MAX_MONTAGE_SECONDS)} · {project.items.length} item{project.items.length === 1 ? "" : "s"} · {FORMATS[project.format].label}</span>
+        <span style={S.mutedInline}> / {formatClock(limits.seconds)} · {project.items.length} item{project.items.length === 1 ? "" : "s"} · {FORMATS[project.format].label}</span>
         <a href="#create-mp4" style={S.jump} onClick={(e) => { e.preventDefault(); document.getElementById("create-mp4")?.scrollIntoView?.({ block: "center" }); }}>Jump to Create MP4 ↓</a>
       </div>
 
@@ -592,7 +614,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
           <button type="button" style={S.secondary} onClick={() => void copyReport()}>Copy report</button>
           {copied && <span style={S.mutedInline}>Copied</span>}
         </div>
-        <pre style={S.pre}>{reportText(caps, project, result, error)}</pre>
+        <pre style={S.pre}>{reportText(caps, project, result, error, deviceNote, limits)}</pre>
       </details>
     </main>
   );
