@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Telestration benchmark (internal, not production)</title>
+<style>
+:root{--bg:#06150F;--card:#10291B;--border:#275C3B;--text:#F1F7F0;--muted:#8FA099;--accent:#7CFF72}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--text);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0}#cv{display:block;touch-action:none;user-select:none}
+#rail{position:absolute;left:max(6px,env(safe-area-inset-left));top:52px;bottom:8px;width:54px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;background:rgba(6,21,15,.9);border:1px solid var(--border);border-radius:18px;overflow-y:auto;z-index:4}
+.rb{width:48px;height:46px;min-height:44px;border:0;border-radius:14px;background:transparent;color:#d6e6d9;display:grid;place-items:center;position:relative;flex:none;font-size:11px;font-weight:700}
+.rb:disabled{opacity:.3}.rb.act{background:var(--accent);color:#03100B}
+.rb.fly::after{content:"";position:absolute;right:5px;bottom:5px;border:4px solid transparent;border-right-color:currentColor;border-bottom-color:currentColor;opacity:.7}
+.swatch #dot{width:24px;height:24px;border-radius:50%;border:3px solid #fff;display:block}
+#fly,#pop{position:absolute;left:66px;background:rgba(6,21,15,.97);border:1px solid var(--border);border-radius:16px;padding:6px;display:none;z-index:6}
+#fly.on,#pop.on{display:block}#pop{top:60px;width:240px;padding:10px}
+.fb{display:block;width:170px;text-align:left;padding:12px 14px;margin:2px 0;border:0;border-radius:10px;background:transparent;color:var(--text);font-size:15px;font-weight:600;min-height:44px}
+.fb.act{background:rgba(124,255,114,.18);color:var(--accent)}
+.sws{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.55);padding:0}
+.sw.custom{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden}.sw.custom input{opacity:0;position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 0;justify-content:space-between}
+.row input[type=range]{flex:1;accent-color:var(--accent)}.row input[type=text]{flex:1;min-width:0;background:#06150F;border:1px solid var(--border);color:#fff;border-radius:8px;padding:6px 8px}
+#top{position:absolute;top:6px;left:max(6px,env(safe-area-inset-left));right:6px;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;z-index:5;scrollbar-width:none}
+#top::-webkit-scrollbar{display:none}
+.tb{flex:none;height:42px;padding:0 13px;border-radius:21px;border:1px solid var(--border);background:rgba(6,21,15,.92);color:var(--text);font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tb:disabled{opacity:.35}.tb.act{background:var(--accent);color:#03100B;border:0}.tb.p{background:var(--accent);color:#03100B;border:0}.tb.warn{border-color:#fbbf24;color:#fbbf24}
+#hint{position:absolute;left:70px;right:8px;bottom:8px;background:rgba(6,21,15,.82);border:1px solid var(--border);padding:6px 12px;border-radius:14px;font-size:13px;color:var(--muted);text-align:center;z-index:3}
+#toast{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:var(--accent);color:#03100B;font-weight:700;padding:8px 14px;border-radius:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}#toast.on{opacity:1}
+#modal,#vmodal{position:absolute;inset:0;background:rgba(0,0,0,.88);display:none;place-items:center;z-index:12}#modal.on,#vmodal.on{display:grid}
+#modal img{max-width:94vw;max-height:78vh;border:1px solid var(--border)}#vmodal video{max-width:94vw;max-height:70vh}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:10px}
+#bench{position:absolute;top:0;right:0;bottom:0;width:min(94vw,430px);background:rgba(6,21,15,.985);border-left:1px solid var(--border);z-index:10;transform:translateX(105%);transition:.18s;overflow-y:auto;padding:12px 14px 40px;font-size:13px}
+#bench.on{transform:none}#bench h3{margin:14px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+#bench table{width:100%;border-collapse:collapse;font-size:12px}#bench td{padding:3px 4px;border-bottom:1px solid #1b3a28;vertical-align:top}#bench td:last-child{text-align:right;white-space:nowrap}
+#bench select,#bench button.b{background:#0b2216;color:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;min-height:42px;margin:3px 3px 3px 0;font-weight:600}
+#bench button.b.p{background:var(--accent);color:#03100B;border:0}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;background:#143222;color:var(--accent)}.pill.off{background:#3a2a10;color:#fbbf24}
+input[type=file]{display:none}
+</style></head>
+<body>
+<div id="stage"><canvas id="cv"></canvas>
+<div id="top"></div><nav id="rail" aria-label="Tools"></nav><div id="fly"></div><div id="pop"></div>
+<div id="hint"></div><div id="toast"></div>
+<div id="bench"></div>
+<div id="modal"><div><img id="out" alt="Exported PNG"><div class="bar"><a class="tb p" id="dl" download="telestration.png">Download</a><button class="tb" id="close">Close</button></div></div></div>
+<div id="vmodal"><div><video id="vid" controls playsinline muted></video><div class="bar"><button class="tb p" id="usef">Use this frame</button><button class="tb" id="vclose">Cancel</button></div></div></div></div>
+<input id="open" type="file" accept="image/*,video/*">
+<script type="module" src="./app.js"></script>
+</body></html>

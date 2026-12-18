@@ -1,0 +1,5 @@
+kaggle_efficientdet_lite0_int8.tflite
+Source: https://www.kaggle.com/models/tensorflow/efficientdet/tfLite/lite0-detection-metadata (publisher: TensorFlow)
+Licence shown on that page: "Apache 2.0". Described there as trained on the COCO 2017 dataset.
+Retrieved from the Kaggle download endpoint for that model instance, unmodified.
+Note: the licence of the COCO dataset itself is not addressed by this statement. Benchmark use only; legal review pending.
