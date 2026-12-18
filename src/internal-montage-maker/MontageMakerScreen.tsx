@@ -20,6 +20,7 @@ import {
   IMAGE_SECONDS_CHOICES,
   MAX_CROP,
   currentLimits,
+  TITLE_STYLES,
   storageShortfall,
   MIN_VIDEO_SECONDS,
   NO_CROP,
@@ -1001,6 +1002,16 @@ function TitleEditor({ label, card, onChange, preview }: { label: string; card: 
               {TITLE_SECONDS_CHOICES.map((s) => <option key={s} value={s}>{s} s</option>)}
             </select>
           </label>
+          <div style={S.field} role="group" aria-label={`${label} style`}>
+            <span style={S.fieldLabel}>Style</span>
+            <div style={S.photoRow}>
+              {TITLE_STYLES.map((t) => {
+                const on = (card.style ?? "classic") === t.value;
+                return <button key={t.value} type="button" aria-pressed={on} style={{ minHeight: 44, ...(on ? S.pillOn : S.pill) }} onClick={() => onChange({ ...card, style: t.value })}>{t.label}</button>;
+              })}
+            </div>
+          </div>
+          <label style={S.check}><input type="checkbox" checked={card.underline !== false} onChange={(e) => onChange({ ...card, underline: e.target.checked })} /> {`Decorative underline`}<span style={S.mutedInline}> ({label.toLowerCase()})</span></label>
           <ColourPicker label={`${label} colour`} value={normalizeHex(card.colour)} allowDefault disabled={false} onPick={(colour) => onChange({ ...card, colour: colour ?? undefined })} />
           {preview}
         </>

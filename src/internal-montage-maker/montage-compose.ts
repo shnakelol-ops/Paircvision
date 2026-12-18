@@ -5,7 +5,7 @@
 
 import { fitText, type FittedText, type MeasureText } from "../internal-matchday-pack/matchday-cover-text";
 import { COVER_DISPLAY_STACK, COVER_TEXT_STACK } from "../internal-matchday-pack/matchday-cover-fonts";
-import { DEFAULT_CAPTION_STYLE, normalizeHex, placeItem, type Background, type CaptionColour, type CaptionPreset, type CaptionSize, type CaptionStyle, type MediaItem, type Rect } from "./montage-plan";
+import { DEFAULT_CAPTION_STYLE, normalizeHex, type TitleStyle, placeItem, type Background, type CaptionColour, type CaptionPreset, type CaptionSize, type CaptionStyle, type MediaItem, type Rect } from "./montage-plan";
 
 export type Ctx2D = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
@@ -16,10 +16,26 @@ export const captionFont = (size: number) => `600 ${size}px ${COVER_TEXT_STACK}`
 export const titleFont = (size: number) => `italic 800 ${size}px ${COVER_DISPLAY_STACK}`;
 export const subtitleFont = (size: number) => `600 ${size}px ${COVER_DISPLAY_STACK}`;
 
-export const measureWith = (ctx: Ctx2D, font: (size: number) => string): MeasureText => (text, size) => {
+type SpacedCtx = Ctx2D & { letterSpacing?: string };
+export const measureWith = (ctx: Ctx2D, font: (size: number) => string, spacingEm = 0): MeasureText => (text, size) => {
   ctx.font = font(size);
+  if ("letterSpacing" in ctx) (ctx as SpacedCtx).letterSpacing = spacingEm ? `${(spacingEm * size).toFixed(2)}px` : "0px";
   return ctx.measureText(text).width;
 };
+
+export interface TitleLook { font: (size: number) => string; subFont: (size: number) => string; upper: boolean; spacingEm: number; maxK: number; lineK: number; outline: boolean }
+const ELEGANT_STACK = `Georgia, "Times New Roman", serif`;
+/** Title typography. Classic is the original look, unchanged. Only fonts already bundled (Barlow) or the device's own serif are used: no downloads. */
+export const TITLE_LOOKS: Record<TitleStyle, TitleLook> = {
+  classic: { font: titleFont, subFont: subtitleFont, upper: true, spacingEm: 0, maxK: 1, lineK: 1.02, outline: false },
+  normal: { font: captionFont, subFont: captionFont, upper: false, spacingEm: 0, maxK: 0.9, lineK: 1.1, outline: false },
+  bold: { font: (n) => `800 ${n}px ${COVER_DISPLAY_STACK}`, subFont: subtitleFont, upper: true, spacingEm: 0, maxK: 1, lineK: 1.02, outline: false },
+  italic: { font: (n) => `italic 600 ${n}px ${COVER_TEXT_STACK}`, subFont: (n) => `italic 600 ${n}px ${COVER_TEXT_STACK}`, upper: false, spacingEm: 0, maxK: 0.9, lineK: 1.1, outline: false },
+  elegant: { font: (n) => `italic 400 ${n}px ${ELEGANT_STACK}`, subFont: (n) => `400 ${n}px ${ELEGANT_STACK}`, upper: false, spacingEm: 0.02, maxK: 0.95, lineK: 1.15, outline: false },
+  cinematic: { font: (n) => `600 ${n}px ${COVER_DISPLAY_STACK}`, subFont: (n) => `600 ${n}px ${COVER_DISPLAY_STACK}`, upper: true, spacingEm: 0.22, maxK: 0.85, lineK: 1.15, outline: false },
+  sportsBold: { font: titleFont, subFont: subtitleFont, upper: true, spacingEm: 0, maxK: 1.18, lineK: 0.98, outline: true },
+};
+export const titleLook = (style?: TitleStyle): TitleLook => TITLE_LOOKS[style ?? "classic"] ?? TITLE_LOOKS.classic;
 
 export interface CaptionLook { font: (size: number) => string; upper: boolean; band: "box" | "banner" | null; underline: boolean; sizeK: number; lineK: number }
 
@@ -84,21 +100,22 @@ export function captionLayout(measure: MeasureText, rawText: string, W: number, 
 
 export interface TitleLayout { title: FittedText; subtitle: FittedText | null; titleY: number; subtitleY: number; accent: Rect }
 
-export function titleLayout(measureTitle: MeasureText, measureSub: MeasureText, title: string, subtitle: string, W: number, H: number): TitleLayout {
+export function titleLayout(measureTitle: MeasureText, measureSub: MeasureText, title: string, subtitle: string, W: number, H: number, look: TitleLook = TITLE_LOOKS.classic, underline = true): TitleLayout {
   const unit = Math.min(W, H);
   const maxWidth = W * 0.84;
-  const t = fitText(measureTitle, title.toUpperCase(), { maxWidth, maxSize: Math.round(unit * 0.14), minSize: Math.round(unit * 0.06), maxLines: 2, wrapBelow: Math.round(unit * 0.1) });
+  const t = fitText(measureTitle, look.upper ? title.toUpperCase() : title, { maxWidth, maxSize: Math.round(unit * 0.14 * look.maxK), minSize: Math.round(unit * 0.06), maxLines: 2, wrapBelow: Math.round(unit * 0.1 * look.maxK) });
   const s = subtitle.trim() ? fitText(measureSub, subtitle, { maxWidth, maxSize: Math.round(unit * 0.055), minSize: Math.round(unit * 0.03), maxLines: 2, wrapBelow: Math.round(unit * 0.045) }) : null;
-  const titleLine = Math.round(t.size * 1.02);
+  const titleLine = Math.round(t.size * look.lineK);
   const subLine = s ? Math.round(s.size * 1.25) : 0;
   const gap = Math.round(unit * 0.04);
-  const blockH = titleLine * t.lines.length + gap + Math.round(unit * 0.012) + (s ? gap + subLine * s.lines.length : 0);
+  const accentH = underline ? Math.round(unit * 0.012) : 0;
+  const blockH = titleLine * t.lines.length + (underline ? gap + accentH : 0) + (s ? gap + subLine * s.lines.length : 0);
   let y = Math.round((H - blockH) / 2);
   const titleY = y + Math.round(titleLine * 0.82);
   y += titleLine * t.lines.length + gap;
   const accentW = Math.round(unit * 0.16);
   const accent = { x: Math.round((W - accentW) / 2), y, width: accentW, height: Math.round(unit * 0.012) };
-  y += accent.height + gap;
+  y += underline ? accent.height + gap : 0;
   return { title: t, subtitle: s, titleY, subtitleY: y + Math.round(subLine * 0.8), accent };
 }
 
@@ -120,10 +137,24 @@ export function brandRuns(line: string): TextRun[] {
 }
 
 /** Draws a line centred on `cx`, colouring any PáircVision wordmark; other text uses the current fillStyle. */
-function fillBranded(ctx: Ctx2D, line: string, cx: number, y: number): void {
+function setSpacing(ctx: Ctx2D, px: number): void {
+  if ("letterSpacing" in ctx) (ctx as SpacedCtx).letterSpacing = px ? `${px.toFixed(2)}px` : "0px";
+}
+
+function fillBranded(ctx: Ctx2D, line: string, cx: number, y: number, outline = 0): void {
   const runs = brandRuns(line);
+  const stroke = (t: string, x: number) => {
+    if (!outline) return;
+    ctx.save();
+    ctx.lineWidth = outline;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(0,0,0,0.6)";
+    ctx.strokeText(t, x, y);
+    ctx.restore();
+  };
   if (runs.length === 1 && runs[0].color === null) {
     ctx.textAlign = "center";
+    stroke(line, cx);
     ctx.fillText(line, cx, y);
     return;
   }
@@ -133,6 +164,7 @@ function fillBranded(ctx: Ctx2D, line: string, cx: number, y: number): void {
   ctx.textAlign = "left";
   runs.forEach((r, i) => {
     ctx.fillStyle = r.color ?? base;
+    stroke(r.text, x);
     ctx.fillText(r.text, x, y);
     x += widths[i];
   });
@@ -288,22 +320,30 @@ export function drawWatermark(ctx: Ctx2D, W: number, H: number): void {
   ctx.restore();
 }
 
-export function drawTitleCard(ctx: Ctx2D, title: string, subtitle: string, W: number, H: number, bg: Background, colour?: string | null): void {
+export function drawTitleCard(ctx: Ctx2D, title: string, subtitle: string, W: number, H: number, bg: Background, colour?: string | null, style?: TitleStyle, underline?: boolean): void {
   const custom = normalizeHex(colour);
+  const look = titleLook(style);
+  const line = underline !== false; // absent = the original green line
   drawBackground(ctx, W, H, bg);
-  const L = titleLayout(measureWith(ctx, titleFont), measureWith(ctx, subtitleFont), title, subtitle, W, H);
+  const L = titleLayout(measureWith(ctx, look.font, look.spacingEm), measureWith(ctx, look.subFont, look.spacingEm), title, subtitle, W, H, look, line);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = custom ?? BRAND.text;
-  ctx.font = titleFont(L.title.size);
-  const titleLine = Math.round(L.title.size * 1.02);
-  L.title.lines.forEach((line, i) => fillBranded(ctx, line, W / 2, L.titleY + i * titleLine));
-  ctx.fillStyle = BRAND.green;
-  ctx.fillRect(L.accent.x, L.accent.y, L.accent.width, L.accent.height);
+  ctx.font = look.font(L.title.size);
+  setSpacing(ctx, look.spacingEm * L.title.size);
+  const titleLine = Math.round(L.title.size * look.lineK);
+  const outline = look.outline ? Math.max(2, Math.round(L.title.size * 0.07)) : 0;
+  L.title.lines.forEach((l, i) => fillBranded(ctx, l, W / 2, L.titleY + i * titleLine, outline));
+  if (line) {
+    ctx.fillStyle = BRAND.green;
+    ctx.fillRect(L.accent.x, L.accent.y, L.accent.width, L.accent.height);
+  }
   if (L.subtitle) {
     ctx.fillStyle = custom ?? BRAND.muted;
-    ctx.font = subtitleFont(L.subtitle.size);
+    ctx.font = look.subFont(L.subtitle.size);
+    setSpacing(ctx, look.spacingEm * L.subtitle.size);
     const subLine = Math.round(L.subtitle.size * 1.25);
-    L.subtitle.lines.forEach((line, i) => fillBranded(ctx, line, W / 2, L.subtitleY + i * subLine));
+    L.subtitle.lines.forEach((l, i) => fillBranded(ctx, l, W / 2, L.subtitleY + i * subLine, 0));
   }
+  setSpacing(ctx, 0);
 }

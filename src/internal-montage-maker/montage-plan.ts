@@ -91,7 +91,21 @@ export interface ImageItem extends BaseItem {
 export type MediaItem = VideoItem | ImageItem;
 
 /** `colour` is an optional custom text colour (#rrggbb); absent = the built-in title colours. */
-export interface TitleCard { enabled: boolean; text: string; subtitle: string; seconds: number; colour?: string }
+export type TitleStyle = "classic" | "normal" | "bold" | "italic" | "elegant" | "cinematic" | "sportsBold";
+export const TITLE_STYLES: readonly { value: TitleStyle; label: string }[] = [
+  { value: "classic", label: "Classic" },
+  { value: "normal", label: "Normal" },
+  { value: "bold", label: "Bold" },
+  { value: "italic", label: "Italic" },
+  { value: "elegant", label: "Elegant" },
+  { value: "cinematic", label: "Cinematic" },
+  { value: "sportsBold", label: "Sports Bold" },
+];
+/**
+ * `style` absent = Classic (the original look). `underline` absent = on (the original green line);
+ * new titles are created with it off.
+ */
+export interface TitleCard { enabled: boolean; text: string; subtitle: string; seconds: number; colour?: string; style?: TitleStyle; underline?: boolean }
 
 /** Presets for the custom colour pickers. */
 export const TEXT_COLOUR_PRESETS: readonly { hex: string; name: string }[] = [
@@ -156,8 +170,8 @@ export function emptyProject(): MontageProject {
   return {
     items: [],
     captionStyle: DEFAULT_CAPTION_STYLE,
-    opening: { enabled: false, text: "", subtitle: "", seconds: DEFAULT_TITLE_SECONDS },
-    closing: { enabled: false, text: "PáircVision", subtitle: "", seconds: DEFAULT_TITLE_SECONDS },
+    opening: { enabled: false, text: "", subtitle: "", seconds: DEFAULT_TITLE_SECONDS, style: "classic", underline: false },
+    closing: { enabled: false, text: "PáircVision", subtitle: "", seconds: DEFAULT_TITLE_SECONDS, style: "classic", underline: false },
     format: DEFAULT_FORMAT,
     background: "brand",
     branding: true,
