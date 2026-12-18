@@ -2,12 +2,13 @@
 // H.264 MP4 (AAC audio when the browser has a native encoder) with Mediabunny
 // 1.40.0 / WebCodecs. Grew out of the MM0.5 harness accepted on the owner's
 // Samsung. Nothing is uploaded: videos are read from the picked phone files in
-// pieces (BlobSource), the finished MP4 streams into OPFS when available.
+// pieces (short slice reads, see galleryVideoSource), the finished MP4 streams into OPFS when available.
 //
 // Order of work: the audio mix (original sound per video + background music)
 // is rendered first, then frames are drawn and encoded with the mixed audio
 // interleaved second by second, so neither track has to be buffered whole.
 
+import { createFileSource, newReadStats } from "../internal-match-clipper/file-source";
 import { loadCoverFonts } from "../internal-matchday-pack/matchday-cover-fonts";
 import { drawBackground, drawCaption, drawItem, drawTitleCard, drawWatermark, type Ctx2D } from "./montage-compose";
 import {
@@ -50,6 +51,17 @@ function loadEngine(): Promise<Mediabunny> {
     throw err;
   });
   return engine;
+}
+
+/**
+ * Source for videos picked from the phone's gallery: short slice reads (Match Clipper's createFileSource), not
+ * Mediabunny's BlobSource. BlobSource keeps up to four long-lived blob.slice().stream() readers per Input open until
+ * it is disposed; on Android Chrome that is what made the Clipper fail with NotReadableError / "network error" when
+ * another reader (the <video> element, another Input) touches the same file. Images, music and the finished MP4 are
+ * in-memory or OPFS copies, so they keep BlobSource.
+ */
+function galleryVideoSource(mb: Mediabunny, file: Blob, stats = newReadStats()) {
+  return createFileSource(mb, file, stats);
 }
 
 const describe = (err: unknown) => {
@@ -136,9 +148,12 @@ async function canvasToBlob(canvas: OffscreenCanvas | HTMLCanvasElement): Promis
 
 export async function probeVideo(file: File): Promise<ProbedVideo> {
   const mb = await loadEngine();
-  const input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS });
+  const reads = newReadStats();
+  const input = new mb.Input({ source: galleryVideoSource(mb, file, reads), formats: mb.ALL_FORMATS });
   try {
     const video = await input.getPrimaryVideoTrack().catch(() => null);
+    // A failed read must not look like a file without video.
+    if (!video && reads.failure) throw new MediaProbeError(`${file.name}: the phone stopped letting the page read this file (${reads.failure.name}). Pick it again.`);
     if (!video) throw new MediaProbeError(`${file.name}: no video track found.`);
     if (!(await video.canDecode())) throw new MediaProbeError(`${file.name}: this phone cannot decode ${video.codec ?? "this"} video.`);
     const audio = await input.getPrimaryAudioTrack();
@@ -279,7 +294,7 @@ export async function previewFrame(project: MontageProject, segIndex: number, wi
     if (item?.kind === "image") bitmap = await createImageBitmap(item.file, { imageOrientation: "from-image" });
     if (item?.kind === "video") {
       const mb = await loadEngine();
-      const input = new mb.Input({ source: new mb.BlobSource(item.file), formats: mb.ALL_FORMATS });
+      const input = new mb.Input({ source: galleryVideoSource(mb, item.file), formats: mb.ALL_FORMATS });
       try {
         const track = await input.getPrimaryVideoTrack();
         if (track) {
@@ -448,7 +463,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
       checkAbort("video");
       const item: MediaItem | null = seg.kind === "title" ? null : project.items.find((i) => i.id === seg.itemId) ?? null;
       if (seg.kind === "video" && item?.kind === "video") {
-        const input = new mb.Input({ source: new mb.BlobSource(item.file), formats: mb.ALL_FORMATS });
+        const input = new mb.Input({ source: galleryVideoSource(mb, item.file), formats: mb.ALL_FORMATS });
         try {
           const track = await input.getPrimaryVideoTrack();
           if (!track) throw new MontageRenderError(`${item.file.name}: no video track.`, "video");
@@ -584,7 +599,7 @@ async function mixAudio(mb: Mediabunny, project: MontageProject, timeline: Timel
     if (item?.kind !== "video") continue;
     if (!item.keepAudio || audio.videoVolume <= 0) { onFraction(++step / steps); continue; }
     if (!item.hasAudio) { notes.push(`${item.file.name}: no sound to keep.`); onFraction(++step / steps); continue; }
-    const input = new mb.Input({ source: new mb.BlobSource(item.file), formats: mb.ALL_FORMATS });
+    const input = new mb.Input({ source: galleryVideoSource(mb, item.file), formats: mb.ALL_FORMATS });
     try {
       const track = await input.getPrimaryAudioTrack();
       if (!track || !(await track.canDecode())) { notes.push(`${item.file.name}: sound cannot be decoded here.`); continue; }
