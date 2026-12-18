@@ -50,12 +50,14 @@ const engine = (render = vi.fn()) => ({
 }) as unknown as MakerEngine;
 
 describe("Maker screen", () => {
-  it("shows the two-minute total and trims a video that would pass it, telling the owner", async () => {
+  it("shows the two-minute total and keeps a video that goes past it, showing the excess and disabling Create", async () => {
     render(<MontageMakerScreen engine={engine()} />);
     expect(screen.getByTestId("total").textContent).toContain("/ 2:00.0");
     fireEvent.change(screen.getByLabelText("Add videos and images"), { target: { files: [new File(["d"], "a.mp4", { type: "video/mp4" }), new File(["d"], "b.mp4", { type: "video/mp4" })] } });
     await waitFor(() => expect(screen.getAllByTestId("item")).toHaveLength(2));
-    expect(screen.getByText(/b\.mp4: trimmed to the first/)).toBeTruthy();
+    expect(screen.getByTestId("duration-status").textContent).toMatch(/over — export off/);
+    expect(screen.queryByText(/trimmed to the first/)).toBeNull();
+    expect((screen.getByRole("button", { name: "Create MP4" }) as HTMLButtonElement).disabled).toBe(true);
   });
   it("refuses to start when the browser reports too little storage", async () => {
     const render_ = vi.fn();

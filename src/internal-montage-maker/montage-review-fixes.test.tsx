@@ -93,18 +93,23 @@ describe("Finding 3: the framing preview follows trim changes", () => {
   });
 });
 
-describe("Finding 4: auto-trim never exceeds the room left", () => {
-  it("does not add a video when less than the minimum is left, and says so", async () => {
+describe("Finding 4 (V1.2 patch): over the limit is allowed while editing, never silently trimmed", () => {
+  it("adds the second video whole, shows the excess, keeps the first video, and keeps Create disabled", async () => {
     let n = 0;
     render(<MontageMakerScreen engine={engine({ probeVideo: async () => video(n++ === 0 ? 119.9 : 10) })} />);
-    await addMedia([mp4("a.mp4"), mp4("b.mp4")], 1);
-    await waitFor(() => expect(screen.getByText(/b\.mp4: not added\. Only 0:00\.1 is left of 2:00\.0/)).toBeTruthy());
+    await addMedia([mp4("a.mp4"), mp4("b.mp4")], 2);
+    expect(screen.getByTestId("total").textContent).toContain("2:09.9");
+    expect(screen.getByTestId("duration-status").textContent).toContain("0:09.9 over");
+    expect(screen.queryByText(/not added|trimmed to the first/)).toBeNull();
+    expect((screen.getByRole("button", { name: "Create MP4" }) as HTMLButtonElement).disabled).toBe(true);
   });
-  it("trims to exactly the time left, so the montage is valid and can be created", async () => {
+  it("is exportable again exactly when the total is back within 2:00", async () => {
     let n = 0;
     render(<MontageMakerScreen engine={engine({ probeVideo: async () => video(n++ === 0 ? 117.5 : 10) })} />);
     await addMedia([mp4("a.mp4"), mp4("b.mp4")]);
-    expect(screen.getByText(/b\.mp4: trimmed to the first 0:02\.5/)).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Create MP4" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(within(screen.getAllByTestId("item")[1]).getByText("Edit"));
+    fireEvent.change(screen.getByLabelText("Trim end"), { target: { value: "2.5" } });
     expect(screen.getByTestId("total").textContent).toContain("2:00.0");
     expect(screen.queryByText(/the limit is 2:00\.0/)).toBeNull();
     await waitFor(() => expect((screen.getByRole("button", { name: "Create MP4" }) as HTMLButtonElement).disabled).toBe(false));

@@ -45,3 +45,20 @@ slider; `mixAudio` is tested to apply the project volume and print the same valu
 **Export quality (not implemented, deferred):** 480p/720p/1080p would need a per-size encoder config, bitrate,
 verification thresholds and timeline checks to follow `encodeSize`. Feasible but touches the verified output
 path, so it should be a separate, owner-approved change after the Samsung measurement above.
+
+## Final reliability fixes (V1.2 patch)
+
+- **Unreadable gallery file (`SourceReadError … bytes 0–524288`).** Only videos stay live gallery references
+  (photos, music and the background photo are copied into memory when picked). On pick, a video is now copied
+  in 4 MiB slices into private storage (`montage-staging.ts`, OPFS dir `paircvision-montage-maker-sources`);
+  if there is no OPFS or not enough free space (needs size + 300 MiB) the picked reference is used as before.
+  Copies are deleted when the item is removed/replaced; copies older than 6 h from closed pages are cleaned on open.
+  A read failure during export now names the file (audio and video phases), keeps the project, marks the item
+  "needs replacing" and offers **Replace <file>** (same kind only; same-length replacement keeps trim, caption,
+  framing and sound choice). Then tap Create MP4 again.
+- **Over-limit editing.** The 120 s / 40-item limits are unchanged, but a project may go over while editing
+  (videos are no longer auto-trimmed or refused on import; Apply to all photos works over the limit). The bar shows
+  total, time left or time over, and Create MP4 stays off until the total is within 2:00. Nothing is ever cleared.
+- **Background export.** The screen wake lock was requested once and, per the platform, dropped whenever the page is
+  hidden; it is now requested again when the page becomes visible during an export, and the export panel says to
+  keep Creation Studio open and the screen awake. No encoder changes.

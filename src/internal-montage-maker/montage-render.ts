@@ -8,7 +8,7 @@
 // is rendered first, then frames are drawn and encoded with the mixed audio
 // interleaved second by second, so neither track has to be buffered whole.
 
-import { createFileSource, newReadStats } from "../internal-match-clipper/file-source";
+import { createFileSource, newReadStats, type ReadStats } from "../internal-match-clipper/file-source";
 import { loadCoverFonts } from "../internal-matchday-pack/matchday-cover-fonts";
 import { drawBackground, drawCaption, drawItem, drawTitleCard, drawWatermark, type Ctx2D } from "./montage-compose";
 import {
@@ -373,12 +373,28 @@ export interface RenderResult {
 export class MontageRenderError extends Error {
   readonly phase: RenderPhase | "setup";
   readonly cancelled: boolean;
-  constructor(message: string, phase: RenderPhase | "setup", cancelled = false) {
+  /** The item whose file failed, so the screen can offer to replace just that file. */
+  readonly itemId: string | null;
+  constructor(message: string, phase: RenderPhase | "setup", cancelled = false, itemId: string | null = null) {
     super(message);
     this.name = "MontageRenderError";
     this.phase = phase;
     this.cancelled = cancelled;
+    this.itemId = itemId;
   }
+}
+
+/** True for the phone refusing to read a picked file (Android revoked the gallery reference). */
+export function isSourceReadFailure(err: unknown, reads?: ReadStats): boolean {
+  if (reads?.failure) return true;
+  const e = err as { name?: string; message?: string } | null;
+  return e?.name === "SourceReadError" || e?.name === "NotReadableError" || /NotReadableError|SourceReadError/.test(e?.message ?? "");
+}
+
+export function sourceReadMessage(fileName: string, reads?: ReadStats): string {
+  const f = reads?.failure;
+  const where = f ? ` (${f.name} at ${formatBytes(f.start)}–${formatBytes(f.end)})` : "";
+  return `${fileName}: the phone stopped letting this page read the file${where}. Your project is kept. Replace just this file below, then tap Create MP4 again.`;
 }
 
 function heapUsed(): number | null {
@@ -507,10 +523,11 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
       checkAbort("video");
       const item: MediaItem | null = seg.kind === "title" ? null : project.items.find((i) => i.id === seg.itemId) ?? null;
       if (seg.kind === "video" && item?.kind === "video") {
-        const input = new mb.Input({ source: galleryVideoSource(mb, item.file), formats: mb.ALL_FORMATS });
+        const reads = newReadStats();
+        const input = new mb.Input({ source: galleryVideoSource(mb, item.file, reads), formats: mb.ALL_FORMATS });
         try {
           const track = await input.getPrimaryVideoTrack();
-          if (!track) throw new MontageRenderError(`${item.file.name}: no video track.`, "video");
+          if (!track) throw new MontageRenderError(isSourceReadFailure(null, reads) ? sourceReadMessage(item.file.name, reads) : `${item.file.name}: no video track.`, "video", false, item.id);
           const size = videoSinkSize(item, W, H);
           const sink = new mb.CanvasSink(track, { ...size, fit: "fill", poolSize: 2 });
           const overlay = overlayFor(item.caption, project.branding, project.captionStyle, W, H);
@@ -539,7 +556,9 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
           while (i < seg.frames) { toEncodeCanvas(); await emit(i === 0, "video"); i++; }
         } catch (err) {
           if (err instanceof MontageRenderError) throw err;
-          throw new MontageRenderError(`${item.file.name}: ${describe(err)}. If the file was moved or deleted, add it again.`, "video");
+          if (signal.aborted) throw err;
+          if (isSourceReadFailure(err, reads)) throw new MontageRenderError(sourceReadMessage(item.file.name, reads), "video", false, item.id);
+          throw new MontageRenderError(`${item.file.name}: ${describe(err)}. If the file was moved or deleted, replace it below.`, "video", false, item.id);
         } finally {
           input.dispose();
         }
@@ -548,7 +567,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
         try {
           if (item?.kind === "image") {
             bitmap = await createImageBitmap(item.file, { imageOrientation: "from-image" }).catch((err) => {
-              throw new MontageRenderError(`${item.file.name}: ${describe(err)}. If the file was moved or deleted, add it again.`, "video");
+              throw new MontageRenderError(`${item.file.name}: ${describe(err)}. If the file was moved or deleted, replace it below.`, "video", false, item.id);
             });
           }
           const td = tick();
@@ -662,7 +681,8 @@ export async function mixAudio(mb: Mediabunny, project: MontageProject, timeline
     if (item?.kind !== "video") continue;
     if (!item.keepAudio || audio.videoVolume <= 0) { onFraction(++step / steps); continue; }
     if (!item.hasAudio) { notes.push(`${item.file.name}: no sound to keep.`); onFraction(++step / steps); continue; }
-    const input = new mb.Input({ source: galleryVideoSource(mb, item.file), formats: mb.ALL_FORMATS });
+    const reads = newReadStats();
+    const input = new mb.Input({ source: galleryVideoSource(mb, item.file, reads), formats: mb.ALL_FORMATS });
     const pieces = createChunkScheduler(ctx, videoBus);
     try {
       const track = await input.getPrimaryAudioTrack();
@@ -686,6 +706,10 @@ export async function mixAudio(mb: Mediabunny, project: MontageProject, timeline
       }
       pieces.flush();
       keptCount++;
+    } catch (err) {
+      if (err instanceof MontageRenderError) throw err;
+      if (isSourceReadFailure(err, reads)) throw new MontageRenderError(sourceReadMessage(item.file.name, reads), "audio", false, item.id);
+      throw err;
     } finally {
       input.dispose();
       onFraction(++step / steps);

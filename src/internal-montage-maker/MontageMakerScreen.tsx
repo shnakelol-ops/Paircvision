@@ -29,7 +29,6 @@ import {
   storageShortfall,
   MIN_VIDEO_SECONDS,
   NO_CROP,
-  OUTPUT_FPS,
   TITLE_SECONDS_CHOICES,
   checkProject,
   clampCrop,
@@ -66,6 +65,7 @@ import {
   type VideoItem,
 } from "./montage-plan";
 import { takeInterruptedRun } from "./montage-storage";
+import { cleanStaleStaged, isStaged, releaseStaged, stageFile, type StageResult } from "./montage-staging";
 import { drawBackground, drawCaption, drawWatermark } from "./montage-compose";
 import type { BackgroundPicture } from "./montage-background";
 import { loadCoverFonts } from "../internal-matchday-pack/matchday-cover-fonts";
@@ -75,6 +75,8 @@ import type { Capabilities, ProbedImage, ProbedMusic, ProbedVideo, RenderProgres
 
 export interface MakerEngine {
   probe(): Promise<Capabilities>;
+  /** Private copy of a gallery video (optional: absent = use the picked reference as is). */
+  stageVideo?(file: File): Promise<StageResult>;
   probeVideo(file: File): Promise<ProbedVideo>;
   probeImage(file: File): Promise<ProbedImage>;
   probeMusic(file: File): Promise<ProbedMusic>;
@@ -88,6 +90,7 @@ export interface MakerEngine {
 const lib = () => import("./montage-render");
 const realEngine: MakerEngine = {
   probe: async () => (await lib()).probeCapabilities(),
+  stageVideo: stageFile,
   probeVideo: async (f) => (await lib()).probeVideo(f),
   probeImage: async (f) => (await lib()).probeImage(f),
   probeMusic: async (f) => (await lib()).probeMusic(f),
@@ -155,7 +158,7 @@ export function reportText(caps: Capabilities | null, project: MontageProject, r
   lines.push(`Captions: ${cs.preset}, ${cs.size}, ${cs.position}, ${cs.colour}`);
   if (project.opening.enabled) lines.push(`Opening title: ${project.opening.seconds} s`);
   for (const it of project.items) {
-    if (it.kind === "video") lines.push(`Video ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}, rot ${it.rotation}, ${it.codec ?? "?"}) ${(it.trimStart - it.sourceStart).toFixed(1)}–${(it.trimEnd - it.sourceStart).toFixed(1)} s, sound ${it.hasAudio ? (it.keepAudio ? "kept" : "muted") : "none"}${frameNote(it)}`);
+    if (it.kind === "video") lines.push(`Video ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}, rot ${it.rotation}, ${it.codec ?? "?"}) ${(it.trimStart - it.sourceStart).toFixed(1)}–${(it.trimEnd - it.sourceStart).toFixed(1)} s, sound ${it.hasAudio ? (it.keepAudio ? "kept" : "muted") : "none"}, source ${isStaged(it.file) ? "private copy" : "gallery reference"}${frameNote(it)}`);
     else lines.push(`Image ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}) ${it.seconds} s${frameNote(it)}`);
   }
   if (project.closing.enabled) lines.push(`Closing title: ${project.closing.seconds} s`);
@@ -210,6 +213,11 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const [shareMessage, setShareMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [interrupted, setInterrupted] = useState<number | null>(null);
+  /** The item whose file the last export could not read, so only that file needs replacing. */
+  const [failedId, setFailedId] = useState<string | null>(null);
+  const [replaceNote, setReplaceNote] = useState<string | null>(null);
+  const [mediaOpenKey, setMediaOpenKey] = useState(0);
+  const [wakeNote, setWakeNote] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const checkingRef = useRef(false);
   /** Session default for newly added photographs (the Photo Duration control). */
@@ -233,6 +241,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
     let live = true;
     setInterrupted(engine.takeInterruptedRun());
     void engine.cleanup().catch(() => undefined);
+    void cleanStaleStaged().catch(() => undefined);
     engine.probe().then(
       (c) => live && setCaps(c),
       (e) => live && setCapsError(String((e as Error)?.message ?? e)),
@@ -294,7 +303,6 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
 
   const addFiles = async (files: File[]) => {
     const errs: string[] = [];
-    let total = planTimeline(project).seconds;
     let count = project.items.length;
     for (const file of files) {
       if (count >= limits.items) { errs.push(`Up to ${limits.items} items — ${file.name} not added.`); continue; }
@@ -305,23 +313,26 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         let item: MediaItem;
         let thumb: Blob | null;
         if (isVideo) {
-          const v = await engine.probeVideo(file);
-          // Whole frames only, so the trimmed clip can never push the montage past the limit.
-          const room = Math.floor((limits.seconds - total) * OUTPUT_FPS + 1e-6) / OUTPUT_FPS;
-          if (room < MIN_VIDEO_SECONDS) {
-            errs.push(`${file.name}: not added. Only ${formatClock(Math.max(0, room))} is left of ${formatClock(limits.seconds)}.`);
-            continue;
+          // Keep a private copy right away: the picked reference can stop being readable later (Android).
+          setAdding(`${file.name} (making a private copy)`);
+          const staged = engine.stageVideo ? await engine.stageVideo(file) : { file, staged: false };
+          setAdding(file.name);
+          let v: ProbedVideo;
+          try {
+            v = await engine.probeVideo(staged.file);
+          } catch (err) {
+            void releaseStaged(staged.file);
+            throw err;
           }
-          const end = Math.min(v.sourceEnd, v.sourceStart + room);
-          item = { id, kind: "video", file, caption: "", width: v.width, height: v.height, sourceStart: v.sourceStart, sourceEnd: v.sourceEnd, trimStart: v.sourceStart, trimEnd: end, hasAudio: v.hasAudio, keepAudio: v.hasAudio, rotation: v.rotation, codec: v.codec, crop: NO_CROP, framing: FIT };
-          if (end < v.sourceEnd - 0.05) errs.push(`${file.name}: trimmed to the first ${formatClock(end - v.sourceStart)} to fit ${formatClock(limits.seconds)}. Adjust under Edit.`);
+          // Over the limit is allowed while editing; export stays off until the total is within it.
+          const end = v.sourceEnd;
+          item = { id, kind: "video", file: staged.file, caption: "", width: v.width, height: v.height, sourceStart: v.sourceStart, sourceEnd: v.sourceEnd, trimStart: v.sourceStart, trimEnd: end, hasAudio: v.hasAudio, keepAudio: v.hasAudio, rotation: v.rotation, codec: v.codec, crop: NO_CROP, framing: FIT };
           thumb = v.thumbnail;
         } else {
           const im = await engine.probeImage(file);
           item = { id, kind: "image", file: im.file, caption: "", width: im.width, height: im.height, seconds: photoSeconds, crop: NO_CROP, framing: FIT };
           thumb = im.thumbnail;
         }
-        total += itemSeconds(item);
         count++;
         if (thumb) {
           const url = URL.createObjectURL(thumb);
@@ -346,7 +357,60 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
       return { ...p, items };
     });
 
+  const replaceFile = async (id: string, picked: File | undefined) => {
+    const old = project.items.find((i) => i.id === id);
+    if (!picked || !old) return;
+    setReplaceNote(null);
+    setAdding(picked.name);
+    try {
+      let patch: Partial<MediaItem>;
+      let thumb: Blob | null;
+      let note = `${picked.name} replaces ${old.file.name}. Nothing else in the project changed. Tap Create MP4 to try again.`;
+      if (old.kind === "video") {
+        if (!(picked.type.startsWith("video/") || /\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(picked.name))) throw new Error(`${picked.name} is not a video. Pick a video to replace ${old.file.name}.`);
+        setAdding(`${picked.name} (making a private copy)`);
+        const staged = engine.stageVideo ? await engine.stageVideo(picked) : { file: picked, staged: false };
+        let v: ProbedVideo;
+        try {
+          v = await engine.probeVideo(staged.file);
+        } catch (err) {
+          void releaseStaged(staged.file);
+          throw err;
+        }
+        // Same recording picked again: the trim carries over. A different one starts untrimmed.
+        const same = Math.abs(v.sourceEnd - v.sourceStart - (old.sourceEnd - old.sourceStart)) < 0.5;
+        const trimStart = same ? Math.min(v.sourceEnd, v.sourceStart + (old.trimStart - old.sourceStart)) : v.sourceStart;
+        const trimEnd = same ? Math.min(v.sourceEnd, v.sourceStart + (old.trimEnd - old.sourceStart)) : v.sourceEnd;
+        if (!same) note = `${picked.name} is a different length, so its trim was reset to the whole video. ${note}`;
+        patch = { file: staged.file, width: v.width, height: v.height, sourceStart: v.sourceStart, sourceEnd: v.sourceEnd, trimStart, trimEnd, hasAudio: v.hasAudio, keepAudio: v.hasAudio && old.keepAudio, rotation: v.rotation, codec: v.codec } as Partial<VideoItem>;
+        thumb = v.thumbnail;
+      } else {
+        if (!picked.type.startsWith("image/") && !/\.(jpe?g|png|webp|heic|gif|bmp)$/i.test(picked.name)) throw new Error(`${picked.name} is not an image. Pick an image to replace ${old.file.name}.`);
+        const im = await engine.probeImage(picked);
+        patch = { file: im.file, width: im.width, height: im.height };
+        thumb = im.thumbnail;
+      }
+      void releaseStaged(old.file);
+      if (thumb) {
+        const url = URL.createObjectURL(thumb);
+        const prev = thumbs[id];
+        if (prev) URL.revokeObjectURL(prev);
+        setThumbs((tt) => ({ ...tt, [id]: url }));
+      }
+      updateItem(id, patch);
+      if (failedId === id) { setFailedId(null); setError(null); }
+      setReplaceNote(note);
+    } catch (e) {
+      setReplaceNote(String((e as Error)?.message ?? e));
+    } finally {
+      setAdding(null);
+    }
+  };
+
   const remove = (id: string) => {
+    const gone = project.items.find((i) => i.id === id);
+    if (gone) void releaseStaged(gone.file);
+    if (failedId === id) { setFailedId(null); setError(null); }
     const url = thumbs[id];
     if (url) URL.revokeObjectURL(url);
     setThumbs((t) => { const n = { ...t }; delete n[id]; return n; });
@@ -425,24 +489,36 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
     abortRef.current = controller;
     setResult(null);
     setError(null);
+    setFailedId(null);
+    setReplaceNote(null);
     setShareMessage(null);
     setProgress({ phase: "preparing", fraction: 0 });
     const started = performance.now();
     const timer = window.setInterval(() => setElapsedMs(performance.now() - started), 250);
+    // The screen wake lock is dropped by the browser whenever the page is hidden, so it is asked for again on return.
     const nav = navigator as Navigator & { wakeLock?: { request(t: "screen"): Promise<{ release(): Promise<void> }> } };
-    const lock = await nav.wakeLock?.request("screen").catch(() => null);
+    let lock: { release(): Promise<void> } | null = null;
+    const acquire = async () => {
+      lock = (await nav.wakeLock?.request("screen").catch(() => null)) ?? null;
+      setWakeNote(lock ? "screen wake lock held" : nav.wakeLock ? "screen wake lock refused" : "screen wake lock not supported");
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") void acquire(); };
+    document.addEventListener("visibilitychange", onVisible);
+    await acquire();
     try {
       setResult(await engine.render({ project, layout, withAudio }, setProgress, controller.signal));
     } catch (e) {
       const err = e as { message?: string; cancelled?: boolean };
       setError(err?.cancelled ? "Cancelled — nothing was kept. Tap Create MP4 to try again." : String(err?.message ?? e));
+      setFailedId(!err?.cancelled && (e as { itemId?: string | null })?.itemId ? (e as { itemId: string }).itemId : null);
     } finally {
+      document.removeEventListener("visibilitychange", onVisible);
       window.clearInterval(timer);
       void deviceSnapshot().then(setDeviceNote);
       setElapsedMs(performance.now() - started);
       setProgress(null);
       abortRef.current = null;
-      await lock?.release().catch(() => undefined);
+      await (lock as { release(): Promise<void> } | null)?.release().catch(() => undefined);
     }
   }, [engine, project, layout, withAudio, stopMusic, timeline.seconds]);
 
@@ -452,7 +528,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   };
 
   const copyReport = async () => {
-    await navigator.clipboard?.writeText(reportText(caps, project, result, error, deviceNote, limits)).then(() => setCopied(true), () => setCopied(false));
+    await navigator.clipboard?.writeText(reportText(caps, project, result, error, [deviceNote, wakeNote].filter(Boolean).join("; ") || null, limits)).then(() => setCopied(true), () => setCopied(false));
   };
 
   const allPass = result?.checks.every((c) => c.pass) ?? false;
@@ -460,7 +536,9 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const setAudio = (patch: Partial<MontageProject["audio"]>) => edit((p) => ({ ...p, audio: { ...p.audio, ...patch } }));
   const music = a.music;
   const lock = busy || !!adding;
-  const overLimit = timeline.seconds > limits.seconds;
+  const failedItem = failedId ? project.items.find((i) => i.id === failedId) ?? null : null;
+  const overLimit = timeline.seconds > limits.seconds + 1e-6;
+  const photoCount = project.items.filter((i) => i.kind === "image").length;
   const summaries = {
     media: project.items.length === 0 ? "Nothing added yet" : `${project.items.length} item${project.items.length === 1 ? "" : "s"} · ${formatClock(timeline.seconds)}`,
     titles: `Opening ${project.opening.enabled ? "on" : "off"} · Closing ${project.closing.enabled ? "on" : "off"}`,
@@ -484,11 +562,16 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
 
       <div style={S.sticky} data-testid="total">
         <span style={overLimit ? S.badText : undefined}>Total {formatClock(timeline.seconds)}</span>
-        <span style={S.mutedInline}> / {formatClock(limits.seconds)} · {project.items.length} item{project.items.length === 1 ? "" : "s"} · {FORMATS[project.format].label}</span>
+        <span style={S.mutedInline}> / {formatClock(limits.seconds)}</span>
+        <span style={overLimit ? S.badText : S.mutedInline} data-testid="duration-status"> · {overLimit ? `${formatClock(timeline.seconds - limits.seconds)} over — export off` : `${formatClock(limits.seconds - timeline.seconds)} left`}</span>
+        <span style={S.mutedInline}> · {project.items.length}/{limits.items} items</span>
+        {photoCount > 0 && (
+          <a href="#photo-duration" style={S.jump} onClick={(e) => { e.preventDefault(); setMediaOpenKey((k) => k + 1); window.setTimeout(() => document.getElementById("photo-duration")?.scrollIntoView?.({ block: "center" }), 0); }}>Photo duration</a>
+        )}
         <a href="#create-mp4" style={S.jump} onClick={(e) => { e.preventDefault(); document.getElementById("create-mp4")?.scrollIntoView?.({ block: "center" }); }}>Jump to Create MP4 ↓</a>
       </div>
 
-      <Card title="Media" id="media" summary={summaries.media} defaultOpen>
+      <Card title="Media" id="media" summary={summaries.media} defaultOpen openKey={mediaOpenKey}>
         <label style={S.addBtn}>
           + Add videos and images
           <input
@@ -525,7 +608,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
                   <span style={S.badge}>{it.kind === "video" ? "▶" : "IMG"}</span>
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={S.itemName}>{idx + 1}. {it.file.name}</div>
+                  <div style={S.itemName}>{idx + 1}. {it.file.name}{it.id === failedId && <span style={S.badText}> · needs replacing</span>}</div>
                   <div style={S.mutedInline}>
                     {it.kind === "video" ? "Video" : "Image"} · {formatClock(itemSeconds(it))}
                     {it.kind === "video" && (it.hasAudio ? (it.keepAudio ? " · sound on" : " · muted") : " · no sound")}
@@ -658,13 +741,23 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
           <div style={S.progressBox}>
             <div style={S.barOuter}><div style={{ ...S.barInner, width: `${Math.round(progress.fraction * 100)}%` }} /></div>
             <p style={S.progressText} role="status"><strong>{Math.round(progress.fraction * 100)}%</strong> · {PHASE_LABEL[progress.phase]} · {formatSeconds(elapsedMs)}</p>
-            <p style={S.muted}>Keep this screen open until it finishes.</p>
+            <p style={S.muted} data-testid="keep-open">Keep Creation Studio open and your screen awake until it finishes. Switching apps or locking the phone slows or pauses the export.</p>
             {progress.phase === "finalising" || progress.phase === "verifying"
               ? <p style={S.muted} data-testid="no-cancel">Finishing up. This last step takes a few seconds and can't be cancelled.</p>
               : <button type="button" style={S.secondary} onClick={() => abortRef.current?.abort()}>Cancel</button>}
           </div>
         )}
         {error && <p style={S.bad} role="alert">{error}</p>}
+        {failedItem && (
+          <div data-testid="replace-box">
+            <label style={S.addBtn}>
+              Replace {failedItem.file.name}
+              <input type="file" accept={failedItem.kind === "video" ? "video/*" : "image/*"} hidden disabled={lock} aria-label={`Replace ${failedItem.file.name}`} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void replaceFile(failedItem.id, f); }} />
+            </label>
+            <p style={S.muted}>Everything else stays as it is: items, trims, captions, titles, background and sound.</p>
+          </div>
+        )}
+        {replaceNote && <p style={S.muted} role="status">{replaceNote}</p>}
       </Card>
       </div>
 
@@ -696,7 +789,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
           <button type="button" style={S.secondary} onClick={() => void copyReport()}>Copy report</button>
           {copied && <span style={S.mutedInline}>Copied</span>}
         </div>
-        <pre style={S.pre}>{reportText(caps, project, result, error, deviceNote, limits)}</pre>
+        <pre style={S.pre}>{reportText(caps, project, result, error, [deviceNote, wakeNote].filter(Boolean).join("; ") || null, limits)}</pre>
       </details>
     </main>
     </BackgroundPictureContext.Provider>
@@ -707,8 +800,9 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
  * A card. With `summary` it is collapsible: the body stays mounted while closed
  * (hidden), so collapsing never resets settings, loses media or touches a render.
  */
-function Card({ title, children, summary, defaultOpen = false, id }: { title: string; children: ReactNode; summary?: string; defaultOpen?: boolean; id?: string }) {
+function Card({ title, children, summary, defaultOpen = false, id, openKey = 0 }: { title: string; children: ReactNode; summary?: string; defaultOpen?: boolean; id?: string; openKey?: number }) {
   const [open, setOpen] = useState(defaultOpen);
+  useEffect(() => { if (openKey > 0) setOpen(true); }, [openKey]);
   if (summary === undefined) {
     return (
       <section style={S.card}>
@@ -743,7 +837,7 @@ function PhotoDuration({ seconds, custom, customText, disabled, project, limit, 
   const over = totalAfter > limit + 1e-6;
   const isPreset = (n: number) => !custom && seconds === n;
   return (
-    <div style={S.photoBox} role="group" aria-label="Photo duration">
+    <div style={S.photoBox} role="group" aria-label="Photo duration" id="photo-duration">
       <span style={S.fieldLabel}>Photo duration</span>
       <div style={S.photoRow}>
         {PHOTO_PRESET_SECONDS.map((n) => (
@@ -760,11 +854,11 @@ function PhotoDuration({ seconds, custom, customText, disabled, project, limit, 
       {photos > 0 && valid && (
         <p style={over ? S.bad : S.mutedInline} data-testid="photo-total">
           {over
-            ? `${seconds} s each would make the project ${formatClock(totalAfter)}, over the ${formatClock(limit)} limit. Nothing was changed; pick a shorter duration.`
-            : `With ${seconds} s each the project would be ${formatClock(totalAfter)}.`}
+            ? `With ${seconds} s each the project would be ${formatClock(totalAfter)}, ${formatClock(totalAfter - limit)} over the ${formatClock(limit)} limit. You can still apply it; export stays off until the project is ${formatClock(limit)} or less.`
+            : `With ${seconds} s each the project would be ${formatClock(totalAfter)} (${formatClock(limit - totalAfter)} left).`}
         </p>
       )}
-      <button type="button" style={{ ...S.secondary, ...(photos === 0 || over || !valid || disabled ? S.dim : null) }} disabled={photos === 0 || over || !valid || disabled} onClick={() => onApply(seconds)}>
+      <button type="button" style={{ ...S.secondary, ...(photos === 0 || !valid || disabled ? S.dim : null) }} disabled={photos === 0 || !valid || disabled} onClick={() => onApply(seconds)}>
         Apply to all photos ({photos})
       </button>
     </div>

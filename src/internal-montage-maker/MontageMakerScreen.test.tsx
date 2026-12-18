@@ -83,14 +83,17 @@ describe("MontageMakerScreen", () => {
     expect(screen.getByTestId("total").textContent).toContain("0:08.0");
   });
 
-  it("trims a long video on import to fit the two-minute limit and lets the user edit trims and image duration", async () => {
+  it("keeps a long video whole while editing, shows how far over the limit it is, and lets the trim bring it back", async () => {
     const e = engine({ probeVideo: async () => ({ kind: "video", width: 1080, height: 1920, rotation: 90, codec: "avc", sourceStart: 0, sourceEnd: 300, hasAudio: false, audioCodec: null, thumbnail: null }) });
     render(<MontageMakerScreen engine={e} />);
     await addMedia([f("match.mp4", "video/mp4")]);
-    expect(screen.getByText(/trimmed to the first 2:00.0/)).toBeTruthy();
+    expect(screen.getByTestId("total").textContent).toContain("5:00.0");
+    expect(screen.getByTestId("duration-status").textContent).toContain("3:00.0 over");
+    expect((screen.getByRole("button", { name: "Create MP4" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByText("Edit"));
-    fireEvent.change(screen.getByLabelText("Trim start"), { target: { value: "110" } });
-    expect(screen.getByTestId("total").textContent).toContain("0:10.0");
+    fireEvent.change(screen.getByLabelText("Trim start"), { target: { value: "190" } });
+    expect(screen.getByTestId("total").textContent).toContain("1:50.0");
+    expect(screen.getByTestId("duration-status").textContent).toContain("0:10.0 left");
     expect(screen.getByText("This video has no sound.")).toBeTruthy();
   });
 

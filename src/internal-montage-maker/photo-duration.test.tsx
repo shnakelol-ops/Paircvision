@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // V1.2 Stage A: global photo duration.
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import MontageMakerScreen, { type MakerEngine } from "./MontageMakerScreen";
 import { applyPhotoDuration, emptyProject, parsePhotoSeconds, photoDurationPreview, planTimeline, type MediaItem, type MontageProject } from "./montage-plan";
@@ -65,7 +65,7 @@ describe("Photo Duration control", () => {
     await add([jpg("a.jpg"), mp4("b.mp4"), jpg("c.jpg")], 3); // 4 + 8 + 4 = 16 s
     expect(screen.getByTestId("total").textContent).toContain("0:16.0");
     fireEvent.click(screen.getByRole("button", { name: "2 s" }));
-    expect(screen.getByTestId("photo-total").textContent).toBe("With 2 s each the project would be 0:12.0.");
+    expect(screen.getByTestId("photo-total").textContent).toBe("With 2 s each the project would be 0:12.0 (1:48.0 left).");
     expect(screen.getByTestId("total").textContent).toContain("0:16.0"); // not applied yet
     fireEvent.click(screen.getByRole("button", { name: "Apply to all photos (2)" }));
     expect(screen.getByTestId("total").textContent).toContain("0:12.0");
@@ -88,16 +88,37 @@ describe("Photo Duration control", () => {
     expect(screen.getByTestId("total").textContent).toContain("0:10.5");
   });
 
-  it("refuses, with a clear message and no change, when the result would pass the limit", async () => {
+  it("allows an over-limit result, says how far over before applying, keeps export off, and lets a shorter duration bring it back", async () => {
     render(<MontageMakerScreen engine={engine()} />);
     await add(Array.from({ length: 29 }, (_, i) => jpg(`p${i}.jpg`)), 29); // 29 x 4 = 116 s of 120
     fireEvent.click(screen.getByRole("button", { name: "5 s" })); // would be 145 s
-    expect(screen.getByTestId("photo-total").textContent).toMatch(/over the 2:00\.0 limit.*Nothing was changed/);
+    expect(screen.getByTestId("photo-total").textContent).toMatch(/would be 2:25\.0, 0:25\.0 over the 2:00\.0 limit.*export stays off/);
     const apply = screen.getByRole("button", { name: "Apply to all photos (29)" }) as HTMLButtonElement;
-    expect(apply.disabled).toBe(true);
+    expect(apply.disabled).toBe(false);
     fireEvent.click(apply);
-    expect(screen.getByTestId("total").textContent).toContain("1:56.0");
-    expect(screen.getAllByTestId("item")).toHaveLength(29);
+    expect(screen.getByTestId("total").textContent).toContain("2:25.0");
+    expect(screen.getByTestId("duration-status").textContent).toContain("0:25.0 over — export off");
+    expect((screen.getByRole("button", { name: "Create MP4" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getAllByTestId("item")).toHaveLength(29); // nothing was cleared
+    // A reduction is always allowed, even while the project is still over the limit.
+    fireEvent.click(screen.getByRole("button", { name: "Custom duration" }));
+    fireEvent.change(screen.getByLabelText("Custom photo duration"), { target: { value: "4.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply to all photos (29)" }));
+    expect(screen.getByTestId("total").textContent).toContain("2:10.5");
+    expect(screen.getByTestId("duration-status").textContent).toContain("0:10.5 over");
+    fireEvent.click(screen.getByRole("button", { name: "4 s" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply to all photos (29)" }));
+    expect(screen.getByTestId("duration-status").textContent).toContain("0:04.0 left");
+    await waitFor(() => expect((screen.getByRole("button", { name: "Create MP4" }) as HTMLButtonElement).disabled).toBe(false));
+  });
+
+  it("offers a Photo duration shortcut in the always-visible bar", async () => {
+    render(<MontageMakerScreen engine={engine()} />);
+    expect(screen.queryByRole("link", { name: "Photo duration" })).toBeNull();
+    await add([jpg("a.jpg")], 1);
+    fireEvent.click(within(screen.getByTestId("card-media")).getByRole("button", { name: /Media/ })); // collapse Media
+    fireEvent.click(screen.getByRole("link", { name: "Photo duration" }));
+    expect(within(screen.getByTestId("card-media")).getByRole("button", { name: /Media/ }).getAttribute("aria-expanded")).toBe("true");
   });
 
   it("rejects an invalid custom duration", async () => {
