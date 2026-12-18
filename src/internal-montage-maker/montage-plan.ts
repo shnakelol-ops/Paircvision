@@ -72,9 +72,28 @@ export interface VideoItem extends BaseItem {
   codec: string | null;
 }
 
+/** Slow camera movement over a photograph (V1.3). Absent = "none" = the original draw-once still. */
+export type PhotoMotion = "none" | "zoomIn" | "zoomOut" | "panLeft" | "panRight" | "panUp" | "panDown" | "cinematic";
+export const PHOTO_MOTIONS: readonly { value: PhotoMotion; label: string }[] = [
+  { value: "none", label: "None" },
+  { value: "zoomIn", label: "Zoom in" },
+  { value: "zoomOut", label: "Zoom out" },
+  { value: "panLeft", label: "Pan left" },
+  { value: "panRight", label: "Pan right" },
+  { value: "panUp", label: "Pan up" },
+  { value: "panDown", label: "Pan down" },
+  { value: "cinematic", label: "Cinematic" },
+];
+
 export interface ImageItem extends BaseItem {
   kind: "image";
   seconds: number;
+  motion?: PhotoMotion;
+}
+
+export function motionOf(item: MediaItem): PhotoMotion {
+  if (item.kind !== "image") return "none";
+  return PHOTO_MOTIONS.some((m) => m.value === item.motion) ? (item.motion as PhotoMotion) : "none";
 }
 
 export type MediaItem = VideoItem | ImageItem;
@@ -509,6 +528,16 @@ export function photoDurationPreview(p: Pick<MontageProject, "items" | "opening"
   const swapped = { ...p, items: p.items.map((i) => (i.kind === "image" ? { ...i, seconds } : i)) };
   return { photos, totalAfter: planTimeline(swapped).seconds };
 }
+
+/** Sets the motion of every photograph; videos, order, durations, framing, captions and titles are untouched. */
+export function applyPhotoMotion(p: MontageProject, motion: PhotoMotion): MontageProject {
+  return { ...p, items: p.items.map((i) => (i.kind === "image" ? (motion === "none" ? withoutMotion(i) : { ...i, motion }) : i)) };
+}
+function withoutMotion(i: ImageItem): ImageItem {
+  const { motion: _gone, ...rest } = i;
+  return rest;
+}
+export const photoCount = (p: Pick<MontageProject, "items">) => p.items.filter((i) => i.kind === "image").length;
 
 /** Sets every photograph's duration; videos, order, captions, framing and titles are untouched. */
 export function applyPhotoDuration(p: MontageProject, seconds: number): MontageProject {

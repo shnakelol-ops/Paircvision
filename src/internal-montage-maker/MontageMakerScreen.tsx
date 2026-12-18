@@ -31,6 +31,10 @@ import {
   NO_CROP,
   TITLE_SECONDS_CHOICES,
   checkProject,
+  applyPhotoMotion,
+  motionOf,
+  PHOTO_MOTIONS,
+  type PhotoMotion,
   clampCrop,
   emptyProject,
   formatBytes,
@@ -65,6 +69,7 @@ import {
   type VideoItem,
 } from "./montage-plan";
 import { takeInterruptedRun } from "./montage-storage";
+import { drawMovedItem, frameT, motionAt, seedOf } from "./montage-motion";
 import { cleanStaleStaged, isStaged, releaseStaged, stageFile, type StageResult } from "./montage-staging";
 import { drawBackground, drawCaption, drawWatermark } from "./montage-compose";
 import type { BackgroundPicture } from "./montage-background";
@@ -159,7 +164,7 @@ export function reportText(caps: Capabilities | null, project: MontageProject, r
   if (project.opening.enabled) lines.push(`Opening title: ${project.opening.seconds} s`);
   for (const it of project.items) {
     if (it.kind === "video") lines.push(`Video ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}, rot ${it.rotation}, ${it.codec ?? "?"}) ${(it.trimStart - it.sourceStart).toFixed(1)}–${(it.trimEnd - it.sourceStart).toFixed(1)} s, sound ${it.hasAudio ? (it.keepAudio ? "kept" : "muted") : "none"}, source ${isStaged(it.file) ? "private copy" : "gallery reference"}${frameNote(it)}`);
-    else lines.push(`Image ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}) ${it.seconds} s${frameNote(it)}`);
+    else lines.push(`Image ${it.file.name} (${formatBytes(it.file.size)}, ${it.width}×${it.height}) ${it.seconds} s${motionOf(it) === "none" ? "" : `, motion ${motionOf(it)}`}${frameNote(it)}`);
   }
   if (project.closing.enabled) lines.push(`Closing title: ${project.closing.seconds} s`);
   const a = project.audio;
@@ -224,6 +229,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const [photoSeconds, setPhotoSeconds] = useState<number>(DEFAULT_IMAGE_SECONDS);
   const [photoCustom, setPhotoCustom] = useState(false);
   const [customText, setCustomText] = useState("");
+  const [motionChoice, setMotionChoice] = useState<PhotoMotion>("zoomIn");
   const [bgPicture, setBgPicture] = useState<ImageBitmap | null>(null);
   const [bgError, setBgError] = useState<string | null>(null);
   const [bgBusy, setBgBusy] = useState(false);
@@ -596,6 +602,13 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
           onCustomText={(t) => { setCustomText(t); const n = parsePhotoSeconds(t); if (n !== null) setPhotoSeconds(n); }}
           onApply={(n) => edit((p) => applyPhotoDuration(p, n))}
         />
+        <PhotoMotionPanel
+          choice={motionChoice}
+          disabled={lock}
+          project={project}
+          onChoice={setMotionChoice}
+          onApply={(m) => edit((p) => applyPhotoMotion(p, m))}
+        />
         {adding && <p style={S.muted} role="status">Reading {adding}…</p>}
         {addErrors.map((m) => <p key={m} style={S.warn}>{m}</p>)}
         {project.items.length === 0 && <p style={S.muted}>Pick any mix of videos and images from the gallery. They play in the order shown; use ↑ ↓ to rearrange.</p>}
@@ -628,6 +641,12 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
                 <div style={S.editor}>
                   {it.kind === "video" ? <VideoTrim item={it} onChange={(patch) => updateItem(it.id, patch)} /> : (
                     <>
+                      <label style={S.field}>Photo motion
+                        <select value={motionOf(it)} aria-label="Photo motion" style={S.select} disabled={lock} onChange={(e) => updateItem(it.id, { motion: e.target.value as PhotoMotion })}>
+                          {PHOTO_MOTIONS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                        </select>
+                      </label>
+                      {motionOf(it) !== "none" && <MotionPreview item={it as Extract<MediaItem, { kind: "image" }>} project={project} />}
                       <label style={S.field}>Show for
                         <select value={it.seconds} aria-label="Image duration" style={S.select} onChange={(e) => updateItem(it.id, { seconds: Number(e.target.value) })}>
                           {[...new Set<number>([...IMAGE_SECONDS_CHOICES, it.seconds])].sort((a, b) => a - b).map((s) => <option key={s} value={s}>{s} s</option>)}
@@ -824,6 +843,83 @@ function Card({ title, children, summary, defaultOpen = false, id, openKey = 0 }
       </h2>
       <div id={`card-body-${id}`} hidden={!open} style={open ? { marginTop: 10 } : undefined}>{children}</div>
     </section>
+  );
+}
+
+/** Photo Motion: one choice for all photographs (Apply), or per photo under Edit. Reset returns every photo to a still. */
+function PhotoMotionPanel({ choice, disabled, project, onChoice, onApply }: {
+  choice: PhotoMotion; disabled: boolean; project: MontageProject; onChoice: (m: PhotoMotion) => void; onApply: (m: PhotoMotion) => void;
+}) {
+  const photos = project.items.filter((i) => i.kind === "image");
+  const moving = photos.filter((i) => motionOf(i) !== "none").length;
+  const choices = PHOTO_MOTIONS.filter((m) => m.value !== "none");
+  return (
+    <div style={S.photoBox} role="group" aria-label="Photo motion" id="photo-motion">
+      <span style={S.fieldLabel}>Photo motion</span>
+      <div style={S.photoRow}>
+        {choices.map((m) => (
+          <button key={m.value} type="button" aria-pressed={choice === m.value} disabled={disabled} style={{ minHeight: 44, ...(choice === m.value ? S.pillOn : S.pill) }} onClick={() => onChoice(m.value)}>{m.label}</button>
+        ))}
+      </div>
+      <p style={S.mutedInline} data-testid="motion-summary">
+        {photos.length === 0 ? "Add photos to give them slow movement." : `${moving} of ${photos.length} photo${photos.length === 1 ? "" : "s"} moving. Pans work best with Fill framing. Videos are not changed.`}
+      </p>
+      <div style={S.photoRow}>
+        <button type="button" style={{ ...S.secondary, ...(photos.length === 0 || disabled ? S.dim : null) }} disabled={photos.length === 0 || disabled} onClick={() => onApply(choice)}>Apply motion to all photos ({photos.length})</button>
+        <button type="button" style={{ ...S.secondary, ...(moving === 0 || disabled ? S.dim : null) }} disabled={moving === 0 || disabled} onClick={() => onApply("none")}>Reset to still</button>
+      </div>
+    </div>
+  );
+}
+
+/** Loops one photograph's motion on a small canvas with the same calculations the MP4 export uses (no encoding). */
+function MotionPreview({ item, project }: { item: Extract<MediaItem, { kind: "image" }>; project: MontageProject }) {
+  const [playing, setPlaying] = useState(false);
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  const bgPic = useContext(BackgroundPictureContext);
+  const { width: W, height: H } = FORMATS[project.format];
+  const k = 0.25;
+  const motion = motionOf(item);
+  useEffect(() => {
+    if (!playing) return;
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d") ?? null;
+    if (!canvas || !ctx || typeof createImageBitmap !== "function") return;
+    let live = true;
+    let raf = 0;
+    let bmp: ImageBitmap | null = null;
+    const seed = seedOf(item.id);
+    const loop = Math.max(1.5, Math.min(4, item.seconds)) * 1000;
+    void createImageBitmap(item.file, { imageOrientation: "from-image" }).then((b) => {
+      if (!live) { b.close(); return; }
+      bmp = b;
+      const t0 = performance.now();
+      const frame = (now: number) => {
+        if (!live) return;
+        const t = ((now - t0) % loop) / loop;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(k, 0, 0, k, 0, 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        ctx.clip();
+        drawBackground(ctx, W, H, project.background, bgPic);
+        drawMovedItem(ctx, b, b.width, b.height, item, W, H, motionAt(motion, frameT(Math.round(t * 100), 101), seed));
+        ctx.restore();
+        if (project.branding) drawWatermark(ctx, W, H);
+        drawCaption(ctx, item.caption, W, H, project.captionStyle);
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+    }, () => setPlaying(false));
+    return () => { live = false; cancelAnimationFrame(raf); bmp?.close(); };
+  }, [playing, item, project, bgPic, motion, W, H]);
+  return (
+    <div>
+      <button type="button" style={S.secondary} aria-pressed={playing} onClick={() => setPlaying((p) => !p)}>{playing ? "Stop preview" : "Preview motion"}</button>
+      {playing && <canvas ref={ref} width={Math.round(W * k)} height={Math.round(H * k)} style={{ display: "block", margin: "8px auto", maxWidth: "100%", borderRadius: 8, background: "#000" }} data-testid="motion-preview" aria-label="Motion preview" />}
+    </div>
   );
 }
 

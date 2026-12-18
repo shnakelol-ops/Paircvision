@@ -22,6 +22,7 @@ import {
   VIDEO_BITRATE,
   containRect,
   encodeSize,
+  motionOf,
   evaluateOutput,
   formatBytes,
   readMp4HeaderDuration,
@@ -41,6 +42,7 @@ import {
   type VerifyCheck,
 } from "./montage-plan";
 import { createChunkScheduler } from "./montage-audio-chunks";
+import { drawMovedItem, frameT, motionAt, seedOf, stillStrategy } from "./montage-motion";
 import { createPerfProbe, type PerfProbe, type PerfSummary } from "./montage-perf";
 import { cleanMakerFiles, hasOpfs, makerDir, markRunEnded, markRunStarted, removeMakerFile } from "./montage-storage";
 
@@ -497,7 +499,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
     const tVideo = performance.now();
     perf.beginVideo();
     let frameNo = 0;
-    const emit = async (keyFrame: boolean, kind: "video" | "still") => {
+    const emit = async (keyFrame: boolean, kind: "video" | "still" | "motion") => {
       const te = tick();
       const sample = new mb.VideoSample(enc.canvas, { timestamp: frameNo / OUTPUT_FPS, duration: 1 / OUTPUT_FPS });
       const tAdd = tick();
@@ -508,7 +510,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
         sample.close();
       }
       const tDone = tick();
-      perf.add(kind === "video" ? "encodeAddVideo" : "encodeAddStill", tDone - tAdd);
+      perf.add(kind === "video" ? "encodeAddVideo" : kind === "motion" ? "encodeAddMotion" : "encodeAddStill", tDone - tAdd);
       frameNo++;
       perf.frame(kind, tDone - te, frameNo);
       if (frameNo % OUTPUT_FPS === 0) await feedAudio(frameNo / OUTPUT_FPS + 1);
@@ -564,22 +566,43 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
         }
       } else {
         let bitmap: ImageBitmap | null = null;
+        const moving = stillStrategy(item, item ? motionOf(item) : "none") === "motion";
         try {
           if (item?.kind === "image") {
             bitmap = await createImageBitmap(item.file, { imageOrientation: "from-image" }).catch((err) => {
               throw new MontageRenderError(`${item.file.name}: ${describe(err)}. If the file was moved or deleted, replace it below.`, "video", false, item.id);
             });
           }
-          const td = tick();
-          drawStill(comp.ctx, W, H, project, seg, bitmap, stampBackground);
-          toEncodeCanvas();
-          perf.add("draw", tick() - td);
+          if (moving && item?.kind === "image" && bitmap) {
+            // Moving photograph: the decoded photo is kept for the segment and re-placed each frame by the shared
+            // motion engine. Background and caption layers are still the cached ones.
+            const overlay = overlayFor(item.caption, project.branding, project.captionStyle, W, H);
+            const motion = motionOf(item);
+            const seed = seedOf(item.id);
+            for (let i = 0; i < seg.frames; i++) {
+              checkAbort("video");
+              const td = tick();
+              stampBackground(comp.ctx);
+              drawMovedItem(comp.ctx, bitmap, bitmap.width, bitmap.height, item, W, H, motionAt(motion, frameT(i, seg.frames), seed));
+              if (overlay) comp.ctx.drawImage(overlay, 0, 0);
+              toEncodeCanvas();
+              perf.add("draw", tick() - td);
+              await emit(i === 0, "motion");
+            }
+          } else {
+            const td = tick();
+            drawStill(comp.ctx, W, H, project, seg, bitmap, stampBackground);
+            toEncodeCanvas();
+            perf.add("draw", tick() - td);
+          }
         } finally {
           bitmap?.close();
         }
-        for (let i = 0; i < seg.frames; i++) {
-          checkAbort("video");
-          await emit(i === 0, "still");
+        if (!moving) {
+          for (let i = 0; i < seg.frames; i++) {
+            checkAbort("video");
+            await emit(i === 0, "still");
+          }
         }
       }
     }

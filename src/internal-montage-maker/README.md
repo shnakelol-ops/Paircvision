@@ -70,3 +70,13 @@ colours and styles; custom backgrounds, gradients and gallery images; two-minute
 private video copies; over-limit editing and recovery; unreadable-file replacement; MP4 playback and WhatsApp
 sharing. Final run: 118.83 s project, 1080x1920, 40 MB, exported in 69.6 s (audio 2.2 s), 3,565 of 3,565
 frames, all 10 output checks passed, WhatsApp share about 20 s. (Previously 357 s for 119.83 s of output.)
+
+## V1.3 Creative Edition
+
+**Stage A — Photo motion.** `montage-motion.ts` is the single, pure motion engine for preview and export
+(`motionAt(motion, t, seed)` → scale/pan, `moveRect`, `drawMovedItem`). Motions: none (default), zoom in/out, pan
+left/right/up/down, cinematic. Pans move by a fraction of the photograph's real overflow, so a Fill photo never
+shows an edge; a Fit photo (bars) moves a small fixed amount. Photos without motion keep the draw-once path
+(`stillStrategy`); moving photos are re-placed per frame from one decoded bitmap with the cached background and
+caption layers. Controls: Media → Photo motion (Apply motion to all photos, Reset to still) and per-photo Edit →
+Photo motion with an animated preview. Durations, framing, captions, audio and verification are unchanged.
