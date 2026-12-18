@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReportBusy, useWorkspace } from "../internal-paircreations/workspace-context";
+import { SpeedControl, applyPlaybackSpeed } from "../internal-paircreations/playback-speed";
 import { downloadClipBlob } from "../features/shared/mediaClipExport";
 import { CLIP_MP4_MIME, makeClipFile, shareClipFile, shareOutcomeMessage, shareSupport, type ShareOutcome } from "./clip-share";
 import {
@@ -168,6 +169,9 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
   const pickGeneration = useRef(0);
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  /** Playback only: never affects marks, clip times or exports. Back to 1× for each newly opened video. */
+  const [speed, setSpeed] = useState(1);
+  useEffect(() => { applyPlaybackSpeed(videoRef.current, speed); }, [speed, file]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -267,6 +271,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
       updatedAt: Date.now(),
     };
     setFile(picked);
+    setSpeed(1);
     setVideoUrl(URL.createObjectURL(picked));
     setDuration(null);
     setCurrentTime(sameVideo ? currentTime : 0);
@@ -327,6 +332,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
 
   const onLoadedMetadata = () => {
     const v = videoRef.current;
+    applyPlaybackSpeed(v, speed);
     if (!v || !Number.isFinite(v.duration) || !project) return;
     setDuration(v.duration);
     if (resumeAt.current !== null) {
@@ -813,6 +819,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
               <button type="button" className="mc-ctl mc-ctl-seek" onClick={togglePlay}>{playing ? "Pause" : "Play"}</button>
               <button type="button" className="mc-ctl mc-ctl-seek" onClick={() => seekBy(10)} aria-label="Forward 10 seconds">+10s</button>
             </div>
+            <SpeedControl rate={speed} onChange={setSpeed} />
             <div className="mc-controls">
               <button type="button" className="mc-ctl mc-ctl-mark" onClick={onMarkStart}>Mark Start</button>
               <button type="button" className="mc-ctl mc-ctl-mark" onClick={onMarkEnd}>Mark End</button>
