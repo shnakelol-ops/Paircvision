@@ -733,9 +733,9 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
             <h1 className="mc-title">Match Clipper</h1>
           </div>
         )}
-        <div className="mc-modes" role="tablist" aria-label="Match Clipper mode">
+        <div className="mc-modes" role="tablist" aria-label="Clipper view">
           <button type="button" role="tab" id="mc-tab-clip" aria-controls="mc-panel-clip" aria-selected={view.mode === "clip"} className={`mc-mode${view.mode === "clip" ? " mc-mode-on" : ""}`} onClick={() => switchMode("clip")}>
-            Match Clipper
+            Clip Editor
           </button>
           <button type="button" role="tab" id="mc-tab-montage" aria-controls="mc-panel-montage" aria-selected={view.mode === "montage"} className={`mc-mode${view.mode === "montage" ? " mc-mode-on" : ""}`} onClick={() => switchMode("montage")}>
             Match Highlights
@@ -1363,9 +1363,9 @@ const CSS = `
 .mc-mark { display: flex; align-items: center; gap: 4px; }
 .mc-mark-label { font-size: 12px; color: var(--mc-muted); min-width: 34px; }
 .mc-mark-value { flex: 1; min-height: 36px; background: transparent; border: 1px solid var(--mc-border); color: var(--mc-text); border-radius: 8px; font-variant-numeric: tabular-nums; font-weight: 700; }
-.mc-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--mc-border); border-radius: 12px; background: rgba(3,16,11,0.6); }
-.mc-mode { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--mc-muted); font-size: 14px; font-weight: 750; font-family: inherit; cursor: pointer; }
-.mc-mode-on { background: var(--mc-primary); color: #03100B; }
+.mc-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; border-bottom: 1px solid var(--mc-border); }
+.mc-mode { min-height: 40px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--mc-muted); font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.mc-mode-on { color: var(--mc-primary); border-bottom-color: var(--mc-primary); }
 .mc-mode-panel { display: grid; gap: 10px; }
 .mc-mode-panel[hidden] { display: none; }
 .mc-added { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
