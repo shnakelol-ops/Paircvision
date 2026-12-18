@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useReportBusy, useWorkspace } from "../internal-paircreations/workspace-context";
 import { downloadClipBlob } from "../features/shared/mediaClipExport";
 import { CLIP_MP4_MIME, makeClipFile, shareClipFile, shareOutcomeMessage, shareSupport, type ShareOutcome } from "./clip-share";
 import {
@@ -206,6 +207,8 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
   /** A montage MP4 is being created in Montage mode (one encoder at a time). */
   const [montageExporting, setMontageExporting] = useState(false);
   const busy = clipJobRunning || montageExporting;
+  const inWorkspace = useWorkspace() !== null;
+  useReportBusy(busy);
 
   // ── Persistence ────────────────────────────────────────────────────────
   /** Every change is written to storage immediately and read back. */
@@ -722,22 +725,24 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
     <div className="mc-shell">
       <style>{CSS}</style>
       <div className="mc-content">
-        <div className="mc-top">
-          <button type="button" className="mc-ghost" onClick={navigateToInternal}>
-            ← Internal
-          </button>
-          <h1 className="mc-title">Match Clipper</h1>
-        </div>
+        {!inWorkspace && (
+          <div className="mc-top">
+            <button type="button" className="mc-ghost" onClick={navigateToInternal}>
+              ← Internal
+            </button>
+            <h1 className="mc-title">Match Clipper</h1>
+          </div>
+        )}
         <div className="mc-modes" role="tablist" aria-label="Match Clipper mode">
           <button type="button" role="tab" id="mc-tab-clip" aria-controls="mc-panel-clip" aria-selected={view.mode === "clip"} className={`mc-mode${view.mode === "clip" ? " mc-mode-on" : ""}`} onClick={() => switchMode("clip")}>
             Match Clipper
           </button>
           <button type="button" role="tab" id="mc-tab-montage" aria-controls="mc-panel-montage" aria-selected={view.mode === "montage"} className={`mc-mode${view.mode === "montage" ? " mc-mode-on" : ""}`} onClick={() => switchMode("montage")}>
-            Montage
+            Match Highlights
           </button>
         </div>
         {view.mode === "montage" && clipJobRunning && <p className="mc-banner" role="status">A clip export is still running in Match Clipper.</p>}
-        {view.mode === "clip" && montageExporting && <p className="mc-banner" role="status">A montage MP4 is being created in Montage mode. Clip exports and changing the video wait until it finishes.</p>}
+        {view.mode === "clip" && montageExporting && <p className="mc-banner" role="status">A montage MP4 is being created in Match Highlights. Clip exports and changing the video wait until it finishes.</p>}
 
         <div className="mc-mode-panel" role="tabpanel" id="mc-panel-clip" aria-labelledby="mc-tab-clip" hidden={view.mode !== "clip"}>
 
@@ -1157,7 +1162,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
 
         {montageVisited && (
           <div className="mc-mode-panel" role="tabpanel" id="mc-panel-montage" aria-labelledby="mc-tab-montage" hidden={view.mode !== "montage"}>
-            <Suspense fallback={<p className="mc-muted">Loading Montage…</p>}>
+            <Suspense fallback={<p className="mc-muted">Loading Match Highlights…</p>}>
               <MontageMode
                 active={view.mode === "montage"}
                 openId={view.montageId}

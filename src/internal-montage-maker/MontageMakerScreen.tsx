@@ -54,6 +54,7 @@ import {
 import { takeInterruptedRun } from "./montage-storage";
 import { drawBackground, drawCaption, drawWatermark } from "./montage-compose";
 import { loadCoverFonts } from "../internal-matchday-pack/matchday-cover-fonts";
+import { useReportBusy, useWorkspace } from "../internal-paircreations/workspace-context";
 import { forgetMusicPreview, playMusicPreview, type MusicPlayback } from "./music-preview";
 import type { Capabilities, ProbedImage, ProbedMusic, ProbedVideo, RenderProgress, RenderRequest, RenderResult } from "./montage-render";
 
@@ -174,6 +175,8 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const thumbsRef = useRef(thumbs);
   thumbsRef.current = thumbs;
   const busy = progress !== null;
+  const workspace = useWorkspace();
+  useReportBusy(busy);
 
   useEffect(() => {
     let live = true;
@@ -375,11 +378,14 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const overLimit = timeline.seconds > MAX_MONTAGE_SECONDS;
   // Any change to what the music would sound like (or the montage length) stops the preview; tap Play again to hear it.
   useEffect(() => stopMusic, [a.music, a.musicVolume, a.fadeIn, a.fadeOut, timeline.seconds, stopMusic]);
+  // Leaving this tab (inside the workspace) stops the music preview.
+  const inactive = workspace !== null && !workspace.active;
+  useEffect(() => { if (inactive) stopMusic(); }, [inactive, stopMusic]);
 
   return (
     <main style={S.page}>
-      <a href="/internal" style={S.back}>← Internal</a>
-      <h1 style={S.h1}>PáircCreations</h1>
+      {!workspace && <a href="/internal" style={S.back}>← Internal</a>}
+      {!workspace && <h1 style={S.h1}>PáircCreations</h1>}
       <p style={S.muted}>Videos, screenshots and titles → one MP4, made on this phone. Nothing is uploaded.</p>
       {interrupted !== null && <p style={S.warn} role="alert">The last render was stopped before it finished (the phone may have closed the page). Nothing was kept; try again.</p>}
 
@@ -886,7 +892,7 @@ function TitleEditor({ label, card, onChange, preview }: { label: string; card: 
 }
 
 const S: Record<string, CSSProperties> = {
-  page: { minHeight: "100vh", background: "#0b1428", color: "#e2e8f0", padding: "16px 14px 64px", fontFamily: "system-ui, sans-serif", maxWidth: 640, margin: "0 auto", accentColor: "#22c55e" },
+  page: { minHeight: "100vh", background: "#06150F", color: "#e2e8f0", padding: "16px 14px 64px", fontFamily: "system-ui, sans-serif", maxWidth: 640, margin: "0 auto", accentColor: "#22c55e" },
   back: { color: "#94a3b8", textDecoration: "none", fontSize: 14 },
   h1: { fontSize: 22, margin: "10px 0 4px" },
   h2: { fontSize: 16, margin: "0 0 8px" },
@@ -896,50 +902,50 @@ const S: Record<string, CSSProperties> = {
   bad: { color: "#ef4444", fontSize: 13, margin: "6px 0" },
   badText: { color: "#ef4444" },
   good: { color: "#4ade80" },
-  sticky: { position: "sticky", top: 0, zIndex: 2, background: "#0b1428", padding: "8px 0", borderBottom: "1px solid #1e2b4a", fontWeight: 700, fontSize: 15 },
-  card: { background: "#111c36", border: "1px solid #1e2b4a", borderRadius: 12, padding: 14, marginTop: 14 },
+  sticky: { position: "sticky", top: 0, zIndex: 2, background: "#06150F", padding: "8px 0", borderBottom: "1px solid #173D28", fontWeight: 700, fontSize: 15 },
+  card: { background: "#10291B", border: "1px solid #173D28", borderRadius: 12, padding: 14, marginTop: 14 },
   list: { margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.6, wordBreak: "break-word" },
   addBtn: { display: "block", textAlign: "center", background: "#16a34a", color: "#fff", borderRadius: 10, padding: "14px 18px", fontSize: 16, fontWeight: 700, cursor: "pointer" },
-  addBtnSmall: { display: "block", textAlign: "center", background: "#1e2b4a", color: "#e2e8f0", borderRadius: 10, padding: "12px 16px", fontSize: 15, cursor: "pointer" },
+  addBtnSmall: { display: "block", textAlign: "center", background: "#173D28", color: "#e2e8f0", borderRadius: 10, padding: "12px 16px", fontSize: 15, cursor: "pointer" },
   items: { listStyle: "none", margin: "10px 0 0", padding: 0 },
-  item: { borderTop: "1px solid #1e2b4a", padding: "10px 0" },
+  item: { borderTop: "1px solid #173D28", padding: "10px 0" },
   itemRow: { display: "flex", gap: 10, alignItems: "center" },
   itemName: { fontWeight: 600, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   itemBtns: { display: "flex", gap: 6 },
-  thumbBox: { position: "relative", width: 60, height: 60, borderRadius: 8, background: "#050a16", border: "1px solid #1e2b4a", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 },
+  thumbBox: { position: "relative", width: 60, height: 60, borderRadius: 8, background: "#03100B", border: "1px solid #173D28", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 },
   thumb: { width: "100%", height: "100%", objectFit: "cover" },
   badge: { position: "absolute", left: 3, bottom: 3, background: "rgba(5,10,22,0.8)", color: "#e2e8f0", fontSize: 9, fontWeight: 700, borderRadius: 4, padding: "1px 4px" },
   pill: { alignSelf: "flex-start", background: "none", border: "1px solid #16a34a", color: "#4ade80", borderRadius: 999, fontSize: 14, fontWeight: 600, padding: "6px 16px", marginTop: 8 },
   pillOn: { alignSelf: "flex-start", background: "#16a34a", border: "1px solid #16a34a", color: "#fff", borderRadius: 999, fontSize: 14, fontWeight: 600, padding: "6px 16px", marginTop: 8 },
-  select: { background: "#050a16", color: "#e2e8f0", border: "1px solid #1e2b4a", borderRadius: 8, padding: "10px", fontSize: 15 },
+  select: { background: "#03100B", color: "#e2e8f0", border: "1px solid #173D28", borderRadius: 8, padding: "10px", fontSize: 15 },
   overlay: { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" },
-  captionPreview: { display: "block", width: "100%", margin: "4px auto 0", borderRadius: 6, border: "1px solid #1e2b4a" },
+  captionPreview: { display: "block", width: "100%", margin: "4px auto 0", borderRadius: 6, border: "1px solid #173D28" },
   choiceGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 },
   editorFlat: { display: "flex", flexDirection: "column", gap: 10 },
   wide: { width: "100%" },
   dim: { opacity: 0.5 },
-  progressBox: { marginTop: 12, background: "#0b1428", borderRadius: 10, padding: 12 },
+  progressBox: { marginTop: 12, background: "#06150F", borderRadius: 10, padding: 12 },
   progressText: { color: "#e2e8f0", fontSize: 14, margin: "8px 0 4px" },
-  icon: { width: 40, height: 40, borderRadius: 8, border: 0, background: "#1e2b4a", color: "#e2e8f0", fontSize: 18 },
+  icon: { width: 44, height: 44, borderRadius: 8, border: 0, background: "#173D28", color: "#e2e8f0", fontSize: 18 },
   link: { background: "none", border: 0, color: "#4ade80", fontSize: 14, padding: "8px 0", textAlign: "left" },
-  editor: { background: "#0b1428", borderRadius: 8, padding: 12, marginTop: 8, display: "flex", flexDirection: "column", gap: 10 },
+  editor: { background: "#06150F", borderRadius: 8, padding: 12, marginTop: 8, display: "flex", flexDirection: "column", gap: 10 },
   field: { display: "flex", flexDirection: "column", gap: 4, fontSize: 13 },
   check: { display: "flex", gap: 8, alignItems: "center", fontSize: 14, padding: "6px 0" },
-  text: { background: "#050a16", color: "#e2e8f0", border: "1px solid #1e2b4a", borderRadius: 8, padding: "10px", fontSize: 15, marginTop: 4 },
-  framing: { display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid #1e2b4a", paddingTop: 8 },
+  text: { background: "#03100B", color: "#e2e8f0", border: "1px solid #173D28", borderRadius: 8, padding: "10px", fontSize: 15, marginTop: 4 },
+  framing: { display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid #173D28", paddingTop: 8 },
   fieldLabel: { fontSize: 13, fontWeight: 600 },
-  frameBox: { position: "relative", width: "100%", margin: "0 auto", overflow: "hidden", borderRadius: 6, border: "1px solid #1e2b4a", touchAction: "none", containerType: "inline-size", cursor: "grab" },
+  frameBox: { position: "relative", width: "100%", margin: "0 auto", overflow: "hidden", borderRadius: 6, border: "1px solid #173D28", touchAction: "none", containerType: "inline-size", cursor: "grab" },
   cropGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 },
-  titleBox: { display: "flex", flexDirection: "column", gap: 6, padding: "6px 0", borderTop: "1px solid #1e2b4a" },
-  framePreview: { display: "block", maxWidth: "100%", maxHeight: 360, borderRadius: 6, border: "1px solid #1e2b4a" },
+  titleBox: { display: "flex", flexDirection: "column", gap: 6, padding: "6px 0", borderTop: "1px solid #173D28" },
+  framePreview: { display: "block", maxWidth: "100%", maxHeight: 360, borderRadius: 6, border: "1px solid #173D28" },
   musicBox: { marginTop: 10, display: "flex", flexDirection: "column", gap: 6 },
   segmented: { display: "flex", gap: 6, flexWrap: "wrap" },
   segOn: { flex: 1, background: "#16a34a", color: "#fff", border: 0, borderRadius: 8, padding: "10px 8px", fontSize: 14, fontWeight: 700 },
-  segOff: { flex: 1, background: "#1e2b4a", color: "#e2e8f0", border: 0, borderRadius: 8, padding: "10px 8px", fontSize: 14 },
+  segOff: { flex: 1, background: "#173D28", color: "#e2e8f0", border: 0, borderRadius: 8, padding: "10px 8px", fontSize: 14 },
   primary: { background: "#16a34a", color: "#fff", border: 0, borderRadius: 10, padding: "12px 18px", fontSize: 16, fontWeight: 700 },
-  secondary: { background: "#1e2b4a", color: "#e2e8f0", border: 0, borderRadius: 10, padding: "12px 18px", fontSize: 15 },
+  secondary: { background: "#173D28", color: "#e2e8f0", border: 0, borderRadius: 10, padding: "12px 18px", fontSize: 15 },
   row: { display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap", alignItems: "center" },
-  barOuter: { height: 10, background: "#1e2b4a", borderRadius: 5, overflow: "hidden" },
+  barOuter: { height: 10, background: "#173D28", borderRadius: 5, overflow: "hidden" },
   barInner: { height: "100%", background: "#4ade80" },
   video: { width: "100%", maxHeight: "60vh", background: "#000", borderRadius: 8 },
   summary: { fontWeight: 600, fontSize: 15, cursor: "pointer" },

@@ -61,7 +61,7 @@ describe("Finding 1: oversized images and music are rejected before they are cop
 describe("Finding 2: Cancel is not offered while finishing or checking the MP4", () => {
   it("shows Cancel while encoding, then a clear message instead of Cancel", async () => {
     let report: (p: RenderProgress) => void = () => undefined;
-    render(<MontageMakerScreen engine={engine({ render: (_req, onProgress) => { report = onProgress; onProgress({ phase: "video", fraction: 0.4 }); return new Promise(() => undefined); } })} />);
+    render(<MontageMakerScreen engine={engine({ render: (_req, onProgress, signal) => { report = onProgress; onProgress({ phase: "video", fraction: 0.4 }); return new Promise((_res, rej) => signal.addEventListener("abort", () => rej({ message: "Cancelled.", cancelled: true }))); } })} />);
     await addMedia([mp4("a.mp4")]);
     await waitFor(() => expect((screen.getByRole("button", { name: "Create MP4" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "Create MP4" }));
