@@ -1,0 +1,80 @@
+{
+ "surfaces": {
+  "Gaelic Pitch": {
+   "route": "/vision-board",
+   "views": 15,
+   "drawn": 15,
+   "status": "on",
+   "classicRestored": true
+  },
+  "Training Grass": {
+   "route": "/vision-board/training",
+   "views": 12,
+   "drawn": 12,
+   "status": "on",
+   "classicRestored": true
+  },
+  "Tactical Board": {
+   "route": "/vision-board/tactical",
+   "views": 15,
+   "drawn": 15,
+   "status": "on",
+   "classicRestored": true
+  },
+  "Whiteboard": {
+   "route": "/vision-board/whiteboard",
+   "views": 15,
+   "drawn": 15,
+   "status": "on",
+   "classicRestored": true
+  }
+ },
+ "zones": {
+  "links": {
+   "frameChanged": true,
+   "views": 12,
+   "drawn": 12,
+   "classicAlsoDraws": true
+  },
+  "practice": {
+   "frameChanged": true,
+   "views": 12,
+   "drawn": 12,
+   "classicAlsoDraws": true
+  },
+  "angled": {
+   "frameChanged": true,
+   "views": 12,
+   "drawn": 12,
+   "classicAlsoDraws": true
+  }
+ },
+ "myBoards": {
+  "savedCards": 2,
+  "storageIdenticalAfterPrefs": true,
+  "switches": 6,
+  "board0": {
+   "drawings": 2
+  },
+  "board1": {
+   "drawings": 0
+  }
+ },
+ "recording": {
+  "supported": true,
+  "type": "video/webm;codecs=vp9",
+  "bytes": 61773,
+  "drawn": 15
+ },
+ "rugby": {
+  "present": true,
+  "supported": false,
+  "launcher": 0,
+  "status": "off",
+  "overlays": 0
+ },
+ "pageErrors": [],
+ "swRegistrationErrorsIgnored": 10,
+ "pass": true,
+ "fails": []
+}

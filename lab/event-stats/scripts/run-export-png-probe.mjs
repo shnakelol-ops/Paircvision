@@ -5,10 +5,10 @@
 //
 // Saved (default): <store.json> is runs/X/state/final.json, opened from Saved Matches → Review match.
 // Live (--live): <store.json> is runs/X/state/HT.json (the in-progress match at half-time), resumed
-// and opened from the live screen's ⋯ Options → Match Analysis (PNG) (the live data path).
+// and opened from the live screen's ⋯ Options → Match Analysis (the live data path).
 //
 // Loads a copy of a saved Golden Match (the store as the browser run left it) into a fresh profile,
-// opens Saved Matches → Review match → Match Analysis (PNG) and renders every page the app offers:
+// opens Saved Matches → Review match → Match Analysis and renders every page the app offers:
 // Dashboard, Scoring and Turnovers, at HT and FT, for each team on the two map pages. For every PNG
 // it records what the app actually drew — each fillText / strokeText (text, position, measured
 // width, font) and each filled colour of the marker layer — on the canvas the PNG was encoded from
@@ -115,7 +115,7 @@ if (LIVE) {
 }
 const openScreen = async () => {
   if (LIVE) { await page.getByRole("button", { name: "⋯ Options", exact: true }).first().click(); await page.waitForTimeout(150); }
-  await page.getByRole("button", { name: /Match Analysis \(PNG\)/ }).first().click();
+  await page.getByRole("button", { name: /^Match Analysis(?:\s|$)/ }).first().click();
 };
 const dialog = page.getByRole("dialog", { name: "Match Analysis" });
 const exports = [];
@@ -158,6 +158,62 @@ for (const [pageId, label] of [["dashboard", "Dashboard"], ["scoring", "Scoring"
     else for (const [team, teamName] of [["home", saved.homeTeamName], ["away", saved.awayTeamName]]) await capture(pageId, label, period, team, teamName);
   }
 }
+// Player Analysis (Players tab): ONE CARD PER PLAYER. The Players screen is opened once per (half, team);
+// every group is chosen with the "Player group" buttons and its players are visited with "Next player"
+// (each card is rendered for the first time in that screen, so the newest PNG encoded is the card shown).
+const GROUPS = [["goalkeeper", "GK"], ["defenders", "Defenders"], ["midfielders", "Midfield"], ["forwards", "Forwards"], ["substitutes", "Subs"]];
+async function nextCard() {
+  for (let i = 0; i < 100 && !(await page.evaluate(() => window.__pngs.length)); i++) await page.waitForTimeout(150);
+  await waitIdle();
+  await page.waitForTimeout(250);
+  const recs = await page.evaluate(() => { const r = window.__pngs; window.__pngs = []; return r; });
+  return recs;
+}
+async function capturePlayerScreen(period, team, teamName) {
+  if (process.env.PROBE_VERBOSE) console.log("capture players", period, team);
+  await page.evaluate(() => { window.__pngs = []; });
+  await openScreen();
+  await dialog.waitFor();
+  await waitIdle();
+  await dialog.getByRole("tab", { name: "Players", exact: true }).click();
+  await waitIdle();
+  const half = dialog.getByRole("group", { name: "Half" }).getByRole("button", { name: period, exact: true });
+  if (await half.isDisabled()) {
+    for (const [group] of GROUPS) exports.push({ name: `players-${group}-p1-${period}-${team}`, page: "players", group, pageIndex: 0, pageCount: 1, period, team, unavailable: true });
+    await dialog.getByRole("button", { name: "← Back" }).click();
+    return;
+  }
+  await half.click();
+  await waitIdle();
+  await dialog.getByRole("group", { name: "Team" }).getByRole("button", { name: teamName, exact: true }).click();
+  await waitIdle();
+  let first = await nextCard(); // the Players tab opens on GK: the card rendered for this half and team is the GK card
+  for (const [group, groupLabel] of GROUPS) {
+    if (group !== "goalkeeper") await page.evaluate(() => { window.__pngs = []; });
+    const groupBtn = dialog.getByRole("group", { name: "Player group" }).getByRole("button", { name: groupLabel, exact: true });
+    if (group !== "goalkeeper") await groupBtn.click(); // GK is already selected (clicking it again would only show the cached card)
+    await waitIdle();
+    const chips = dialog.getByRole("group", { name: "Player", exact: true }).getByRole("button");
+    const players = (await chips.count()) || 1;
+    for (let k = 0; k < players; k++) {
+      const name = `players-${group}-p${k + 1}-${period}-${team}`;
+      if (k > 0) { await page.evaluate(() => { window.__pngs = []; }); await dialog.getByRole("button", { name: "Next player", exact: true }).click(); await waitIdle(); }
+      const recs = group === "goalkeeper" && k === 0 ? first : await nextCard();
+      const rec = recs.at(-1);
+      const chipLabel = (await chips.count()) ? await chips.nth(k).getAttribute("aria-label") : null;
+      if (!rec) exports.push({ name, page: "players", group, pageIndex: k, pageCount: players, period, team, chipLabel, missing: true, renders: 0 });
+      else {
+        if (rec.dataUrl) writeFileSync(`${outDir}/png/${name}.png`, Buffer.from(rec.dataUrl.split(",")[1], "base64"));
+        exports.push({ name, page: "players", group, pageIndex: k, pageCount: players, period, team, chipLabel, renders: recs.length, w: rec.w, h: rec.h, texts: rec.texts, fills: rec.fills });
+      }
+    }
+  }
+  await dialog.getByRole("button", { name: "← Back" }).click();
+  await page.waitForTimeout(200);
+}
+for (const period of ["HT", "FT"]) {
+  for (const [team, teamName] of [["home", saved.homeTeamName], ["away", saved.awayTeamName]]) await capturePlayerScreen(period, team, teamName);
+}
 // Live only: Options → Share Summary PNG → Save Image (the summary card the live screen shares).
 let summary = null;
 if (LIVE) {
@@ -174,11 +230,12 @@ if (LIVE) {
     summary = { name: "summary-HT", w: rec.w, h: rec.h, texts: rec.texts };
   }
 }
-// Saved only (IP-1, final release): Review → Intelligence Pack → Generate (three PNG cards).
+// Saved only (IP-1, final release): Review → Options → Generate (Intelligence Pack) (three PNG cards).
 // Each card is identified by the title it draws, not by encoding order (the cards render in parallel).
 let pack = null;
 if (!LIVE) {
   await page.evaluate(() => { window.__pngs = []; });
+  await page.getByRole("button", { name: "Options", exact: true }).first().click(); // Review → Options (bottom of the menu)
   await page.getByRole("button", { name: "Generate", exact: true }).first().click();
   for (let i = 0; i < 80 && (await page.evaluate(() => window.__pngs.length)) < 3; i++) await page.waitForTimeout(150);
   await page.waitForTimeout(300);

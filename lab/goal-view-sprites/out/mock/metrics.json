@@ -1,0 +1,500 @@
+{
+ "A_default": {
+  "mode": "pitch",
+  "mock": "A",
+  "camKey": "default",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 326,
+  "exportExtractMs": 656,
+  "exportPixels": [
+   1080,
+   1600
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": 5.7,
+    "median": 7.03,
+    "max": 7.9
+   },
+   "magnification_dpr": {
+    "median": 0.1,
+    "max": 0.13
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 5.16,
+   "elevationBins": {
+    "25": 9,
+    "40": 20,
+    "60": 1
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 70.2,
+   "msEach": 2.34
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 75,
+  "exportPngBytes": 351318
+ },
+ "A_behind": {
+  "mode": "pitch",
+  "mock": "A",
+  "camKey": "behind",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 276,
+  "exportExtractMs": 610,
+  "exportPixels": [
+   1920,
+   1200
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": 6.6,
+    "median": 12.44,
+    "max": 27.8
+   },
+   "magnification_dpr": {
+    "median": 0.14,
+    "max": 0.32
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 1.85,
+   "elevationBins": {
+    "10": 21,
+    "25": 9
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 41.3,
+   "msEach": 1.38
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 87,
+  "exportPngBytes": 401789
+ },
+ "A_elevated": {
+  "mode": "pitch",
+  "mock": "A",
+  "camKey": "elevated",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 314,
+  "exportExtractMs": 605,
+  "exportPixels": [
+   1080,
+   1600
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": 1.6,
+    "median": 3.79,
+    "max": 5
+   },
+   "magnification_dpr": {
+    "median": 0.09,
+    "max": 0.11
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 6.98,
+   "elevationBins": {
+    "40": 1,
+    "60": 29
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 71.4,
+   "msEach": 2.38
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 71,
+  "exportPngBytes": 331893
+ },
+ "A_half": {
+  "mode": "pitch",
+  "mock": "A",
+  "camKey": "half",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 312,
+  "exportExtractMs": 502,
+  "exportPixels": [
+   1080,
+   1600
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": 9.5,
+    "median": 13.1,
+    "max": 16.5
+   },
+   "magnification_dpr": {
+    "median": 0.17,
+    "max": 0.26
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 4.74,
+   "elevationBins": {
+    "25": 13,
+    "40": 12,
+    "60": 5
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 57,
+   "msEach": 1.9
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 76,
+  "exportPngBytes": 179234
+ },
+ "B_default": {
+  "mode": "pitch",
+  "mock": "B",
+  "camKey": "default",
+  "scale": 2,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 298,
+  "exportExtractMs": 559,
+  "exportPixels": [
+   1080,
+   1600
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": 11.4,
+    "median": 14.14,
+    "max": 16
+   },
+   "magnification_dpr": {
+    "median": 0.19,
+    "max": 0.26
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 5.16,
+   "elevationBins": {
+    "25": 9,
+    "40": 20,
+    "60": 1
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 49.4,
+   "msEach": 1.65
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 89,
+  "exportPngBytes": 376661
+ },
+ "B_behind": {
+  "mode": "pitch",
+  "mock": "B",
+  "camKey": "behind",
+  "scale": 2,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 278,
+  "exportExtractMs": 503,
+  "exportPixels": [
+   1920,
+   1200
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": 13.3,
+    "median": 24.93,
+    "max": 55.9
+   },
+   "magnification_dpr": {
+    "median": 0.28,
+    "max": 0.64
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 1.85,
+   "elevationBins": {
+    "10": 21,
+    "25": 9
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 44.3,
+   "msEach": 1.48
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 97,
+  "exportPngBytes": 462883
+ },
+ "B_elevated": {
+  "mode": "pitch",
+  "mock": "B",
+  "camKey": "elevated",
+  "scale": 2,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 277,
+  "exportExtractMs": 631,
+  "exportPixels": [
+   1080,
+   1600
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": 3.2,
+    "median": 7.65,
+    "max": 10.1
+   },
+   "magnification_dpr": {
+    "median": 0.19,
+    "max": 0.22
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 6.98,
+   "elevationBins": {
+    "40": 1,
+    "60": 29
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 55.2,
+   "msEach": 1.84
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 97,
+  "exportPngBytes": 355055
+ },
+ "B_half": {
+  "mode": "pitch",
+  "mock": "B",
+  "camKey": "half",
+  "scale": 2,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 270,
+  "exportExtractMs": 614,
+  "exportPixels": [
+   1080,
+   1600
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": 19.1,
+    "median": 26.34,
+    "max": 33.2
+   },
+   "magnification_dpr": {
+    "median": 0.35,
+    "max": 0.52
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 4.74,
+   "elevationBins": {
+    "25": 13,
+    "40": 12,
+    "60": 5
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 53.2,
+   "msEach": 1.77
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 74,
+  "exportPngBytes": 233104
+ },
+ "C_default": {
+  "mode": "pitch",
+  "mock": "C",
+  "camKey": "default",
+  "scale": 2,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 356,
+  "exportExtractMs": 528,
+  "exportPixels": [
+   1080,
+   1600
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 30,
+   "projectedHeightPx": {
+    "min": 11.4,
+    "median": 14.14,
+    "max": 16
+   },
+   "magnification_dpr": {
+    "median": 0.19,
+    "max": 0.26
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 5.16,
+   "elevationBins": {
+    "25": 9,
+    "40": 20,
+    "60": 1
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 50.2,
+   "msEach": 1.67
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 79,
+  "exportPngBytes": 417903
+ },
+ "C_behind": {
+  "mode": "pitch",
+  "mock": "C",
+  "camKey": "behind",
+  "scale": 2,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 367,
+  "exportExtractMs": 529,
+  "exportPixels": [
+   1920,
+   1200
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 27,
+   "projectedHeightPx": {
+    "min": 13.3,
+    "median": 24.93,
+    "max": 55.9
+   },
+   "magnification_dpr": {
+    "median": 0.28,
+    "max": 0.64
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 1.85,
+   "elevationBins": {
+    "10": 21,
+    "25": 9
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 50.3,
+   "msEach": 1.68
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 113,
+  "exportPngBytes": 495709
+ },
+ "C_elevated": {
+  "mode": "pitch",
+  "mock": "C",
+  "camKey": "elevated",
+  "scale": 2,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 282,
+  "exportExtractMs": 512,
+  "exportPixels": [
+   1080,
+   1600
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 30,
+   "projectedHeightPx": {
+    "min": 3.2,
+    "median": 7.65,
+    "max": 10.1
+   },
+   "magnification_dpr": {
+    "median": 0.19,
+    "max": 0.22
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 6.98,
+   "elevationBins": {
+    "40": 1,
+    "60": 29
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 51.8,
+   "msEach": 1.73
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 92,
+  "exportPngBytes": 391378
+ },
+ "C_half": {
+  "mode": "pitch",
+  "mock": "C",
+  "camKey": "half",
+  "scale": 2,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 305,
+  "exportExtractMs": 533,
+  "exportPixels": [
+   1080,
+   1600
+  ],
+  "stats": {
+   "sprites": 30,
+   "overlays": 30,
+   "projectedHeightPx": {
+    "min": 19.1,
+    "median": 26.34,
+    "max": 33.2
+   },
+   "magnification_dpr": {
+    "median": 0.35,
+    "max": 0.52
+   },
+   "maxYawErrDeg": 10.9,
+   "medianElevErrDeg": 4.74,
+   "elevationBins": {
+    "25": 13,
+    "40": 12,
+    "60": 5
+   }
+  },
+  "composite": {
+   "count": 30,
+   "totalMs": 50.7,
+   "msEach": 1.69
+  },
+  "pixiTextures": 30,
+  "exportDataUrlMs": 99,
+  "exportPngBytes": 271854
+ }
+}

@@ -71,7 +71,7 @@ const heap0 = await heapNow();
 let heapPeak = heap0 ?? 0;
 const dl = page.waitForEvent("download", { timeout: 180000 });
 const t0 = Date.now();
-await page.getByRole("button", { name: "Full Review PDF", exact: true }).first().click();
+await page.getByRole("button", { name: "Full Match Report", exact: true }).first().click();
 let done = false; let download;
 dl.then((d) => { done = true; download = d; });
 for (let i = 0; i < 900 && !done; i++) { await page.clock.runFor(200).catch(() => {}); await page.waitForTimeout(50); const h = await heapNow(); if (h) heapPeak = Math.max(heapPeak, h); }

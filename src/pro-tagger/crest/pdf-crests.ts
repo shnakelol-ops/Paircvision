@@ -57,20 +57,21 @@ export async function exportWithClubCrests<I extends ReviewPdfExportInput>(
   load: (ids: { home?: string; away?: string }) => Promise<LoadedMatchCrests> = loadMatchCrests,
 ): Promise<void> {
   const ids = { home: savedTeamIdOf(squads.home), away: savedTeamIdOf(squads.away) };
-  if (!ids.home && !ids.away) return exportPdf(input);
 
+  // Clubs without a Saved Team id (or without a stored crest) get their two-colour flag on page 1.
   let loaded: LoadedMatchCrests | null = null;
-  try {
-    loaded = await settle(Promise.resolve().then(() => load(ids)), PDF_CREST_WAIT_MS);
-  } catch {
-    loaded = null;
+  if (ids.home || ids.away) {
+    try {
+      loaded = await settle(Promise.resolve().then(() => load(ids)), PDF_CREST_WAIT_MS);
+    } catch {
+      loaded = null;
+    }
   }
   try {
     const crests = loaded?.crests;
-    if (!crests || (!crests.home && !crests.away)) return await exportPdf(input);
     const scoreCrests: PdfScoreCrests = {
-      home: crests.home,
-      away: crests.away,
+      home: crests?.home ?? null,
+      away: crests?.away ?? null,
       homeName: input.homeTeamName,
       awayName: input.awayTeamName,
       homeColours: { primary: squads.home?.primaryColour, secondary: squads.home?.secondaryColour },

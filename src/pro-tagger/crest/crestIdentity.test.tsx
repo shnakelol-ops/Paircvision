@@ -194,7 +194,7 @@ describe("the link survives live capture, Half Time, Full Time, saving and resto
 
     // Live Match Analysis at Half Time gets both ids.
     fireEvent.click(screen.getAllByRole("button", { name: /Options/ })[0]);
-    click(button("Match Analysis (PNG)"));
+    click(button("Match Analysis"));
     expect(sourceIds(analysisSources.at(-1))).toEqual({ home: "t-bally", away: "t-galb" });
 
     click(button("START SECOND HALF"));
@@ -216,7 +216,7 @@ describe("the link survives live capture, Half Time, Full Time, saving and resto
 
     // Review → Match Analysis.
     render(<ProTaggerReviewScreen match={reread} onBack={() => {}} onMatchUpdate={() => {}} />);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Match Analysis (PNG)" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Match Analysis" })); });
     expect(sourceIds(analysisSources.at(-1))).toEqual({ home: "t-bally", away: "t-galb" });
   });
 });

@@ -1,0 +1,1 @@
+{"name":"goal-view-3d-players-lab","private":true,"type":"module","version":"0.0.0","description":"Isolated audit prototype. Not part of the PáircVision build.","dependencies":{"esbuild":"^0.28.2","three":"^0.170.0"}}

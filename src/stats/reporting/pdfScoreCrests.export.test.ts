@@ -106,13 +106,18 @@ const REPORTS: Report[] = ["HT Snapshot", "FT Snapshot", "Full Review"];
 const PAGE1_TITLE: Record<Report, string> = { "HT Snapshot": "Half-Time Dashboard", "FT Snapshot": "Full-Time Dashboard", "Full Review": "Match Summary" };
 
 describe.each(REPORTS)("%s", (report) => {
-  it("no usable crest (none, both missing, both broken): every page is drawn exactly as before", async () => {
+  it("no usable crest (none, both missing, both broken): both clubs get their flag on page 1; every other page, the texts and the page count are identical", async () => {
     const before = await exportPages(report);
     expect(before.length).toBeGreaterThan(4);
     expect(texts(before[0])).toContain(PAGE1_TITLE[report]);
-    expect(await exportPages(report, sc(null, null))).toEqual(before);
-    expect(await exportPages(report, sc(closed("a"), closed("b")))).toEqual(before);
-    expect(composites(before[0])).toEqual([]);
+    expect(composites(before[0])).toEqual([]); // no score-crest data at all (other surfaces): nothing drawn
+    for (const c of [sc(null, null), sc(closed("a"), closed("b"))]) {
+      const after = await exportPages(report, c);
+      expect(after.length).toBe(before.length);
+      expect(after.slice(1)).toEqual(before.slice(1));
+      expect(composites(after[0])).toHaveLength(2); // the two flags
+      expect(texts(after[0])).toEqual(texts(before[0])); // names, scores, statistics unchanged; no monogram letters
+    }
   });
 
   it("both crests: only page 1 changes, by exactly the two crest composites; all other pages, texts and the page count are identical", async () => {
@@ -128,7 +133,7 @@ describe.each(REPORTS)("%s", (report) => {
     expect([...after[0].slice(0, at), ...after[0].slice(at + 4)]).toEqual(before[0]);
   });
 
-  it("one crest: page 1 gets the crest and the other club's monogram (letters drawn off-page, composited), statistics unchanged", async () => {
+  it("one crest: page 1 gets the crest and the other club's flag (composited), statistics unchanged", async () => {
     const before = await exportPages(report);
     for (const c of [sc(art("ballylanders", 496, 509), null), sc(null, art("galbally", 400, 480))]) {
       const after = await exportPages(report, c);

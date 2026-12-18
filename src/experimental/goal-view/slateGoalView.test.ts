@@ -4,6 +4,7 @@ import type {
   FlowItemType,
   TacticalPadLiteExperimentalRenderTargets,
 } from "../../engine/pixi/createTacticalPadLiteSurface";
+import type { SlateGoalViewOverlay } from "./slateGoalView";
 import {
   GOAL_VIEW_UPRIGHT_ITEM_TYPES,
   SLATE_GOAL_VIEW_PANEL_BACKGROUND,
@@ -95,5 +96,40 @@ describe("Slate → shared Goal View lens adapter", () => {
       expect(slateGoalViewSurround(theme)).toBeNull();
       expect("surround" in slateGoalViewLensOptions(theme)).toBe(false);
     }
+  });
+});
+
+describe("Tactical Player overlay hooks on the Slate adapter", () => {
+  it("adds no hooks when no overlay is supplied (Classic Goal View unchanged)", () => {
+    const g = toSlateGoalViewTargets(fakeTargets(new Map()));
+    expect(g.hideDuringTexturePass).toBeUndefined();
+    expect(g.onFrame).toBeUndefined();
+    expect(g.onDetach).toBeUndefined();
+    expect(g.onOverlayError).toBeUndefined();
+  });
+
+  it("passes the overlay hooks through without changing the layer mapping", () => {
+    const t = fakeTargets(new Map());
+    const hide = () => [t.playersLayer];
+    const onFrame = vi.fn();
+    const g = toSlateGoalViewTargets(t, { hideDuringTexturePass: hide, onFrame });
+    expect(g.hideDuringTexturePass).toBe(hide);
+    expect(g.onFrame).toBe(onFrame);
+    expect(g.tokenLayer).toBe(t.playersLayer);
+    expect(g.ballLayer).toBe(t.ballLayer);
+  });
+
+  it("reads the overlay at each lens creation so the appearance can change between sessions", () => {
+    const t = fakeTargets(new Map());
+    let current: SlateGoalViewOverlay | undefined = undefined as SlateGoalViewOverlay | undefined;
+    const host = createSlateGoalViewHost(
+      { setOrientation: () => undefined, getExperimentalRenderTargets: () => t },
+      "gaelicBands",
+      () => current,
+    );
+    expect(host.getExperimentalRenderTargets().hideDuringTexturePass).toBeUndefined();
+    const overlay: SlateGoalViewOverlay = { hideDuringTexturePass: () => [] };
+    current = overlay;
+    expect(host.getExperimentalRenderTargets().hideDuringTexturePass).toBe(overlay.hideDuringTexturePass);
   });
 });

@@ -10,6 +10,7 @@ import {
   quarterTurnsForMode,
   worldToBoard,
   worldToTextureMatrix,
+  type GoalViewCameraParams,
   type GoalViewEnd,
 } from "./goalViewCamera";
 
@@ -113,5 +114,26 @@ describe("goal view projection", () => {
       const right = projection.project(GOAL_VIEW_BOARD_WIDTH, b)!;
       expect(right.x).toBeGreaterThan(left.x);
     }
+  });
+});
+
+describe("verticalShift (optional framing shift)", () => {
+  const screen = { width: 382, height: 611 };
+  const at = (cam: GoalViewCameraParams) => createGoalViewProjection(cam, screen).project(50, 80)!;
+  it("absent or zero leaves the projection exactly as before", () => {
+    const base = at(DEFAULT_GOAL_VIEW_CAMERA);
+    expect(at({ ...DEFAULT_GOAL_VIEW_CAMERA, verticalShift: 0 })).toEqual(base);
+  });
+  it("moves the scene up on a tall screen, by at most the requested fraction", () => {
+    const base = at(DEFAULT_GOAL_VIEW_CAMERA);
+    const up = at({ ...DEFAULT_GOAL_VIEW_CAMERA, verticalShift: 0.1 });
+    expect(up.x).toBeCloseTo(base.x, 6);
+    expect(base.y - up.y).toBeCloseTo(0.1 * screen.height, 3);
+  });
+  it("is bounded by the slack, so a height-limited (landscape) screen is never cropped", () => {
+    const land = { width: 844, height: 390 };
+    const a = createGoalViewProjection(DEFAULT_GOAL_VIEW_CAMERA, land).project(50, 80)!;
+    const b = createGoalViewProjection({ ...DEFAULT_GOAL_VIEW_CAMERA, verticalShift: 0.2 }, land).project(50, 80)!;
+    expect(Math.abs(a.y - b.y)).toBeLessThan(1);
   });
 });

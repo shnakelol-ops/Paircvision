@@ -48,6 +48,13 @@ type TacticalDrawingControllerOptions = {
    * (Tactical Sequence): zones render exactly as before.
    */
   zoneStyleProvider?: () => TacticalZoneRenderStyle;
+  /**
+   * Presentation-only visibility rule, read on every render. A drawing for
+   * which it returns false is still in the store (saved, exported, undoable,
+   * erasable) and still has its node in the layer — the node is just not
+   * visible. Omitted: every drawing is visible, exactly as before.
+   */
+  isDrawingVisible?: (drawing: TacticalDrawingRecord) => boolean;
 };
 
 type ActiveDraft = {
@@ -146,6 +153,7 @@ export function createTacticalDrawingController(options: TacticalDrawingControll
         drawing.id === selectedId || isEditedAngledZone,
         zoneRenderOptions(),
       );
+      if (options.isDrawingVisible && !options.isDrawingVisible(drawing)) graphic.visible = false;
       options.drawingsLayer.addChild(graphic);
     }
   }

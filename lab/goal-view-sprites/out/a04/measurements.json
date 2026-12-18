@@ -1,0 +1,270 @@
+{
+ "generated": "2026-12-10",
+ "note": "Pure maths / CPU simulation on the production projection and orchestrator. No GPU timings (headless SwiftShader).",
+ "viewports": {
+  "desktop_1000x560": {
+   "hit": {
+    "full": {
+     "players": 30,
+     "medianSpriteHeightPx": 16,
+     "spritesUnder48px": 30,
+     "tapsPerPlayer": 40,
+     "depthRule": {
+      "correctPct": 60
+     },
+     "nearestRule": {
+      "correctPct": 98
+     },
+     "centreOverlapPct": 93
+    },
+    "half": {
+     "players": 30,
+     "medianSpriteHeightPx": 21,
+     "spritesUnder48px": 30,
+     "tapsPerPlayer": 40,
+     "depthRule": {
+      "correctPct": 62
+     },
+     "nearestRule": {
+      "correctPct": 98
+     },
+     "centreOverlapPct": 93
+    },
+    "diag": {
+     "players": 30,
+     "medianSpriteHeightPx": 43,
+     "spritesUnder48px": 28,
+     "tapsPerPlayer": 40,
+     "depthRule": {
+      "correctPct": 85
+     },
+     "nearestRule": {
+      "correctPct": 92
+     },
+     "centreOverlapPct": 30
+    },
+    "note": "taps are uniformly random inside each sprite's drawn silhouette; \"correct\" = the tapped player is the one picked; occluded players lose taps to the player in front by design"
+   },
+   "inverse": {
+    "samples": 2980,
+    "pointsWithNoInverse": 0,
+    "noInverseByPreset": {},
+    "byTilt": {
+     "20°": {
+      "alongMetresPerPx_p50": 0.4,
+      "alongMetresPerPx_max": 1.31,
+      "acrossMetresPerPx_max": 0.25
+     },
+     "30°": {
+      "alongMetresPerPx_p50": 0.27,
+      "alongMetresPerPx_max": 0.82,
+      "acrossMetresPerPx_max": 0.24
+     },
+     "45°": {
+      "alongMetresPerPx_p50": 0.19,
+      "alongMetresPerPx_max": 0.47,
+      "acrossMetresPerPx_max": 0.23
+     },
+     "60°": {
+      "alongMetresPerPx_p50": 0.17,
+      "alongMetresPerPx_max": 0.31,
+      "acrossMetresPerPx_max": 0.22
+     },
+     "75°": {
+      "alongMetresPerPx_p50": 0.16,
+      "alongMetresPerPx_max": 0.23,
+      "acrossMetresPerPx_max": 0.2
+     }
+    },
+    "maxRoundTripErrorMetres": 1.2e-13,
+    "maxRoundTripErrorPx": 1.45e-10,
+    "groundMetresPerScreenPixel": {
+     "far row (b=30), across": {
+      "n": 118,
+      "p50": 0.168,
+      "p95": 0.221,
+      "max": 0.235
+     },
+     "far row, along-pitch (vertical px)": {
+      "n": 118,
+      "p50": 0.23,
+      "p95": 0.766,
+      "max": 1.309
+     },
+     "near row (b=130), across": {
+      "n": 120,
+      "p50": 0.107,
+      "p95": 0.224,
+      "max": 0.249
+     },
+     "near row, along-pitch (vertical px)": {
+      "n": 120,
+      "p50": 0.173,
+      "p95": 0.567,
+      "max": 1.026
+     }
+    }
+   },
+   "drag": {
+    "cases": 6,
+    "maxFootErrPx": 2.27e-13,
+    "maxStoreRoundTripUnits": 2.84e-14,
+    "clampOk": true,
+    "rejects": 1
+   },
+   "heading": {
+    "slow": {
+     "simulatedSeconds": 5.7,
+     "ticks": 341,
+     "playersWithRoutes": 11,
+     "headingSamples": 1637,
+     "headingErrDeg": {
+      "mean": 3.7,
+      "p95": 13.3,
+      "max": 35
+     },
+     "gaitTicks": {
+      "idle": 0,
+      "walk": 325,
+      "jog": 816,
+      "run": 662
+     },
+     "peakSpeedUnitsPerS": 17.1,
+     "firstHeadingAfterMs": 100,
+     "headingsEstablished": 11
+    },
+    "normal": {
+     "simulatedSeconds": 4.3,
+     "ticks": 256,
+     "playersWithRoutes": 11,
+     "headingSamples": 1289,
+     "headingErrDeg": {
+      "mean": 4.5,
+      "p95": 15.7,
+      "max": 38.5
+     },
+     "gaitTicks": {
+      "idle": 0,
+      "walk": 262,
+      "jog": 311,
+      "run": 866
+     },
+     "peakSpeedUnitsPerS": 21.8,
+     "firstHeadingAfterMs": 83,
+     "headingsEstablished": 11
+    },
+    "fast": {
+     "simulatedSeconds": 3.3,
+     "ticks": 198,
+     "playersWithRoutes": 11,
+     "headingSamples": 1065,
+     "headingErrDeg": {
+      "mean": 5.1,
+      "p95": 18.4,
+      "max": 38
+     },
+     "gaitTicks": {
+      "idle": 0,
+      "walk": 226,
+      "jog": 189,
+      "run": 780
+     },
+     "peakSpeedUnitsPerS": 28.9,
+     "firstHeadingAfterMs": 67,
+     "headingsEstablished": 11
+    }
+   },
+   "pageErrors": []
+  },
+  "phone_portrait_412x860": {
+   "hit": {
+    "full": {
+     "players": 30,
+     "medianSpriteHeightPx": 15,
+     "spritesUnder48px": 30,
+     "tapsPerPlayer": 40,
+     "depthRule": {
+      "correctPct": 60
+     },
+     "nearestRule": {
+      "correctPct": 98
+     },
+     "centreOverlapPct": 93
+    },
+    "half": {
+     "players": 30,
+     "medianSpriteHeightPx": 15,
+     "spritesUnder48px": 30,
+     "tapsPerPlayer": 40,
+     "depthRule": {
+      "correctPct": 59
+     },
+     "nearestRule": {
+      "correctPct": 98
+     },
+     "centreOverlapPct": 93
+    },
+    "diag": {
+     "players": 30,
+     "medianSpriteHeightPx": 24,
+     "spritesUnder48px": 30,
+     "tapsPerPlayer": 40,
+     "depthRule": {
+      "correctPct": 62
+     },
+     "nearestRule": {
+      "correctPct": 92
+     },
+     "centreOverlapPct": 73
+    },
+    "note": "taps are uniformly random inside each sprite's drawn silhouette; \"correct\" = the tapped player is the one picked; occluded players lose taps to the player in front by design"
+   },
+   "pageErrors": []
+  },
+  "phone_landscape_860x400": {
+   "hit": {
+    "full": {
+     "players": 30,
+     "medianSpriteHeightPx": 11,
+     "spritesUnder48px": 30,
+     "tapsPerPlayer": 40,
+     "depthRule": {
+      "correctPct": 46
+     },
+     "nearestRule": {
+      "correctPct": 98
+     },
+     "centreOverlapPct": 93
+    },
+    "half": {
+     "players": 30,
+     "medianSpriteHeightPx": 14,
+     "spritesUnder48px": 30,
+     "tapsPerPlayer": 40,
+     "depthRule": {
+      "correctPct": 55
+     },
+     "nearestRule": {
+      "correctPct": 98
+     },
+     "centreOverlapPct": 93
+    },
+    "diag": {
+     "players": 30,
+     "medianSpriteHeightPx": 32,
+     "spritesUnder48px": 30,
+     "tapsPerPlayer": 40,
+     "depthRule": {
+      "correctPct": 73
+     },
+     "nearestRule": {
+      "correctPct": 92
+     },
+     "centreOverlapPct": 57
+    },
+    "note": "taps are uniformly random inside each sprite's drawn silhouette; \"correct\" = the tapped player is the one picked; occluded players lose taps to the player in front by design"
+   },
+   "pageErrors": []
+  }
+ }
+}

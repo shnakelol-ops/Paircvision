@@ -59,6 +59,7 @@ function layout(e) {
   ck(e.name, "layout: no two texts overlap", [], overl);
   ck(e.name, "layout: no empty text drawn", 0, own.filter((t) => !t.t.trim()).length);
   if (e.name.startsWith("pack-")) ck(e.name, "image is 1080 × 1920", [1080, 1920], [e.w, e.h]); // Intelligence Pack cards are portrait stories
+  else if (e.page === "players") ck(e.name, "image is 1080 wide (outfield 1350 tall, goalkeeper 1920)", true, e.w === 1080);
   else if (!e.name.startsWith("summary")) ck(e.name, "image is 1080 × 1350", [1080, 1350], [e.w, e.h]); // the summary card's height follows its content
 }
 
@@ -166,9 +167,150 @@ function turnovers(e, texts, scope, period, team) {
     [onPitch.filter((f) => f.style === "#a78bfa").length, onPitch.filter((f) => f.style === "#f97316").length]);
 }
 
+// ── Player Analysis (Players tab) ─────────────────────────────────────────────
+// Independent expectation: the squad and substitution steps in the fixture, and the ledger's per-player
+// table (reference.mjs: `players` = full match, `playersH1` = first half). Groups by jersey number:
+// 1 goalkeeper · 2–7 defenders · 8–9 midfielders · 10–15 forwards · 16+ substitutes (squad entries after the
+// first fifteen). A starter is shown if named or if it has a recorded action (a named starter with none shows
+// zeros); a substitute only through a recorded action in the scope, or — at full time only — if the
+// substitution steps leave it on the pitch. Nothing is read from the app's view model.
+const groupOfNumber = (n) => (n === 1 ? "goalkeeper" : n <= 7 ? "defenders" : n <= 9 ? "midfielders" : n <= 15 ? "forwards" : "substitutes");
+const GROUP_LABEL = { goalkeeper: "Goalkeeper", defenders: "Defender", midfielders: "Midfielder", forwards: "Forward", substitutes: "Substitute" };
+function expectedPlayerRows(team, period) {
+  const squad = fx.squads[team];
+  const table = (period === "HT" ? L.playersH1 : L.players).filter((p) => p.team === team);
+  // Known lab-input limitation (BL-L1, browser/known-findings.json): the live picker offers only the winning team's
+  // squad on a restart, so the browser run cannot tag the taker of a LOST restart (Match D: D-005, D-029) and enters
+  // those events with no player. The ledger keeps the taker (engine truth); here that one action is taken out of the
+  // taker's expected row, because the app was never given it. Nothing else is adjusted.
+  const untagged = L.facts.filter((f) => f.type === "restart" && f.player && f.player.team === team && f.winner !== team && (period === "FT" || f.half === 1));
+  const adj = (p) => {
+    const n = untagged.filter((f) => f.player.number === p.number).length;
+    return n ? { ...p, actions: p.actions - n, koLost: p.koLost - n } : p;
+  };
+  const byNum = new Map(table.map((p) => [p.number, adj(p)]));
+  const active = new Set(squad.slice(0, 15).map((p) => p.number));
+  for (const st of fx.steps) if (st.op === "sub" && st.team === team) { active.delete(st.out); active.add(st.in); }
+  // Accuracy, independent of points ÷ shots: the number of scoring facts (goals, points, two-pointers) by the player
+  // over the number of shot facts (scores, wides, other shots). Shown only when the player has at least one shot.
+  const half1 = (f) => period === "FT" || f.half === 1;
+  const scoresBy = (n) => L.facts.filter((f) => f.type === "score" && f.player && f.player.team === team && f.player.number === n && half1(f)).length;
+  const rows = [];
+  squad.forEach((sq, i) => {
+    const rec = byNum.get(sq.number);
+    const actions = rec?.actions ?? 0;
+    const starter = i < 15;
+    const shown = starter ? !!sq.name || actions > 0 : actions > 0 || (period === "FT" && active.has(sq.number));
+    if (!shown) return;
+    const z = rec ?? { goals: 0, pointsValue: 0, totalValue: 0, attempts: 0, wides: 0, toWon: 0, toLost: 0, koWon: 0, koLost: 0, freesWon: 0, freesConceded: 0, actions: 0 };
+    rows.push({ number: sq.number, name: sq.name || "", group: starter ? groupOfNumber(sq.number) : "substitutes", z, scored: scoresBy(sq.number) });
+  });
+  return rows.sort((a, b) => a.number - b.number);
+}
+
+/** ONE CARD PER PLAYER (Player Analysis redesign). The card's drawn texts are read in order, from the independent ledger. */
+function playerPage(e, texts, scope, period, team) {
+  const teamName = name[team];
+  const all = expectedPlayerRows(team, period).filter((r) => r.group === e.group);
+  const term = PUCK ? "Puckouts" : "Kickouts";
+  const stage = period === "HT" ? "HALF-TIME" : "FULL-TIME";
+  ck(e.name, "card count for the group (chips = ledger players of the group)", Math.max(1, all.length), e.pageCount);
+  const r = all[e.pageIndex] ?? null;
+  ck(e.name, "heading names the stage and the card type", `${stage} · ${e.group === "goalkeeper" ? "GOALKEEPER" : "PLAYER"} ANALYSIS`, texts.find((t) => /· (PLAYER|GOALKEEPER) ANALYSIS$/.test(t)) ?? null);
+  ck(e.name, "team name shown", teamName, texts.includes(teamName) ? teamName : null);
+  const T = L[scope][team], O = L[scope][other(team)];
+  ck(e.name, "scoreline (selected team first, then the named opponent)", `${scoreText(T.score)} (${T.score.total}) v ${name[other(team)]} ${scoreText(O.score)} (${O.score.total})`.replace(/^(\d+-)0?(\d+)/, (m, a, b) => `${a}${b.padStart(2, "0")}`), texts.find((t) => t.includes(" v ")) ?? null);
+  // Substitute cards carry the substitute limitation note (list from recorded actions and final squad status; times not captured).
+  if (e.group === "substitutes") ck(e.name, "substitutes note: from recorded actions and squad status; substitution times not captured", true, texts.some((t) => /recorded actions/i.test(t) && /substitution times are not captured/i.test(t)));
+  else ck(e.name, "limitation note: figures reflect recorded player events only (readable disclaimer)", true, texts.some((t) => /recorded player events/i.test(t)));
+  ck(e.name, "no \"Name not recorded\" text and no Net Turnovers, minutes, ratings or rankings", false, texts.some((t) => /name not recorded|net turnover|minutes|rating|ranking/i.test(t)));
+  ck(e.name, "image height: outfield 1350, goalkeeper 1920", e.group === "goalkeeper" ? 1920 : 1350, e.h);
+  if (!r) {
+    // An empty group draws one explanatory card and no statistics.
+    ck(e.name, "empty group shows an explicit empty message, no statistics", [true, false], [texts.some((t) => /^No (players|substitutes|goalkeeper) recorded/.test(t)), texts.includes("Shots")]);
+    return;
+  }
+  const z = r.z;
+  const idStart = texts.findIndex((t, i) => i > 6 && (t === String(r.number) || t === `#${r.number}`));
+  const identity = texts.slice(idStart, idStart + 3);
+  ck(e.name, "identity: jersey number, then the recorded name and position (unnamed: number only)", r.name ? [String(r.number), r.name, GROUP_LABEL[e.group]] : [`#${r.number}`, GROUP_LABEL[e.group]], r.name ? identity : identity.slice(0, 2));
+  const val = (label, from = 0) => { const j = texts.indexOf(label, from); return j > 0 ? texts[j - 1] : null; };
+  const pair = (label) => { const j = texts.indexOf(label); return j < 0 ? null : [texts[j - 1], texts[j]]; };
+  const rowOf = (title, labels) => { const j = texts.indexOf(title); return j < 0 ? null : texts.slice(j + 1, j + 5); };
+  const shots = String(z.attempts);
+  if (e.group === "goalkeeper") {
+    const term1 = PUCK ? "PUCKOUT" : "KICKOUT";
+    const R = L[scope][team].ownRestarts;
+    ck(e.name, "goalkeeper layout: individual statistics section, then team outcomes", true, texts.includes("INDIVIDUAL GOALKEEPER STATISTICS") && texts.includes(`TEAM ${term1} OUTCOMES`));
+    ck(e.name, "goalkeeper's own score, shots, wides, actions", [`${z.goals}-${pad2(z.pointsValue)}`, shots, String(z.wides), String(z.actions)],
+      [val("Score"), val("Shots"), val("Wides"), val("Actions")]);
+    ck(e.name, "goalkeeper's own turnovers and frees (won / lost, won / conceded; large figure above its label)",
+      [[String(z.toWon), "Won", String(z.toLost), "Lost"], [String(z.freesWon), "Won", String(z.freesConceded), "Conceded"]], [rowOf("Turnovers"), rowOf("Frees")]);
+    ck(e.name, `team ${PUCK ? "puckout" : "kickout"} counts: taken, retained, lost, retention % (ledger ownRestarts)`,
+      [String(R.taken), "Taken", String(R.retained), "Retained", String(R.lost), "Lost", R.taken ? `${R.retention.pct}%` : "—", "Retention"],
+      texts.slice(texts.indexOf(`TEAM ${term1} OUTCOMES`) + 1, texts.indexOf(`TEAM ${term1} OUTCOMES`) + 9));
+    ck(e.name, "map caption", `${term}: ${period === "HT" ? "1st Half" : "1st & 2nd Half Combined"} ↑`, texts.find((t) => /^(Kickouts|Puckouts): 1st/.test(t)) ?? null);
+    ck(e.name, "old wording removed (team outcomes, not the goalkeeper's own / Name not recorded)", false, texts.some((t) => /not the goalkeeper's own/.test(t)));
+    ck(e.name, "no saves or goals-conceded statistics are shown", false, texts.some((t) => /\bsaves?\b|conceded goals|goals conceded/i.test(t)));
+    ck(e.name, `${PUCK ? "puckout" : "kickout"} location note appears only when some locations are missing (the lab records every location)`, false, texts.some((t) => /locations recorded$/.test(t)));
+    // Markers: one per own restart (retained cyan / lost pink) in the team's attacking-up frame; positions from ledger facts alone.
+    // Pitch frame x 580–1032, y 1062–1784; the drawn pitch is inset inside it (see FRAME_INSET).
+    const fr = { x0: 580, y0: 1062, w: 452, h: 722 };
+    const drawn = e.fills.filter((f) => !f.nested && f.fn === "fill" && (f.style === "#22d3ee" || f.style === "#fb7185") && f.box && f.box.w >= 15 && f.box.w <= 40 && f.box.cy >= fr.y0 && f.box.cy <= fr.y0 + fr.h && f.box.cx >= fr.x0 && f.box.cx <= fr.x0 + fr.w)
+      .map((f) => [f.box.cx, f.box.cy, f.style === "#22d3ee"]);
+    const exp = L.facts.filter((f) => f.type === "restart" && f.owner === team && (period === "FT" || f.half === 1)).map((f) => {
+      const forHigh = (fx.attackDirection === "right") === (f.half === 1);
+      const high = team === "FOR" ? forHigh : !forHigh;
+      const along = high ? f.nx : 1 - f.nx, cross = high ? f.ny : 1 - f.ny;
+      return [cross, 1 - along, f.winner === team];
+    });
+    // Drawn centres are turned back into the unit square with the inset the renderer reports (derived from the pitch outline fill).
+    const outline = e.fills.filter((f) => !f.nested && f.box && f.box.w > 300 && f.box.cx > 700 && f.box.cy > 1000).sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h)[0];
+    const pr = outline ? { x0: outline.box.cx - outline.box.w / 2, y0: outline.box.cy - outline.box.h / 2, w: outline.box.w, h: outline.box.h } : fr;
+    const unit = drawn.map((a) => [(a[0] - pr.x0) / pr.w, (a[1] - pr.y0) / pr.h, a[2]]);
+    const used = new Set();
+    const tol = 1.5;
+    const matched = exp.filter((b) => {
+      const i = unit.findIndex((a, k) => !used.has(k) && a[2] === b[2] && Math.abs(a[0] - b[0]) * pr.w <= tol && Math.abs(a[1] - b[1]) * pr.h <= tol);
+      if (i >= 0) used.add(i);
+      return i >= 0;
+    }).length;
+    ck(e.name, "markers: retained (cyan) and lost (pink) counts", [R.retained, R.lost], [drawn.filter((m) => m[2]).length, drawn.filter((m) => !m[2]).length]);
+    ck(e.name, `markers: every position in the team-attacking-up frame (${period === "FT" ? "both halves in one frame, " : ""}±1.5 px, from ledger facts)`, [exp.length, exp.length], [matched, drawn.length]);
+    return;
+  }
+  // Outfield card
+  ck(e.name, "shots, wides and recorded actions", [shots, String(z.wides), String(z.actions)], [val("Shots"), val("Wides"), val("Recorded actions")]);
+  const score = `${z.goals}-${pad2(z.pointsValue)}`;
+  ck(e.name, "score G-PP and points (ledger goals, points value, total value)", [score, `${z.totalValue} ${z.totalValue === 1 ? "point" : "points"}`], [texts[texts.findIndex((t) => /^\d+ points?$/.test(t)) - 1] ?? null, texts.find((t) => /^\d+ points?$/.test(t)) ?? null]);
+  if (z.attempts > 0) {
+    const pc = `${Math.round((r.scored / z.attempts) * 100)}%`;
+    ck(e.name, "shooting accuracy: percentage above the bar and \"N of M shots scored\", derived from ledger facts (not points ÷ shots)", [pc, `${r.scored} of ${z.attempts} ${z.attempts === 1 ? "shot" : "shots"} scored`, "Shooting accuracy"], [texts.find((t) => /^\d+%$/.test(t)) ?? null, texts.find((t) => /^\d+ of \d+ shots? scored$/.test(t)) ?? null, texts.find((t) => t === "Shooting accuracy") ?? null]);
+    // The bar itself: equal segments, scoring (green) first then missing (pink); above 20 shots two proportional parts.
+    const barFills = e.fills.filter((f) => !f.nested && f.box && f.box.h === 30 && f.box.cx > 540 && (f.style === "#4ade80" || f.style === "#fb7185"));
+    const greens = barFills.filter((f) => f.style === "#4ade80"), pinks = barFills.filter((f) => f.style === "#fb7185");
+    if (z.attempts <= 20) {
+      ck(e.name, "accuracy bar: one segment per shot — green for scoring shots, pink for the rest", [r.scored, z.attempts - r.scored], [greens.length, pinks.length]);
+      const ordered = [...barFills].sort((a, b) => a.box.cx - b.box.cx);
+      ck(e.name, "accuracy bar: segments grouped by outcome (all green before any pink), equal width", [true, true], [ordered.every((f, i) => i === 0 || !(f.style === "#4ade80" && ordered[i - 1].style === "#fb7185")), new Set(barFills.map((f) => Math.round(f.box.w))).size <= 2]);
+    } else {
+      ck(e.name, "accuracy bar: continuous, one proportional part per outcome", [r.scored > 0 ? 1 : 0, r.scored < z.attempts ? 1 : 0], [greens.length, pinks.length]);
+    }
+  } else {
+    ck(e.name, "no shots: the accuracy bar is omitted and the card says so", [false, true], [texts.some((t) => t === "Shooting accuracy" || /^\d+%$/.test(t) || /shots? scored$/.test(t)), texts.includes("No shots recorded")]);
+  }
+  ck(e.name, `turnovers, ${PUCK ? "puckouts" : "kickouts"} and frees (large figure above Won / Lost / Conceded)`,
+    [[String(z.toWon), "Won", String(z.toLost), "Lost"], [String(z.koWon), "Won", String(z.koLost), "Lost"], [String(z.freesWon), "Won", String(z.freesConceded), "Conceded"]],
+    [rowOf("Turnovers"), rowOf(term), rowOf("Frees")]);
+}
+
+const playerPageNames = (periods) => periods.flatMap((period) => ["home", "away"].flatMap((tm) => ["goalkeeper", "defenders", "midfielders", "forwards", "substitutes"].flatMap((group) => {
+  const n = expectedPlayerRows(tm === "away" ? "OPP" : "FOR", period).filter((r) => r.group === group).length;
+  return Array.from({ length: Math.max(1, n) }, (_, k) => `players-${group}-p${k + 1}-${period}-${tm}`);
+})));
 const expectedPages = cap.source === "live" && cap.matchState === "HALF_TIME"
-  ? ["dashboard-HT", "scoring-HT-home", "scoring-HT-away", "turnovers-HT-home", "turnovers-HT-away"]
-  : ["dashboard-HT", "dashboard-FT", "scoring-HT-home", "scoring-HT-away", "scoring-FT-home", "scoring-FT-away", "turnovers-HT-home", "turnovers-HT-away", "turnovers-FT-home", "turnovers-FT-away"];
+  ? ["dashboard-HT", "scoring-HT-home", "scoring-HT-away", "turnovers-HT-home", "turnovers-HT-away", ...playerPageNames(["HT"])]
+  : ["dashboard-HT", "dashboard-FT", "scoring-HT-home", "scoring-HT-away", "scoring-FT-home", "scoring-FT-away", "turnovers-HT-home", "turnovers-HT-away", "turnovers-FT-home", "turnovers-FT-away", ...playerPageNames(["HT", "FT"])];
 // Inventory (C4R hardening): every export the match state allows, the live Share Summary PNG
 // included. A capture that is missing, failed or drew nothing (no text, no size) is not produced.
 const produced = (e) => !!(e && e.texts && e.texts.length && e.w > 0 && e.h > 0);
@@ -187,6 +329,7 @@ for (const e of cap.exports) {
   if (e.page === "dashboard") dashboard(e, texts, scope, e.period);
   if (e.page === "scoring") scoring(e, texts, scope, e.period, team);
   if (e.page === "turnovers") turnovers(e, texts, scope, e.period, team);
+  if (e.page === "players") playerPage(e, texts, scope, e.period, team);
 }
 // Saved Review → Intelligence Pack (IP-1, final release): three cards. Restart wording is the
 // sport's own term in every label; the restart, turnover and possession-free counts and the

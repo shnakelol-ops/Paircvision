@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import { ConfirmSheet, type ConfirmSheetProps } from "../components/ConfirmSheet";
 import { createPortal } from "react-dom";
 
@@ -125,12 +125,39 @@ import {
   type GoalViewHost,
 } from "../experimental/goal-view/sequenceGoalView";
 import { createSlateGoalViewHost } from "../experimental/goal-view/slateGoalView";
+import { TACTICAL_PLAYER_ENABLED } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerFlag";
+import { createTacticalPlayerController, type TacticalPlayerController } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerController";
+import { TacticalPlayerMenuSection, TacticalPlayerQuickToggle } from "../experimental/goal-view/tacticalPlayer/TacticalPlayerMenu";
+import { useTacticalPlayer } from "../experimental/goal-view/tacticalPlayer/useTacticalPlayer";
+import { TACTICAL_PLAYER_FRAMING } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerFraming";
+import { CLASSIC_GOAL_VIEW_FRAMING } from "../experimental/goal-view/goalViewCamera";
 import {
   FULL_VIEW_ROOT_PADDING,
   resolveFullViewContentStyle,
 } from "../features/quickboard/presentation/fullViewPresentation";
 import { PHASE_CURSOR_START } from "../engine/pixi/phaseCursor";
+import {
+  TacticalSlateTourOffer,
+  TacticalSlateTourOverlay,
+  readPlayerPositions,
+  readTacticalSlateTourState,
+  useTacticalSlateTour,
+  writeTacticalSlateTourState,
+} from "../components/TacticalSlateTour";
 import { SELECTABLE_PLAYER_TOKEN_STYLES } from "../engine/pixi/playerTokenRenderer";
+import { SlateMenuDropdown } from "./SlateMenuDropdown";
+import {
+  ACTIONS_MENU_BUTTON_STYLE,
+  TOKEN_STYLE_MENU_SECTION_STYLE,
+  TOKEN_STYLE_MENU_ROW_STYLE,
+  TOKEN_STYLE_MENU_BUTTON_STYLE,
+  TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE,
+  PLAYER_TOKENS_MENU_TRIGGER_STYLE,
+  PLAYER_TOKENS_MENU_TRIGGER_TITLE_ROW_STYLE,
+  PLAYER_TOKENS_MENU_TRIGGER_CURRENT_STYLE,
+  PLAYER_TOKENS_SUBMENU_STYLE,
+  PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE,
+} from "./slateMenuStyles";
 
 type PadMode = "tactical" | "stats" | "whiteboard";
 type TacticalPadLiteCleanProps = {
@@ -1075,6 +1102,9 @@ const ACTIONS_POPOUT_STYLE: CSSProperties = {
   padding: "7px",
   gap: "5px",
   overflow: "hidden",
+  // Safety net for short landscape phones: scroll rather than clip entries.
+  maxHeight: "calc(100dvh - 12px)",
+  overflowY: "auto",
   background: "rgba(22, 30, 38, 0.78)",
   border: "1px solid rgba(218, 232, 246, 0.24)",
   boxShadow: "0 10px 24px rgba(0, 0, 0, 0.36)",
@@ -1098,26 +1128,6 @@ const PORTRAIT_ACTIONS_POPOUT_STYLE: CSSProperties = {
   ...PORTRAIT_POPOUT_BASE_STYLE,
   width: "calc(100vw - 32px)",
   maxWidth: "calc(100vw - 32px)",
-};
-
-const ACTIONS_MENU_BUTTON_STYLE: CSSProperties = {
-  borderRadius: "8px",
-  border: "1px solid rgba(224, 236, 248, 0.28)",
-  color: "rgba(255, 255, 255, 0.95)",
-  fontFamily: "Inter, system-ui, sans-serif",
-  fontWeight: 620,
-  width: "100%",
-  height: "30px",
-  minWidth: 0,
-  fontSize: "10px",
-  letterSpacing: "0.2px",
-  padding: "0 9px",
-  cursor: "pointer",
-  backdropFilter: "blur(12px)",
-  WebkitBackdropFilter: "blur(12px)",
-  textAlign: "left",
-  background: "rgba(15, 24, 31, 0.82)",
-  boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.12)",
 };
 
 // Tactical Sequence — approved coach-facing product identity for the
@@ -1149,95 +1159,16 @@ const ACTIONS_MENU_BUTTON_SUBTITLE_STYLE: CSSProperties = {
   opacity: 0.68,
 };
 
-const TOKEN_STYLE_MENU_SECTION_STYLE: CSSProperties = {
-  borderRadius: "8px",
-  border: "1px solid rgba(224, 236, 248, 0.22)",
-  background: "rgba(12, 21, 27, 0.76)",
-  padding: "5px",
-  display: "grid",
-  gap: "4px",
-};
-
-const TOKEN_STYLE_MENU_LABEL_STYLE: CSSProperties = {
-  margin: 0,
-  color: "rgba(220, 233, 246, 0.9)",
-  fontFamily: "Inter, system-ui, sans-serif",
-  fontSize: "9px",
-  fontWeight: 650,
-  letterSpacing: "0.18px",
-  textTransform: "uppercase",
-};
-
-const TOKEN_STYLE_MENU_ROW_STYLE: CSSProperties = {
-  display: "grid",
-  gap: "3px",
-};
-
-const TOKEN_STYLE_MENU_BUTTON_STYLE: CSSProperties = {
-  borderRadius: "7px",
-  border: "1px solid rgba(170, 196, 220, 0.3)",
-  background: "rgba(15, 24, 31, 0.82)",
-  color: "rgba(232, 241, 249, 0.95)",
-  fontFamily: "Inter, system-ui, sans-serif",
-  fontSize: "10px",
-  fontWeight: 620,
-  letterSpacing: "0.14px",
-  height: "26px",
-  width: "100%",
-  cursor: "pointer",
-  padding: "0 8px",
-  textAlign: "left",
-};
-
-const TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE: CSSProperties = {
-  ...TOKEN_STYLE_MENU_BUTTON_STYLE,
-  border: "1px solid rgba(124, 255, 114, 0.5)",
-  background: "rgba(124, 255, 114, 0.12)",
-  color: "#f3fff1",
-};
-
-const PLAYER_TOKENS_MENU_TRIGGER_STYLE: CSSProperties = {
-  ...ACTIONS_MENU_BUTTON_STYLE,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-start",
-  justifyContent: "center",
-  gap: "2px",
-  height: "38px",
-  padding: "4px 9px",
-};
-
-const PLAYER_TOKENS_MENU_TRIGGER_TITLE_ROW_STYLE: CSSProperties = {
-  width: "100%",
-  whiteSpace: "nowrap",
-};
-
-const PLAYER_TOKENS_MENU_TRIGGER_CURRENT_STYLE: CSSProperties = {
-  color: "rgba(200, 218, 232, 0.68)",
-  fontWeight: 560,
-  fontSize: "9px",
-  letterSpacing: "0.14px",
-};
-
-const PLAYER_TOKENS_SUBMENU_STYLE: CSSProperties = {
-  borderRadius: "8px",
-  border: "1px solid rgba(224, 236, 248, 0.22)",
-  background: "rgba(12, 21, 27, 0.76)",
-  padding: "6px",
-  display: "grid",
-  gap: "5px",
-};
-
-const PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE: CSSProperties = {
-  height: "1px",
-  background: "rgba(224, 236, 248, 0.16)",
-  margin: "1px 0",
-};
+/** The three independent dropdowns inside Player Tokens; only one is expanded at a time. */
+type PlayerTokensSection = "style" | "size" | "tactical";
 
 /**
  * The one Player Tokens selector, used unchanged on every Tactical Slate
- * surface: Style (the five selectable styles), then Size (Normal / Compact /
- * Mini). Both are saved with the board.
+ * surface: three collapsible dropdowns (all collapsed by default, one open at a
+ * time) — Style (the five selectable styles), Size (Normal / Compact / Mini),
+ * and, where supported, Tactical Player. Style and Size are saved with the
+ * board and collapse after a pick; Tactical Player is a device preference and
+ * stays open while its controls are adjusted. Collapsing never changes a setting.
  */
 export function PlayerTokensSelector({
   style,
@@ -1246,15 +1177,31 @@ export function PlayerTokensSelector({
   onToggle,
   onStyleChange,
   onSizeChange,
+  extra,
 }: {
   style: TacticalPlayerTokenStyle;
   size: PlayerTokenSize;
+  /**
+   * Tactical Player dropdown (device preference, not a token style), rendered as the third dropdown of the open
+   * Tokens menu. It receives the accordion state so only one dropdown is open at a time.
+   */
+  extra?: (accordion: { open: boolean; onToggle: () => void }) => ReactNode;
   open: boolean;
   onToggle: () => void;
   onStyleChange: (style: TacticalPlayerTokenStyle) => void;
   onSizeChange: (size: PlayerTokenSize) => void;
 }) {
+  const [section, setSection] = useState<PlayerTokensSection | null>(null);
+  // Every dropdown starts collapsed each time Player Tokens is opened (settings live elsewhere and are untouched).
+  useEffect(() => { if (!open) setSection(null); }, [open]);
+  const toggleSection = (next: PlayerTokensSection) => setSection((current) => (current === next ? null : next));
   const sizeLabel = PLAYER_TOKEN_SIZE_CHOICES.find((choice) => choice.value === size)?.label ?? "";
+  const styleLabel = TOKEN_STYLE_LABEL[style] ?? "";
+  const optionStyle = (active: boolean): CSSProperties => ({
+    ...(active ? TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE : TOKEN_STYLE_MENU_BUTTON_STYLE),
+    height: 32,
+    touchAction: "manipulation",
+  });
   return (
     <div style={TOKEN_STYLE_MENU_SECTION_STYLE}>
       <button
@@ -1266,44 +1213,52 @@ export function PlayerTokensSelector({
       >
         <span style={PLAYER_TOKENS_MENU_TRIGGER_TITLE_ROW_STYLE}>Player Tokens</span>
         <span style={PLAYER_TOKENS_MENU_TRIGGER_CURRENT_STYLE}>
-          Current: {TOKEN_STYLE_LABEL[style] ?? ""} · {sizeLabel} {open ? "⌄" : "›"}
+          Current: {styleLabel} · {sizeLabel} {open ? "⌄" : "›"}
         </span>
       </button>
       {open ? (
         <div style={PLAYER_TOKENS_SUBMENU_STYLE}>
-          <p style={TOKEN_STYLE_MENU_LABEL_STYLE}>Style</p>
-          <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token style">
-            {TOKEN_STYLE_CHOICES.map((choice) => (
-              <button
-                key={`token-style-${choice.value}`}
-                type="button"
-                className="control-button"
-                style={style === choice.value ? TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE : TOKEN_STYLE_MENU_BUTTON_STYLE}
-                aria-pressed={style === choice.value}
-                onClick={() => onStyleChange(choice.value)}
-              >
-                {style === choice.value ? "✓ " : ""}
-                {choice.label}
-              </button>
-            ))}
-          </div>
+          <SlateMenuDropdown title="Style" current={styleLabel} open={section === "style"} onToggle={() => toggleSection("style")} dataAction="player-tokens-style">
+            <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token style">
+              {TOKEN_STYLE_CHOICES.map((choice) => (
+                <button
+                  key={`token-style-${choice.value}`}
+                  type="button"
+                  className="control-button"
+                  style={optionStyle(style === choice.value)}
+                  aria-pressed={style === choice.value}
+                  onClick={() => { onStyleChange(choice.value); setSection(null); }}
+                >
+                  {style === choice.value ? "✓ " : ""}
+                  {choice.label}
+                </button>
+              ))}
+            </div>
+          </SlateMenuDropdown>
           <div style={PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE} />
-          <p style={TOKEN_STYLE_MENU_LABEL_STYLE}>Size</p>
-          <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token size">
-            {PLAYER_TOKEN_SIZE_CHOICES.map((choice) => (
-              <button
-                key={`player-token-size-${choice.value}`}
-                type="button"
-                className="control-button"
-                style={size === choice.value ? TOKEN_STYLE_MENU_BUTTON_ACTIVE_STYLE : TOKEN_STYLE_MENU_BUTTON_STYLE}
-                aria-pressed={size === choice.value}
-                onClick={() => onSizeChange(choice.value)}
-              >
-                {size === choice.value ? "✓ " : ""}
-                {choice.label}
-              </button>
-            ))}
-          </div>
+          <SlateMenuDropdown title="Size" current={sizeLabel} open={section === "size"} onToggle={() => toggleSection("size")} dataAction="player-tokens-size">
+            <div style={TOKEN_STYLE_MENU_ROW_STYLE} role="group" aria-label="Player token size">
+              {PLAYER_TOKEN_SIZE_CHOICES.map((choice) => (
+                <button
+                  key={`player-token-size-${choice.value}`}
+                  type="button"
+                  className="control-button"
+                  style={optionStyle(size === choice.value)}
+                  aria-pressed={size === choice.value}
+                  onClick={() => { onSizeChange(choice.value); setSection(null); }}
+                >
+                  {size === choice.value ? "✓ " : ""}
+                  {choice.label}
+                </button>
+              ))}
+            </div>
+          </SlateMenuDropdown>
+          {extra ? (
+            <>
+              <div style={PLAYER_TOKENS_SUBMENU_DIVIDER_STYLE} />
+              {extra({ open: section === "tactical", onToggle: () => toggleSection("tactical") })}
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -2955,7 +2910,15 @@ export default function TacticalPadLiteClean({
   // whiteboard or stats modes. Read-only: editing stays in Top-Down.
   const goalViewSupported = GOAL_VIEW_ENABLED && !isWhiteboardMode && !isStatsMode;
   const [goalViewHost, setGoalViewHost] = useState<GoalViewHost | null>(null);
-  const goalView = useGoalView(goalViewSupported ? goalViewHost : null);
+  // Tactical Player (sprite players in Goal View): device preference, never saved with a board.
+  const [tacticalPlayer, setTacticalPlayer] = useState<TacticalPlayerController | null>(null);
+  const tacticalPlayerState = useTacticalPlayer(tacticalPlayer);
+  // Tactical Player brings its own camera framing (Near by default, tighter Balanced/Wide); Classic keeps its own.
+  const tacticalPlayerFraming =
+    tacticalPlayerState.supported && tacticalPlayerState.prefs.appearance === "tacticalPlayer" && tacticalPlayerState.status !== "unavailable"
+      ? TACTICAL_PLAYER_FRAMING
+      : CLASSIC_GOAL_VIEW_FRAMING;
+  const goalView = useGoalView(goalViewSupported ? goalViewHost : null, tacticalPlayerFraming);
   const goalViewActive = goalViewSupported && goalView.isGoalView;
   const releaseGoalViewRef = useRef(goalView.releaseBeforeShellDestroy);
   useEffect(() => {
@@ -2977,6 +2940,31 @@ export default function TacticalPadLiteClean({
   useEffect(() => {
     surfaceRef.current?.setAngledZoneEditingSuspended(angledZonesSuspended);
   }, [angledZonesSuspended]);
+  // Tactical Slate guided tour ("Build Your First Play"). Observes real action
+  // signals only; the practice-board safeguards live in startGuidedTour below.
+  // Offered on the public Gaelic Slate surfaces only — Training Grass, the
+  // Whiteboard surface and the internal Rugby Slate are untouched.
+  const tourSupported =
+    !isWhiteboardMode && !isStatsMode && sport === "gaelic" && (slateSurface === "pitch" || slateSurface === "tacticalBoard");
+  const tourTargetSetStartRef = useRef<HTMLButtonElement | null>(null);
+  const tourTargetAddPhaseRef = useRef<HTMLButtonElement | null>(null);
+  const tourTargetPlayRef = useRef<HTMLButtonElement | null>(null);
+  const tourTargetSaveRef = useRef<HTMLButtonElement | null>(null);
+  // True while a tour practice board is on screen: board autosave drafts are
+  // suppressed so a disposable practice board can never become a "recovered" board.
+  const tourPracticeActiveRef = useRef(false);
+  // Set while the tour itself resets the board, so that reset does not end the tour.
+  const tourOwnsBoardResetRef = useRef(false);
+  const [tourOfferVisible, setTourOfferVisible] = useState(false);
+  // Guards against re-offering within a session even if localStorage is unavailable.
+  const tourOfferAnsweredRef = useRef(false);
+  const slateTour = useTacticalSlateTour({
+    readPositions: () => readPlayerPositions(surfaceRef.current?.exportBoardState()),
+    isPlaying,
+    isPaused,
+    pauseReason: isFullViewActive ? "fullView" : goalViewActive ? "goalView" : null,
+  });
+  tourPracticeActiveRef.current = slateTour.active;
   // PR-2: Portrait is a genuine editable orientation. The old single
   // `shouldBlockPortraitInput` flag conflated two concerns, so it is split into two
   // narrow flags:
@@ -3457,12 +3445,27 @@ export default function TacticalPadLiteClean({
       surfaceRef.current = surface;
       destroySurface = surface.destroy;
       if (GOAL_VIEW_ENABLED && !isWhiteboardMode) {
+        // Tactical Player is gaelic-only (the internal rugby Slate stays Classic) and flag-gated.
+        const tp = TACTICAL_PLAYER_ENABLED ? createTacticalPlayerController(surface, { supported: sport === "gaelic" }) : null;
         // The lens must hand the world back before the surface is destroyed.
+        // Opt-in real-device frame-cadence probe (owner testing): only with ?tpstats in a Tactical Player build.
+        let disposePerfProbe: (() => void) | null = null;
+        let perfProbeStopped = false;
+        if (tp && new URLSearchParams(window.location.search).has("tpstats")) {
+          void import("../experimental/goal-view/tacticalPlayer/tacticalPlayerPerfProbe").then((m) => {
+            if (perfProbeStopped) return;
+            disposePerfProbe = m.startTacticalPlayerPerfProbe({ getCanvas: () => surface.getCanvas(), controller: tp });
+          });
+        }
         destroySurface = () => {
+          perfProbeStopped = true;
+          disposePerfProbe?.();
           releaseGoalViewRef.current();
+          tp?.destroy();
           surface.destroy();
         };
-        setGoalViewHost(createSlateGoalViewHost(surface, resolveSurfacePitchTheme(slateSurface, sport)));
+        setTacticalPlayer(tp);
+        setGoalViewHost(createSlateGoalViewHost(surface, resolveSurfacePitchTheme(slateSurface, sport), tp ? () => tp.overlay : undefined));
       }
       const initialDrawTool = isWhiteboardMode ? whiteboardTool : tacticalTool;
       const initialDrawColor = isWhiteboardMode ? whiteboardPenColor : tacticalPenColor;
@@ -3538,6 +3541,7 @@ export default function TacticalPadLiteClean({
       setIsShapeLinksPanelOpen(false);
       setPracticeAreaSelection(null);
       if (GOAL_VIEW_ENABLED) setGoalViewHost(null);
+      setTacticalPlayer(null);
       destroySurface?.();
     };
   }, [isStatsMode, isWhiteboardMode]);
@@ -3609,6 +3613,8 @@ export default function TacticalPadLiteClean({
       // Skip this tick — the next non-playback tick persists normally once
       // playback stops (positions return to the last phase snapshot).
       if (isPlaybackLockedRef.current) return;
+      // Guided-tour practice board: never persisted as a recoverable draft.
+      if (tourPracticeActiveRef.current) return;
       const snapshot = captureQuickBoardSnapshot(surface);
       if (!snapshot) return;
       const signature = serializeBoardState(snapshot);
@@ -4341,6 +4347,7 @@ export default function TacticalPadLiteClean({
     setIsPlaying(false);
     setIsPaused(false);
     setLoadedBoardName("Recovered draft");
+    slateTour.exit();
     syncTeamCounts();
     // Keep the stored draft until the board is saved, discarded or superseded.
     // Resuming alone does not make the recovered work safe to delete.
@@ -4354,26 +4361,31 @@ export default function TacticalPadLiteClean({
     setIsRecoveredBoardPromptVisible(false);
     showQuickBoardNotice("Recovered board draft discarded");
   };
-  const handleSaveCurrentBoard = () => {
+  // Returns true only when the board was actually persisted. Every failure path
+  // also tells the guided tour (a no-op unless it is waiting on step 4), so the
+  // tour can never advance or claim success on a failed save.
+  const handleSaveCurrentBoard = (): boolean => {
+    const failSave = (message: string, tourMessage: string = message): false => {
+      showQuickBoardNotice(message);
+      slateTour.reportSaveFailed(tourMessage);
+      return false;
+    };
     const surface = surfaceRef.current;
     if (!surface || isWhiteboardMode || isStatsMode) {
-      showQuickBoardNotice("PáircVision Board not ready");
-      return;
+      return failSave("PáircVision Board not ready");
     }
     if (isPlaybackLocked) {
-      showQuickBoardNotice("Stop playback before saving the board");
-      return;
+      return failSave("Stop playback before saving the board");
     }
     if (hasReachedQuickBoardSaveLimit(boardStorageNamespace)) {
-      showQuickBoardNotice(
+      return failSave(
         `Board limit reached (${MAX_QUICKBOARD_SAVES}).\nDelete old boards or export/share important ones.`,
+        `Your board was not saved: the ${MAX_QUICKBOARD_SAVES}-board limit is reached. Delete an old board in My Boards, then tap Save Current again, or Skip.`,
       );
-      return;
     }
     const snapshot = captureQuickBoardSnapshot(surface);
     if (!snapshot) {
-      showQuickBoardNotice("Could not capture board");
-      return;
+      return failSave("Could not capture board", "Your board was not saved: it could not be captured. Try again, or Skip.");
     }
     const now = new Date();
     const fallbackName = `Board ${now.toLocaleString("en-GB", {
@@ -4392,8 +4404,7 @@ export default function TacticalPadLiteClean({
       boardStorageNamespace,
     );
     if (!saved) {
-      showQuickBoardNotice("Save failed");
-      return;
+      return failSave("Save failed", "Your board was not saved: this device could not store it. Free some space or Skip.");
     }
     boardBaselineSignatureRef.current = serializeBoardState(snapshot);
     textAnnotationsBaselineRef.current = JSON.stringify(textAnnotations);
@@ -4411,6 +4422,95 @@ export default function TacticalPadLiteClean({
       if (!updated) return;
       refreshSavedBoards();
     });
+    // Confirmed persistence: read the board back before the tour may advance.
+    if (loadBoard(saved.id, boardStorageNamespace)) {
+      slateTour.reportSaved();
+    } else {
+      slateTour.reportSaveFailed("Your board could not be confirmed as saved. Check My Boards, then try again, or Skip.");
+    }
+    return true;
+  };
+  // --- Guided tour: practice-board start -----------------------------------
+  // The tour always runs on a fresh practice board. Nothing is ever discarded
+  // silently: unresolved recovered drafts block the start, and unsaved work on
+  // the current board must be saved (as a new, normal board) before the
+  // practice board replaces it. Saved boards are never touched.
+  const beginTourOnPracticeBoard = () => {
+    const surface = surfaceRef.current;
+    if (!surface) {
+      showQuickBoardNotice("PáircVision Board not ready");
+      return;
+    }
+    // The coach's own token appearance (style and size) is a preference, not
+    // board content: carry it onto the practice board so starting the tour
+    // never changes how their players look. Surface defaults are untouched.
+    const keepTokenStyle = tacticalTokenStyle;
+    const keepTokenSize = playerTokenSize;
+    tourOwnsBoardResetRef.current = true;
+    try {
+      restoreCanonicalNewBoard(surface);
+    } finally {
+      tourOwnsBoardResetRef.current = false;
+    }
+    tourPracticeActiveRef.current = true;
+    const surfaceDefaults = resolveSurfaceDefaultTokenSettings(slateSurface);
+    if (keepTokenStyle !== surfaceDefaults.style || keepTokenSize !== surfaceDefaults.size) {
+      handlePlayerTokenStyleChange(keepTokenStyle);
+      handlePlayerTokenSizeChange(keepTokenSize);
+      // Appearance only: the practice board is still pristine, so re-baseline
+      // (as restoreCanonicalNewBoard does) to keep it from reading as edited.
+      const pristine = captureCurrentBoardSnapshot();
+      if (pristine) boardBaselineSignatureRef.current = serializeBoardState(pristine);
+    }
+    slateTour.start();
+    // Restarting from step 1 keeps the step number unchanged, so open the
+    // Controls popout explicitly rather than relying on the step-change effect.
+    setControlsOpen(true);
+  };
+  const startGuidedTour = () => {
+    tourOfferAnsweredRef.current = true;
+    setTourOfferVisible(false);
+    writeTacticalSlateTourState("offered");
+    if (!tourSupported) return;
+    if (goalViewActive) {
+      showQuickBoardNotice("Switch back to Top-Down view to start the tour");
+      return;
+    }
+    if (isPlaybackLocked) {
+      showQuickBoardNotice("Stop playback before starting the tour");
+      return;
+    }
+    closeActionsMenu();
+    // Restarting a running tour: the board on screen is the tour's own practice board.
+    if (slateTour.active) {
+      beginTourOnPracticeBoard();
+      return;
+    }
+    if (pendingRecoveredBoardDraft) {
+      showQuickBoardNotice("Resume or discard your recovered board before starting the tour");
+      return;
+    }
+    if (hasUnsavedBoardChanges()) {
+      setConfirmSheet({
+        title: "Save your board first?",
+        message:
+          "The tour uses a fresh practice board.\nYour current board has unsaved changes, so it will be saved to My Boards before the tour starts.",
+        confirmLabel: "Save & Start",
+        onConfirm: () => {
+          setConfirmSheet(null);
+          // Only start once the save is confirmed; on failure the board is left exactly as it is.
+          if (handleSaveCurrentBoard()) beginTourOnPracticeBoard();
+        },
+        onCancel: () => setConfirmSheet(null),
+      });
+      return;
+    }
+    beginTourOnPracticeBoard();
+  };
+  const dismissTourOffer = () => {
+    tourOfferAnsweredRef.current = true;
+    setTourOfferVisible(false);
+    writeTacticalSlateTourState("offered");
   };
   const handleOpenSavedBoard = (boardId: string, hasPendingDraft = pendingRecoveredBoardDraft !== null) => {
     const surface = surfaceRef.current;
@@ -4449,6 +4549,7 @@ export default function TacticalPadLiteClean({
       setPendingRecoveredBoardDraft(null);
       showQuickBoardNotice("Board loaded");
       setLoadedBoardName(saved.name);
+      slateTour.exit();
       syncTeamCounts();
     }, hasPendingDraft);
   };
@@ -4715,6 +4816,8 @@ export default function TacticalPadLiteClean({
   };
 
   const restoreCanonicalNewBoard = (surface: TacticalPadLiteSurface, notice?: string) => {
+    // Any board replacement the coach starts ends the tour (the practice board is gone).
+    if (!tourOwnsBoardResetRef.current) slateTour.exit();
     surface.newBoard();
     const pristineSnapshot = captureCurrentBoardSnapshot();
     boardBaselineSignatureRef.current = serializeBoardState(pristineSnapshot);
@@ -5378,6 +5481,42 @@ export default function TacticalPadLiteClean({
         }
       : contentStyle;
 
+  // Guided tour: first-visit offer (opt-in, shown once, never auto-starts).
+  // Held back while a recovered-board prompt is pending so the two never compete.
+  useEffect(() => {
+    if (!tourSupported || !isBoardDraftCheckComplete || boardSurfaceReadyNonce <= 0) return;
+    if (tourOfferAnsweredRef.current || pendingRecoveredBoardDraft || readTacticalSlateTourState() !== null) return;
+    setTourOfferVisible(true);
+  }, [tourSupported, isBoardDraftCheckComplete, boardSurfaceReadyNonce, pendingRecoveredBoardDraft]);
+  // Steps 1-3 point at buttons inside the Controls popout, which closes itself
+  // after Set Start / Add Phase / Play. Re-open it as each step begins (it never
+  // fights a coach who closes it without pressing anything). Step 4 points at
+  // Save Current inside My Boards. Nothing is opened while the tour is paused.
+  useEffect(() => {
+    // The ⋯ menu closes the Controls popout; re-open it once the menu is dismissed.
+    if (slateTour.paused || actionsOpen) return;
+    if (slateTour.step === 1 || slateTour.step === 2 || slateTour.step === 3) {
+      setControlsOpen(true);
+    } else if (slateTour.step === 4) {
+      setControlsOpen(false);
+      setQuickShareOpen(false);
+      setActionsOpen(false);
+      refreshSavedBoards();
+      setMyBoardsOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slateTour.step, slateTour.paused, slateTour.attempt, phaseCount, actionsOpen]);
+  const slateTourTargetRef =
+    slateTour.step === 1
+      ? tourTargetSetStartRef
+      : slateTour.step === 2
+        ? tourTargetAddPhaseRef
+        : slateTour.step === 3
+          ? tourTargetPlayRef
+          : slateTour.step === 4
+            ? tourTargetSaveRef
+            : null;
+
   if (isStatsMode) {
     return (
       <>
@@ -5418,6 +5557,11 @@ export default function TacticalPadLiteClean({
               mode={goalView.mode}
               onChange={goalView.setMode}
               camera={goalView.camera}
+              cameraExtra={
+                tacticalPlayer && tacticalPlayerState.supported ? (
+                  <TacticalPlayerQuickToggle controller={tacticalPlayer} snapshot={tacticalPlayerState} />
+                ) : undefined
+              }
             />
           ) : null}
         </div>
@@ -6137,6 +6281,7 @@ export default function TacticalPadLiteClean({
             </div>
             {!shouldBlockPortraitInput ? (
               <button
+                ref={tourTargetSetStartRef}
                 type="button"
                 className="control-button"
                 disabled={isPlaybackLocked}
@@ -6148,6 +6293,7 @@ export default function TacticalPadLiteClean({
                     surface.setStart();
                     setMovementModePillSelection("move");
                     closeControlsMenu();
+                    slateTour.reportSetStart();
                   };
                   const hasContentToLose = phaseCount > 0 || surface.hasFreeDrawContent();
                   if (!hasContentToLose) {
@@ -6170,6 +6316,7 @@ export default function TacticalPadLiteClean({
             ) : null}
             {!shouldBlockPortraitInput ? (
               <button
+                ref={tourTargetAddPhaseRef}
                 type="button"
                 className="control-button"
                 disabled={isAddPhaseBlocked}
@@ -6178,6 +6325,7 @@ export default function TacticalPadLiteClean({
                 onClick={() => {
                   surfaceRef.current?.addPhase();
                   closeControlsMenu();
+                  slateTour.reportAddPhase();
                 }}
               >
                 Add Phase
@@ -6216,6 +6364,7 @@ export default function TacticalPadLiteClean({
               </button>
             ) : null}
             <button
+              ref={tourTargetPlayRef}
               type="button"
               className="control-button"
               disabled={isPlaying}
@@ -6679,6 +6828,16 @@ export default function TacticalPadLiteClean({
           : null}
         {!isWhiteboardMode && actionsOpen ? (
           <div ref={actionsMenuRef} style={actionsPopoutStyle}>
+            {tourSupported ? (
+              <button
+                type="button"
+                className="control-button"
+                style={ACTIONS_MENU_TWO_LINE_BUTTON_STYLE}
+                onClick={startGuidedTour}
+              >
+                <span>How to use Tactical Slate</span>
+              </button>
+            ) : null}
             <PlayerTokensSelector
               style={tacticalTokenStyle}
               size={playerTokenSize}
@@ -6686,6 +6845,21 @@ export default function TacticalPadLiteClean({
               onToggle={() => setPlayerTokensSubmenuOpen((open) => !open)}
               onStyleChange={handlePlayerTokenStyleChange}
               onSizeChange={handlePlayerTokenSizeChange}
+              extra={
+                tacticalPlayer && tacticalPlayerState.supported && goalViewSupported
+                  ? (accordion) => (
+                      <TacticalPlayerMenuSection
+                        controller={tacticalPlayer}
+                        snapshot={tacticalPlayerState}
+                        goalViewMode={goalView.mode}
+                        camera={goalView.camera}
+                        onEnterGoalView={() => goalView.setMode("left-end")}
+                        open={accordion.open}
+                        onToggle={accordion.onToggle}
+                      />
+                    )
+                  : undefined
+              }
             />
             {sport === "gaelic" ? (
               <div style={TOKEN_STYLE_MENU_SECTION_STYLE}>
@@ -6776,7 +6950,8 @@ export default function TacticalPadLiteClean({
                 className="control-button"
                 style={isPlaybackLocked ? DISABLED_CONTROL_BUTTON_STYLE : MY_BOARDS_SAVE_BUTTON_STYLE}
                 disabled={isPlaybackLocked}
-                onClick={handleSaveCurrentBoard}
+                ref={tourTargetSaveRef}
+                onClick={() => { handleSaveCurrentBoard(); }}
               >
                 Save Current
               </button>
@@ -7387,6 +7562,25 @@ export default function TacticalPadLiteClean({
             }}
           />
         </div>
+      ) : null}
+      {tourSupported ? (
+        <>
+          <TacticalSlateTourOverlay
+            step={slateTour.step}
+            paused={slateTour.paused}
+            pauseReason={slateTour.pauseReason}
+            hint={slateTour.hint}
+            saveError={slateTour.saveError}
+            completionVisible={slateTour.completionVisible}
+            targetRef={slateTourTargetRef}
+            onSkip={slateTour.exit}
+            onRestart={startGuidedTour}
+            onDismissCompletion={slateTour.dismissCompletion}
+          />
+          {tourOfferVisible && !slateTour.active && !isFullViewActive && !goalViewActive && !confirmSheet ? (
+            <TacticalSlateTourOffer onStart={startGuidedTour} onDismiss={dismissTourOffer} />
+          ) : null}
+        </>
       ) : null}
     </OrientationGate>
   );

@@ -80,7 +80,7 @@ const LABEL_MODE_CHOICES: readonly PlayerKitLabelMode[] = ["number", "initials",
 const LABEL_MODE_DISPLAY: Record<PlayerKitLabelMode, string> = {
   number: "Number",
   initials: "Initials",
-  name: "Nickname",
+  name: "Names",
 };
 
 const EDITOR_STYLE: CSSProperties = {
@@ -390,7 +390,7 @@ export function PlayerKitEditor<TPattern extends PlayerKitPattern = PlayerKitPat
               value={value.name ?? ""}
               onChange={(event) => onNameChange(event.target.value)}
               style={INPUT_STYLE}
-              placeholder="Jordan, Dozer, Pat…"
+              placeholder="Enter player name"
               aria-label="Player nickname or display name"
             />
           ) : (

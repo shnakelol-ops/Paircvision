@@ -1,0 +1,40 @@
+import { boot } from './serve.mjs'; import fs from 'fs'; const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const J = out + '/stage2_spikes.json'; const res = fs.existsSync(J) ? JSON.parse(fs.readFileSync(J)) : { spikes: {} };
+const t = await boot({ width: 1000, height: 600 }, '?hooks=1'); const { p } = t;
+const ev = (f, a) => p.evaluate(f, a);
+await ev(() => {
+  const T = window.__t; window.__scr = (id) => { const v = T.surface.getPlayerViews().find((q) => q.id === id); const rect = T.app.canvas.getBoundingClientRect(); const g = T.targets.world.toGlobal({ x: v.worldX, y: v.worldY }); return { x: rect.left + g.x * rect.width / T.app.screen.width, y: rect.top + g.y * rect.height / T.app.screen.height }; };
+  window.__scrBall = (id) => { const v = T.surface.getBallViews().find((q) => q.id === id); const rect = T.app.canvas.getBoundingClientRect(); const g = T.targets.world.toGlobal({ x: v.worldX, y: v.worldY }); return { x: rect.left + g.x * rect.width / T.app.screen.width, y: rect.top + g.y * rect.height / T.app.screen.height }; };
+});
+const drag = async (id, dx, dy) => { const a = await ev((i) => window.__scr(i), id); await p.mouse.move(a.x, a.y); await p.mouse.down(); await p.mouse.move(a.x + dx / 2, a.y + dy / 2, { steps: 6 }); await p.mouse.move(a.x + dx, a.y + dy, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(120); };
+const A = {};
+// ---------- A. accessor vs token nodes, token replacement, kits, GK, labels, roster
+A.initial = await ev(() => { const S = window.__t.surface, T = window.__t; const pv = S.getPlayerViews(); const nodes = T.targets.playersLayer.children; return { count: pv.length, nodeCount: nodes.length, ids: pv.map((v) => v.id), goalkeepers: pv.filter((v) => v.isGoalkeeper).map((v) => v.id), positionsMatchNodes: pv.every((v) => nodes.some((n) => Math.abs(n.position.x - v.worldX) < 1e-9 && Math.abs(n.position.y - v.worldY) < 1e-9)) }; });
+A.tokenReplacement = await ev(async () => { const S = window.__t.surface, T = window.__t; await T.frames(2);
+  const before = [...T.targets.playersLayer.children]; const v0 = S.getPlayerViews().find((v) => v.id === 'B2');
+  S.patchTacticalPlayer('B2', { kitBaseColor: 'red', kitPattern: 'hoops', kitPatternColor: 'white' }); await T.frames(2);
+  const after = [...T.targets.playersLayer.children]; const v1 = S.getPlayerViews().find((v) => v.id === 'B2');
+  return { nodeIdentityChanged: after.some((n) => !before.includes(n)), nodeCountSame: before.length === after.length, idStable: v1.id === 'B2', positionUnchanged: v0.worldX === v1.worldX && v0.worldY === v1.worldY, kitBefore: [v0.kitBaseColor, v0.kitPattern], kitAfter: [v1.kitBaseColor, v1.kitPattern, v1.kitPatternColor], viewStillMatchesNode: after.some((n) => Math.abs(n.position.x - v1.worldX) < 1e-9 && Math.abs(n.position.y - v1.worldY) < 1e-9) }; });
+A.labels = await ev(async () => { const S = window.__t.surface, T = window.__t; const lab = () => S.getPlayerViews().find((v) => v.id === 'B3').label;
+  const o = { number: lab() }; S.patchTacticalPlayer('B3', { labelMode: 'name', name: 'Murphy' }); await T.frames(2); o.name = lab(); S.patchTacticalPlayer('B3', { labelMode: 'initials', initials: 'JM' }); await T.frames(2); o.initials = lab(); S.patchTacticalPlayer('B3', { labelMode: 'number' }); await T.frames(2); o.backToNumber = lab(); return o; });
+A.goalkeeperOverrides = await ev(async () => { const S = window.__t.surface, T = window.__t; const gk = S.getPlayerViews().find((v) => v.id === 'B1'); const o = { blueGK: { base: gk.kitBaseColor, pattern: gk.kitPatternColor, isGK: gk.isGoalkeeper }, bluePlayerNotGK: !S.getPlayerViews().find((v) => v.id === 'B2').isGoalkeeper };
+  for (let i = 0; i < 1; i++) S.addTacticalPlayer('RED'); await T.frames(2); const reds = S.getPlayerViews().filter((v) => v.team === 'RED'); o.redAfterAdd = reds.map((v) => ({ id: v.id, n: v.number, gk: v.isGoalkeeper, base: v.kitBaseColor })); return o; });
+A.rosterChange = await ev(async () => { const S = window.__t.surface, T = window.__t; const n0 = S.getPlayerViews().length; S.addTacticalPlayer('BLUE'); S.addTacticalPlayer('RED'); await T.frames(2); const n1 = S.getPlayerViews().length; S.removeTacticalPlayer('RED'); S.removeTacticalPlayer('RED'); S.removeTacticalPlayer('BLUE'); await T.frames(2); const n2 = S.getPlayerViews().length; return { n0, afterAdd: n1, afterRemove: n2, nodesMatchViews: T.targets.playersLayer.children.length === n2, uniqueIds: new Set(S.getPlayerViews().map((v) => v.id)).size === n2 }; });
+// ---------- B. ball: free, attach by tap, hold while dragging holder, release (free), remove holder, ball types
+A.ball = {};
+await ev(async () => { const S = window.__t.surface, T = window.__t; S.setItems([{ id: 'ball1', type: 'football', x: 45, y: 50 }]); await T.frames(3); });
+A.ball.free = await ev(() => window.__t.surface.getBallViews()[0]);
+let c = await ev((i) => window.__scr(i), 'B5'); await p.mouse.click(c.x, c.y); await p.waitForTimeout(250);
+A.ball.attachedByTap = await ev(() => { const b = window.__t.surface.getBallViews()[0]; const h = window.__t.surface.getPlayerViews().find((v) => v.id === b.attachedPlayerId); return { holder: b.attachedPlayerId, isFree: b.isFree, ballToHolderWorldDist: h ? Math.hypot(b.worldX - h.worldX, b.worldY - h.worldY) : null }; });
+await drag('B5', 90, 40);
+A.ball.followsDraggedHolder = await ev(() => { const b = window.__t.surface.getBallViews()[0]; const h = window.__t.surface.getPlayerViews().find((v) => v.id === b.attachedPlayerId); return { holder: b.attachedPlayerId, dist: h ? Math.hypot(b.worldX - h.worldX, b.worldY - h.worldY) : null }; });
+A.ball.freeBallApi = await ev(async () => { const S = window.__t.surface; S.freeBall(); await window.__t.frames(2); const b = S.getBallViews()[0]; return { isFree: b.isFree, attached: b.attachedPlayerId }; });
+await ev(() => window.__t.surface.setPossessionPassMode(false));
+c = await ev((i) => window.__scr(i), 'B6'); await p.mouse.click(c.x, c.y); await p.waitForTimeout(200);
+A.ball.holderRemovedFreesBall = await ev(async () => { const S = window.__t.surface, T = window.__t; const b0 = S.getBallViews()[0]; const holder = b0.attachedPlayerId; let removed = null; for (let i = 0; i < 20 && S.getPlayerViews().some((v) => v.id === holder); i++) { S.removeTacticalPlayer('BLUE'); } await T.frames(2); const b = S.getBallViews()[0]; return { holder, holderStillOnBoard: S.getPlayerViews().some((v) => v.id === holder), ballFree: b.isFree, attached: b.attachedPlayerId }; });
+A.ball.types = await ev(async () => { const S = window.__t.surface, T = window.__t; const o = {}; for (const type of ['football', 'footballSmall', 'footballLarge', 'sliotar', 'sliotarSmall', 'sliotarLarge', 'rugbyBall']) { S.setItems([{ id: 'b', type, x: 50, y: 50 }]); await T.frames(2); const v = S.getBallViews()[0]; const node = T.targets.ballLayer.children[0]; const tex = T.app.renderer.generateTexture({ target: node, resolution: 32 }); const cv = T.app.renderer.extract.canvas(tex); const x = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let opaque = 0; for (let i = 3; i < x.length; i += 4) if (x[i] > 8) opaque++; o[type] = { view: { type: v.type, scale: v.scale, radiusWorld: v.radiusWorld }, textureSizePx: [tex.width, tex.height], opaquePixelShare: +(opaque / (cv.width * cv.height)).toFixed(3), viewMatchesNodeTypeLookup: T.targets.getItemTypeForNode(node) === type }; tex.destroy(true); } return o; });
+// ball crop for visual check (spike 2)
+await ev(async () => { const S = window.__t.surface, T = window.__t; T.setEnd('left-end'); T.setOverlay(true, true); S.setItems([{ id: 'bf', type: 'football', x: 45, y: 50 }, { id: 'bs', type: 'sliotar', x: 55, y: 50 }]); await T.frames(8); });
+await p.screenshot({ path: out + '/s2_ball_sprites_goalview.png' }); await ev(async () => { const T = window.__t; T.setOverlay(false, false); T.lens.setEnd(null); await T.frames(4); });
+res.spikes.accessor_acceptance = A;
+fs.writeFileSync(J, JSON.stringify(res, null, 1)); console.log(JSON.stringify(A, null, 1)); console.log('pageerrors', t.errs, await ev(() => window.__t.errors)); await t.close();

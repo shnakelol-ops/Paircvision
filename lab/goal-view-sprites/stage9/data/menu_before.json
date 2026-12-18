@@ -1,0 +1,63 @@
+{
+ "devices": {
+  "samsung-narrow-portrait": {
+   "mainMenuEntries": [
+    "How to use Tactical Slate",
+    "Player TokensCurrent: Vision V3 · Normal",
+    "SurfaceCurrent: Gaelic Pitch ›",
+    "Share Board",
+    "⛶ Full View",
+    "My Boards",
+    "New Board",
+    "Home",
+    "Tactical SequenceBuild in-game movement "
+   ],
+   "collapsedMetrics": {
+    "hOverflow": false,
+    "minTouchH": 26,
+    "sectionH": 390
+   },
+   "hasDropdowns": 0,
+   "tacticalMetrics": {
+    "hOverflow": false,
+    "minTouchH": 26,
+    "sectionH": 532
+   },
+   "finalMetrics": {
+    "hOverflow": false,
+    "minTouchH": 26,
+    "sectionH": 532
+   }
+  },
+  "phone-landscape": {
+   "mainMenuEntries": [
+    "How to use Tactical Slate",
+    "Player TokensCurrent: Vision V3 · Normal",
+    "SurfaceCurrent: Gaelic Pitch ›",
+    "Share Board",
+    "⛶ Full View",
+    "My Boards",
+    "New Board",
+    "Home",
+    "Tactical SequenceBuild in-game movement "
+   ],
+   "collapsedMetrics": {
+    "hOverflow": false,
+    "minTouchH": 26,
+    "sectionH": 390
+   },
+   "hasDropdowns": 0,
+   "tacticalMetrics": {
+    "hOverflow": false,
+    "minTouchH": 26,
+    "sectionH": 543
+   },
+   "finalMetrics": {
+    "hOverflow": false,
+    "minTouchH": 26,
+    "sectionH": 543
+   }
+  }
+ },
+ "fails": []
+}

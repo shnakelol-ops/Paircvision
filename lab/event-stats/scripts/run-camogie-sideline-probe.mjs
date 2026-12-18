@@ -180,7 +180,7 @@ let exportedFile = null;
   ck("saved: Lab F Away's score rises by exactly 1 point; Lab F Home's is unchanged", before && [before[0], before[1], before[2], before[3], before[4] + 1, before[5] + 1], after);
   await page.screenshot({ path: `${outDir}/screens/sideline-03-review-after-edit.png` });
 
-  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 60000 }), page.getByRole("button", { name: "Export Match JSON", exact: true }).click()]);
+  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 60000 }), page.getByRole("button", { name: "Export Match Data", exact: true }).click()]);
   exportedFile = `${outDir}/state/camogie-sideline-backup.json`;
   await download.saveAs(exportedFile);
   const exported = JSON.parse(readFileSync(exportedFile, "utf8"));

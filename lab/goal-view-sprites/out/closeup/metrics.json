@@ -1,0 +1,306 @@
+{
+ "closeup_S_256": {
+  "mode": "closeup",
+  "mock": "A",
+  "camKey": "default",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 434,
+  "exportExtractMs": 761,
+  "exportPixels": [
+   3600,
+   1600
+  ],
+  "stats": {
+   "sprites": 0,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": null,
+    "median": null,
+    "max": null
+   },
+   "magnification_dpr": {
+    "median": null,
+    "max": null
+   },
+   "maxYawErrDeg": 0,
+   "medianElevErrDeg": null,
+   "elevationBins": {}
+  },
+  "composite": {
+   "count": 8,
+   "totalMs": 23.3,
+   "msEach": 2.91
+  },
+  "pixiTextures": 8,
+  "exportDataUrlMs": 295,
+  "exportPngBytes": 1044046
+ },
+ "closeup_S_hires512": {
+  "mode": "closeup",
+  "mock": "A",
+  "camKey": "default",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 773,
+  "exportExtractMs": 764,
+  "exportPixels": [
+   3600,
+   1600
+  ],
+  "stats": {
+   "sprites": 0,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": null,
+    "median": null,
+    "max": null
+   },
+   "magnification_dpr": {
+    "median": null,
+    "max": null
+   },
+   "maxYawErrDeg": 0,
+   "medianElevErrDeg": null,
+   "elevationBins": {}
+  },
+  "composite": {
+   "count": 8,
+   "totalMs": 44,
+   "msEach": 5.5
+  },
+  "pixiTextures": 8,
+  "exportDataUrlMs": 313,
+  "exportPngBytes": 1007794
+ },
+ "closeup_C_256": {
+  "mode": "closeup",
+  "mock": "A",
+  "camKey": "default",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 386,
+  "exportExtractMs": 732,
+  "exportPixels": [
+   3600,
+   1600
+  ],
+  "stats": {
+   "sprites": 0,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": null,
+    "median": null,
+    "max": null
+   },
+   "magnification_dpr": {
+    "median": null,
+    "max": null
+   },
+   "maxYawErrDeg": 0,
+   "medianElevErrDeg": null,
+   "elevationBins": {}
+  },
+  "composite": {
+   "count": 8,
+   "totalMs": 15.2,
+   "msEach": 1.9
+  },
+  "pixiTextures": 8,
+  "exportDataUrlMs": 326,
+  "exportPngBytes": 1061075
+ },
+ "closeup_C_hires512": {
+  "mode": "closeup",
+  "mock": "A",
+  "camKey": "default",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 681,
+  "exportExtractMs": 806,
+  "exportPixels": [
+   3600,
+   1600
+  ],
+  "stats": {
+   "sprites": 0,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": null,
+    "median": null,
+    "max": null
+   },
+   "magnification_dpr": {
+    "median": null,
+    "max": null
+   },
+   "maxYawErrDeg": 0,
+   "medianElevErrDeg": null,
+   "elevationBins": {}
+  },
+  "composite": {
+   "count": 8,
+   "totalMs": 44.1,
+   "msEach": 5.51
+  },
+  "pixiTextures": 8,
+  "exportDataUrlMs": 334,
+  "exportPngBytes": 1014044
+ },
+ "closeup_SG_256": {
+  "mode": "closeup",
+  "mock": "A",
+  "camKey": "default",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 407,
+  "exportExtractMs": 798,
+  "exportPixels": [
+   3600,
+   1600
+  ],
+  "stats": {
+   "sprites": 0,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": null,
+    "median": null,
+    "max": null
+   },
+   "magnification_dpr": {
+    "median": null,
+    "max": null
+   },
+   "maxYawErrDeg": 0,
+   "medianElevErrDeg": null,
+   "elevationBins": {}
+  },
+  "composite": {
+   "count": 8,
+   "totalMs": 18.3,
+   "msEach": 2.29
+  },
+  "pixiTextures": 8,
+  "exportDataUrlMs": 328,
+  "exportPngBytes": 993026
+ },
+ "closeup_SG_hires512": {
+  "mode": "closeup",
+  "mock": "A",
+  "camKey": "default",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 727,
+  "exportExtractMs": 740,
+  "exportPixels": [
+   3600,
+   1600
+  ],
+  "stats": {
+   "sprites": 0,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": null,
+    "median": null,
+    "max": null
+   },
+   "magnification_dpr": {
+    "median": null,
+    "max": null
+   },
+   "maxYawErrDeg": 0,
+   "medianElevErrDeg": null,
+   "elevationBins": {}
+  },
+  "composite": {
+   "count": 8,
+   "totalMs": 33.8,
+   "msEach": 4.23
+  },
+  "pixiTextures": 8,
+  "exportDataUrlMs": 290,
+  "exportPngBytes": 957259
+ },
+ "closeup_CG_256": {
+  "mode": "closeup",
+  "mock": "A",
+  "camKey": "default",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 394,
+  "exportExtractMs": 788,
+  "exportPixels": [
+   3600,
+   1600
+  ],
+  "stats": {
+   "sprites": 0,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": null,
+    "median": null,
+    "max": null
+   },
+   "magnification_dpr": {
+    "median": null,
+    "max": null
+   },
+   "maxYawErrDeg": 0,
+   "medianElevErrDeg": null,
+   "elevationBins": {}
+  },
+  "composite": {
+   "count": 8,
+   "totalMs": 14.3,
+   "msEach": 1.79
+  },
+  "pixiTextures": 8,
+  "exportDataUrlMs": 141,
+  "exportPngBytes": 960897
+ },
+ "closeup_CG_hires512": {
+  "mode": "closeup",
+  "mock": "A",
+  "camKey": "default",
+  "scale": 1,
+  "yaws": 16,
+  "dpr": 2,
+  "loadAssetsMs": 689,
+  "exportExtractMs": 765,
+  "exportPixels": [
+   3600,
+   1600
+  ],
+  "stats": {
+   "sprites": 0,
+   "overlays": 0,
+   "projectedHeightPx": {
+    "min": null,
+    "median": null,
+    "max": null
+   },
+   "magnification_dpr": {
+    "median": null,
+    "max": null
+   },
+   "maxYawErrDeg": 0,
+   "medianElevErrDeg": null,
+   "elevationBins": {}
+  },
+  "composite": {
+   "count": 8,
+   "totalMs": 33.5,
+   "msEach": 4.19
+  },
+  "pixiTextures": 8,
+  "exportDataUrlMs": 107,
+  "exportPngBytes": 915074
+ }
+}

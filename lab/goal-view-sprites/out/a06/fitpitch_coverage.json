@@ -1,0 +1,20 @@
+{
+ "phone_portrait": {
+  "pitchFillsViewportPct": 37.7,
+  "pitchVisiblePct": 100,
+  "medianSpritePx": 9,
+  "medianSpriteFracOfViewportH": 0.014
+ },
+ "tablet_landscape": {
+  "pitchFillsViewportPct": 41.9,
+  "pitchVisiblePct": 100,
+  "medianSpritePx": 35,
+  "medianSpriteFracOfViewportH": 0.046
+ },
+ "whiteboard": {
+  "pitchFillsViewportPct": 38.8,
+  "pitchVisiblePct": 100,
+  "medianSpritePx": 48,
+  "medianSpriteFracOfViewportH": 0.048
+ }
+}

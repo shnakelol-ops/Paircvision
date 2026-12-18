@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import type { CrestArtwork } from "../../pro-tagger/crest/crest-artwork";
-import { teamMonogram } from "../../pro-tagger/dashboard/htFtDashboardView";
 import {
   PDF_AWAY_CREST_CX,
   PDF_CREST_CY,
@@ -35,6 +34,7 @@ class Ctx {
   save() { this.rec("save"); } restore() { this.rec("restore"); }
   beginPath() { this.rec("beginPath"); } arc(...a: unknown[]) { this.rec("arc", ...a); } fill() { this.rec("fill", this.fillStyle); }
   stroke() { this.rec("stroke", this.strokeStyle); } fillText(t: string, x: number, y: number) { this.rec("fillText", t, x, y, this.fillStyle); }
+  fillRect(...a: number[]) { this.rec("fillRect", ...a, this.fillStyle); } strokeRect(...a: number[]) { this.rec("strokeRect", ...a); }
   createRadialGradient() { this.rec("radial"); return { addColorStop: () => {} }; }
   drawImage(img: { tag: string }, ...a: number[]) {
     if (this.throwOnDrawImageOf && img.tag === this.throwOnDrawImageOf) throw new DOMException("The image is broken", "InvalidStateError");
@@ -82,12 +82,22 @@ function run(c: PdfScoreCrests | undefined, layout = summary(), docOpts: Paramet
 const stagedImage = (stage: Cnv) => stage.ctx.calls.find((c) => c.op === "drawImage")?.args as [string, number, number, number, number] | undefined;
 
 describe("fallback rules", () => {
-  it("neither crest (undefined, nulls, closed or empty images): nothing is drawn — not a single canvas call on the page", () => {
-    for (const c of [undefined, crests(null, null), crests(closed("a"), closed("b")), crests(art("z", 0, 0), null)]) {
+  it("no page data at all (undefined): nothing is drawn — not a single canvas call on the page", () => {
+    const r = run(undefined);
+    expect(r.drawn).toBe(false);
+    expect(r.page.calls).toEqual([]);
+    expect(Cnv.made).toHaveLength(0); // not even a scratch canvas
+  });
+
+  it("neither crest (nulls, closed or empty images): both clubs get their two-colour flag in their own colours, never a monogram", () => {
+    for (const c of [crests(null, null, { homeColours: { primary: "#16a34a", secondary: "#ffffff" }, awayColours: { primary: "#7c3aed", secondary: "#fbbf24" } }),
+      crests(closed("a"), closed("b"), { homeColours: { primary: "#16a34a", secondary: "#ffffff" }, awayColours: { primary: "#7c3aed", secondary: "#fbbf24" } })]) {
       const r = run(c);
-      expect(r.drawn).toBe(false);
-      expect(r.page.calls).toEqual([]);
-      expect(Cnv.made).toHaveLength(0); // not even a scratch canvas
+      expect(r.drawn).toBe(true);
+      expect(r.page.calls.filter((x) => x.op === "drawImage")).toHaveLength(2);
+      for (const st of r.stages) expect(st.ctx.calls.some((x) => x.op === "fillText" || x.op === "arc")).toBe(false);
+      expect(r.stages[0].ctx.calls.filter((x) => x.op === "fillRect").map((x) => x.args[4])).toEqual(["#16a34a", "#ffffff"]);
+      expect(r.stages[1].ctx.calls.filter((x) => x.op === "fillRect").map((x) => x.args[4])).toEqual(["#7c3aed", "#fbbf24"]);
     }
   });
 
@@ -100,20 +110,20 @@ describe("fallback rules", () => {
     expect(stagedImage(r.stages[1])![0]).toBe("#away");
   });
 
-  it("Home crest only: Away gets its monogram in its own colours", () => {
+  it("Home crest only: Away gets its flag in its own colours", () => {
     const r = run(crests(art("home", 300, 400), null, { awayColours: { primary: "#7c3aed", secondary: "#ffffff" } }));
     expect(r.drawn).toBe(true);
     expect(stagedImage(r.stages[0])![0]).toBe("#home");
     expect(stagedImage(r.stages[1])).toBeUndefined();
-    expect(r.stages[1].ctx.calls.find((c) => c.op === "fillText")?.args[0]).toBe(teamMonogram("Galbally"));
-    expect(r.stages[1].ctx.calls.find((c) => c.op === "fill")?.args[0]).toBe("#7c3aed");
+    expect(r.stages[1].ctx.calls.some((c) => c.op === "fillText")).toBe(false);
+    expect(r.stages[1].ctx.calls.filter((c) => c.op === "fillRect").map((c) => c.args[4])).toEqual(["#7c3aed", "#ffffff"]);
   });
 
-  it("Away crest only: Home gets its monogram (default Home colour when the squad has none)", () => {
+  it("Away crest only: Home gets its flag (default Home colours when the squad has none)", () => {
     const r = run(crests(null, art("away", 512, 256)));
     expect(stagedImage(r.stages[1])![0]).toBe("#away");
-    expect(r.stages[0].ctx.calls.find((c) => c.op === "fillText")?.args[0]).toBe("B");
-    expect(r.stages[0].ctx.calls.find((c) => c.op === "fill")?.args[0]).toBe("#16a34a");
+    expect(r.stages[0].ctx.calls.some((c) => c.op === "fillText")).toBe(false);
+    expect(r.stages[0].ctx.calls.find((c) => c.op === "fillRect")?.args[4]).toBe("#16a34a");
   });
 });
 

@@ -60,7 +60,8 @@ import {
   teamMonogram,
 } from "./htFtDashboardView";
 import type { CrestArtwork } from "../crest/crest-artwork";
-import { MAP_CREST_SIZE, drawCrest } from "./crestDraw";
+import { MAP_CREST_SIZE } from "./crestDraw";
+import { drawCrestOrFlag } from "../crest/club-flag";
 import { pitchThirdBands, type MapPoint, type MapScope, type MapScoreline, type MapTeamIdentity, type PitchThird } from "./matchMapPerspective";
 import type { KickoutMapView } from "./kickoutMapView";
 import type { ScoringMapView, ShotOutcome } from "./scoringMapView";
@@ -270,7 +271,7 @@ export const TURNOVER_WON_COLOUR = "#a78bfa";
 export const TURNOVER_LOST_COLOUR = "#f97316";
 const MARKER_OUTLINE = "#0b1428";
 
-function disc(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, outline = MARKER_OUTLINE, lineWidth = 3): void {
+export function disc(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, outline = MARKER_OUTLINE, lineWidth = 3): void {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = fill;
@@ -544,7 +545,7 @@ export function drawPitchThirds(
 
 // ─── Page chrome (shared by both maps) ───────────────────────────────────────
 
-function panelAt(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+export function panelAt(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
   roundRectPath(ctx, x, y, w, h, 24);
   ctx.fillStyle = PANEL_FILL;
   ctx.fill();
@@ -553,7 +554,7 @@ function panelAt(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
   ctx.stroke();
 }
 
-function drawMapBackground(ctx: CanvasRenderingContext2D, team: ResolvedTeam, height = MAP_HEIGHT): void {
+export function drawMapBackground(ctx: CanvasRenderingContext2D, team: ResolvedTeam, height = MAP_HEIGHT): void {
   ctx.fillStyle = DASHBOARD_BG;
   ctx.fillRect(0, 0, MAP_WIDTH, height);
   const glow = ctx.createLinearGradient(0, 0, 0, height);
@@ -565,31 +566,6 @@ function drawMapBackground(ctx: CanvasRenderingContext2D, team: ResolvedTeam, he
   // Selected team's colour across the top — the page is about this team.
   ctx.fillStyle = team.primary;
   ctx.fillRect(0, 0, MAP_WIDTH, 10);
-}
-
-function drawBadge(ctx: CanvasRenderingContext2D, team: ResolvedTeam, cx: number, cy: number, r: number): void {
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = team.primary;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 5, 0, Math.PI * 2);
-  ctx.strokeStyle = team.secondary;
-  ctx.lineWidth = 7;
-  ctx.stroke();
-  if (team.needsOutline) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  }
-  ctx.font = font(800, [...team.monogram].length > 1 ? 44 : 52);
-  ctx.fillStyle = team.monogramText;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(team.monogram, cx, cy + 2);
-  ctx.textBaseline = "alphabetic";
 }
 
 /** "0-12 (12)" */
@@ -608,7 +584,7 @@ export function selectedScoreLine(team: MapTeamIdentity, scoreline: MapScoreline
 const BANNER_TEXT_X = 228;
 const BANNER_TEXT_W = MAP_WIDTH - MARGIN - 28 - BANNER_TEXT_X;
 
-function drawTeamBanner(
+export function drawTeamBanner(
   ctx: CanvasRenderingContext2D,
   pageTitle: string,
   team: ResolvedTeam,
@@ -618,8 +594,8 @@ function drawTeamBanner(
   crest: CrestArtwork | null | undefined,
 ): void {
   panelAt(ctx, MARGIN, 140, MAP_WIDTH - MARGIN * 2, 214);
-  // Selected team's club crest in its natural shape when one is linked; otherwise the unchanged monogram badge.
-  if (!drawCrest(ctx, crest, { cx: MARGIN + 88, cy: 247, ...MAP_CREST_SIZE })) drawBadge(ctx, team, MARGIN + 88, 247, 58);
+  // Selected team's club crest in its natural shape when one is linked; otherwise the club flag in the team colours.
+  drawCrestOrFlag(ctx, crest, { cx: MARGIN + 88, cy: 247, ...MAP_CREST_SIZE }, team);
   text(ctx, pageTitle, BANNER_TEXT_X, 190, { weight: 800, size: 24, color: SECTION });
   fittedLine(ctx, team.name, BANNER_TEXT_X, 250, BANNER_TEXT_W, { weight: 800, maxSize: 56, minSize: 30, color: TEXT, align: "left" });
   fittedLine(ctx, selectedScoreLine(identity, scoreline), BANNER_TEXT_X, 296, BANNER_TEXT_W, {
@@ -630,7 +606,7 @@ function drawTeamBanner(
   }
 }
 
-function drawMapFooter(ctx: CanvasRenderingContext2D, pageName: string, top = 1282): void {
+export function drawMapFooter(ctx: CanvasRenderingContext2D, pageName: string, top = 1282): void {
   ctx.strokeStyle = "rgba(255,255,255,0.10)";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -650,7 +626,7 @@ function drawMapFooter(ctx: CanvasRenderingContext2D, pageName: string, top = 12
  * notes (orientation fallback, unplotted events) and must stay readable.
  * Returns the y below the last line.
  */
-function drawPitchNotes(ctx: CanvasRenderingContext2D, frame: PitchFrame, y: number, caption: string, note: string | null): number {
+export function drawPitchNotes(ctx: CanvasRenderingContext2D, frame: PitchFrame, y: number, caption: string, note: string | null): number {
   const cx = frame.x + frame.w / 2;
   const maxW = Math.min(MAP_WIDTH - MARGIN * 2, Math.max(frame.w, 420));
   const block = (value: string, at: number, weight: number, maxSize: number, color: string): number => {
@@ -664,7 +640,7 @@ function drawPitchNotes(ctx: CanvasRenderingContext2D, frame: PitchFrame, y: num
   return next;
 }
 
-function drawEmptyPitchMessage(ctx: CanvasRenderingContext2D, frame: PitchFrame, message: string): void {
+export function drawEmptyPitchMessage(ctx: CanvasRenderingContext2D, frame: PitchFrame, message: string): void {
   roundRectPath(ctx, frame.x + 40, frame.y + frame.h / 2 - 42, frame.w - 80, 84, 20);
   ctx.fillStyle = "rgba(11,20,40,0.72)";
   ctx.fill();
@@ -968,12 +944,12 @@ export function drawTurnoverMap(ctx: CanvasRenderingContext2D, view: TurnoverMap
 
 // ─── PNG export ───────────────────────────────────────────────────────────────
 
-export type AnalysisPage = "dashboard" | "scoring" | "turnovers" | "kickouts";
+export type AnalysisPage = "dashboard" | "scoring" | "turnovers" | "kickouts" | "outcomes" | "players";
 
 /** "ballylanders-v-galbally-ft-scoring-map-galbally.png" — match, scope, page and team; ASCII-only. */
 export function mapFilename(
   view: { scope: MapScope; team: MapTeamIdentity; scoreline: MapScoreline },
-  page: Exclude<AnalysisPage, "dashboard" | "kickouts">,
+  page: Exclude<AnalysisPage, "dashboard" | "kickouts" | "outcomes" | "players">,
 ): string {
   const home = fileSlug(view.scoreline.homeName) || "home";
   const away = fileSlug(view.scoreline.awayName) || "away";
@@ -982,7 +958,7 @@ export function mapFilename(
   return `${home}-v-${away}-${view.scope.toLowerCase()}-${pageSlug}-${team}.png`;
 }
 
-async function renderPng(draw: (ctx: CanvasRenderingContext2D) => void, filename: string, doc: Document, height = MAP_HEIGHT): Promise<File> {
+export async function renderPng(draw: (ctx: CanvasRenderingContext2D) => void, filename: string, doc: Document, height = MAP_HEIGHT): Promise<File> {
   const canvas = doc.createElement("canvas");
   canvas.width = MAP_WIDTH;
   canvas.height = height;
@@ -1013,14 +989,14 @@ export const KICKOUT_MAP_HEIGHT = 1920;
 /** CLAUDE.md event families: Restart Won = cyan, Restart Lost = pink. */
 export const KICKOUT_RETAINED_COLOUR = "#22d3ee";
 export const KICKOUT_LOST_COLOUR = "#fb7185";
-const KICKOUT_MARKER_R = 17;
+export const KICKOUT_MARKER_R = 17;
 const KO_PITCH_W = 600;
 const KO_PITCH_H = 960;
 const KO_FOOTER_TOP = 1856;
 const KO_PANEL_TOP = 1448;
 const KO_PANEL_H = 360;
 
-function drawKickoutThirds(ctx: CanvasRenderingContext2D, frame: PitchFrame): void {
+export function drawKickoutThirds(ctx: CanvasRenderingContext2D, frame: PitchFrame): void {
   const rects = pitchThirdRects(frame);
   ctx.save();
   roundRectPath(ctx, frame.x, frame.y, frame.w, frame.h, 18);

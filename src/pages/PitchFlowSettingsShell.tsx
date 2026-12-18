@@ -623,7 +623,7 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
     <>
       <SubHeader title="Privacy Policy" onBack={onBack} />
       <div className="ps-scroll">
-        <p className="ps-legal-intro">Version 1.0 — Beta · Last updated: 16 June 2026</p>
+        <p className="ps-legal-intro">Version 1.1 — Beta · Last updated: 6 December 2026</p>
 
         <div className="ps-legal-section">
           <h2 className="ps-legal-h2">1. Who We Are</h2>
@@ -662,8 +662,9 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
           <h2 className="ps-legal-h2">3. The Short Version</h2>
           <ul className="ps-legal-ul">
             <li className="ps-legal-li">
-              PáircVision does not create user accounts and does not ask for your name, email
-              address, or any personal details.
+              PáircVision does not create user accounts and the app does not ask for your name,
+              email address, or any personal details. (If you choose to email us, see Section
+              5.3.)
             </li>
             <li className="ps-legal-li">
               The coaching data you create — match statistics, player names, voice notes, training
@@ -689,7 +690,10 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
           <h2 className="ps-legal-h2">4. Information We Do Not Collect</h2>
           <p className="ps-legal-p">PáircVision does not collect, receive, or store:</p>
           <ul className="ps-legal-ul">
-            <li className="ps-legal-li">Your name or email address</li>
+            <li className="ps-legal-li">
+              Your name or email address through the app (we receive these only if you choose to
+              email us — see Section 5.3)
+            </li>
             <li className="ps-legal-li">Login credentials or account information</li>
             <li className="ps-legal-li">Your physical location or GPS data</li>
             <li className="ps-legal-li">Payment card or banking information</li>
@@ -731,10 +735,30 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
             We access these logs only to diagnose technical problems. We process this data on the
             basis of our <strong>legitimate interests</strong> under Article 6(1)(f) GDPR.
           </p>
+          <p className="ps-legal-p">
+            Vercel Inc. is a United States company, so this log data may be processed outside the
+            European Economic Area. Vercel describes the safeguards it relies on for such transfers
+            in its data processing terms (vercel.com/legal/dpa).
+          </p>
           <h3 className="ps-legal-h3">5.2 What Does Not Happen</h3>
           <p className="ps-legal-p">
             Once the app has loaded, all further activity takes place entirely within your browser.
             No further data is sent to our servers or to any external service.
+          </p>
+          <h3 className="ps-legal-h3">5.3 If You Email Us</h3>
+          <p className="ps-legal-p">
+            If you email {CONTACT_EMAIL}, we receive your email address, any name you include, and
+            the content of your message. We use this only to reply and to deal with your question,
+            feedback or privacy request. We process it on the basis of our{" "}
+            <strong>legitimate interests</strong> in responding to people who contact us (Article
+            6(1)(f) GDPR) and, for privacy requests, to comply with our legal obligations (Article
+            6(1)(c) GDPR).
+          </p>
+          <p className="ps-legal-p">
+            There is no fixed retention period. We keep correspondence only for as long as it is
+            needed to deal with your message and any follow-up, and delete it when it is no longer
+            needed. Our mailbox is hosted by Google (Gmail). You do not need to email us to use
+            PáircVision.
           </p>
         </div>
 
@@ -757,6 +781,7 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
             </li>
             <li className="ps-legal-li">Tactical board diagrams and scenarios</li>
             <li className="ps-legal-li">Player performance records</li>
+            <li className="ps-legal-li">Club crest images you upload</li>
           </ul>
           <p className="ps-legal-p">
             Unless you choose to export or share it, this data remains stored locally on your
@@ -771,11 +796,16 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
           </p>
           <p className="ps-legal-p">
             <strong>IndexedDB</strong> — a database built into your browser where voice note
-            recordings are stored as WebM audio files.
+            recordings (stored as WebM audio files) and club crest images you upload are stored.
           </p>
           <p className="ps-legal-p">
             Neither of these is a cookie. They are standard browser storage mechanisms used to make
             the app work offline and across sessions.
+          </p>
+          <p className="ps-legal-p">
+            Browsers can also remove stored data on their own — for example when device storage is
+            low or, in some browsers, after a long period of inactivity. Use Backup &amp; Restore in
+            Settings to keep a copy of anything important.
           </p>
 
           <div className="ps-note">
@@ -869,6 +899,13 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
               native share function. You choose the destination. PáircVision has no visibility into
               where you share it.
             </li>
+            <li className="ps-legal-li">
+              <strong>Backup files</strong> — Backup &amp; Restore in Settings downloads a
+              .pvbackup file to your device containing your saved matches, squads, player names,
+              notes and boards. The file is <strong>not encrypted</strong>; store and share it as
+              you would any file containing player information. When you restore, the file you
+              choose is read on your device only.
+            </li>
           </ul>
           <p className="ps-legal-p">
             All export and sharing activity is initiated explicitly by you. Nothing is shared
@@ -902,8 +939,8 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
             </p>
           </div>
           <p className="ps-legal-p">
-            PáircVision does not request camera access, location data, notifications, or clipboard
-            access.
+            PáircVision does not request camera access, location data or notifications. It writes to
+            your clipboard only when you tap Copy Image or Copy Email, and never reads it.
           </p>
         </div>
 
@@ -984,7 +1021,8 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
           </div>
           <p className="ps-legal-p">
             No other third-party services, analytics tools, advertising networks, or external APIs
-            are used.
+            are used by the app. If you email us, your message is handled by email providers,
+            including Google, which hosts our mailbox (see Section 5.3).
           </p>
         </div>
 
@@ -1048,9 +1086,11 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
           </ul>
           <h3 className="ps-legal-h3">How These Rights Apply in Practice</h3>
           <p className="ps-legal-p">
-            The only personal data that PáircVision processes as part of delivering the service is
-            the server log data described in Section 5.1. To exercise any of the above rights in
-            relation to that data, please contact us at <strong>{CONTACT_EMAIL}</strong>.
+            The only personal data that PáircVision's operator processes is the server log data
+            described in Section 5.1 and any emails you send us (Section 5.3). To exercise any of
+            the above rights in relation to that data, please contact us at{" "}
+            <strong>{CONTACT_EMAIL}</strong>. We aim to respond to privacy requests within one
+            month.
           </p>
           <p className="ps-legal-p">
             For the coaching data you create within the app, that data exists only on your device.
@@ -1092,8 +1132,13 @@ function PrivacyPolicyView({ onBack }: { onBack: () => void }) {
             retention practices. We access these logs only to investigate technical issues.
           </p>
           <p className="ps-legal-p">
+            <strong>Support emails:</strong> There is no fixed period. We keep them only for as
+            long as needed to deal with your message and any follow-up, then delete them.
+          </p>
+          <p className="ps-legal-p">
             <strong>Coaching data on your device:</strong> There is no automatic expiry. Your data
-            persists until you delete it within the app or clear your browser's stored data.
+            persists until you delete it within the app, clear your browser's stored data, or your browser
+            removes it.
           </p>
         </div>
 
@@ -1132,7 +1177,7 @@ function TermsView({ onBack }: { onBack: () => void }) {
     <>
       <SubHeader title="Terms & Conditions" onBack={onBack} />
       <div className="ps-scroll">
-        <p className="ps-legal-intro">Version 1.0 — Beta · Last updated: 16 June 2026</p>
+        <p className="ps-legal-intro">Version 1.1 — Beta · Last updated: 6 December 2026</p>
 
         <div className="ps-legal-section">
           <h2 className="ps-legal-h2">1. Acceptance of Terms</h2>
@@ -1441,6 +1486,11 @@ function TermsView({ onBack }: { onBack: () => void }) {
             belongs to you. PáircVision claims no ownership over the content you create.
           </p>
           <p className="ps-legal-p">
+            <strong>Club crests and uploaded images:</strong> If you upload a club crest or other
+            image, you confirm that you are entitled to use it. Crests and logos remain the
+            property of their owners.
+          </p>
+          <p className="ps-legal-p">
             <strong>Open-source software:</strong> PáircVision uses open-source software libraries
             that operate entirely within your browser and do not transmit data to any third party.
           </p>
@@ -1561,7 +1611,9 @@ function TermsView({ onBack }: { onBack: () => void }) {
           <h2 className="ps-legal-h2">17. Governing Law</h2>
           <p className="ps-legal-p">
             These Terms are governed by the laws of Ireland. Any dispute arising from your use of
-            PáircVision will be subject to the exclusive jurisdiction of the Irish courts.
+            PáircVision will be subject to the jurisdiction of the Irish courts, without affecting
+            any right you have as a consumer to bring proceedings in the courts of your own
+            country.
           </p>
           <p className="ps-legal-p">
             For data protection matters, the relevant supervisory authority is the{" "}
@@ -1604,7 +1656,7 @@ const PERM_ITEMS: Array<{
   {
     dot: "green",
     title: "Your coaching data stays on your device",
-    body: "Match statistics, tactical boards, training sessions, and coach notes are stored in your browser. They never leave your device unless you choose to export or share them.",
+    body: "Match statistics, tactical boards, training sessions, coach notes, and any club crests you upload are stored in your browser. They never leave your device unless you choose to export or share them.",
   },
   {
     dot: "green",
@@ -1615,6 +1667,16 @@ const PERM_ITEMS: Array<{
     dot: "amber",
     title: "Clearing browser data removes your saved information",
     body: "Because your data is stored locally, clearing browser data, uninstalling the app, or switching devices will permanently remove it. PáircVision cannot recover it.",
+  },
+  {
+    dot: "amber",
+    title: "Browsers can remove stored data on their own",
+    body: "Besides you clearing it, a browser may remove stored data when device storage is low or, in some browsers, after a long period of inactivity. Create a backup in Settings regularly.",
+  },
+  {
+    dot: "amber",
+    title: "Open PáircVision in Safari or Chrome before saving data",
+    body: "Links opened inside Instagram, Facebook or other apps use that app's built-in browser, which can keep its own separate storage. Data saved there may not appear in your normal browser. For coaching data you want to keep, open PáircVision in your normal browser, or install it to your home screen, first.",
   },
   {
     dot: "blue",

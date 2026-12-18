@@ -565,6 +565,8 @@ export function buildLedger(fixture) {
     H2: scopeStats(fixture, h2),
     segments: segmentStats(fixture, facts),
     players: playerTable(facts),
+    // Player Analysis V1: the same independent per-player table for the first half only (Half-Time graphics).
+    playersH1: playerTable(h1),
     truthOrigins,
     facts,
   };

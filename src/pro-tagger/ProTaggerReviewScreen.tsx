@@ -36,6 +36,7 @@ import type { MatchEventKind } from "../core/stats/stats-event-model";
 import { formatMatchClock } from "../core/match/match-state-store";
 import { computeScoreSide, computeScorelineSnapshot } from "./pro-tagger-score";
 import { deriveDisciplineModel } from "./pro-tagger-discipline";
+import { resolveEventPlayerLabel } from "./pro-tagger-event-player-label";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -274,6 +275,7 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
   const [packGenerating, setPackGenerating] = useState(false);
   const [pack, setPack]                     = useState<IntelligencePack | null>(null);
   const [previewOpen, setPreviewOpen]       = useState(false);
+  const [optionsOpen, setOptionsOpen]       = useState(false);
   const [analysisSource, setAnalysisSource] = useState<MatchMapSource | null>(null);
   const [mapOpen,     setMapOpen]           = useState(false);
   const [mapShareOpen, setMapShareOpen]     = useState(false);
@@ -405,13 +407,12 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
     setSelectedMapEventId(id);
   };
 
+  // Display only: the squad roster's current name first (so a name entered at
+  // Half Time / Full Time shows on earlier events), then the name copy stored on
+  // the event. Never rewrites the event. See pro-tagger-event-player-label.ts.
   const selectedMapPlayerLabel = selectedMapEvent == null
     ? null
-    : selectedMapEvent.playerName
-      ? (selectedMapEvent.playerNumber
-          ? `#${selectedMapEvent.playerNumber} ${selectedMapEvent.playerName}`
-          : selectedMapEvent.playerName)
-      : "No player";
+    : resolveEventPlayerLabel(match, selectedMapEvent);
 
   // Builds the corrected match object, applies it locally, and propagates it to
   // the owning screen (live in-memory state or saved-match storage) so the edit
@@ -654,33 +655,14 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
           );
         })()}
 
-        {/* ── Intelligence Pack (primary action) ───────────────────────── */}
-        <div style={S.sectionLabel}>Intelligence Pack</div>
-
-        <div style={S.packCard}>
-          <div style={S.packInfo}>
-            <span style={S.packTitle}>Generate Intelligence Pack</span>
-            <span style={S.packDesc}>
-              3 coaching cards · Possession Outcomes · Match Intelligence
-            </span>
-          </div>
-          <button
-            style={{ ...S.packBtn, ...(packBusy ? S.packBtnBusy : {}) }}
-            onClick={handleGeneratePack}
-            disabled={packBusy}
-          >
-            {packGenerating ? "Generating…" : "Generate"}
-          </button>
-        </div>
-
         {/* ── Match Analysis (portrait PNGs) ─────────────────────────────── */}
         <div style={S.sectionLabel}>Match Analysis</div>
 
         <ExportRow
-          label="Match Analysis (PNG)"
+          label="Match Analysis"
           description={analysisAvail.ft
-            ? "Dashboard, Scoring Map and Turnover Map · HT or FT · share or save"
-            : "Dashboard, Scoring Map and Turnover Map · first half · share or save"}
+            ? "PNG images · dashboard, maps and outcomes · HT or FT · share or save"
+            : "PNG images · dashboard, maps and outcomes · first half · share or save"}
           loading={false}
           result={undefined}
           disabled={!analysisAvail.ht}
@@ -692,33 +674,12 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
           onClick={openMatchAnalysis}
         />
 
-        {/* ── Match Data ────────────────────────────────────────────────── */}
-        <div style={S.sectionLabel}>Match Data</div>
+        {/* ── Match Reports ────────────────────────────────────── */}
+        <div style={S.sectionLabel}>Match Reports</div>
 
         <ExportRow
-          label="Export Match JSON"
-          description="Download full match data as JSON"
-          loading={false}
-          result={undefined}
-          disabled={false}
-          onClick={handleExportJson}
-        />
-
-        {/* ── PDF Export (secondary) ────────────────────────────────────── */}
-        <div style={S.sectionLabel}>PDF Export</div>
-
-        <ExportRow
-          label="Full Review PDF"
-          description="37+ pages · complete match analysis"
-          loading={exporting === "full"}
-          result={results.full}
-          disabled={busy && exporting !== "full"}
-          onClick={handleFullReview}
-        />
-
-        <ExportRow
-          label="HT Snapshot PDF"
-          description="5 pages · first-half debrief"
+          label="Half-Time Snapshot"
+          description="PDF · 5 pages · first-half debrief"
           loading={exporting === "ht"}
           result={results.ht}
           disabled={(busy && exporting !== "ht") || !hasFirstHalfEvents}
@@ -727,13 +688,64 @@ export function ProTaggerReviewScreen({ match: _match, onBack, onMatchUpdate }: 
         />
 
         <ExportRow
-          label="FT Snapshot PDF"
-          description="8 pages · full-match summary"
+          label="Full-Time Snapshot"
+          description="PDF · 8 pages · full-match summary"
           loading={exporting === "ft"}
           result={results.ft}
           disabled={busy && exporting !== "ft"}
           onClick={handleFtSnapshot}
         />
+
+        <ExportRow
+          label="Full Match Report"
+          description="PDF · 37+ pages · complete match analysis"
+          loading={exporting === "full"}
+          result={results.full}
+          disabled={busy && exporting !== "full"}
+          onClick={handleFullReview}
+        />
+
+        {/* ── Match Data ────────────────────────────────────────────────── */}
+        <div style={S.sectionLabel}>Match Data</div>
+
+        <ExportRow
+          label="Export Match Data"
+          description="JSON · download full match data"
+          loading={false}
+          result={undefined}
+          disabled={false}
+          onClick={handleExportJson}
+        />
+
+        {/* ── Options (secondary tools) ─────────────────────────────────── */}
+        <ExportRow
+          label="Options"
+          description={optionsOpen ? "Hide the Intelligence Pack" : "Intelligence Pack · 3 coaching cards"}
+          loading={false}
+          result={undefined}
+          disabled={false}
+          onClick={() => setOptionsOpen((o) => !o)}
+        />
+
+        {optionsOpen && (
+          <>
+            <div style={S.packCard}>
+              <div style={S.packInfo}>
+                <span style={S.packTitle}>Generate Intelligence Pack</span>
+                <span style={S.packDesc}>
+                  3 coaching cards · Possession Outcomes · Match Intelligence
+                </span>
+              </div>
+              <button
+                style={{ ...S.packBtn, ...(packBusy ? S.packBtnBusy : {}) }}
+                onClick={handleGeneratePack}
+                disabled={packBusy}
+              >
+                {packGenerating ? "Generating…" : "Generate"}
+              </button>
+            </div>
+          </>
+        )}
 
         <span style={S.footNote}>
           PDF opens or downloads depending on your browser.

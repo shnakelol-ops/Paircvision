@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Goal View Player Mode — Device Evidence Spike (A0.3)</title>
+<meta name="claude:search" content="Interactive isolated technical demo of a semi-realistic 3D-looking player renderer for a Gaelic football tactics board. Orbit, pinch-zoom and switch between pitch views, change team kits, jersey patterns, player size and number labels, and export an image. Includes a diagnostics panel and a stress test for checking performance on a phone or tablet.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&display=swap">
+<style>
+:root{--bg:#0b1712;--ui:rgba(11,20,16,.88);--line:#2a4034;--acc:#4ade80;--tx:#e6efe9;--mut:#93a89b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.25 system-ui,Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage canvas{display:block}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;gap:8px;overflow-x:auto;background:linear-gradient(transparent,rgba(5,12,9,.85) 35%);scrollbar-width:none;align-items:center}
+#bar::-webkit-scrollbar{display:none}
+.grp{display:flex;flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--ui)}
+.grp>b{display:flex;align-items:center;padding:0 7px;font-size:10px;color:var(--mut);font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-right:1px solid var(--line)}
+button{font:inherit;color:var(--tx);background:transparent;border:0;border-right:1px solid var(--line);min-width:42px;height:42px;padding:0 10px;cursor:pointer}
+.grp>button:last-child{border-right:0}
+button.on{background:var(--acc);color:#04210f;font-weight:700}
+button.solo{border:1px solid var(--line);border-radius:10px;background:var(--ui)}
+#top{position:fixed;top:calc(6px + env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:8px;pointer-events:none;justify-content:space-between;align-items:flex-start}
+#top>*{pointer-events:auto}
+#tag{background:var(--ui);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:11px;max-width:60vw}
+#tag b{color:var(--acc)}
+.panel{position:fixed;background:rgba(8,16,12,.96);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto;z-index:5;max-height:calc(100% - 130px)}
+#kits{left:8px;top:54px;width:min(560px,calc(100% - 16px))}
+#diag{right:8px;top:54px;width:min(420px,calc(100% - 16px));font-size:12px}
+.panel h3{margin:0 0 6px;font-size:12px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+.kit{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
+.kit .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kit label{display:flex;flex-direction:column;font-size:10px;color:var(--mut);gap:2px}
+.kit input[type=color]{width:46px;height:34px;border:1px solid var(--line);background:transparent;padding:0}
+select,input[type=number],input[type=range]{background:#10231a;color:var(--tx);border:1px solid var(--line);border-radius:8px;height:34px;font:inherit;padding:0 6px}
+table{border-collapse:collapse;width:100%}td{padding:2px 4px;border-bottom:1px solid #1b2e24;vertical-align:top}td:first-child{color:var(--mut);white-space:nowrap}
+.m{color:#86efac}.e{color:#fcd34d}.n{color:#fda4af}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}
+#modal img{max-width:100%;max-height:calc(100% - 90px);border:1px solid var(--line)}
+#splash{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;text-align:center;padding:20px}
+#kc{position:fixed;left:0;right:0;bottom:62px;display:flex;justify-content:space-around;pointer-events:none;z-index:3;font-size:11px}
+#kc div{text-align:center;background:rgba(8,16,12,.8);border-radius:8px;padding:4px 6px}
+#kc i{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid #fff6;vertical-align:middle;margin:0 2px}
+#kctl{position:fixed;left:8px;top:54px;z-index:6;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="stage"></div>
+<div id="top"><div id="tag"><b>Goal View Player Mode</b> · isolated spike A0.3 · <span id="st">loading…</span></div>
+<div style="display:flex;gap:8px"><button class="solo" id="bKit">Kits</button><button class="solo" id="bDiag">Diag</button><button class="solo" id="bUI">Hide UI</button></div></div>
+<div id="kctl" hidden><span>Yaw</span><input type="range" id="kcYaw" min="0" max="337.5" step="22.5" value="180"><span>Elev</span><select id="kcEl"><option>10</option><option selected>25</option><option>40</option><option>60</option></select><span>No.</span><input type="number" id="kcNum" min="1" max="15" value="7" style="width:56px"></div>
+<div id="kc" hidden></div>
+<div id="kits" class="panel" hidden></div>
+<div id="diag" class="panel" hidden></div>
+<div id="bar"></div>
+<div id="modal" hidden><img id="mimg" alt="export"><div id="mtxt" style="text-align:center;font-size:12px"></div><div style="display:flex;gap:8px"><button class="solo" id="mcopy">Copy image</button><button class="solo" id="mclose">Close</button></div></div>
+<div id="splash"><div style="font-size:16px;font-weight:700">Goal View Player Mode</div><div id="spl">Loading…</div></div>
+<script type="module" src="app.js"></script>
+</body></html>

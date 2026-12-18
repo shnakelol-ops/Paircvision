@@ -298,7 +298,7 @@ describe("repairProTaggerMatchById — storage-level flow", () => {
     repairProTaggerMatchById(match.id);
 
     const [repaired] = readProTaggerMatches();
-    // Simulate "Export Match JSON" then "Import Match JSON" — a straight
+    // Simulate "Export Match Data" then "Import Match JSON" — a straight
     // JSON round trip, exactly as ProTaggerReviewScreen's handlers do.
     const exportedJson = JSON.stringify(repaired);
     const reimported = JSON.parse(exportedJson) as ProTaggerSavedMatch;
