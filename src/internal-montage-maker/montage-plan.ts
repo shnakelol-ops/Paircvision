@@ -44,7 +44,10 @@ export const IMAGE_MAX_BYTES = 25 * 1024 * 1024;
 /** Music is decoded whole into memory, so it keeps a tighter limit. */
 export const MUSIC_MAX_BYTES = 40 * 1024 * 1024;
 
-export const IMAGE_SECONDS_CHOICES = [2, 3, 4, 5, 6, 8, 10] as const;
+export const IMAGE_SECONDS_CHOICES = [1, 2, 3, 4, 5, 6, 8, 10] as const;
+export const PHOTO_PRESET_SECONDS = [1, 2, 3, 4, 5] as const;
+export const MIN_IMAGE_SECONDS = 0.5;
+export const MAX_IMAGE_SECONDS = 30;
 export const DEFAULT_IMAGE_SECONDS = 4;
 export const TITLE_SECONDS_CHOICES = [2, 3, 4, 5] as const;
 export const DEFAULT_TITLE_SECONDS = 3;
@@ -451,4 +454,23 @@ export function storageShortfall(estimate: { quota?: number; usage?: number } | 
   const free = estimate.quota - estimate.usage;
   if (free >= need * 1.5) return null;
   return `Not enough free storage on this phone for the MP4: about ${formatBytes(need)} is needed and about ${formatBytes(Math.max(0, free))} is free. Free some space and try again.`;
+}
+
+/** Number of photographs, and the project length if every one of them lasted `seconds`. Nothing is changed. */
+export function photoDurationPreview(p: Pick<MontageProject, "items" | "opening" | "closing">, seconds: number): { photos: number; totalAfter: number } {
+  const photos = p.items.filter((i) => i.kind === "image").length;
+  const swapped = { ...p, items: p.items.map((i) => (i.kind === "image" ? { ...i, seconds } : i)) };
+  return { photos, totalAfter: planTimeline(swapped).seconds };
+}
+
+/** Sets every photograph's duration; videos, order, captions, framing and titles are untouched. */
+export function applyPhotoDuration(p: MontageProject, seconds: number): MontageProject {
+  return { ...p, items: p.items.map((i) => (i.kind === "image" ? { ...i, seconds } : i)) };
+}
+
+/** A usable custom duration (0.5–30 s, in half-second steps) or null. */
+export function parsePhotoSeconds(text: string): number | null {
+  const n = Number(text.trim().replace(",", "."));
+  if (!Number.isFinite(n) || n < MIN_IMAGE_SECONDS || n > MAX_IMAGE_SECONDS) return null;
+  return Math.round(n * 2) / 2;
 }

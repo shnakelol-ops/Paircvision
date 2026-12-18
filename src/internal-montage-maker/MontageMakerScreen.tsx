@@ -9,6 +9,12 @@ import { downloadClipBlob } from "../features/shared/mediaClipExport";
 import {
   CAPTION_MAX_LENGTH,
   DEFAULT_IMAGE_SECONDS,
+  PHOTO_PRESET_SECONDS,
+  MIN_IMAGE_SECONDS,
+  MAX_IMAGE_SECONDS,
+  applyPhotoDuration,
+  parsePhotoSeconds,
+  photoDurationPreview,
   FIT,
   FORMATS,
   IMAGE_SECONDS_CHOICES,
@@ -184,6 +190,10 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const [interrupted, setInterrupted] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const checkingRef = useRef(false);
+  /** Session default for newly added photographs (the Photo Duration control). */
+  const [photoSeconds, setPhotoSeconds] = useState<number>(DEFAULT_IMAGE_SECONDS);
+  const [photoCustom, setPhotoCustom] = useState(false);
+  const [customText, setCustomText] = useState("");
   const [deviceNote, setDeviceNote] = useState<string | null>(null);
   const [musicPreview, setMusicPreview] = useState<"off" | "loading" | "playing">("off");
   const [musicError, setMusicError] = useState<string | null>(null);
@@ -256,7 +266,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
           thumb = v.thumbnail;
         } else {
           const im = await engine.probeImage(file);
-          item = { id, kind: "image", file: im.file, caption: "", width: im.width, height: im.height, seconds: DEFAULT_IMAGE_SECONDS, crop: NO_CROP, framing: FIT };
+          item = { id, kind: "image", file: im.file, caption: "", width: im.width, height: im.height, seconds: photoSeconds, crop: NO_CROP, framing: FIT };
           thumb = im.thumbnail;
         }
         total += itemSeconds(item);
@@ -439,6 +449,18 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
             onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ""; void addFiles(files); }}
           />
         </label>
+        <PhotoDuration
+          seconds={photoSeconds}
+          custom={photoCustom}
+          customText={customText}
+          disabled={lock}
+          project={project}
+          limit={limits.seconds}
+          onPreset={(n) => { setPhotoCustom(false); setPhotoSeconds(n); }}
+          onCustom={() => { setPhotoCustom(true); setCustomText(String(photoSeconds)); }}
+          onCustomText={(t) => { setCustomText(t); const n = parsePhotoSeconds(t); if (n !== null) setPhotoSeconds(n); }}
+          onApply={(n) => edit((p) => applyPhotoDuration(p, n))}
+        />
         {adding && <p style={S.muted} role="status">Reading {adding}…</p>}
         {addErrors.map((m) => <p key={m} style={S.warn}>{m}</p>)}
         {project.items.length === 0 && <p style={S.muted}>Pick any mix of videos and images from the gallery. They play in the order shown; use ↑ ↓ to rearrange.</p>}
@@ -473,7 +495,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
                     <>
                       <label style={S.field}>Show for
                         <select value={it.seconds} aria-label="Image duration" style={S.select} onChange={(e) => updateItem(it.id, { seconds: Number(e.target.value) })}>
-                          {IMAGE_SECONDS_CHOICES.map((s) => <option key={s} value={s}>{s} s</option>)}
+                          {[...new Set<number>([...IMAGE_SECONDS_CHOICES, it.seconds])].sort((a, b) => a - b).map((s) => <option key={s} value={s}>{s} s</option>)}
                         </select>
                       </label>
                     </>
@@ -647,6 +669,44 @@ function Card({ title, children, summary, defaultOpen = false, id }: { title: st
       </h2>
       <div id={`card-body-${id}`} hidden={!open} style={open ? { marginTop: 10 } : undefined}>{children}</div>
     </section>
+  );
+}
+
+/** Photo Duration: presets + custom, "Apply to all photos (N)", with the resulting total shown first. */
+function PhotoDuration({ seconds, custom, customText, disabled, project, limit, onPreset, onCustom, onCustomText, onApply }: {
+  seconds: number; custom: boolean; customText: string; disabled: boolean; project: MontageProject; limit: number;
+  onPreset: (n: number) => void; onCustom: () => void; onCustomText: (t: string) => void; onApply: (n: number) => void;
+}) {
+  const valid = !custom || parsePhotoSeconds(customText) !== null;
+  const { photos, totalAfter } = photoDurationPreview(project, seconds);
+  const over = totalAfter > limit + 1e-6;
+  const isPreset = (n: number) => !custom && seconds === n;
+  return (
+    <div style={S.photoBox} role="group" aria-label="Photo duration">
+      <span style={S.fieldLabel}>Photo duration</span>
+      <div style={S.photoRow}>
+        {PHOTO_PRESET_SECONDS.map((n) => (
+          <button key={n} type="button" aria-pressed={isPreset(n)} disabled={disabled} style={{ minHeight: 44, ...(isPreset(n) ? S.pillOn : S.pill) }} onClick={() => onPreset(n)}>{n} s</button>
+        ))}
+        <button type="button" aria-pressed={custom} disabled={disabled} style={{ minHeight: 44, ...(custom ? S.pillOn : S.pill) }} onClick={onCustom}>Custom duration</button>
+      </div>
+      {custom && (
+        <label style={S.field}>Seconds ({MIN_IMAGE_SECONDS}–{MAX_IMAGE_SECONDS})
+          <input type="text" inputMode="decimal" aria-label="Custom photo duration" value={customText} disabled={disabled} style={S.text} onChange={(e) => onCustomText(e.target.value)} />
+        </label>
+      )}
+      {!valid && <p style={S.bad} role="alert">Enter {MIN_IMAGE_SECONDS} to {MAX_IMAGE_SECONDS} seconds.</p>}
+      {photos > 0 && valid && (
+        <p style={over ? S.bad : S.mutedInline} data-testid="photo-total">
+          {over
+            ? `${seconds} s each would make the project ${formatClock(totalAfter)}, over the ${formatClock(limit)} limit. Nothing was changed; pick a shorter duration.`
+            : `With ${seconds} s each the project would be ${formatClock(totalAfter)}.`}
+        </p>
+      )}
+      <button type="button" style={{ ...S.secondary, ...(photos === 0 || over || !valid || disabled ? S.dim : null) }} disabled={photos === 0 || over || !valid || disabled} onClick={() => onApply(seconds)}>
+        Apply to all photos ({photos})
+      </button>
+    </div>
   );
 }
 
@@ -996,6 +1056,8 @@ const S: Record<string, CSSProperties> = {
   colourInput: { position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" },
   swatchText: { minHeight: 44, borderRadius: 22, padding: "0 14px", border: "2px solid #173D28", background: "#10291B", color: "#e2e8f0", fontSize: 14 },
   swatchTextOn: { border: "3px solid #7CFF72" },
+  photoBox: { display: "flex", flexDirection: "column", gap: 8, margin: "10px 0", padding: 10, border: "1px solid #173D28", borderRadius: 10 },
+  photoRow: { display: "flex", flexWrap: "wrap", gap: 8 },
   card: { background: "#10291B", border: "1px solid #173D28", borderRadius: 12, padding: 14, marginTop: 14 },
   list: { margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.6, wordBreak: "break-word" },
   addBtn: { display: "block", textAlign: "center", background: "#7CFF72", color: "#03100B", borderRadius: 10, padding: "14px 18px", fontSize: 16, fontWeight: 700, cursor: "pointer" },

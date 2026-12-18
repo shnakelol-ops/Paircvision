@@ -1,4 +1,4 @@
-// PáircCreations workspace (internal): Montage Maker and Match Clipper as two
+// PáircCreations workspace (internal): Creation Studio (the Montage Maker) and Match Clipper as two
 // tabs under one header. Both pages stay mounted once opened, so switching
 // never loses a project, a picked match video, marks or an export result.
 // Inactive pages are hidden and made inert; their <video>s are paused and the
@@ -11,7 +11,7 @@ import { WORKSPACE_PATHS, tabForPath, type WorkspaceTab } from "./workspace-rout
 const LazyClipper = lazy(() => import("../internal-match-clipper/MatchClipperScreen"));
 
 const TABS: { id: WorkspaceTab; label: string }[] = [
-  { id: "maker", label: "Montage Maker" },
+  { id: "maker", label: "Creation Studio" },
   { id: "clipper", label: "Match Clipper" },
 ];
 

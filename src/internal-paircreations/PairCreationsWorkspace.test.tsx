@@ -40,7 +40,7 @@ afterEach(() => cleanup());
 describe("PáircCreations workspace", () => {
   it("opens on Montage Maker by default and does not mount the Clipper until visited", () => {
     open();
-    expect(tab("Montage Maker").getAttribute("aria-selected")).toBe("true");
+    expect(tab("Creation Studio").getAttribute("aria-selected")).toBe("true");
     expect(screen.queryByText("clipper page")).toBeNull();
     expect(screen.getByTestId("embedded").textContent).toBe("true");
     expect(screen.getByRole("heading", { name: "PáircCreations" })).toBeTruthy();
@@ -63,7 +63,7 @@ describe("PáircCreations workspace", () => {
     fireEvent.click(tab("Match Clipper"));
     expect(window.location.pathname).toBe("/internal/match-clipper");
     expect(screen.getByTestId("pcw-pane-maker").hasAttribute("hidden")).toBe(true);
-    fireEvent.click(tab("Montage Maker"));
+    fireEvent.click(tab("Creation Studio"));
     expect((screen.getByLabelText("note") as HTMLInputElement).value).toBe("kickouts");
     expect(window.location.pathname).toBe("/internal/montage-maker");
     expect(makerMounts).toBe(1);
@@ -85,7 +85,7 @@ describe("PáircCreations workspace", () => {
     expect(pause).toHaveBeenCalled();
     expect(makerActiveLog.at(-1)).toBe(false);
     pause.mockClear();
-    fireEvent.click(tab("Montage Maker"));
+    fireEvent.click(tab("Creation Studio"));
     expect(pause).toHaveBeenCalledTimes(1);
     expect(makerActiveLog.at(-1)).toBe(true);
   });
@@ -95,7 +95,7 @@ describe("PáircCreations workspace", () => {
     act(() => setMakerBusy(true));
     expect(screen.getByTestId("pcw-lock")).toBeTruthy();
     fireEvent.click(tab("Match Clipper"));
-    expect(tab("Montage Maker").getAttribute("aria-selected")).toBe("true");
+    expect(tab("Creation Studio").getAttribute("aria-selected")).toBe("true");
     expect(window.location.pathname).toBe("/internal/montage-maker");
     act(() => setMakerBusy(false));
     expect(screen.queryByTestId("pcw-lock")).toBeNull();
@@ -123,7 +123,7 @@ describe("PáircCreations workspace", () => {
     fireEvent.click(tab("Match Clipper"));
     window.history.replaceState(null, "", "/internal/montage-maker");
     act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
-    expect(tab("Montage Maker").getAttribute("aria-selected")).toBe("true");
+    expect(tab("Creation Studio").getAttribute("aria-selected")).toBe("true");
   });
 
   it("has no swipe or pointer handlers on the container, and honours reduced motion", () => {

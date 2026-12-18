@@ -60,7 +60,7 @@ describe("slow-motion playback in the Clip Editor", () => {
     render(<PairCreationsWorkspace Maker={Maker} Clipper={Clipper} />);
     const v = await open();
     fireEvent.click(radio("0.5×"));
-    fireEvent.click(screen.getByRole("tab", { name: "Montage Maker" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Creation Studio" }));
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("tab", { name: "Match Clipper" }));
     expect(document.querySelector("video")).toBe(v);
