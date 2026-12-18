@@ -5,7 +5,7 @@
 
 import { fitText, type FittedText, type MeasureText } from "../internal-matchday-pack/matchday-cover-text";
 import { COVER_DISPLAY_STACK, COVER_TEXT_STACK } from "../internal-matchday-pack/matchday-cover-fonts";
-import { DEFAULT_CAPTION_STYLE, placeItem, type Background, type CaptionColour, type CaptionPreset, type CaptionSize, type CaptionStyle, type MediaItem, type Rect } from "./montage-plan";
+import { DEFAULT_CAPTION_STYLE, normalizeHex, placeItem, type Background, type CaptionColour, type CaptionPreset, type CaptionSize, type CaptionStyle, type MediaItem, type Rect } from "./montage-plan";
 
 export type Ctx2D = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
@@ -188,10 +188,12 @@ function roundRect(ctx: Ctx2D, r: Rect, radius: number): void {
 }
 
 /** Colour pieces of caption line `i` of `n`: White & Green makes the second line (or a single line's last word) green. */
-export function captionRuns(line: string, i: number, n: number, colour: CaptionColour): TextRun[] {
+export function captionRuns(line: string, i: number, n: number, colour: CaptionColour, custom?: string): TextRun[] {
   const white = BRAND.text, green = BRAND.wordVision;
   let parts: TextRun[];
-  if (colour === "white") parts = [{ text: line, color: white }];
+  const hex = colour === "custom" ? normalizeHex(custom) : null;
+  if (hex) parts = [{ text: line, color: hex }];
+  else if (colour === "white" || colour === "custom") parts = [{ text: line, color: white }];
   else if (colour === "green") parts = [{ text: line, color: green }];
   else if (n > 1) parts = [{ text: line, color: i === 0 ? white : green }];
   else {
@@ -244,7 +246,7 @@ export function drawCaption(ctx: Ctx2D, text: string, W: number, H: number, styl
   ctx.textBaseline = "alphabetic";
   ctx.font = look.font(layout.fitted.size);
   const n = layout.fitted.lines.length;
-  const pass = (stroke: boolean) => layout.fitted.lines.forEach((line, i) => fillRuns(ctx, captionRuns(line, i, n, style.colour), layout.textX, layout.firstBaseline + i * layout.lineHeight, layout.align, stroke));
+  const pass = (stroke: boolean) => layout.fitted.lines.forEach((line, i) => fillRuns(ctx, captionRuns(line, i, n, style.colour, style.customColour), layout.textX, layout.firstBaseline + i * layout.lineHeight, layout.align, stroke));
   if (look.band === null) {
     // No band behind the text: a dark outline with a soft shadow, drawn under all the letters, keeps it readable on bright footage.
     ctx.save();
@@ -286,19 +288,20 @@ export function drawWatermark(ctx: Ctx2D, W: number, H: number): void {
   ctx.restore();
 }
 
-export function drawTitleCard(ctx: Ctx2D, title: string, subtitle: string, W: number, H: number, bg: Background): void {
+export function drawTitleCard(ctx: Ctx2D, title: string, subtitle: string, W: number, H: number, bg: Background, colour?: string | null): void {
+  const custom = normalizeHex(colour);
   drawBackground(ctx, W, H, bg);
   const L = titleLayout(measureWith(ctx, titleFont), measureWith(ctx, subtitleFont), title, subtitle, W, H);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = BRAND.text;
+  ctx.fillStyle = custom ?? BRAND.text;
   ctx.font = titleFont(L.title.size);
   const titleLine = Math.round(L.title.size * 1.02);
   L.title.lines.forEach((line, i) => fillBranded(ctx, line, W / 2, L.titleY + i * titleLine));
   ctx.fillStyle = BRAND.green;
   ctx.fillRect(L.accent.x, L.accent.y, L.accent.width, L.accent.height);
   if (L.subtitle) {
-    ctx.fillStyle = BRAND.muted;
+    ctx.fillStyle = custom ?? BRAND.muted;
     ctx.font = subtitleFont(L.subtitle.size);
     const subLine = Math.round(L.subtitle.size * 1.25);
     L.subtitle.lines.forEach((line, i) => fillBranded(ctx, line, W / 2, L.subtitleY + i * subLine));

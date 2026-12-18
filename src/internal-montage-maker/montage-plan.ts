@@ -70,7 +70,28 @@ export interface ImageItem extends BaseItem {
 
 export type MediaItem = VideoItem | ImageItem;
 
-export interface TitleCard { enabled: boolean; text: string; subtitle: string; seconds: number }
+/** `colour` is an optional custom text colour (#rrggbb); absent = the built-in title colours. */
+export interface TitleCard { enabled: boolean; text: string; subtitle: string; seconds: number; colour?: string }
+
+/** Presets for the custom colour pickers. */
+export const TEXT_COLOUR_PRESETS: readonly { hex: string; name: string }[] = [
+  { hex: "#ffffff", name: "White" },
+  { hex: "#7cff72", name: "Green" },
+  { hex: "#facc15", name: "Yellow" },
+  { hex: "#ef4444", name: "Red" },
+  { hex: "#60a5fa", name: "Blue" },
+  { hex: "#f472b6", name: "Pink" },
+  { hex: "#111111", name: "Black" },
+];
+
+/** "#abc" / "#AABBCC" -> "#aabbcc"; anything else -> null (callers fall back to the default colours). */
+export function normalizeHex(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(input.trim());
+  if (!m) return null;
+  const h = m[1].toLowerCase();
+  return `#${h.length === 3 ? h.split("").map((c) => c + c).join("") : h}`;
+}
 
 export interface MusicTrack {
   file: File;
@@ -95,9 +116,9 @@ export type Background = "brand" | "black";
 export type CaptionPreset = "standard" | "bold" | "banner" | "signature";
 export type CaptionSize = "small" | "medium" | "large";
 export type CaptionPosition = "top" | "middle" | "bottom";
-export type CaptionColour = "white" | "green" | "whiteGreen";
+export type CaptionColour = "white" | "green" | "whiteGreen" | "custom";
 /** One caption look for the whole montage. The default is the original caption style. */
-export interface CaptionStyle { preset: CaptionPreset; size: CaptionSize; position: CaptionPosition; colour: CaptionColour }
+export interface CaptionStyle { preset: CaptionPreset; size: CaptionSize; position: CaptionPosition; colour: CaptionColour; /** Used only when colour is "custom". */ customColour?: string }
 export const DEFAULT_CAPTION_STYLE: CaptionStyle = { preset: "standard", size: "medium", position: "bottom", colour: "white" };
 
 export interface MontageProject {

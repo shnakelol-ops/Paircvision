@@ -260,7 +260,7 @@ function overlayFor(caption: string, branding: boolean, style: CaptionStyle, W: 
 function drawStill(ctx: Ctx2D, W: number, H: number, project: MontageProject, seg: PlannedSegment, bitmap: ImageBitmap | null): void {
   if (seg.kind === "title") {
     const card = seg.which === "opening" ? project.opening : project.closing;
-    drawTitleCard(ctx, card.text, card.subtitle, W, H, project.background);
+    drawTitleCard(ctx, card.text, card.subtitle, W, H, project.background, card.colour);
     return;
   }
   const item = project.items.find((i) => i.id === seg.itemId);

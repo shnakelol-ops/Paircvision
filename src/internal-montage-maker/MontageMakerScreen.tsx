@@ -30,6 +30,8 @@ import {
   musicWindow,
   panFraming,
   placeItem,
+  normalizeHex,
+  TEXT_COLOUR_PRESETS,
   zoomFramingAt,
   planTimeline,
   resolveFraming,
@@ -845,7 +847,7 @@ const CAPTION_PRESETS: { value: CaptionPreset; label: string }[] = [
 ];
 const CAPTION_SIZES: { value: CaptionSize; label: string }[] = [{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }];
 const CAPTION_POSITIONS: { value: CaptionPosition; label: string }[] = [{ value: "top", label: "Top" }, { value: "middle", label: "Middle" }, { value: "bottom", label: "Bottom" }];
-const CAPTION_COLOURS: { value: CaptionColour; label: string }[] = [{ value: "white", label: "White" }, { value: "green", label: "Green" }, { value: "whiteGreen", label: "White & Green" }];
+const CAPTION_COLOURS: { value: CaptionColour; label: string }[] = [{ value: "white", label: "White" }, { value: "green", label: "Green" }, { value: "whiteGreen", label: "White & Green" }, { value: "custom", label: "Custom" }];
 
 function Choice<T extends string>({ label, options, value, disabled, onPick, grid }: { label: string; options: { value: T; label: string }[]; value: T; disabled: boolean; onPick: (v: T) => void; grid?: boolean }) {
   return (
@@ -877,7 +879,10 @@ function CaptionStyleEditor({ style, sample, format, background, branding, disab
       <Choice label="Style" options={CAPTION_PRESETS} value={style.preset} disabled={disabled} onPick={(preset) => set({ preset })} grid />
       <Choice label="Size" options={CAPTION_SIZES} value={style.size} disabled={disabled} onPick={(size) => set({ size })} />
       <Choice label="Position" options={CAPTION_POSITIONS} value={style.position} disabled={disabled} onPick={(position) => set({ position })} />
-      <Choice label="Colour" options={CAPTION_COLOURS} value={style.colour} disabled={disabled} onPick={(colour) => set({ colour })} />
+      <Choice label="Colour" options={CAPTION_COLOURS} value={style.colour} disabled={disabled} onPick={(colour) => set({ colour, ...(colour === "custom" && !normalizeHex(style.customColour) ? { customColour: "#facc15" } : null) })} />
+      {style.colour === "custom" && (
+        <ColourPicker label="Caption colour" value={normalizeHex(style.customColour)} disabled={disabled} onPick={(customColour) => set({ colour: "custom", customColour })} />
+      )}
       <CanvasLayer W={W} H={H} background={background} branding={branding} caption={sample || "Kickout plan: win the break"} captionStyle={style} label="Caption preview"
         style={{ ...S.captionPreview, aspectRatio: `${W} / ${H}`, maxWidth: W >= H ? "100%" : `${Math.round((300 * W) / H)}px` }} />
       <p style={S.mutedInline}>{sample ? "Showing your first caption, as drawn in the MP4." : "Sample text, as drawn in the MP4."}</p>
@@ -914,9 +919,33 @@ function TitleEditor({ label, card, onChange, preview }: { label: string; card: 
               {TITLE_SECONDS_CHOICES.map((s) => <option key={s} value={s}>{s} s</option>)}
             </select>
           </label>
+          <ColourPicker label={`${label} colour`} value={normalizeHex(card.colour)} allowDefault disabled={false} onPick={(colour) => onChange({ ...card, colour: colour ?? undefined })} />
           {preview}
         </>
       )}
+    </div>
+  );
+}
+
+/** Preset swatches plus a custom picker. `value` null = the built-in colour (titles only). */
+function ColourPicker({ label, value, onPick, disabled, allowDefault }: { label: string; value: string | null; onPick: (hex: string | null) => void; disabled: boolean; allowDefault?: boolean }) {
+  const isPreset = value !== null && TEXT_COLOUR_PRESETS.some((c) => c.hex === value);
+  return (
+    <div style={S.field} role="group" aria-label={label}>
+      <span style={S.fieldLabel}>Text colour</span>
+      <div style={S.swatchRow}>
+        {allowDefault && (
+          <button type="button" style={{ ...S.swatchText, ...(value === null ? S.swatchTextOn : null) }} aria-pressed={value === null} disabled={disabled} onClick={() => onPick(null)}>Default</button>
+        )}
+        {TEXT_COLOUR_PRESETS.map((c) => (
+          <button key={c.hex} type="button" aria-label={`${label} ${c.name}`} aria-pressed={value === c.hex} disabled={disabled}
+            style={{ ...S.swatch, background: c.hex, ...(value === c.hex ? S.swatchOn : null) }} onClick={() => onPick(c.hex)} />
+        ))}
+        <label style={{ ...S.swatch, ...S.swatchCustom, ...(value !== null && !isPreset ? S.swatchOn : null), background: value !== null && !isPreset ? value : undefined }}>
+          <span aria-hidden="true">＋</span>
+          <input type="color" aria-label={`${label} custom`} value={value ?? "#ffffff"} disabled={disabled} style={S.colourInput} onChange={(e) => onPick(normalizeHex(e.target.value))} />
+        </label>
+      </div>
     </div>
   );
 }
@@ -938,6 +967,13 @@ const S: Record<string, CSSProperties> = {
   cardHeadText: { display: "flex", flexDirection: "column", gap: 2 },
   cardSummary: { fontSize: 13, fontWeight: 400, color: "#8FA099" },
   chev: { color: "#7CFF72", fontSize: 18 },
+  swatchRow: { display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" },
+  swatch: { width: 44, height: 44, borderRadius: "50%", border: "2px solid #173D28", padding: 0, cursor: "pointer" },
+  swatchOn: { border: "3px solid #7CFF72", boxShadow: "0 0 0 2px #06150F inset" },
+  swatchCustom: { position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "#10291B", color: "#7CFF72", fontSize: 20, overflow: "hidden" },
+  colourInput: { position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" },
+  swatchText: { minHeight: 44, borderRadius: 22, padding: "0 14px", border: "2px solid #173D28", background: "#10291B", color: "#e2e8f0", fontSize: 14 },
+  swatchTextOn: { border: "3px solid #7CFF72" },
   card: { background: "#10291B", border: "1px solid #173D28", borderRadius: 12, padding: 14, marginTop: 14 },
   list: { margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.6, wordBreak: "break-word" },
   addBtn: { display: "block", textAlign: "center", background: "#7CFF72", color: "#03100B", borderRadius: 10, padding: "14px 18px", fontSize: 16, fontWeight: 700, cursor: "pointer" },
