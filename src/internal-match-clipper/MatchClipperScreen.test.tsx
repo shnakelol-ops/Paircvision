@@ -691,7 +691,7 @@ describe("Match Clipper | Montage modes (Montage V2)", () => {
   it("starts in Clip mode with a two-mode switch; Montage loads only when chosen", () => {
     render(<MatchClipperScreen engine={engine()} />);
     expect(tab("Match Clipper").getAttribute("aria-selected")).toBe("true");
-    expect(tab("Montage").getAttribute("aria-selected")).toBe("false");
+    expect(tab("Match Highlights").getAttribute("aria-selected")).toBe("false");
     expect(screen.queryByText("My Montages")).toBeNull();
     expect(screen.queryByRole("button", { name: "My Montages" })).toBeNull(); // no separate tool or page
   });
@@ -702,7 +702,7 @@ describe("Match Clipper | Montage modes (Montage V2)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mark Start" }));
     const createUrl = vi.mocked(URL.createObjectURL);
     const urlsBefore = createUrl.mock.calls.length;
-    fireEvent.click(tab("Montage"));
+    fireEvent.click(tab("Match Highlights"));
     expect(window.location.search).toBe("?mode=montage");
     expect(video.pause).toHaveBeenCalled();
     expect(await screen.findByRole("heading", { name: "My Montages" })).toBeTruthy();
@@ -734,7 +734,7 @@ describe("Match Clipper | Montage modes (Montage V2)", () => {
   it("New Montage in Montage mode uses the open match and its saved clips; V1 clips unchanged", async () => {
     await withThree();
     const v1Before = window.localStorage.getItem(MATCH_CLIPPER_STORAGE_KEY);
-    fireEvent.click(tab("Montage"));
+    fireEvent.click(tab("Match Highlights"));
     fireEvent.click(await screen.findByRole("button", { name: "New Montage" }));
     fireEvent.change(screen.getByLabelText("New montage name"), { target: { value: "Attack" } });
     fireEvent.click(screen.getByRole("button", { name: "Create montage" }));
@@ -763,7 +763,7 @@ describe("Match Clipper | Montage modes (Montage V2)", () => {
     const item = () => JSON.parse(window.localStorage.getItem(MONTAGE_KEY)!).projects[0].items[0];
     expect(item()).toMatchObject({ start: 119, end: 135 });
     fireEvent.click(tab("Match Clipper"));
-    fireEvent.click(tab("Montage"));
+    fireEvent.click(tab("Match Highlights"));
     expect(screen.getByText(/01:59.0–02:15.0 \(16.0s\)/)).toBeTruthy();
     expect(screen.getByTestId("montage-totals").textContent).toBe("1 clip · 0:16 total");
     expect(v1Clips()).toBe(v1Before); // B is still 01:59–02:05 in Match Clipper
@@ -785,7 +785,7 @@ describe("Match Clipper | Montage modes (Montage V2)", () => {
     ] }));
     window.history.replaceState(null, "", "/internal/match-clipper?mode=montage&montage=m1");
     render(<MatchClipperScreen engine={engine()} />);
-    expect(tab("Montage").getAttribute("aria-selected")).toBe("true");
+    expect(tab("Match Highlights").getAttribute("aria-selected")).toBe("true");
     expect((await screen.findByTestId("montage-totals")).textContent).toBe("1 clip · 0:06 total");
     // No video open after a reload: choose it once, here, and Match Clipper gets it too.
     fireEvent.change(screen.getByLabelText("Select match video"), { target: { files: [matchFile()] } });
@@ -829,10 +829,10 @@ describe("Match Clipper | Montage — Create MP4 (Montage V2 Stage 3)", () => {
     expect(await screen.findByTestId("export-progress")).toBeTruthy();
     // One encoder at a time: Clip mode says so and its exports are disabled.
     fireEvent.click(screen.getByRole("tab", { name: "Match Clipper" }));
-    expect(screen.getByText(/A montage MP4 is being created in Montage mode/)).toBeTruthy();
+    expect(screen.getByText(/A montage MP4 is being created in Match Highlights/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Export A" }).hasAttribute("disabled")).toBe(true);
     // Switching back: still running; cancel releases Clip mode.
-    fireEvent.click(screen.getByRole("tab", { name: "Montage" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Match Highlights" }));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Cancel export" }));
     });
