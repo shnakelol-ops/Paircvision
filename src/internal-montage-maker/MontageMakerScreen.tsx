@@ -376,6 +376,13 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   const music = a.music;
   const lock = busy || !!adding;
   const overLimit = timeline.seconds > MAX_MONTAGE_SECONDS;
+  const summaries = {
+    media: project.items.length === 0 ? "Nothing added yet" : `${project.items.length} item${project.items.length === 1 ? "" : "s"} · ${formatClock(timeline.seconds)}`,
+    titles: `Opening ${project.opening.enabled ? "on" : "off"} · Closing ${project.closing.enabled ? "on" : "off"}`,
+    captions: `${project.captionStyle.preset[0].toUpperCase()}${project.captionStyle.preset.slice(1)} · ${project.captionStyle.size} · ${project.captionStyle.position}`,
+    format: `${FORMATS[project.format].label} · ${project.background === "brand" ? "Brand" : "Black"} background${project.branding ? " · watermark" : ""}`,
+    sound: `Video ${Math.round(a.videoVolume * 100)}% · ${music ? `Music ${Math.round(a.musicVolume * 100)}%` : "No music"}`,
+  };
   // Any change to what the music would sound like (or the montage length) stops the preview; tap Play again to hear it.
   useEffect(() => stopMusic, [a.music, a.musicVolume, a.fadeIn, a.fadeOut, timeline.seconds, stopMusic]);
   // Leaving this tab (inside the workspace) stops the music preview.
@@ -392,9 +399,10 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
       <div style={S.sticky} data-testid="total">
         <span style={overLimit ? S.badText : undefined}>Total {formatClock(timeline.seconds)}</span>
         <span style={S.mutedInline}> / {formatClock(MAX_MONTAGE_SECONDS)} · {project.items.length} item{project.items.length === 1 ? "" : "s"} · {FORMATS[project.format].label}</span>
+        <a href="#create-mp4" style={S.jump} onClick={(e) => { e.preventDefault(); document.getElementById("create-mp4")?.scrollIntoView?.({ block: "center" }); }}>Jump to Create MP4 ↓</a>
       </div>
 
-      <Card title="Media">
+      <Card title="Media" id="media" summary={summaries.media} defaultOpen>
         <label style={S.addBtn}>
           + Add videos and images
           <input
@@ -458,12 +466,12 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         </ol>
       </Card>
 
-      <Card title="Titles">
+      <Card title="Titles" id="titles" summary={summaries.titles}>
         <TitleEditor label="Opening title" card={project.opening} onChange={(opening) => edit((p) => ({ ...p, opening }))} preview={<PreviewButton k="opening" preview={preview} onShow={() => void showPreview("opening", segIndexOf("opening"))} />} />
         <TitleEditor label="Closing title" card={project.closing} onChange={(closing) => edit((p) => ({ ...p, closing }))} preview={<PreviewButton k="closing" preview={preview} onShow={() => void showPreview("closing", segIndexOf("closing"))} />} />
       </Card>
 
-      <Card title="Captions">
+      <Card title="Captions" id="captions" summary={summaries.captions}>
         <CaptionStyleEditor
           style={project.captionStyle}
           sample={project.items.find((i) => i.caption.trim())?.caption ?? ""}
@@ -475,7 +483,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         />
       </Card>
 
-      <Card title="Look">
+      <Card title="Format and Background" id="format" summary={summaries.format}>
         <div style={S.segmented} role="group" aria-label="Output shape">
           {(Object.keys(FORMATS) as OutputFormat[]).map((f) => (
             <button key={f} type="button" aria-pressed={project.format === f} style={project.format === f ? S.segOn : S.segOff} disabled={lock} onClick={() => edit((p) => ({ ...p, format: f }))}>
@@ -489,7 +497,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         <label style={S.check}><input type="checkbox" checked={project.branding} onChange={(e) => edit((p) => ({ ...p, branding: e.target.checked }))} /> PáircVision watermark in the corner</label>
       </Card>
 
-      <Card title="Sound">
+      <Card title="Sound" id="sound" summary={summaries.sound}>
         <label style={S.field}>Original video sound {Math.round(a.videoVolume * 100)}%
           <input type="range" min={0} max={100} step={5} value={Math.round(a.videoVolume * 100)} aria-label="Original video sound volume" onChange={(e) => setAudio({ videoVolume: Number(e.target.value) / 100 })} />
         </label>
@@ -536,7 +544,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         {caps && !caps.aacNative && <p style={S.warn}>This browser has no AAC encoder, so the MP4 will have no sound.</p>}
       </Card>
 
-      <Card title="Create MP4">
+      <div id="create-mp4"><Card title="Create MP4">
         {problems.filter((p) => !(p.field === "items" && project.items.length === 0)).map((p) => <p key={p.field + p.message} style={S.bad}>{p.message}</p>)}
         {layout === "rotated" && <p style={S.muted}>Encoding portrait as rotated landscape frames (plays as portrait).</p>}
         <button type="button" style={{ ...S.primary, ...S.wide, ...(canCreate ? null : S.dim) }} disabled={!canCreate} onClick={() => void create()}>{busy ? "Creating MP4…" : "Create MP4"}</button>
@@ -552,6 +560,7 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
         )}
         {error && <p style={S.bad} role="alert">{error}</p>}
       </Card>
+      </div>
 
       {result && previewUrl && (
         <Card title={allPass ? "Finished MP4 — checked" : "Finished MP4 — check FAILED"}>
@@ -587,11 +596,32 @@ export default function MontageMakerScreen({ engine = realEngine }: { engine?: M
   );
 }
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+/**
+ * A card. With `summary` it is collapsible: the body stays mounted while closed
+ * (hidden), so collapsing never resets settings, loses media or touches a render.
+ */
+function Card({ title, children, summary, defaultOpen = false, id }: { title: string; children: ReactNode; summary?: string; defaultOpen?: boolean; id?: string }) {
+  const [open, setOpen] = useState(defaultOpen);
+  if (summary === undefined) {
+    return (
+      <section style={S.card}>
+        <h2 style={S.h2}>{title}</h2>
+        {children}
+      </section>
+    );
+  }
   return (
-    <section style={S.card}>
-      <h2 style={S.h2}>{title}</h2>
-      {children}
+    <section style={S.card} data-testid={id ? `card-${id}` : undefined}>
+      <h2 style={{ ...S.h2, margin: 0 }}>
+        <button type="button" style={S.cardHead} aria-expanded={open} aria-controls={`card-body-${id}`} onClick={() => setOpen((o) => !o)}>
+          <span style={S.cardHeadText}>
+            <span>{title}</span>
+            <span style={S.cardSummary}>{summary}</span>
+          </span>
+          <span aria-hidden="true" style={S.chev}>{open ? "▴" : "▾"}</span>
+        </button>
+      </h2>
+      <div id={`card-body-${id}`} hidden={!open} style={open ? { marginTop: 10 } : undefined}>{children}</div>
     </section>
   );
 }
@@ -902,7 +932,12 @@ const S: Record<string, CSSProperties> = {
   bad: { color: "#ef4444", fontSize: 13, margin: "6px 0" },
   badText: { color: "#ef4444" },
   good: { color: "#4ade80" },
+  jump: { float: "right", color: "#7CFF72", fontSize: 13, fontWeight: 600, textDecoration: "none", minHeight: 24 },
   sticky: { position: "sticky", top: 0, zIndex: 2, background: "#06150F", padding: "8px 0", borderBottom: "1px solid #173D28", fontWeight: 700, fontSize: 15 },
+  cardHead: { width: "100%", minHeight: 48, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, background: "none", border: 0, padding: 0, color: "inherit", font: "inherit", fontSize: 16, fontWeight: 700, textAlign: "left", cursor: "pointer" },
+  cardHeadText: { display: "flex", flexDirection: "column", gap: 2 },
+  cardSummary: { fontSize: 13, fontWeight: 400, color: "#8FA099" },
+  chev: { color: "#7CFF72", fontSize: 18 },
   card: { background: "#10291B", border: "1px solid #173D28", borderRadius: 12, padding: 14, marginTop: 14 },
   list: { margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.6, wordBreak: "break-word" },
   addBtn: { display: "block", textAlign: "center", background: "#16a34a", color: "#fff", borderRadius: 10, padding: "14px 18px", fontSize: 16, fontWeight: 700, cursor: "pointer" },

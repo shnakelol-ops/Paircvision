@@ -44,6 +44,8 @@ function engine(over: Partial<MakerEngine> = {}): MakerEngine & { requests: Rend
   };
 }
 
+/** Sections other than Media start collapsed; open one the way a coach does. */
+const openSection = (title: string) => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${title}`) }));
 const f = (name: string, type: string) => new File(["data"], name, { type });
 
 async function addMedia(files: File[]) {
@@ -136,6 +138,7 @@ describe("MontageMakerScreen", () => {
     expect(within(img).getByRole("button", { name: "Fit" }).getAttribute("aria-pressed")).toBe("true");
     expect((within(img).getByRole("button", { name: "Reset framing" }) as HTMLButtonElement).disabled).toBe(true);
 
+    openSection("Format and Background");
     fireEvent.click(screen.getByRole("button", { name: "Landscape 16:9" }));
     fireEvent.click(within(vid).getByText("Edit"));
     expect(within(vid).getByTestId("framing-preview").style.aspectRatio).toBe("1920 / 1080");
@@ -158,6 +161,7 @@ describe("MontageMakerScreen", () => {
     await addMedia([f("slate.mp4", "video/mp4"), f("stats.jpg", "image/jpeg")]);
     fireEvent.click(screen.getByLabelText("Opening title", { selector: "input[type=checkbox]" }) ?? screen.getByText("Opening title"));
     fireEvent.change(screen.getByLabelText("Opening title text"), { target: { value: "Kickout plan" } });
+    openSection("Format and Background");
     fireEvent.click(screen.getByRole("button", { name: "Square 1:1" }));
     fireEvent.change(screen.getByLabelText("Add music"), { target: { files: [f("song.mp3", "audio/mpeg")] } });
     await screen.findByText(/song\.mp3/);
@@ -189,6 +193,7 @@ describe("MontageMakerScreen", () => {
       fireEvent.click(btn);
       expect(btn.getAttribute("aria-pressed")).toBe("true");
     };
+    openSection("Captions");
     expect(within(screen.getByRole("group", { name: "Caption style" })).getByRole("button", { name: "Standard" }).getAttribute("aria-pressed")).toBe("true");
     for (const name of ["Sports Bold", "Analysis Banner", "PáircVision Signature"]) pick("Caption style", name);
     pick("Caption size", "Large");
@@ -217,6 +222,7 @@ describe("MontageMakerScreen", () => {
     await screen.findByText(/song\.mp3/);
     fireEvent.change(screen.getByLabelText("Music start"), { target: { value: "30" } });
     fireEvent.change(screen.getByLabelText("Music volume"), { target: { value: "40" } });
+    openSection("Sound");
     fireEvent.click(screen.getByRole("button", { name: "▶ Play preview" }));
     await screen.findByRole("button", { name: "■ Stop preview" });
     expect(calls[0].start).toBe(30);
@@ -252,6 +258,7 @@ describe("MontageMakerScreen", () => {
     await addMedia([f("a.jpg", "image/jpeg")]);
     fireEvent.change(screen.getByLabelText("Add music"), { target: { files: [f("song.mp3", "audio/mpeg")] } });
     await screen.findByText(/song\.mp3/);
+    openSection("Sound");
     await waitFor(() => expect((screen.getByRole("button", { name: "▶ Play preview" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "▶ Play preview" }));
     await screen.findByRole("button", { name: "■ Stop preview" });
