@@ -1341,6 +1341,7 @@ const CSS = `
 .mc-error { margin: 0; color: #fca5a5; font-size: 13px; }
 .mc-error-list { margin: 0; padding-left: 18px; color: #fca5a5; font-size: 13px; }
 .mc-shell button { font-family: inherit; cursor: pointer; }
+.mc-shell input[type="range"], .mc-shell input[type="checkbox"] { accent-color: var(--mc-primary); }
 .mc-shell button:disabled { opacity: 0.4; cursor: default; }
 .mc-primary, .mc-secondary, .mc-ghost, .mc-danger { min-height: 44px; border-radius: 10px; padding: 0 16px; font-size: 14px; font-weight: 700; }
 .mc-primary { background: var(--mc-primary); color: #03100B; border: 0; }
