@@ -40,6 +40,8 @@ import {
   type Timeline,
   type VerifyCheck,
 } from "./montage-plan";
+import { createChunkScheduler } from "./montage-audio-chunks";
+import { createPerfProbe, type PerfProbe, type PerfSummary } from "./montage-perf";
 import { cleanMakerFiles, hasOpfs, makerDir, markRunEnded, markRunStarted, removeMakerFile } from "./montage-storage";
 
 type Mediabunny = typeof import("mediabunny");
@@ -362,6 +364,10 @@ export interface RenderResult {
   timings: { audioMs: number; videoMs: number; finaliseMs: number; verifyMs: number; totalMs: number };
   heapPeakBytes: number | null;
   checks: VerifyCheck[];
+  /** Where the time went (accumulated per phase). */
+  perf?: PerfSummary;
+  /** Sound settings exactly as used for this render (the project may have been edited since). */
+  renderedAudio?: { videoVolume: number; musicVolume: number; musicName: string | null; fadeIn: boolean; fadeOut: boolean };
 }
 
 export class MontageRenderError extends Error {
@@ -381,10 +387,12 @@ function heapUsed(): number | null {
 }
 
 const OUTPUT_PREFIX = "montage-";
+const tick = () => performance.now();
 
 export async function renderMontage(req: RenderRequest, onProgress: (p: RenderProgress) => void, signal: AbortSignal): Promise<RenderResult> {
   const mb = await loadEngine();
   const t0 = performance.now();
+  const perf = createPerfProbe();
   const { project, layout } = req;
   const timeline = planTimeline(project);
   const { width: W, height: H } = FORMATS[project.format];
@@ -413,7 +421,7 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
     const audioNotes: string[] = [];
     let mixed: AudioBuffer | null = null;
     if (req.withAudio) {
-      mixed = await mixAudio(mb, project, timeline, audioNotes, (f) => onProgress({ phase: "audio", fraction: f }), () => checkAbort("audio"));
+      mixed = await mixAudio(mb, project, timeline, audioNotes, (f) => onProgress({ phase: "audio", fraction: f }), () => checkAbort("audio"), perf);
       sampleHeap();
     } else audioNotes.push("Video-only export: this browser has no built-in AAC encoder.");
     const audioMs = performance.now() - tAudio;
@@ -450,7 +458,9 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
         const n = Math.min(AUDIO_SAMPLE_RATE, until - audioFed);
         const chunk = new AudioBuffer({ length: n, sampleRate: AUDIO_SAMPLE_RATE, numberOfChannels: AUDIO_CHANNELS });
         for (let c = 0; c < AUDIO_CHANNELS; c++) chunk.copyToChannel(mixed.getChannelData(c).subarray(audioFed, audioFed + n), c);
+        const ta = tick();
         await audioSource.add(chunk);
+        perf.add("audioFeed", tick() - ta);
         audioFed += n;
       }
     };
@@ -469,15 +479,22 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
     };
 
     const tVideo = performance.now();
+    perf.beginVideo();
     let frameNo = 0;
-    const emit = async (keyFrame: boolean) => {
+    const emit = async (keyFrame: boolean, kind: "video" | "still") => {
+      const te = tick();
       const sample = new mb.VideoSample(enc.canvas, { timestamp: frameNo / OUTPUT_FPS, duration: 1 / OUTPUT_FPS });
+      const tAdd = tick();
+      perf.add("sampleCreate", tAdd - te);
       try {
         await videoSource.add(sample, keyFrame ? { keyFrame: true } : undefined);
       } finally {
         sample.close();
       }
+      const tDone = tick();
+      perf.add(kind === "video" ? "encodeAddVideo" : "encodeAddStill", tDone - tAdd);
       frameNo++;
+      perf.frame(kind, tDone - te, frameNo);
       if (frameNo % OUTPUT_FPS === 0) await feedAudio(frameNo / OUTPUT_FPS + 1);
       if (frameNo % 5 === 0 || frameNo === timeline.frames) {
         onProgress({ phase: "video", fraction: frameNo / timeline.frames, frame: frameNo, frames: timeline.frames });
@@ -500,18 +517,26 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
           const grid = Array.from({ length: seg.frames }, (_, i) => seg.sourceStart + i / OUTPUT_FPS);
           stampBackground(comp.ctx);
           let i = 0;
-          for await (const wrapped of sink.canvasesAtTimestamps(grid)) {
+          const iterator = sink.canvasesAtTimestamps(grid)[Symbol.asyncIterator]();
+          for (;;) {
+            const tw = tick();
+            const next = await iterator.next();
+            perf.add("videoDecodeWait", tick() - tw);
+            if (next.done) break;
+            const wrapped = next.value;
             checkAbort("video");
+            const td = tick();
             if (wrapped) {
               stampBackground(comp.ctx);
               drawItem(comp.ctx, wrapped.canvas, size.width, size.height, item, W, H);
               if (overlay) comp.ctx.drawImage(overlay, 0, 0);
             }
             toEncodeCanvas();
-            await emit(i === 0);
+            perf.add("draw", tick() - td);
+            await emit(i === 0, "video");
             i++;
           }
-          while (i < seg.frames) { toEncodeCanvas(); await emit(i === 0); i++; }
+          while (i < seg.frames) { toEncodeCanvas(); await emit(i === 0, "video"); i++; }
         } catch (err) {
           if (err instanceof MontageRenderError) throw err;
           throw new MontageRenderError(`${item.file.name}: ${describe(err)}. If the file was moved or deleted, add it again.`, "video");
@@ -526,14 +551,16 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
               throw new MontageRenderError(`${item.file.name}: ${describe(err)}. If the file was moved or deleted, add it again.`, "video");
             });
           }
+          const td = tick();
           drawStill(comp.ctx, W, H, project, seg, bitmap, stampBackground);
+          toEncodeCanvas();
+          perf.add("draw", tick() - td);
         } finally {
           bitmap?.close();
         }
-        toEncodeCanvas();
         for (let i = 0; i < seg.frames; i++) {
           checkAbort("video");
-          await emit(i === 0);
+          await emit(i === 0, "still");
         }
       }
     }
@@ -584,6 +611,14 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
       timings: { audioMs, videoMs, finaliseMs, verifyMs, totalMs: performance.now() - t0 },
       heapPeakBytes: heapPeak,
       checks,
+      perf: perf.summary(),
+      renderedAudio: {
+        videoVolume: project.audio.videoVolume,
+        musicVolume: project.audio.musicVolume,
+        musicName: project.audio.music?.file.name ?? null,
+        fadeIn: project.audio.fadeIn,
+        fadeOut: project.audio.fadeOut,
+      },
     };
   } catch (err) {
     if (output && !finished) await output.cancel().catch(() => undefined);
@@ -593,12 +628,13 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
     if (signal.aborted) throw new MontageRenderError("Cancelled.", phase, true);
     throw new MontageRenderError(describe(err), phase);
   } finally {
+    perf.dispose();
     markRunEnded();
   }
 }
 
 /** Renders the whole soundtrack: each kept video's own sound at its place in the timeline, plus continuous music. */
-async function mixAudio(mb: Mediabunny, project: MontageProject, timeline: Timeline, notes: string[], onFraction: (f: number) => void, checkAbort: () => void): Promise<AudioBuffer> {
+export async function mixAudio(mb: Mediabunny, project: MontageProject, timeline: Timeline, notes: string[], onFraction: (f: number) => void, checkAbort: () => void, perf: PerfProbe = createPerfProbe()): Promise<AudioBuffer> {
   const length = Math.max(1, Math.round(timeline.seconds * AUDIO_SAMPLE_RATE));
   const ctx = new OfflineAudioContext(AUDIO_CHANNELS, length, AUDIO_SAMPLE_RATE);
   const { audio } = project;
@@ -627,22 +663,28 @@ async function mixAudio(mb: Mediabunny, project: MontageProject, timeline: Timel
     if (!item.keepAudio || audio.videoVolume <= 0) { onFraction(++step / steps); continue; }
     if (!item.hasAudio) { notes.push(`${item.file.name}: no sound to keep.`); onFraction(++step / steps); continue; }
     const input = new mb.Input({ source: galleryVideoSource(mb, item.file), formats: mb.ALL_FORMATS });
+    const pieces = createChunkScheduler(ctx, videoBus);
     try {
       const track = await input.getPrimaryAudioTrack();
       if (!track || !(await track.canDecode())) { notes.push(`${item.file.name}: sound cannot be decoded here.`); continue; }
       const span = seg.frames / OUTPUT_FPS;
-      for await (const { buffer, timestamp } of new mb.AudioBufferSink(track).buffers(seg.sourceStart, seg.sourceStart + span)) {
+      const it = new mb.AudioBufferSink(track).buffers(seg.sourceStart, seg.sourceStart + span)[Symbol.asyncIterator]();
+      for (;;) {
+        const tw = tick();
+        const next = await it.next();
+        perf.add("audioDecode", tick() - tw);
+        if (next.done || !next.value) break;
+        const { buffer, timestamp } = next.value;
         checkAbort();
+        perf.audioNode(buffer.sampleRate);
         let rel = timestamp - seg.sourceStart;
         let offset = 0;
         if (rel < 0) { offset = -rel; rel = 0; }
         const dur = Math.min(buffer.duration - offset, span - rel);
         if (dur <= 0) continue;
-        const node = ctx.createBufferSource();
-        node.buffer = buffer;
-        node.connect(videoBus);
-        node.start(seg.start + rel, offset, dur);
+        pieces.add(buffer, seg.start + rel, offset, dur);
       }
+      pieces.flush();
       keptCount++;
     } finally {
       input.dispose();
@@ -653,13 +695,17 @@ async function mixAudio(mb: Mediabunny, project: MontageProject, timeline: Timel
 
   if (audio.music) {
     checkAbort();
+    const tm = tick();
     const placed = await scheduleMusic(mb, ctx, musicBus, project, timeline.seconds, checkAbort);
+    perf.add("audioDecode", tick() - tm);
     notes.push(placed);
     onFraction(++step / steps);
   }
   if (!keptCount && !audio.music) notes.push("No sound chosen: silent AAC track.");
 
+  const tr = tick();
   const rendered = await ctx.startRendering();
+  perf.add("audioRender", tick() - tr);
   onFraction(1);
   return rendered;
 }
@@ -685,6 +731,7 @@ async function scheduleMusic(mb: Mediabunny, ctx: OfflineAudioContext, bus: Gain
   }
 
   const input = new mb.Input({ source: new mb.BlobSource(music.file), formats: mb.ALL_FORMATS });
+  const pieces = createChunkScheduler(ctx, bus);
   let streamed = false;
   try {
     const track = await input.getPrimaryAudioTrack().catch(() => null);
@@ -699,11 +746,9 @@ async function scheduleMusic(mb: Mediabunny, ctx: OfflineAudioContext, bus: Gain
           if (rel < 0) { offset = -rel; rel = 0; }
           const dur = Math.min(buffer.duration - offset, len - rel);
           if (dur <= 0) continue;
-          const node = ctx.createBufferSource();
-          node.buffer = buffer;
-          node.connect(bus);
-          node.start(outAt + rel, offset, dur);
+          pieces.add(buffer, outAt + rel, offset, dur);
         }
+        pieces.flush();
       }
       streamed = true;
     }

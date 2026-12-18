@@ -2,6 +2,7 @@
 // Videos, images and title cards from the phone's gallery → one H.264/AAC MP4
 // made on this phone; nothing is uploaded. Save / Share reuse the Match
 // Clipper helpers (clip-share.ts) and the shared downloadClipBlob, unchanged.
+import { perfReportLines } from "./montage-perf";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { makeClipFile, shareClipFile, shareOutcomeMessage, shareSupport } from "../internal-match-clipper/clip-share";
@@ -135,6 +136,16 @@ export async function deviceSnapshot(): Promise<string> {
   return parts.length ? parts.join(", ") : "not available on this browser";
 }
 
+/** The sound settings the file was actually made with, and a flag if the project has been changed since. */
+export function renderedSoundLines(result: RenderResult, now: MontageProject["audio"]): string[] {
+  const r = result.renderedAudio;
+  if (!r) return [];
+  const lines = [`Sound as rendered: video ${Math.round(r.videoVolume * 100)}%, music ${r.musicName ? `${r.musicName} at ${Math.round(r.musicVolume * 100)}%` : "none"}, fade in ${r.fadeIn ? "on" : "off"}, fade out ${r.fadeOut ? "on" : "off"}.`];
+  const changed = Math.round(r.videoVolume * 100) !== Math.round(now.videoVolume * 100) || Math.round(r.musicVolume * 100) !== Math.round(now.musicVolume * 100) || (now.music?.file.name ?? null) !== r.musicName;
+  if (changed) lines.push("Note: the Sound line above is the project NOW; it was changed after this render. The file used the 'as rendered' values.");
+  return lines;
+}
+
 export function reportText(caps: Capabilities | null, project: MontageProject, result: RenderResult | null, error: string | null, deviceNote: string | null = null, limits: { seconds: number; items: number } | null = null): string {
   const lines = ["PáircCreations report", new Date().toISOString(), ""];
   if (caps) lines.push(...capabilityLines(caps), "");
@@ -149,7 +160,7 @@ export function reportText(caps: Capabilities | null, project: MontageProject, r
   }
   if (project.closing.enabled) lines.push(`Closing title: ${project.closing.seconds} s`);
   const a = project.audio;
-  lines.push(`Sound: video ${Math.round(a.videoVolume * 100)}%, music ${a.music ? `${a.music.file.name} (${formatBytes(a.music.file.size)}, ${a.music.duration.toFixed(1)} s) from ${a.music.start.toFixed(1)} s at ${Math.round(a.musicVolume * 100)}%, loop ${a.music.loop ? "on" : "off"}` : "none"}, fade in ${a.fadeIn ? "on" : "off"}, fade out ${a.fadeOut ? "on" : "off"}`);
+  lines.push(`Sound (project now): video ${Math.round(a.videoVolume * 100)}%, music ${a.music ? `${a.music.file.name} (${formatBytes(a.music.file.size)}, ${a.music.duration.toFixed(1)} s) from ${a.music.start.toFixed(1)} s at ${Math.round(a.musicVolume * 100)}%, loop ${a.music.loop ? "on" : "off"}` : "none"}, fade in ${a.fadeIn ? "on" : "off"}, fade out ${a.fadeOut ? "on" : "off"}`);
   if (limits) lines.push(`Limits in force: ${limits.seconds} s / ${limits.items} items (provisional two-minute limit).`);
   if (deviceNote) lines.push(`After the last render: ${deviceNote}.`);
   if (error) lines.push("", `Error: ${error}`);
@@ -162,6 +173,8 @@ export function reportText(caps: Capabilities | null, project: MontageProject, r
       ...result.audioNotes.map((n) => `Audio: ${n}`),
       `Time: total ${formatSeconds(tm.totalMs)} (sound ${formatSeconds(tm.audioMs)}, video ${formatSeconds(tm.videoMs)}, finish ${formatSeconds(tm.finaliseMs)}, check ${formatSeconds(tm.verifyMs)})`,
       `JS heap peak: ${result.heapPeakBytes === null ? "not reported" : formatBytes(result.heapPeakBytes)}`,
+      ...renderedSoundLines(result, a),
+      ...(result.perf ? ["Performance:", ...perfReportLines(result.perf).map((l) => `  ${l}`)] : []),
       "Checks:",
       ...result.checks.map((c) => `  ${c.pass ? "PASS" : "FAIL"} ${c.name}: ${c.detail}`),
     );

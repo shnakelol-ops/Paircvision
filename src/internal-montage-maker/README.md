@@ -23,3 +23,25 @@ Creation Studio: **120 s and 40 items** (owner decision; provisional until repea
 V1.1 `?trial=` switches were retired. Create MP4 refuses to start when the browser reports free storage below
 1.5x the estimated MP4 size. The diagnostics report lists the limits in force and, after a render, JS heap
 (Chromium only; it does not include native codec, GPU or audio memory) and storage used/quota.
+
+## Export speed and quality (V1.2 Stage D/E)
+
+**Measured cause of slow audio (container Chromium, software, relative numbers only):** the offline mixer's
+cost grows with the number of scheduled sources, not the amount of sound. 120 s of sound as 5,600 pieces
+(one per ~21 ms AAC packet, what the decoder yields) took ~70 s; as 120 pieces ~1.1 s; as 1 piece ~0.4 s.
+`montage-audio-chunks.ts` joins contiguous decoded pieces into ~1 s blocks before scheduling (same samples,
+timing and gain; unit-tested). The Samsung audio phase (93.7 s for 120 s) is consistent with this; the real
+saving there must be confirmed on the device with the new report ("Performance" block).
+
+**Not a bottleneck (measured):** creating a frame from an unchanged canvas costs ~0.03 ms; clone is the same,
+so reusing one frame per photo was *not* added. A static 1080×1920 frame encodes in ~4.7 ms (software).
+
+**Report:** the diagnostics now show per-phase time (video decode wait, drawing, frame creation, video vs photo
+encoding, audio decode/mix/encode), slow-frame count, speed per 300 frames (thermal slowdown shows as falling
+speed), hidden-page time, CPU pressure if the browser reports it, and "Sound as rendered" with a note when the
+project was edited after the render (the earlier 50% / 100% mismatch was the report printing the *current*
+slider; `mixAudio` is tested to apply the project volume and print the same value).
+
+**Export quality (not implemented, deferred):** 480p/720p/1080p would need a per-size encoder config, bitrate,
+verification thresholds and timeline checks to follow `encodeSize`. Feasible but touches the verified output
+path, so it should be a separate, owner-approved change after the Samsung measurement above.
