@@ -1,4 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useReportBusy, useWorkspace } from "../internal-paircreations/workspace-context";
+import { SpeedControl, applyPlaybackSpeed } from "../internal-paircreations/playback-speed";
 import { downloadClipBlob } from "../features/shared/mediaClipExport";
 import { CLIP_MP4_MIME, makeClipFile, shareClipFile, shareOutcomeMessage, shareSupport, type ShareOutcome } from "./clip-share";
 import {
@@ -167,6 +169,9 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
   const pickGeneration = useRef(0);
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  /** Playback only: never affects marks, clip times or exports. Back to 1× for each newly opened video. */
+  const [speed, setSpeed] = useState(1);
+  useEffect(() => { applyPlaybackSpeed(videoRef.current, speed); }, [speed, file]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -206,6 +211,8 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
   /** A montage MP4 is being created in Montage mode (one encoder at a time). */
   const [montageExporting, setMontageExporting] = useState(false);
   const busy = clipJobRunning || montageExporting;
+  const inWorkspace = useWorkspace() !== null;
+  useReportBusy(busy);
 
   // ── Persistence ────────────────────────────────────────────────────────
   /** Every change is written to storage immediately and read back. */
@@ -264,6 +271,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
       updatedAt: Date.now(),
     };
     setFile(picked);
+    setSpeed(1);
     setVideoUrl(URL.createObjectURL(picked));
     setDuration(null);
     setCurrentTime(sameVideo ? currentTime : 0);
@@ -324,6 +332,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
 
   const onLoadedMetadata = () => {
     const v = videoRef.current;
+    applyPlaybackSpeed(v, speed);
     if (!v || !Number.isFinite(v.duration) || !project) return;
     setDuration(v.duration);
     if (resumeAt.current !== null) {
@@ -722,22 +731,24 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
     <div className="mc-shell">
       <style>{CSS}</style>
       <div className="mc-content">
-        <div className="mc-top">
-          <button type="button" className="mc-ghost" onClick={navigateToInternal}>
-            ← Internal
-          </button>
-          <h1 className="mc-title">Match Clipper</h1>
-        </div>
-        <div className="mc-modes" role="tablist" aria-label="Match Clipper mode">
+        {!inWorkspace && (
+          <div className="mc-top">
+            <button type="button" className="mc-ghost" onClick={navigateToInternal}>
+              ← Internal
+            </button>
+            <h1 className="mc-title">Match Clipper</h1>
+          </div>
+        )}
+        <div className="mc-modes" role="tablist" aria-label="Clipper view">
           <button type="button" role="tab" id="mc-tab-clip" aria-controls="mc-panel-clip" aria-selected={view.mode === "clip"} className={`mc-mode${view.mode === "clip" ? " mc-mode-on" : ""}`} onClick={() => switchMode("clip")}>
-            Match Clipper
+            Clip Editor
           </button>
           <button type="button" role="tab" id="mc-tab-montage" aria-controls="mc-panel-montage" aria-selected={view.mode === "montage"} className={`mc-mode${view.mode === "montage" ? " mc-mode-on" : ""}`} onClick={() => switchMode("montage")}>
-            Montage
+            Match Highlights
           </button>
         </div>
         {view.mode === "montage" && clipJobRunning && <p className="mc-banner" role="status">A clip export is still running in Match Clipper.</p>}
-        {view.mode === "clip" && montageExporting && <p className="mc-banner" role="status">A montage MP4 is being created in Montage mode. Clip exports and changing the video wait until it finishes.</p>}
+        {view.mode === "clip" && montageExporting && <p className="mc-banner" role="status">A montage MP4 is being created in Match Highlights. Clip exports and changing the video wait until it finishes.</p>}
 
         <div className="mc-mode-panel" role="tabpanel" id="mc-panel-clip" aria-labelledby="mc-tab-clip" hidden={view.mode !== "clip"}>
 
@@ -808,6 +819,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
               <button type="button" className="mc-ctl mc-ctl-seek" onClick={togglePlay}>{playing ? "Pause" : "Play"}</button>
               <button type="button" className="mc-ctl mc-ctl-seek" onClick={() => seekBy(10)} aria-label="Forward 10 seconds">+10s</button>
             </div>
+            <SpeedControl rate={speed} onChange={setSpeed} />
             <div className="mc-controls">
               <button type="button" className="mc-ctl mc-ctl-mark" onClick={onMarkStart}>Mark Start</button>
               <button type="button" className="mc-ctl mc-ctl-mark" onClick={onMarkEnd}>Mark End</button>
@@ -1157,7 +1169,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
 
         {montageVisited && (
           <div className="mc-mode-panel" role="tabpanel" id="mc-panel-montage" aria-labelledby="mc-tab-montage" hidden={view.mode !== "montage"}>
-            <Suspense fallback={<p className="mc-muted">Loading Montage…</p>}>
+            <Suspense fallback={<p className="mc-muted">Loading Match Highlights…</p>}>
               <MontageMode
                 active={view.mode === "montage"}
                 openId={view.montageId}
@@ -1336,6 +1348,7 @@ const CSS = `
 .mc-error { margin: 0; color: #fca5a5; font-size: 13px; }
 .mc-error-list { margin: 0; padding-left: 18px; color: #fca5a5; font-size: 13px; }
 .mc-shell button { font-family: inherit; cursor: pointer; }
+.mc-shell input[type="range"], .mc-shell input[type="checkbox"] { accent-color: var(--mc-primary); }
 .mc-shell button:disabled { opacity: 0.4; cursor: default; }
 .mc-primary, .mc-secondary, .mc-ghost, .mc-danger { min-height: 44px; border-radius: 10px; padding: 0 16px; font-size: 14px; font-weight: 700; }
 .mc-primary { background: var(--mc-primary); color: #03100B; border: 0; }
@@ -1358,9 +1371,9 @@ const CSS = `
 .mc-mark { display: flex; align-items: center; gap: 4px; }
 .mc-mark-label { font-size: 12px; color: var(--mc-muted); min-width: 34px; }
 .mc-mark-value { flex: 1; min-height: 36px; background: transparent; border: 1px solid var(--mc-border); color: var(--mc-text); border-radius: 8px; font-variant-numeric: tabular-nums; font-weight: 700; }
-.mc-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--mc-border); border-radius: 12px; background: rgba(3,16,11,0.6); }
-.mc-mode { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--mc-muted); font-size: 14px; font-weight: 750; font-family: inherit; cursor: pointer; }
-.mc-mode-on { background: var(--mc-primary); color: #03100B; }
+.mc-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; border-bottom: 1px solid var(--mc-border); }
+.mc-mode { min-height: 40px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--mc-muted); font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.mc-mode-on { color: var(--mc-primary); border-bottom-color: var(--mc-primary); }
 .mc-mode-panel { display: grid; gap: 10px; }
 .mc-mode-panel[hidden] { display: none; }
 .mc-added { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
