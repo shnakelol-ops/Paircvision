@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { CINEMATIC_ZOOM, MIN_PAN_FRACTION, NO_MOTION, PAN_REACH, ZOOM_AMOUNT, drawMovedItem, ease, frameT, moveRect, motionAt, seedOf, stillStrategy } from "./montage-motion";
-import { FIT, NO_CROP, PHOTO_MOTIONS, applyPhotoMotion, emptyProject, motionOf, placeItem, planTimeline, type ImageItem, type MontageProject, type PhotoMotion } from "./montage-plan";
+import { FIT, NO_CROP, FUN_MOTIONS, PHOTO_MOTIONS, applyPhotoMotion, emptyProject, motionOf, placeItem, planTimeline, type ImageItem, type MontageProject, type PhotoMotion } from "./montage-plan";
 
 const W = 1080, H = 1920;
 const photo = (over: Partial<ImageItem> = {}): ImageItem => ({ id: "p1", kind: "image", file: new File(["x"], "a.jpg"), caption: "", width: 4032, height: 3024, crop: NO_CROP, framing: FIT, seconds: 4, ...over });
@@ -74,18 +74,18 @@ describe("motion boundaries", () => {
     }
   });
   it("unknown motion values behave as none", () => {
-    expect(motionAt("wobble" as PhotoMotion, 0.5)).toEqual(NO_MOTION);
-    expect(motionOf(photo({ motion: "wobble" as PhotoMotion }))).toBe("none");
+    expect(motionAt("teleport" as PhotoMotion, 0.5)).toEqual(NO_MOTION);
+    expect(motionOf(photo({ motion: "teleport" as PhotoMotion }))).toBe("none");
     expect(motionOf(photo())).toBe("none");
   });
 });
 
 describe("placement: the photograph never leaves a Fill frame uncovered", () => {
   const fill = { mode: "fill" as const, zoom: 1, x: 0.5, y: 0.5 };
-  it("with Fill framing every motion at every time still covers the whole frame", () => {
+  it("with Fill framing every camera move at every time still covers the whole frame (playful effects deliberately move the whole photograph)", () => {
     const item = photo({ framing: fill });
     const { dest } = placeItem(item, W, H);
-    for (const m of motions) for (let i = 0; i <= 40; i++) for (const seed of [0, 1, 2, 3]) {
+    for (const m of motions.filter((x) => !FUN_MOTIONS.includes(x))) for (let i = 0; i <= 40; i++) for (const seed of [0, 1, 2, 3]) {
       const r = moveRect(dest, motionAt(m, i / 40, seed), W, H);
       expect(r.x).toBeLessThanOrEqual(1e-6);
       expect(r.y).toBeLessThanOrEqual(1e-6);

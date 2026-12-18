@@ -80,3 +80,12 @@ shows an edge; a Fit photo (bars) moves a small fixed amount. Photos without mot
 (`stillStrategy`); moving photos are re-placed per frame from one decoded bitmap with the cached background and
 caption layers. Controls: Media → Photo motion (Apply motion to all photos, Reset to still) and per-photo Edit →
 Photo motion with an animated preview. Durations, framing, captions, audio and verification are unchanged.
+
+**Stage B — Fun effects.** Same engine (`montage-motion.ts`), eight playful whole-photograph effects: bounce, shake,
+wobble, swing, pulse, spin, dance, punch-in, each at Gentle / Normal / Wild (per photo or Apply to all; strength is
+stored as absent when Normal, and ignored by zoom/pan). Captions, watermark and background never move. Comfort rules
+(tested): every periodic effect runs whole cycles over the photograph's own duration (starts and ends in the same
+pose), is smooth sine/ease only, repeats no faster than 3 per second (shake components ≤ 6 Hz at under 2.5 % of the
+frame), and no channel jumps more than a fixed amount between frames. Rotating effects (shake, wobble, swing, spin,
+dance) move a framed layer made once per photograph (decoded bitmap closed straight after), measured ≈2× cheaper
+per frame than rotating the full-resolution bitmap. Poses are written into one reused object per segment.

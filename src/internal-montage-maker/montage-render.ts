@@ -22,6 +22,7 @@ import {
   VIDEO_BITRATE,
   containRect,
   encodeSize,
+  intensityOf,
   motionOf,
   evaluateOutput,
   formatBytes,
@@ -42,7 +43,7 @@ import {
   type VerifyCheck,
 } from "./montage-plan";
 import { createChunkScheduler } from "./montage-audio-chunks";
-import { drawMovedItem, frameT, motionAt, seedOf, stillStrategy } from "./montage-motion";
+import { NO_MOTION, buildPhotoLayer, drawMovedItem, drawMovedLayer, frameT, motionAt, seedOf, stillStrategy, usesPhotoLayer } from "./montage-motion";
 import { createPerfProbe, type PerfProbe, type PerfSummary } from "./montage-perf";
 import { cleanMakerFiles, hasOpfs, makerDir, markRunEnded, markRunStarted, removeMakerFile } from "./montage-storage";
 
@@ -579,11 +580,19 @@ export async function renderMontage(req: RenderRequest, onProgress: (p: RenderPr
             const overlay = overlayFor(item.caption, project.branding, project.captionStyle, W, H);
             const motion = motionOf(item);
             const seed = seedOf(item.id);
+            const opts = { seconds: seg.frames / OUTPUT_FPS, intensity: intensityOf(item) };
+            const pose = { ...NO_MOTION }; // one object reused for every frame of the segment
+            // Rotating effects resample the photograph once into a framed layer (about half the per-frame cost of
+            // rotating the full-resolution bitmap), after which the decoded bitmap is no longer needed.
+            const layer = usesPhotoLayer(motion) ? buildPhotoLayer((w, h) => makeCanvas(w, h, true), bitmap, bitmap.width, bitmap.height, item, W, H) : null;
+            if (layer) { bitmap.close(); bitmap = null; }
             for (let i = 0; i < seg.frames; i++) {
               checkAbort("video");
               const td = tick();
               stampBackground(comp.ctx);
-              drawMovedItem(comp.ctx, bitmap, bitmap.width, bitmap.height, item, W, H, motionAt(motion, frameT(i, seg.frames), seed));
+              const state = motionAt(motion, frameT(i, seg.frames), seed, opts, pose);
+              if (layer) drawMovedLayer(comp.ctx, layer, W, H, state);
+              else drawMovedItem(comp.ctx, bitmap!, bitmap!.width, bitmap!.height, item, W, H, state);
               if (overlay) comp.ctx.drawImage(overlay, 0, 0);
               toEncodeCanvas();
               perf.add("draw", tick() - td);
