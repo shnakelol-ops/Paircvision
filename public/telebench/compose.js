@@ -19,11 +19,17 @@ export class Composer {
     if (c.mver !== this.maskVer) { const M = mk(c.W, c.H), mx = M.getContext("2d"); mx.filter = `blur(${0.0007 * c.W}px)`; mx.drawImage(this.maskC, 0, 0, c.W, c.H); c.md = mx.getImageData(0, 0, c.W, c.H).data; c.mver = this.maskVer; }
     return c;
   }
+  /** Rendering-failure check: inside the protected (mask>=250) area the output must be identical to the source frame. Returns offending pixel stats. */
+  renderCheck(doc, opts = {}) {
+    const r = this.compose(doc, { ...opts, scale: 1 }), c = this.prep(1), o = c.out.getContext("2d").getImageData(0, 0, c.W, c.H).data, bd = c.bd.data, md = c.md; let prot = 0, bad = 0, worst = 0;
+    for (let i = 0; i < o.length; i += 4) { if (md[i + 3] < 250) continue; prot++; const d = Math.max(Math.abs(o[i] - bd[i]), Math.abs(o[i + 1] - bd[i + 1]), Math.abs(o[i + 2] - bd[i + 2])); if (d > 3) { bad++; if (d > worst) worst = d; } }
+    return { protectedPx: prot, alteredPx: bad, worstDelta: worst, pass: bad <= prot * 0.002 };
+  }
   /** returns { canvas, labels, ms, layerAlpha:Uint8ClampedArray } */
   compose(doc, { family = "broadcast", scale = 1, useMask = true, withAlpha = false } = {}) {
     const T0 = performance.now(), c = this.prep(scale), { W, H } = c, T1 = performance.now();
     const lx = c.layer.getContext("2d"); lx.clearRect(0, 0, W, H); const lcx = c.light.getContext("2d"); lcx.fillStyle = "#000"; lcx.fillRect(0, 0, W, H);
-    const V = { W, H, S: W / 1000, pl: C.planeH(doc.plane), frontFade: true, labelK: 0.8, look: "v3", family, noLabels: true, light: lcx };
+    const V = { W, H, S: W / 1000, pl: C.planeH(doc.plane), frontFade: true, labelK: 0.8, look: "v3", family, noLabels: true, light: lcx, fl: W / this.work.width };   // fl: hairline floors scale with the render size so a 0.5x preview matches the export
     C.renderDoc(lx, doc, V); const T2 = performance.now();
     const ld = lx.getImageData(0, 0, W, H).data, li = lcx.getImageData(0, 0, W, H).data, bd = c.bd.data, bl = c.bl, md = useMask ? c.md : null, res = new ImageData(new Uint8ClampedArray(bd), W, H), rd = res.data;
     for (let i = 0; i < ld.length; i += 4) {

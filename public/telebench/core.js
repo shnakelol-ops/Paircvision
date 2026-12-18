@@ -173,16 +173,26 @@ function drawArrow(ctx, it, V) {
   return { polys: px, lines: [], anchor: mid };
 }
 
+// Ring / hexagon / spot footprint = an UPRIGHT ellipse (never rotated) centred on the feet.
+// Width comes from the pitch plane when "plane" space is on (so rings shrink with distance) but the aspect ratio is clamped to a
+// sensible ground-disc range, so an unaligned or skewed grid can no longer tilt or balloon a marker (root cause RC3).
+export const RING_MIN = 0.28, RING_MAX = 0.52;
+export function ringEllipse(it, V) {
+  const fr = frameOf(it, V), c = fr.toG(it.p), R = (it.r ?? 5) * fr.u, cp = fr.toPx(c); if (!cp || !isFinite(cp[0]) || !isFinite(cp[1])) return null;
+  if (it.space !== "plane") return { c: cp, rx: R, ry: R * RING_RATIO };
+  let x0 = Infinity, x1 = -Infinity;
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, q = fr.toPx([c[0] + R * Math.cos(a), c[1] + R * Math.sin(a)]); if (!q || !isFinite(q[0])) return null; x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); }
+  const rx = (x1 - x0) / 2; if (!(rx > 0.5) || rx > V.W) return null; return { c: cp, rx, ry: rx * RING_RATIO };
+}
 function ringSamples(it, V, scale = 1, n = 64) {
-  const fr = frameOf(it, V), c = fr.toG(it.p), r = (it.r ?? 5) * fr.u * scale, out = [];
-  const ry = it.space === "plane" ? r : r * RING_RATIO;
-  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; out.push(fr.toPx([c[0] + r * Math.cos(a), c[1] + ry * Math.sin(a)])); }
-  return out.some((q) => !q) ? null : out;
+  const e = ringEllipse(it, V); if (!e) return null; const out = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; out.push([e.c[0] + e.rx * scale * Math.cos(a), e.c[1] + e.ry * scale * Math.sin(a)]); }
+  return out;
 }
 function drawRing(ctx, it, V) {
   const outer = ringSamples(it, V, 1), inner = ringSamples(it, V, 0.66);
   if (!outer) return null;
-  const col = it.color, alpha = it.opacity ?? 1, sw = Math.max(2, V.W * 0.0026 * (it.width ?? 1));
+  const col = it.color, alpha = it.opacity ?? 1, sw = Math.max(2 * (V.fl ?? 1), V.W * 0.0026 * (it.width ?? 1));
   ctx.save(); ctx.globalAlpha = alpha;
   // glow + faint fill
   ctx.shadowColor = rgba(col, 0.9); ctx.shadowBlur = 16 * V.S; ctx.fillStyle = rgba(col, 0.16); poly(ctx, outer); ctx.fill();
@@ -197,7 +207,7 @@ function drawRing(ctx, it, V) {
   if (it.style !== "single") { arc(inner, n / 2, n, 0.95, sw * 0.6, "#fff"); arc(inner, 0, n / 2, 0.95 * fade, sw * 0.6, "#fff"); }
   ctx.restore();
   const fr = frameOf(it, V), c = fr.toPx(fr.toG(it.p));
-  const top = fr.toPx([fr.toG(it.p)[0], fr.toG(it.p)[1] - (it.r ?? 5) * fr.u * (it.space === "plane" ? 1 : RING_RATIO) * 1.9]);
+  const ee = ringEllipse(it, V), top = ee && [ee.c[0], ee.c[1] - ee.ry * 1.9];
   return { polys: [outer], lines: [], anchor: top, centre: c };
 }
 
@@ -215,7 +225,7 @@ function zoneGeometry(it, V) {
 }
 function drawZone(ctx, it, V) {
   const px = zoneGeometry(it, V); if (!px) return null;
-  const col = it.color, op = it.opacity ?? 0.34, bw = Math.max(2, V.W * 0.0022 * (it.width ?? 1));
+  const col = it.color, op = it.opacity ?? 0.34, bw = Math.max(2 * (V.fl ?? 1), V.W * 0.0022 * (it.width ?? 1));
   ctx.save();
   ctx.shadowColor = rgba(col, 0.85); ctx.shadowBlur = 18 * V.S; ctx.fillStyle = rgba(col, op * 0.7); poly(ctx, px); ctx.fill();
   ctx.shadowColor = "transparent"; ctx.fillStyle = rgba(col, op * 0.75); poly(ctx, px); ctx.fill();
@@ -235,7 +245,7 @@ function drawLink(ctx, it, V, byId) {
   ctx.save(); ctx.globalAlpha = it.opacity ?? 1;
   if (it.closed && pts.length >= 3) { ctx.fillStyle = rgba(col, 0.2); poly(ctx, pts); ctx.fill(); }
   const stroke = (w, c, blur) => { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = blur ? c : "transparent"; ctx.shadowBlur = blur || 0; it.closed && pts.length >= 3 ? poly(ctx, pts) : line(ctx, pts); ctx.stroke(); };
-  const w = Math.max(2, V.W * 0.0019 * (it.width ?? 1));
+  const w = Math.max(2 * (V.fl ?? 1), V.W * 0.0019 * (it.width ?? 1));
   stroke(w * 4, rgba(col, 0.45), 14 * S); ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 4 * S; stroke(w * 2.1, "#fff", 0); ctx.shadowColor = "transparent"; stroke(w, col, 0);
   ctx.restore();
   const mid = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
@@ -249,7 +259,7 @@ function drawBeam(ctx, it, V) {
   let l = outer[0], r = outer[0]; for (const p of outer) { if (p[0] < l[0]) l = p; if (p[0] > r[0]) r = p; }
   const gr = ctx.createLinearGradient(0, l[1], 0, l[1] - hpx); gr.addColorStop(0, rgba(col, 0.55)); gr.addColorStop(0.6, rgba(col, 0.18)); gr.addColorStop(1, rgba(col, 0));
   ctx.save(); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(l[0], l[1] - hpx); ctx.lineTo(r[0], r[1] - hpx); ctx.lineTo(r[0], r[1]); ctx.closePath(); ctx.fill();
-  poly(ctx, outer); ctx.fillStyle = rgba(col, 0.5); ctx.fill(); ctx.strokeStyle = rgba(col, 0.95); ctx.lineWidth = Math.max(1.5, V.W * 0.0014); ctx.stroke(); ctx.restore();
+  poly(ctx, outer); ctx.fillStyle = rgba(col, 0.5); ctx.fill(); ctx.strokeStyle = rgba(col, 0.95); ctx.lineWidth = Math.max(1.5 * (V.fl ?? 1), V.W * 0.0014); ctx.stroke(); ctx.restore();
   const fr = frameOf(it, V), c = fr.toPx(fr.toG(it.p)); return { polys: [outer], lines: [], anchor: [c[0], c[1] - hpx], centre: c };
 }
 function drawRing2(ctx, it, V) {
@@ -260,7 +270,7 @@ function drawRing2(ctx, it, V) {
   ctx.save(); ctx.globalAlpha = alpha;
   if (it.style === "single") { // thin crisp single ring
     ctx.beginPath(); outer.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
-    ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 3 * S; ctx.lineWidth = Math.max(1.6, V.W * 0.0016 * (it.width ?? 1)); ctx.strokeStyle = col; ctx.stroke();
+    ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 3 * S; ctx.lineWidth = Math.max(1.6 * (V.fl ?? 1), V.W * 0.0016 * (it.width ?? 1)); ctx.strokeStyle = col; ctx.stroke();
   } else { // flat band (even-odd annulus): reads as paint on the turf
     ctx.beginPath(); outer.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
     inner.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
@@ -268,7 +278,7 @@ function drawRing2(ctx, it, V) {
   }
   ctx.restore();
   const fr = frameOf(it, V), c = fr.toPx(fr.toG(it.p));
-  const top = fr.toPx([fr.toG(it.p)[0], fr.toG(it.p)[1] - (it.r ?? 5) * fr.u * (it.space === "plane" ? 1 : RING_RATIO) * 1.9]);
+  const ee = ringEllipse(it, V), top = ee && [ee.c[0], ee.c[1] - ee.ry * 1.9];
   return { polys: [outer], lines: [], anchor: top, centre: c };
 }
 function arrowPolys(it, V) {
@@ -305,14 +315,14 @@ function drawLink2(ctx, it, V, byId) {
   if (pts.length < 2) return null; const col = it.color, S = V.S; ctx.save(); ctx.globalAlpha = it.opacity ?? 0.95;
   const closed = it.closed && pts.length >= 3;
   if (closed) { ctx.fillStyle = rgba(col, it.fill ?? 0.22); poly(ctx, pts); ctx.fill(); }
-  const w = Math.max(1.5, V.W * 0.0011 * (it.width ?? 1));
+  const w = Math.max(1.5 * (V.fl ?? 1), V.W * 0.0011 * (it.width ?? 1));
   ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 2.5 * S; ctx.strokeStyle = col; ctx.lineWidth = w; closed ? poly(ctx, pts) : line(ctx, pts); ctx.stroke();
   ctx.restore();
   const mid = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
   return { polys: closed ? [pts] : [], lines: [pts], closed: !!closed, anchor: mid };
 }
 function drawZone2(ctx, it, V) {
-  const px = zoneGeometry(it, V); if (!px) return null; const col = it.color, op = it.opacity ?? 0.26, S = V.S, bw = Math.max(1.5, V.W * 0.0014 * (it.width ?? 1));
+  const px = zoneGeometry(it, V); if (!px) return null; const col = it.color, op = it.opacity ?? 0.26, S = V.S, bw = Math.max(1.5 * (V.fl ?? 1), V.W * 0.0014 * (it.width ?? 1));
   ctx.save(); ctx.fillStyle = rgba(col, op); poly(ctx, px); ctx.fill();
   if (it.hatch) { ctx.save(); poly(ctx, px); ctx.clip(); ctx.strokeStyle = rgba(col, 0.38); ctx.lineWidth = 1.6 * S; for (let k = -V.H; k < V.W + V.H; k += 12 * S) { ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + V.H, V.H); ctx.stroke(); } ctx.restore(); }
   ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 2 * S; ctx.strokeStyle = rgba(col, 0.95); ctx.lineWidth = bw; ctx.lineJoin = "round"; poly(ctx, px); ctx.stroke(); ctx.restore();
@@ -334,9 +344,9 @@ function drawRing3(ctx, it, V) {
     const rim = ringSamples(it, V, 1.16, 6);
     ctx.globalAlpha = alpha * 0.22; path(inner); ctx.fillStyle = col; ctx.fill();
     ctx.globalAlpha = alpha; path(outer, inner); ctx.fillStyle = col; ctx.fill("evenodd");
-    ctx.globalAlpha = alpha * 0.9; path(rim); ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(1.3, V.W * 0.0013); ctx.lineJoin = "miter"; ctx.stroke();
+    ctx.globalAlpha = alpha * 0.9; path(rim); ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(1.3 * (V.fl ?? 1), V.W * 0.0013); ctx.lineJoin = "miter"; ctx.stroke();
   } else if (style === "single") {
-    ctx.globalAlpha = alpha; path(outer); ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, V.W * 0.002 * (it.width ?? 1)); ctx.stroke();
+    ctx.globalAlpha = alpha; path(outer); ctx.strokeStyle = col; ctx.lineWidth = Math.max(2 * (V.fl ?? 1), V.W * 0.002 * (it.width ?? 1)); ctx.stroke();
   } else { // flat paint band — thick, matte, no glow
     ctx.globalAlpha = alpha; path(outer, inner); ctx.fillStyle = col; ctx.fill("evenodd");
   }
@@ -380,7 +390,7 @@ function drawArrow3(ctx, it, V) {
 function drawLink3(ctx, it, V, byId) {
   const pts = it.ids.map((id) => byId.get(id)).filter(Boolean).map((r) => ringGround(r, V)).filter(Boolean);
   if (pts.length < 2) return null; const col = it.color, S = V.S, bc = isBc(V); ctx.save();
-  const closed = it.closed && pts.length >= 3, w = Math.max(2.2, V.W * (bc ? 0.0019 : 0.0026) * (it.width ?? 1));
+  const closed = it.closed && pts.length >= 3, w = Math.max(2.2 * (V.fl ?? 1), V.W * (bc ? 0.0019 : 0.0026) * (it.width ?? 1));
   const path = () => (closed ? poly(ctx, pts) : line(ctx, pts));
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   if (closed) { ctx.globalAlpha = it.fill ?? (bc ? 0.26 : 0.2); ctx.fillStyle = col; poly(ctx, pts); ctx.fill(); }
@@ -392,7 +402,7 @@ function drawLink3(ctx, it, V, byId) {
 }
 function drawZone3(ctx, it, V) {
   const px = zoneGeometry(it, V); if (!px) return null; const col = it.color, bc = isBc(V), S = V.S, op = it.opacity ?? (bc ? 0.3 : 0.26);
-  const bw = Math.max(2.2, V.W * 0.0024 * (it.width ?? 1));
+  const bw = Math.max(2.2 * (V.fl ?? 1), V.W * 0.0024 * (it.width ?? 1));
   ctx.save(); ctx.lineJoin = "round";
   ctx.fillStyle = rgba(col, op); poly(ctx, px); ctx.fill();
   if (bc) { // premium: soft inner rim light + crisp white-edged border
@@ -420,7 +430,7 @@ function drawBeam3(ctx, it, V) { // soft spotlight: radial ground pool + tapered
   ctx.save(); ctx.filter = `blur(${2.5 * S}px)`; ctx.drawImage(tmp, 0, 0); ctx.filter = "none";
   const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); rg.addColorStop(0, rgba(col, 0.5)); rg.addColorStop(0.7, rgba(col, 0.3)); rg.addColorStop(1, rgba(col, 0));
   ctx.translate(cx, cy); ctx.scale(rx * 1.08, ry * 1.08); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-  ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.4, V.W * 0.0014); ctx.beginPath(); outer.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.4 * (V.fl ?? 1), V.W * 0.0014); ctx.beginPath(); outer.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.stroke(); ctx.restore();
   return { polys: [outer], lines: [], anchor: [cx, cy - hpx], centre: [cx, cy] };
 }
 
@@ -436,10 +446,10 @@ const hashN = (x, y) => { let h = Math.imul((x * 7919) | 0, 374761393) ^ Math.im
 function drawSpot(ctx, it, V) {
   const P = SPOT[it.mode || "premium"], I = it.intensity ?? 1, S = V.S;
   const fr = frameOf(it, V), g0 = fr.toG(it.p), c = fr.toPx(g0); if (!c) return null;
-  const Rg = (it.r ?? 5) * fr.u, ring = ringSamples(it, V, 1, 48); if (!ring) return null;
+  const ring = ringSamples(it, V, 1, 48); if (!ring) return null;
   let l = ring[0][0], r = ring[0][0]; for (const p of ring) { if (p[0] < l) l = p[0]; if (p[0] > r) r = p[0]; }
-  const rx = (r - l) / 2, hpx = (it.beamH ?? 0.40) * P.bh * V.H, bw = (it.beamW ?? 1) * P.bw * rx * 1.15;
-  if (V.layoutOnly) return { polys: [ring], lines: [], anchor: [c[0], c[1] - (P.beam ? (it.beamH ?? 0.40) * V.H : rx * 2)], centre: c };
+  const rx = (r - l) / 2, hpx = it.beamR != null ? it.beamR * P.bh * rx : (it.beamH ?? 0.40) * P.bh * V.H, bw = (it.beamW ?? 1) * P.bw * rx * 1.15;   // beam height is measured in ring radii (~player height / 3.3), never in image heights
+  if (V.layoutOnly) return { polys: [ring], lines: [], anchor: [c[0], c[1] - (P.beam ? hpx : rx * 2)], centre: c };
   const halo = ringSamples(it, V, 3.1, 48) || ring; let x0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const p of halo) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
   if (P.beam) { x0 = Math.min(x0, c[0] - bw * 1.7); x1 = Math.max(x1, c[0] + bw * 1.7); }
@@ -447,10 +457,11 @@ function drawSpot(ctx, it, V) {
   let ryp = 0; for (const p of ring) ryp = Math.max(ryp, Math.abs(p[1] - c[1])); ryp = Math.max(2, ryp);
   const y0 = Math.max(0, Math.floor(P.beam ? c[1] - hpx : c[1] - 3 * ryp)), w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return null;
   const col = parseInt((it.color || "#ffffff").slice(1), 16), cr = col >> 16, cg = (col >> 8) & 255, cb = col & 255;
+  const pb = it.pb ? [it.pb[0] * V.W, it.pb[1] * V.H, it.pb[2] * V.W, it.pb[3] * V.H] : null;
   const img = ctx.createImageData(w, h), d = img.data;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const x = x0 + i + 0.5, y = y0 + j + 0.5; let L = 0, core = 0;
-    const q = V.pl.inv(x / V.W, y / V.H), dd = q ? Math.hypot(q[0] - g0[0], q[1] - g0[1]) / Rg : 9;   // perspective-correct radial distance on the pitch plane
+    const dd = Math.hypot((x - c[0]) / rx, (y - c[1]) / ryp);   // perspective-correct radial distance on the pitch plane
     if (dd < 3.0) {
       const disc = sstep(1.30, 0.35, dd) * (0.35 + 0.65 * (1 - Math.min(1, dd)) ** 1.3);          // soft-edged pool, brighter in the middle
       const rim = P.rim * Math.exp(-(((dd - 0.97) / 0.075) ** 2));                                    // fine luminous edge
@@ -462,7 +473,7 @@ function drawSpot(ctx, it, V) {
         const wt = bw * (0.85 + 0.45 * t), u = (x - c[0]) / wt;
         const hz = Math.exp(-2.4 * u * u) * sstep(1.55, 0.95, Math.abs(u));                          // feathered sides, reaches 0 well before any wall
         const vt = t >= 0 ? (1 - t) ** 1.6 : sstep(1, 0, -t * hpx / (ryp * 0.95));                                         // fades completely; no top edge; eases in at the base
-        const b = I * P.beam * 0.8 * hz * vt; L += b; core += b * hz;
+        let b = I * P.beam * 0.8 * hz * vt; if (pb) b *= 1 - 0.92 * sstep(1.3, 0.75, Math.hypot((x - pb[0]) / pb[2], (y - pb[1]) / pb[3])); L += b; core += b * hz;   // soft protect over the detected player box: a missing mask can no longer wash the player out
       }
     }
     if (L <= 0.002) continue;
