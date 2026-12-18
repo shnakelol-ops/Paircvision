@@ -384,3 +384,20 @@ describe("Montage mode — sequential preview", () => {
     expect(paused).toBe(true);
   });
 });
+
+describe("Match Highlights preview — playback speed (V1.1)", () => {
+  it("slows the preview only: clip position, next clip and trims are unaffected", async () => {
+    const m = seed();
+    render(<Harness initialOpen={m.id} loaded={loadedVideo} current={source} />);
+    await loadPlayer();
+    const video = document.querySelector("video")!;
+    expect(screen.getByRole("radio", { name: "Playback speed 1×" }).getAttribute("aria-checked")).toBe("true");
+    await act(async () => { fireEvent.click(screen.getByRole("radio", { name: "Playback speed 0.5×" })); });
+    expect(video.playbackRate).toBe(0.5);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Next clip" })); });
+    expect(screen.getByTestId("preview-now").textContent).toBe("Clip 2 of 3 · Kickout setup");
+    expect(mediaTime).toBe(100);
+    expect(video.playbackRate).toBe(0.5);
+    expect(screen.getByTestId("montage-totals").textContent).toBe("3 clips · 0:39 total");
+  });
+});

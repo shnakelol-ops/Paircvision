@@ -8,6 +8,7 @@
 // switching modes never asks for the video again. Montage data has its own
 // store; nothing here writes Match Clipper's saved clips.
 
+import { SpeedControl, applyPlaybackSpeed } from "../internal-paircreations/playback-speed";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { categoryLabel, sourceKey, type ClipSelection } from "../internal-match-clipper/clip-types";
 import { formatClock, formatPrecise, parseTimestamp } from "../internal-match-clipper/timestamp-parse";
@@ -304,6 +305,8 @@ function MontageDetail({
   const [adding, setAdding] = useState(false);
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  /** Preview only; the exported montage is always normal speed. */
+  const [speed, setSpeed] = useState(1);
   const controller = useRef<PreviewController | null>(null);
   const resumeIndex = useRef(0);
   const t = totals(project);
@@ -311,6 +314,7 @@ function MontageDetail({
   // Same video as Match Clipper has open: preview straight from it.
   const video = loaded && loaded.key === project.sourceKey ? loaded : null;
   const playerUrl = active && video && !exporting ? video.url : null;
+  useEffect(() => { applyPlaybackSpeed(videoRef.current, speed); }, [speed, playerUrl]);
 
   useEffect(() => setName(project.name), [project.name]);
 
@@ -353,6 +357,7 @@ function MontageDetail({
 
   const onLoadedMetadata = () => {
     const v = videoRef.current;
+    applyPlaybackSpeed(v, speed);
     if (!v || controller.current) return;
     if (Number.isFinite(v.duration) && project.sourceDuration === null) onEdit((p) => (p.sourceDuration === null ? setSourceDuration(p, v.duration) : p));
     const c = new PreviewController(v, segments, setPreview);
@@ -455,6 +460,7 @@ function MontageDetail({
                   <button type="button" className="mw-ctl mw-play" onClick={() => ctl?.toggle()} aria-label={playing ? "Pause" : "Play"}>{playing ? "Pause" : "Play"}</button>
                   <button type="button" className="mw-ctl" onClick={() => ctl?.next()} disabled={preview.index >= preview.count - 1} aria-label="Next clip">▶▶</button>
                 </div>
+                <SpeedControl rate={speed} onChange={setSpeed} />
               </>
             ) : (
               project.items.length === 0 && <p className="mw-muted">Add clips to preview them here.</p>
