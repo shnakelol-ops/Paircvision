@@ -17,3 +17,11 @@ The MediaPipe-hosted float16 model is optional and fetched from Google at runtim
 - Mobile: pinch-zoom + pan (no accidental annotations), fill-width, fullscreen + landscape lock, collapsible rail/top bar, contextual action bar (Finish zone / Done / Mask OK).
 - Preview and export share one geometry; Geometry check and Verify-clean buttons in the Benchmark panel.
 - Service worker is network-first for code (old builds no longer stick). Reload twice once to leave the old v1 worker.
+
+## Build r3 (after second Samsung test)
+- Marker editing: rings, hexagons and spotlights stay editable after placement (also while a marker tool is active). Tap to select; drag to move; white handles = width / depth independently, gold = overall size (and spot beam height); centre cross or the arrow pad nudges 2 px. Panel tabs: Size, Light (spot), Colour, Snap. Delete, Done, undo/redo for every edit. Handles and the panel are UI-only and never appear in exports.
+- Auto-snap to detected players is optional (Snap toggle, top of the marker tools and in the panel); "Snap this one" re-snaps an existing marker; any manual edit un-snaps it.
+- Spotlight rebuilt: flat-topped, feathered light column, illuminated ground disc with rim, no top edge, never leaves the footage; beam height / width / intensity sliders and Subtle / Standard / Strong presets. Player pixels are protected by the mask (and a soft clear zone when the mask is weak or missing).
+- Spectators at the touchline fence are no longer given a mask (they showed as a small dark rectangle inside the beam).
+- The editor reserves its own screen space, so it never covers the footage being edited.
+- Arrows, zones, links and rings render byte-identically to r2 (regression-tested).

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000">
-<title>Telestration benchmark r2 (internal, not production)</title>
+<title>Telestration benchmark r3 (internal, not production)</title>
 <style>
 :root{--bg:#06150F;--border:#275C3B;--text:#F1F7F0;--muted:#8FA099;--accent:#7CFF72;--sat:env(safe-area-inset-top);--sal:env(safe-area-inset-left)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -47,13 +47,23 @@ html,body{margin:0;height:100%;background:#000;color:var(--text);font-family:Int
 #bench select,#bench button.b{background:#0b2216;color:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;min-height:42px;margin:3px 3px 3px 0;font-weight:600}
 #bench button.b.p{background:var(--accent);color:#03100B;border:0}
 .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;background:#143222;color:var(--accent)}.pill.off{background:#3a2a10;color:#fbbf24}.bad{color:#fb7185}.good{color:#7CFF72}.warn{color:#fbbf24}
+#mk{position:absolute;left:0;right:0;bottom:0;z-index:8;display:none;background:rgba(6,21,15,.97);border-top:1px solid var(--border);border-radius:18px 18px 0 0;padding:6px 12px max(8px,env(safe-area-inset-bottom));max-height:38vh;overflow-y:auto;font-size:13px}
+#mk.on{display:block}#mk .mh{display:flex;align-items:center;gap:8px;min-height:44px}#mk .mh b{flex:1;font-size:14px}
+#mk .mb2{height:40px;min-width:40px;padding:0 12px;border-radius:20px;border:1px solid var(--border);background:#0b2216;color:#fff;font-weight:700;font-size:13px}
+#mk .mb2.on{background:var(--accent);color:#03100B;border:0}#mk .mb2.red{color:#fb7185}
+#mk .row{margin:4px 0}#mk .row span{min-width:84px}#mk .row input[type=range]{height:34px}
+#mk .grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}#mk .sws{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+#mk .nud{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:4px}#mk .nud button{border-radius:12px;border:1px solid var(--border);background:#0b2216;color:#fff;font-size:18px}
+#mk.col .body{display:none}#mk .tabs{display:flex;gap:6px;margin:2px 0 6px}#mk .tabs .mb2{flex:1;height:36px}#mk .two{display:flex;gap:10px;align-items:center}#mk .two>div:first-child{flex:1}#mk .note{color:#8FA099;font-size:12px;margin:4px 0}
+body.mkon #act{bottom:calc(var(--mkh,0px) + 8px)}body.mkon #corner{bottom:calc(var(--mkh,0px) + 72px)}
+@media (max-height:520px){#mk{left:auto;top:0;width:272px;border-radius:0;border-left:1px solid var(--border);border-top:0;max-height:none;padding-top:max(6px,var(--sat))}body.mkon #top{right:276px}body.mkon #act{bottom:max(4px,env(safe-area-inset-bottom));left:calc(50% - 136px)}body.mkon #corner{right:278px;bottom:56px}}
 input[type=file]{display:none}
 </style></head>
 <body>
 <div id="stage"><canvas id="cv"></canvas>
 <div id="mini"><button class="mb" id="mTools" aria-label="Show or hide tools">☰</button><button class="mb" id="mBar" aria-label="Show or hide top bar">▤</button></div><div id="corner"><button class="mb" id="mFit" aria-label="Fit to screen">⤢</button><button class="mb" id="mFs" aria-label="Fullscreen landscape">⛶</button></div>
 <div id="top"></div><nav id="rail" aria-label="Tools"></nav><div id="fly"></div><div id="pop"></div>
-<div id="act"></div><div id="toast"></div><div id="bench"></div>
+<div id="mk"></div><div id="act"></div><div id="toast"></div><div id="bench"></div>
 <div id="modal"><div><img id="out" alt="Exported PNG"><div class="bar"><a class="tb p" id="dl" download="telestration.png">Download</a><button class="tb" id="close">Close</button></div></div></div>
 <div id="vmodal"><div><video id="vid" controls playsinline muted></video><div class="bar"><button class="tb p" id="usef">Use this frame</button><button class="tb" id="vclose">Cancel</button></div></div></div>
 <div id="crop"><div id="croptxt"></div><canvas id="cropcv"></canvas><div id="cropbar"><button class="tb p" id="cropOk">Use crop</button><button class="tb" id="cropAuto">Auto-detect</button><button class="tb" id="cropAll">Whole image</button></div></div>

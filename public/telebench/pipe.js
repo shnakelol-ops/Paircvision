@@ -63,7 +63,7 @@ export function runGate(work, boxes, opts = {}) {
   const t0 = performance.now(), { width: W, height: H } = work, d = work.getContext("2d").getImageData(0, 0, W, H).data, P = pitchModel(d, W, H), y0 = horizon(d, W, H, P);
   const out = new Uint8Array(W * H), items = [];
   const dropped = [], MINH = opts.minH ?? 0.025;   // MINH: fraction of image height below which a box is not segmented
-  const why = (b) => (b.s < 0.3 ? "low score" : b.y + b.h <= y0 + 4 ? "above horizon" : b.h <= MINH * H ? "too small" : b.h >= 0.6 * H ? "too big" : b.h / b.w <= 0.9 || b.h / b.w >= 6 ? "bad aspect" : null);
+  const why = (b) => (b.s < 0.3 ? "low score" : b.y + b.h - y0 < 0.35 * b.h ? "above horizon" : b.h <= MINH * H ? "too small" : b.h >= 0.6 * H ? "too big" : b.h / b.w <= 0.9 || b.h / b.w >= 6 ? "bad aspect" : null);
   const ok = boxes.filter((b) => { const w = why(b); if (w) dropped.push({ box: b, reason: w }); return !w; });
   for (const b of ok) {
     const pad = Math.round(0.08 * b.h), x0 = Math.max(0, Math.floor(b.x - pad)), x1 = Math.min(W, Math.ceil(b.x + b.w + pad)), yy0 = Math.max(0, Math.floor(b.y - pad)), yy1 = Math.min(H, Math.ceil(b.y + b.h + pad)), w = x1 - x0, h = yy1 - yy0;

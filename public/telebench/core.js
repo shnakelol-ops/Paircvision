@@ -179,10 +179,11 @@ function drawArrow(ctx, it, V) {
 export const RING_MIN = 0.28, RING_MAX = 0.52;
 export function ringEllipse(it, V) {
   const fr = frameOf(it, V), c = fr.toG(it.p), R = (it.r ?? 5) * fr.u, cp = fr.toPx(c); if (!cp || !isFinite(cp[0]) || !isFinite(cp[1])) return null;
-  if (it.space !== "plane") return { c: cp, rx: R, ry: R * RING_RATIO };
+  const dk = it.dk ?? 1;   // independent depth (front-to-back) scale, set by the coach
+  if (it.space !== "plane") return { c: cp, rx: R, ry: R * RING_RATIO * dk };
   let x0 = Infinity, x1 = -Infinity;
   for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, q = fr.toPx([c[0] + R * Math.cos(a), c[1] + R * Math.sin(a)]); if (!q || !isFinite(q[0])) return null; x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); }
-  const rx = (x1 - x0) / 2; if (!(rx > 0.5) || rx > V.W) return null; return { c: cp, rx, ry: rx * RING_RATIO };
+  const rx = (x1 - x0) / 2; if (!(rx > 0.5) || rx > V.W) return null; return { c: cp, rx, ry: rx * RING_RATIO * dk };
 }
 function ringSamples(it, V, scale = 1, n = 64) {
   const e = ringEllipse(it, V); if (!e) return null; const out = [];
@@ -437,25 +438,31 @@ function drawBeam3(ctx, it, V) { // soft spotlight: radial ground pool + tapered
 // ---- "spot": physically-motivated spotlight, evaluated per pixel into an ADDITIVE light layer (V.light) ----
 // mode: "volumetric" (column, small pool) | "ground" (pool + diffusion, no column) | "premium" (pool + rim + subtle column)
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const SPOT = {
-  volumetric: { disc: 0.34, rim: 0.00, halo: 0.14, beam: 1.00, bw: 1.75, bh: 1.0 },
-  ground:     { disc: 0.52, rim: 0.20, halo: 0.30, beam: 0.00, bw: 1.00, bh: 1.0 },
-  premium:    { disc: 0.46, rim: 0.28, halo: 0.22, beam: 1.0, bw: 1.15, bh: 1.0 },
+const SPOT = {   // bw = column half-width multiplier, disc/rim/halo = ground pool, beam = column strength
+  volumetric: { disc: 0.30, rim: 0.00, halo: 0.14, beam: 1.00, bw: 1.15 },
+  ground:     { disc: 0.52, rim: 0.20, halo: 0.30, beam: 0.00, bw: 1.00 },
+  premium:    { disc: 0.46, rim: 0.30, halo: 0.22, beam: 1.00, bw: 1.00 },
 };
+/** Intensity presets (coach can still fine-tune with the slider). */
+export const SPOT_PRESETS = { subtle: { label: "Subtle", intensity: 0.75 }, standard: { label: "Standard", intensity: 1.25 }, strong: { label: "Strong", intensity: 2.1 } };
 const hashN = (x, y) => { let h = Math.imul((x * 7919) | 0, 374761393) ^ Math.imul((y * 104729) | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };   // deterministic dither: identical exports
+/** Spot geometry in px: ground ellipse, column height and half-width (shared by drawing, hit testing and handles). */
+export function spotMetrics(it, V) {
+  const P = SPOT[it.mode || "premium"] || SPOT.premium, e = ringEllipse(it, V); if (!e) return null;
+  const hpx = (it.beamR ?? 5.6) * e.rx, bw = (it.beamW ?? 2.2) * P.bw * e.rx * 0.78;   // beam height in ring radii (~player height / 3.3), width in ring radii: never image heights
+  return { P, c: e.c, rx: e.rx, ry: e.ry, hpx, bw };
+}
 function drawSpot(ctx, it, V) {
-  const P = SPOT[it.mode || "premium"], I = it.intensity ?? 1, S = V.S;
-  const fr = frameOf(it, V), g0 = fr.toG(it.p), c = fr.toPx(g0); if (!c) return null;
+  const M = spotMetrics(it, V); if (!M) return null; const { P, c, rx, hpx, bw } = M, I = it.intensity ?? 1, S = V.S;
   const ring = ringSamples(it, V, 1, 48); if (!ring) return null;
-  let l = ring[0][0], r = ring[0][0]; for (const p of ring) { if (p[0] < l) l = p[0]; if (p[0] > r) r = p[0]; }
-  const rx = (r - l) / 2, hpx = it.beamR != null ? it.beamR * P.bh * rx : (it.beamH ?? 0.40) * P.bh * V.H, bw = (it.beamW ?? 1) * P.bw * rx * 1.15;   // beam height is measured in ring radii (~player height / 3.3), never in image heights
-  if (V.layoutOnly) return { polys: [ring], lines: [], anchor: [c[0], c[1] - (P.beam ? hpx : rx * 2)], centre: c };
+  const col_poly = [[c[0] - bw * 0.55, c[1]], [c[0] + bw * 0.55, c[1]], [c[0] + bw * 0.55, c[1] - hpx * 0.8], [c[0] - bw * 0.55, c[1] - hpx * 0.8]];   // selectable column (hit test only)
+  if (V.layoutOnly) return { polys: P.beam ? [ring, col_poly] : [ring], lines: [], anchor: [c[0], c[1] - (P.beam ? hpx : rx * 2)], centre: c };
   const halo = ringSamples(it, V, 3.1, 48) || ring; let x0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const p of halo) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
-  if (P.beam) { x0 = Math.min(x0, c[0] - bw * 1.7); x1 = Math.max(x1, c[0] + bw * 1.7); }
+  if (P.beam) { x0 = Math.min(x0, c[0] - bw * 1.45); x1 = Math.max(x1, c[0] + bw * 1.45); }
   x0 = Math.max(0, Math.floor(x0)); x1 = Math.min(V.W, Math.ceil(x1)); y1 = Math.min(V.H, Math.ceil(y1));
   let ryp = 0; for (const p of ring) ryp = Math.max(ryp, Math.abs(p[1] - c[1])); ryp = Math.max(2, ryp);
-  const y0 = Math.max(0, Math.floor(P.beam ? c[1] - hpx : c[1] - 3 * ryp)), w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return null;
+  const y0 = Math.max(0, Math.floor(P.beam ? c[1] - hpx : c[1] - 3 * ryp)), w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return null;   // sprite never leaves the footage
   const col = parseInt((it.color || "#ffffff").slice(1), 16), cr = col >> 16, cg = (col >> 8) & 255, cb = col & 255;
   const pb = it.pb ? [it.pb[0] * V.W, it.pb[1] * V.H, it.pb[2] * V.W, it.pb[3] * V.H] : null;
   const img = ctx.createImageData(w, h), d = img.data;
@@ -463,27 +470,27 @@ function drawSpot(ctx, it, V) {
     const x = x0 + i + 0.5, y = y0 + j + 0.5; let L = 0, core = 0;
     const dd = Math.hypot((x - c[0]) / rx, (y - c[1]) / ryp);   // perspective-correct radial distance on the pitch plane
     if (dd < 3.0) {
-      const disc = sstep(1.30, 0.35, dd) * (0.35 + 0.65 * (1 - Math.min(1, dd)) ** 1.3);          // soft-edged pool, brighter in the middle
+      const disc = sstep(1.25, 0.30, dd) * (0.45 + 0.55 * (1 - Math.min(1, dd)) ** 1.2);          // soft-edged illuminated pool, brighter in the middle
       const rim = P.rim * Math.exp(-(((dd - 0.97) / 0.075) ** 2));                                    // fine luminous edge
-      const hal = P.halo * Math.exp(-((dd / 1.5) ** 2)) * sstep(3.0, 1.4, dd);                                              // diffusion onto surrounding grass
+      const hal = P.halo * Math.exp(-((dd / 1.5) ** 2)) * sstep(3.0, 1.4, dd);                        // diffusion onto surrounding grass
       L += I * (P.disc * disc + rim + hal); core += disc;
     }
     if (P.beam) {
       const t = (c[1] - y) / hpx; if (t < 1) {
-        const wt = bw * (0.85 + 0.45 * t), u = (x - c[0]) / wt;
-        const hz = Math.exp(-2.4 * u * u) * sstep(1.55, 0.95, Math.abs(u));                          // feathered sides, reaches 0 well before any wall
-        const vt = t >= 0 ? (1 - t) ** 1.6 : sstep(1, 0, -t * hpx / (ryp * 0.95));                                         // fades completely; no top edge; eases in at the base
-        let b = I * P.beam * 0.8 * hz * vt; if (pb) b *= 1 - 0.92 * sstep(1.3, 0.75, Math.hypot((x - pb[0]) / pb[2], (y - pb[1]) / pb[3])); L += b; core += b * hz;   // soft protect over the detected player box: a missing mask can no longer wash the player out
+        const wt = bw * (0.85 + 0.55 * Math.max(0, t)), u = Math.abs(x - c[0]) / wt;
+        const hz = u >= 1 ? 0 : sstep(1.0, 0.05, u);                                                  // flat-topped column with feathered sides; exactly 0 before the sprite edge
+        const vt = t >= 0 ? (1 - t) ** 1.15 : sstep(1, 0, -t * hpx / (ryp * 1.1));                      // brightest at the pool, fades to nothing at the top (no top edge)
+        let b = I * P.beam * 0.78 * hz * vt; if (pb) b *= 1 - 0.9 * sstep(1.3, 0.75, Math.hypot((x - pb[0]) / pb[2], (y - pb[1]) / pb[3])); L += b; core += b * hz;
       }
     }
     if (L <= 0.002) continue;
-    const wht = Math.min(0.5, 0.18 + 0.32 * Math.min(1, core)), n = (hashN(x, y) - 0.5) * (1.2 / 255);    // hot core drifts to white; dither avoids banding
-    const k = 0.78 * (1 - Math.exp(-1.7 * L)) + n, p = (j * w + i) * 4;
+    const wht = Math.min(0.55, 0.20 + 0.35 * Math.min(1, core)), n = (hashN(x, y) - 0.5) * (1.2 / 255);    // hot core drifts to white; dither avoids banding
+    const k = 0.86 * (1 - Math.exp(-1.15 * L)) + n, p = (j * w + i) * 4;
     d[p] = Math.min(255, (cr + (255 - cr) * wht) * k); d[p + 1] = Math.min(255, (cg + (255 - cg) * wht) * k); d[p + 2] = Math.min(255, (cb + (255 - cb) * wht) * k); d[p + 3] = 255;
   }
   const tmp = ctx.canvas.ownerDocument.createElement("canvas"); tmp.width = w; tmp.height = h; tmp.getContext("2d").putImageData(img, 0, 0);
   const tgt = V.light || ctx; tgt.save(); tgt.globalCompositeOperation = V.light ? "lighter" : "screen"; tgt.drawImage(tmp, x0, y0); tgt.restore();
-  return { polys: [ring], lines: [], anchor: [c[0], c[1] - (P.beam ? hpx : rx * 2)], centre: c };
+  return { polys: P.beam ? [ring, col_poly] : [ring], lines: [], anchor: [c[0], c[1] - (P.beam ? hpx : rx * 2)], centre: c };
 }
 
 const RANK = { zone: 0, spot: 0.4, beam: 0.5, arrow: 1, link: 2, ring: 3 };
@@ -521,8 +528,15 @@ export function handlesOf(it, V, byId) {
       const g = it.pts.map(fr.toG); [0, 1].forEach((i) => { const q = P(g[i]); q && H.push({ k: "pt", i, x: q[0], y: q[1] }); });
     } else it.pts.forEach((p, i) => { const q = P(fr.toG(p)); q && H.push({ k: "pt", i, x: q[0], y: q[1] }); });
   } else if (it.type === "ring" || it.type === "spot") {
-    const c = fr.toG(it.p), r = (it.r ?? 5) * fr.u;
-    const q = P([c[0] + r, c[1]]); q && H.push({ k: "radius", x: q[0], y: q[1], gold: true });
+    const e = ringEllipse(it, V);
+    if (e) {   // touch-friendly marker handles; kept >= 38px from the centre so they never stack on a small marker
+      const ax = Math.max(e.rx, 38), ay = Math.max(e.ry, 38), dg = Math.max(0.71 * e.rx, 30), dgy = Math.max(0.71 * e.ry, 30);
+      H.push({ k: "w", side: 1, x: e.c[0] + ax, y: e.c[1], sz: 13 }, { k: "w", side: -1, x: e.c[0] - ax, y: e.c[1], sz: 13 });
+      H.push({ k: "d", side: 1, x: e.c[0], y: e.c[1] + ay, sz: 13 }, { k: "d", side: -1, x: e.c[0], y: e.c[1] - ay, sz: 13 });
+      H.push({ k: "s", x: e.c[0] + dg, y: e.c[1] + dgy, gold: true, sz: 13 });
+      H.push({ k: "mv", x: e.c[0], y: e.c[1], sz: 9, cross: true });
+      if (it.type === "spot") { const M = spotMetrics(it, V); if (M && M.P.beam) { H.push({ k: "bh", x: e.c[0], y: e.c[1] - M.hpx, gold: true, sz: 13 }, { k: "bwid", x: e.c[0] + M.bw * 1.0, y: e.c[1] - M.hpx * 0.35, sz: 13 }); } }
+    }
   }
   return H;
 }
@@ -531,9 +545,10 @@ export function planeHandles(doc, V) { return doc.plane.map((p, i) => ({ k: "pla
 export function drawHandles(ctx, hs, V, planeStyle) {
   ctx.save();
   for (const h of hs) {
-    const k = V.U || 1; ctx.beginPath(); ctx.arc(h.x, h.y, 9 * k, 0, 7);
+    const k = V.U || 1, rr = (h.sz ?? 9) * k; ctx.beginPath(); ctx.arc(h.x, h.y, rr, 0, 7);
     ctx.fillStyle = planeStyle ? "#7CFF72" : h.gold ? "#fbbf24" : "#fff"; ctx.fill();
     ctx.lineWidth = 2.5 * k; ctx.strokeStyle = "#06150F"; ctx.stroke();
+    if (h.cross) { ctx.beginPath(); ctx.moveTo(h.x - rr * 0.5, h.y); ctx.lineTo(h.x + rr * 0.5, h.y); ctx.moveTo(h.x, h.y - rr * 0.5); ctx.lineTo(h.x, h.y + rr * 0.5); ctx.lineWidth = 2 * k; ctx.stroke(); }
   }
   ctx.restore();
 }
@@ -549,8 +564,8 @@ export function drawPlaneGrid(ctx, doc, V) {
 }
 
 // ---------- hit testing ----------
-export function hitItem(doc, V, x, y, tol) {
-  const items = [...doc.items].sort((a, b) => RANK[a.type] - RANK[b.type]).reverse();
+export function hitItem(doc, V, x, y, tol, only) {
+  const items = [...doc.items].filter((i) => !only || only.includes(i.type)).sort((a, b) => RANK[a.type] - RANK[b.type]).reverse();
   for (const it of items) {
     const h = V.hits && V.hits.get(it.id); if (!h) continue;
     if (it.type === "link") { if (h.lines.some((l) => distPoly([x, y], l, h.closed) < tol)) return it; continue; }

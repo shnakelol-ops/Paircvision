@@ -8,7 +8,7 @@ const state = {
   space: "plane", color: "#22d3ee", width: 1, opacity: null, family: "broadcast", doc: C.newDoc(), sel: null, undo: [], redo: [],
   work: null, comp: new Composer(), maskOn: true, maskTint: false, qa: false, gate: null, boxes: [], horizon: null, view: null, drag: null, gesture: null, polyDraft: null, linkId: null,
   maxEdge: 1600, modelKey: "kaggle-int8", detMode: "tiled", tile: 360, correction: { running: false, t0: 0, strokes: 0, total: [] },
-  railOpen: true, barOpen: true, vz: 1, pan: [0, 0], diag: null,
+  snap: true, spotPreset: "standard", mkOpen: true, railOpen: true, barOpen: true, vz: 1, pan: [0, 0], diag: null,
 };
 window.__tb = { state, C, P };
 const cv = $("#cv"), ctx = cv.getContext("2d");
@@ -23,7 +23,8 @@ function layout() {
   for (const c of [cv, ov]) { c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr); c.style.width = cssW + "px"; c.style.height = cssH + "px"; }
   $("#rail").classList.toggle("on", state.railOpen); $("#top").classList.toggle("on", state.barOpen); schedule(true);
 }
-function baseFit() { const L = state.railOpen ? 62 : 4, T = state.barOpen ? 50 : 4, R = 4, B = 4, aw = cssW - L - R, ah = cssH - T - B; if (!state.work) return { W: aw, H: ah, ox: L, oy: T }; const iw = state.work.width, ih = state.work.height, k = Math.min(aw / iw, ah / ih); return { W: iw * k, H: ih * k, ox: L + (aw - iw * k) / 2, oy: T + (ah - ih * k) / 2 }; }
+function baseFit() { const L = state.railOpen ? 62 : 4, T = state.barOpen ? 50 : 4, R = 4 + (state.mkRes?.r || 0), B = 4 + (state.mkRes?.b || 0), aw = cssW - L - R, ah = cssH - T - B;   // the marker editor reserves its own space: it can never cover the footage being edited
+  if (!state.work) return { W: aw, H: ah, ox: L, oy: T }; const iw = state.work.width, ih = state.work.height, k = Math.min(aw / iw, ah / ih); return { W: iw * k, H: ih * k, ox: L + (aw - iw * k) / 2, oy: T + (ah - ih * k) / 2 }; }
 function fit() { const b = baseFit(), z = state.vz, W = b.W * z, H = b.H * z; return { W, H, ox: b.ox + (b.W - W) / 2 + state.pan[0], oy: b.oy + (b.H - H) / 2 + state.pan[1] }; }
 function setRect(ox, oy, z) { const b = baseFit(); state.vz = clamp(z, 1, 12); const W = b.W * state.vz, H = b.H * state.vz; let px = ox - (b.ox + (b.W - W) / 2), py = oy - (b.oy + (b.H - H) / 2);
   const keep = 90; px = clamp(px, -(W / 2 + b.W / 2 - keep), W / 2 + b.W / 2 - keep); py = clamp(py, -(H / 2 + b.H / 2 - keep), H / 2 + b.H / 2 - keep); if (state.vz === 1) { px = 0; py = 0; } state.pan = [px, py]; }
@@ -62,7 +63,11 @@ function drawOverlay(V) {
   if (state.tool === "brush" && state.brushAt) { const r = state.brushSize * kx; octx.beginPath(); octx.arc(state.brushAt[0], state.brushAt[1], r, 0, 7); octx.strokeStyle = state.brushMode === "protect" ? "#7CFF72" : "#fb7185"; octx.lineWidth = 2; octx.stroke(); }
   const hv = hitLayout();
   if (state.tool === "plane") { octx.save(); octx.beginPath(); octx.rect(0, 0, V.W, V.H); octx.clip(); C.drawPlaneGrid(octx, state.doc, V); octx.restore(); C.drawHandles(octx, C.planeHandles(state.doc, V), V, true); }
-  const sel = selected(); if (sel && state.tool === "select") C.drawHandles(octx, C.handlesOf(sel, hv, new Map(state.doc.items.map((i) => [i.id, i]))), V);
+  const sel = selected();
+  if (sel && (state.tool === "select" || markerEdit())) {
+    if (isMarker(sel)) { octx.save(); octx.beginPath(); octx.rect(0, 0, V.W, V.H); octx.clip(); const e = C.ringEllipse(sel, hv); if (e) { octx.setLineDash([6, 5]); octx.lineWidth = 2; octx.strokeStyle = "rgba(255,255,255,.9)"; octx.beginPath(); octx.ellipse(e.c[0], e.c[1], e.rx * 1.08, e.ry * 1.08, 0, 0, 7); octx.stroke(); if (sel.type === "spot") { const M = C.spotMetrics(sel, hv); if (M && M.P.beam) { octx.beginPath(); octx.moveTo(e.c[0], e.c[1]); octx.lineTo(e.c[0], e.c[1] - M.hpx); octx.moveTo(e.c[0] - M.bw, e.c[1]); octx.lineTo(e.c[0] - M.bw, e.c[1] - M.hpx * 0.8); octx.moveTo(e.c[0] + M.bw, e.c[1]); octx.lineTo(e.c[0] + M.bw, e.c[1] - M.hpx * 0.8); octx.stroke(); } } octx.setLineDash([]); } octx.restore(); }
+    C.drawHandles(octx, C.handlesOf(sel, hv, new Map(state.doc.items.map((i) => [i.id, i]))), V);
+  }
   if (state.gesture) { octx.strokeStyle = "rgba(255,255,255,.85)"; octx.setLineDash([6, 5]); octx.lineWidth = 2; octx.beginPath(); state.gesture.samples.forEach((p, i) => (i ? octx.lineTo(p[0], p[1]) : octx.moveTo(p[0], p[1]))); octx.stroke(); octx.setLineDash([]); }
   if (state.zbox) { const d = state.zbox; octx.strokeStyle = "#fff"; octx.setLineDash([6, 5]); octx.lineWidth = 2; if (state.zoneShape === "ellipse") { octx.beginPath(); octx.ellipse((d.a[0] + d.b[0]) / 2, (d.a[1] + d.b[1]) / 2, Math.abs(d.b[0] - d.a[0]) / 2, Math.abs(d.b[1] - d.a[1]) / 2, 0, 0, 7); octx.stroke(); } else octx.strokeRect(d.a[0], d.a[1], d.b[0] - d.a[0], d.b[1] - d.a[1]); octx.setLineDash([]); }
   if (state.polyDraft) { const d = state.polyDraft, fr = C.frameOf({ space: d.space }, V), px = d.pts.map((p) => fr.toPx(fr.toG(p))); octx.strokeStyle = state.color; octx.lineWidth = 2.5; octx.beginPath(); px.forEach((p, i) => (i ? octx.lineTo(p[0], p[1]) : octx.moveTo(p[0], p[1]))); octx.stroke(); px.forEach((p, i) => { octx.beginPath(); octx.arc(p[0], p[1], i ? 5 : 8, 0, 7); octx.fillStyle = i ? "#fff" : "#7CFF72"; octx.fill(); octx.strokeStyle = "#06150F"; octx.lineWidth = 1.5; octx.stroke(); }); }
@@ -93,19 +98,43 @@ function snapPlayer(wp) {
 function defaultRx(yWork) { const W = state.work.width, H = state.work.height, y0 = state.horizon ?? 0.3 * H, t = clamp((yWork - y0) / (H - y0), 0, 1); return (0.012 + 0.03 * t) * W; }
 /** Create a ring/hexagon/spot: snaps to a detected player when the tap is near one (centre at the feet, size from the box). */
 function placeMarker(type, p) {
-  const V = state.view, wp = toWork(p), box = snapPlayer(wp); let feet = p, rxWork;
+  const V = state.view, wp = toWork(p), box = state.snap ? snapPlayer(wp) : null; let feet = p, rxWork;   // auto-snap is optional (Snap toggle) and never applied when off
   if (box) { feet = [(box.x + box.w / 2) * V.W / state.work.width, (box.y + box.h * 0.97) * V.H / state.work.height]; rxWork = Math.max(0.3 * box.h, 0.55 * box.w); } else rxWork = defaultRx(wp[1]);
   const sp = spaceFor([feet]), fr = C.frameOf({ space: sp }, V), g = fr.pxToG(feet[0], feet[1]); if (!g) return null;
-  const item = type === "spot" ? { type: "spot", mode: state.spotMode, p: fr.fromG(g), r: 1, space: sp, intensity: 1, beamR: ((state.spotMode === "volumetric" ? 2.0 : 1.7) * (box ? box.h : 3.3 * rxWork)) / rxWork, beamW: state.spotMode === "volumetric" ? 2.6 : 2.2,   /* beam = ~1.7x the player height, never a fraction of the image */ color: state.color === "#22d3ee" ? "#ffffff" : state.color } : { type: "ring", style: state.ringStyle, p: fr.fromG(g), r: 1, space: sp };
-  const e = C.ringEllipse(item, V); item.r = e ? clamp(rxWork * V.W / state.work.width / e.rx * 1, 0.5, 80) : 5; item.snapped = !!box; const gi = box && state.gate ? state.gate.items.find((i) => i.box === box) : null, maskWeak = !gi || gi.verdict !== "ok" || gi.partial;   // protect-box fallback only where segmentation is known to be weak; a good mask needs no help
-  if (box && type === "spot" && maskWeak) { const W0 = state.work.width, H0 = state.work.height; item.pb = [(box.x + box.w / 2) / W0, (box.y + box.h * 0.5) / H0, 0.58 * Math.max(box.w, 0.42 * box.h) / W0, 0.58 * box.h / H0]; } return item;
+  const preset = C.SPOT_PRESETS[state.spotPreset] || C.SPOT_PRESETS.standard, playerH = box ? box.h : 3.3 * rxWork;
+  const item = type === "spot" ? { type: "spot", mode: state.spotMode, preset: state.spotPreset, p: fr.fromG(g), r: 1, space: sp, intensity: preset.intensity, beamR: (2.1 * playerH) / rxWork, beamW: 2.2, color: state.color === "#22d3ee" ? "#ffffff" : state.color } : { type: "ring", style: state.ringStyle, p: fr.fromG(g), r: 1, space: sp };
+  const e = C.ringEllipse(item, V); item.r = e ? clamp(rxWork * V.W / state.work.width / e.rx * 1, 0.5, 80) : 5; item.snapped = !!box;
+  if (type === "spot") { const gi = box && state.gate ? state.gate.items.find((i) => i.box === box) : null; item.pb = protectBox(box, rxWork, wp, gi); }
+  return item;
 }
+/** Protect-box for a spot: a soft clear zone over the player when the mask is weak or missing (never needed when a good mask exists). */
+function protectBox(box, rxWork, wp, gi) {
+  const weak = !box || !gi || gi.verdict !== "ok" || gi.partial; if (!weak) return null; const W0 = state.work.width, H0 = state.work.height;
+  const b = box || { x: wp[0] - 0.7 * rxWork, y: wp[1] - 3.3 * rxWork, w: 1.4 * rxWork, h: 3.3 * rxWork };
+  return [(b.x + b.w / 2) / W0, (b.y + b.h * 0.5) / H0, 0.58 * Math.max(b.w, 0.42 * b.h) / W0, 0.58 * b.h / H0];
+}
+/** Re-snap one existing marker to the nearest detected player (explicit, undoable). */
+function snapItem(it) {
+  const V = state.view, fr = C.frameOf(it, V), c = fr.toPx(fr.toG(it.p)); if (!c) return false; const wp = toWork(c);
+  const cands = (state.gate ? state.gate.items.map((i) => i.box) : []).concat(state.boxes.filter((b) => b.s >= 0.3)); let best = null, bd = 1e9;
+  for (const b of cands) { const d = Math.hypot(wp[0] - (b.x + b.w / 2), wp[1] - (b.y + b.h)); if (d < bd && d < 1.1 * b.h + 20) { bd = d; best = b; } }
+  if (!best) return false; commit();
+  const feet = [(best.x + best.w / 2) * V.W / state.work.width, (best.y + best.h * 0.97) * V.H / state.work.height], g = fr.pxToG(feet[0], feet[1]); if (!g) return false; it.p = fr.fromG(g);
+  const rxWork = Math.max(0.3 * best.h, 0.55 * best.w), e = C.ringEllipse({ ...it, r: 1, dk: 1 }, V); if (e) it.r = clamp(rxWork * V.W / state.work.width / e.rx, 0.5, 80); it.dk = 1; it.snapped = true;
+  if (it.type === "spot") { it.beamR = 2.1 * best.h / rxWork; const gi = state.gate ? state.gate.items.find((i) => i.box === best) : null; it.pb = protectBox(best, rxWork, wp, gi); }
+  return true;
+}
+/** Nudge a marker by whole screen pixels (precise placement independent of finger size). */
+function nudge(dx, dy) { const it = selected(); if (!it || !(it.type === "ring" || it.type === "spot")) return; const V = state.view, fr = C.frameOf(it, V), c = fr.toPx(fr.toG(it.p)); if (!c) return; const q = clampP([c[0] + dx, c[1] + dy]), g = fr.pxToG(q[0], q[1]); if (!g) return; if (!nudge.t || performance.now() - nudge.t > 700) commit(); nudge.t = performance.now(); shiftPb(it, c, q); it.p = fr.fromG(g); it.snapped = false; schedule(true); }
+function shiftPb(it, c0, c1) { if (it.pb) { it.pb = [it.pb[0] + (c1[0] - c0[0]) / state.view.W, it.pb[1] + (c1[1] - c0[1]) / state.view.H, it.pb[2], it.pb[3]]; } }
+const isMarker = (it) => it && (it.type === "ring" || it.type === "spot");
+const markerEdit = () => ["select", "ring", "spot"].includes(state.tool) && isMarker(selected());
 
 // ---------- pointer handling (multi-touch aware) ----------
 const stagePt = (e) => { const r = $("#stage").getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 const local = (e) => { const r = cv.getBoundingClientRect(), V = state.view; return [e.clientX - r.left - V.ox, e.clientY - r.top - V.oy]; };
 const HIT = 26; const pts = new Map(); let pinch = null, noDraw = false;
-function handleAt(p) { const V = state.view; let hs, it = null; if (state.tool === "plane") hs = C.planeHandles(state.doc, V); else { it = state.tool === "select" ? selected() : null; hs = it ? C.handlesOf(it, hitLayout(), new Map(state.doc.items.map((i) => [i.id, i]))) : []; } let best = null, bd = HIT; for (const h of hs) { const d = Math.hypot(h.x - p[0], h.y - p[1]); if (d < bd) { bd = d; best = h; } } return best && { h: best, item: it }; }
+function handleAt(p) { const V = state.view; let hs, it = null; if (state.tool === "plane") hs = C.planeHandles(state.doc, V); else { it = (state.tool === "select" || markerEdit()) ? selected() : null; hs = it ? C.handlesOf(it, hitLayout(), new Map(state.doc.items.map((i) => [i.id, i]))) : []; } let best = null, bd = HIT; for (const h of hs) { const d = Math.hypot(h.x - p[0], h.y - p[1]); if (d < bd) { bd = d; best = h; } } return best && { h: best, item: it }; }
 function cancelInteraction() { const d = state.drag; if (d) { if (d.type === "brush") state.comp.undoMask(); else if ((d.type === "handle" || d.type === "move") && d.moved) C.restore(state.doc, d.before); } state.drag = null; state.gesture = null; state.zbox = null; schedule(); }
 function startPinch() { const a = [...pts.values()]; pinch = { d0: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, m0: [(a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2], R0: fit(), z0: state.vz }; }
 cv.addEventListener("pointerdown", (e) => {
@@ -114,7 +143,10 @@ cv.addEventListener("pointerdown", (e) => {
   if (noDraw) return; const p = local(e), t = state.tool;
   if (t === "hand") { state.drag = { type: "pan", s: stagePt(e), pan0: [...state.pan] }; return; }
   if (t === "brush") { state.comp.snapshot(); state.drag = { type: "brush", last: toWork(p) }; if (!state.correction.running) { state.correction.running = true; state.correction.t0 = performance.now(); state.correction.strokes = 0; } state.correction.strokes++; brushTo(state.drag.last, state.drag.last); return; }
-  const hh = handleAt(p); if (hh) { state.drag = { type: "handle", h: hh.h, item: hh.item, moved: false, before: C.snapshot(state.doc) }; return; }
+  const hh = handleAt(p);
+  if (hh && hh.h.k === "mv") { const it = hh.item, fr = C.frameOf(it, state.view); state.drag = { type: "move", item: it, start: fr.pxToG(p[0], p[1]), orig: JSON.parse(JSON.stringify(it)), moved: false, before: C.snapshot(state.doc) }; return; }
+  if (hh) { const it = hh.item, e0 = it && isMarker(it) ? C.ringEllipse(it, state.view) : null; state.drag = { type: "handle", h: hh.h, item: it, moved: false, before: C.snapshot(state.doc), e0, it0: it && { r: it.r, dk: it.dk ?? 1, beamW: it.beamW, beamR: it.beamR } }; return; }
+  if ((t === "ring" || t === "spot") && inside(p, 2)) { const hit = C.hitItem(state.doc, hitLayout(), p[0], p[1], 20, ["ring", "spot"]); if (hit) { state.sel = hit.id; const fr = C.frameOf(hit, state.view); state.drag = { type: "move", item: hit, start: fr.pxToG(p[0], p[1]), orig: JSON.parse(JSON.stringify(hit)), moved: false, before: C.snapshot(state.doc) }; schedule(); return; } }
   if (t === "select") { const hit = C.hitItem(state.doc, hitLayout(), p[0], p[1], 18); state.sel = hit ? hit.id : null; if (hit) { const fr = C.frameOf(hit, state.view); state.drag = { type: "move", item: hit, start: fr.pxToG(p[0], p[1]), orig: JSON.parse(JSON.stringify(hit)), moved: false, before: C.snapshot(state.doc) }; } else if (state.vz > 1) state.drag = { type: "pan", s: stagePt(e), pan0: [...state.pan] }; schedule(); return; }
   if (t === "plane") { state.drag = { type: "tap", p, moved: false }; return; }
   if (!inside(p, 2)) { toast("Tap on the footage"); return; }                       // creation tools never act outside the footage
@@ -135,12 +167,22 @@ cv.addEventListener("pointermove", (e) => {
     if (d.h.k === "plane") { state.doc.plane[d.h.i] = [clamp(p[0] / V.W, -0.2, 1.2), clamp(p[1] / V.H, -0.2, 1.2)]; }
     else { const it = d.item, fr = C.frameOf(it, V), g = fr.pxToG(clampP(p)[0], clampP(p)[1]); if (!g) return;
       if (d.h.k === "pt") it.pts[d.h.i] = fr.fromG(g); else if (d.h.k === "mid") { const g0 = fr.toG(it.pts[0]), g2 = fr.toG(it.pts[2]); it.pts[1] = fr.fromG(C.controlFromMid(g0, g, g2)); }
-      else if (d.h.k === "radius") { const e2 = C.ringEllipse({ ...it, r: 1 }, V), c = fr.toPx(fr.toG(it.p)); if (e2) it.r = clamp(Math.abs(p[0] - c[0]) / e2.rx, 0.5, 80); } }
+      else if (isMarker(it)) { markerHandleDrag(d, it, clampP(p)); } }
     schedule(); return; }
-  if (d.type === "move") { const it = d.item, fr = C.frameOf(it, V), q = clampP(p), g = fr.pxToG(q[0], q[1]); if (!g) return; d.moved = true; const dx = g[0] - d.start[0], dy = g[1] - d.start[1], o = d.orig, mv = (pt) => fr.fromG([fr.toG(pt)[0] + dx, fr.toG(pt)[1] + dy]); if (it.type === "ring" || it.type === "spot") { it.p = mv(o.p); if (it.pb) it.pb = null; } else if (it.pts) it.pts = o.pts.map(mv); schedule(); return; }
+  if (d.type === "move") { const it = d.item, fr = C.frameOf(it, V), q = clampP(p), g = fr.pxToG(q[0], q[1]); if (!g) return; d.moved = true; const dx = g[0] - d.start[0], dy = g[1] - d.start[1], o = d.orig, mv = (pt) => fr.fromG([fr.toG(pt)[0] + dx, fr.toG(pt)[1] + dy]); if (it.type === "ring" || it.type === "spot") { const c0 = fr.toPx(fr.toG(it.p)); it.p = mv(o.p); const c1 = fr.toPx(fr.toG(it.p)); if (c0 && c1) shiftPb(it, c0, c1); it.snapped = false; } else if (it.pts) it.pts = o.pts.map(mv); schedule(); return; }
   if (d.type === "zonebox") { d.b = clampP(p); state.zbox = d; schedule(); return; }
   if (d.type === "tap" && Math.hypot(p[0] - d.p[0], p[1] - d.p[1]) > 8) d.moved = true;
 });
+function markerHandleDrag(d, it, q) {
+  // every handle is RELATIVE to where it was grabbed (ratio of distances), so touching a handle never makes the marker jump
+  const V = state.view, e0 = d.e0, o = d.it0; if (!e0 || !o) return; const c = e0.c, k = d.h.k; it.snapped = false;
+  const rt = (a, b) => Math.max(Math.abs(a), 1) / Math.max(Math.abs(b), 1);
+  if (k === "w") it.r = clamp(o.r * rt(q[0] - c[0], d.h.x - c[0]), 0.3, 120);                         // width only
+  else if (k === "d") it.dk = clamp(o.dk * rt(q[1] - c[1], d.h.y - c[1]), 0.3, 4.5);                  // depth only
+  else if (k === "s") it.r = clamp(o.r * Math.hypot(q[0] - c[0], q[1] - c[1]) / (Math.hypot(d.h.x - c[0], d.h.y - c[1]) || 1), 0.3, 120);   // uniform size, keeps width:depth ratio
+  else if (k === "bh") it.beamR = clamp(o.beamR * rt(c[1] - q[1], c[1] - d.h.y), 0.8, 20);
+  else if (k === "bwid") it.beamW = clamp(o.beamW * rt(q[0] - c[0], d.h.x - c[0]), 0.4, 4.5);
+}
 function clampPan(b) { const W = b.W * state.vz, H = b.H * state.vz, keep = 90; state.pan = [clamp(state.pan[0], -(W / 2 + b.W / 2 - keep), W / 2 + b.W / 2 - keep), clamp(state.pan[1], -(H / 2 + b.H / 2 - keep), H / 2 + b.H / 2 - keep)]; if (state.vz === 1) state.pan = [0, 0]; }
 function endPointer(e) { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 0) noDraw = false; }
 cv.addEventListener("pointerup", (e) => {
@@ -313,26 +355,71 @@ $("#thick").addEventListener("input", (e) => { state.width = +e.target.value; se
 $("#sint").addEventListener("input", (e) => { setSel("intensity", +e.target.value); schedule(); }); $("#sbh").addEventListener("input", (e) => { setSel("beamR", +e.target.value); schedule(); }); $("#sbw").addEventListener("input", (e) => { setSel("beamW", +e.target.value); schedule(); });
 $("#bsz").addEventListener("input", (e) => { state.brushSize = +e.target.value; schedule(); });
 $("#label").addEventListener("change", (e) => { const s = selected(); if (s) { commit(); s.label = e.target.value || undefined; schedule(true); } });
+
+// ---------- marker editor (rings, hexagons, spotlights): every value stays under the coach's control ----------
+const mk = $("#mk"), MKSW = ["#ffffff", "#22d3ee", "#7CFF72", "#fbbf24", "#fb7185", "#a78bfa", "#f97316", "#111827"];
+let mkKey = "";
+function syncMk() {
+  const it = selected(), on = markerEdit(); mk.classList.toggle("on", !!on); document.body.classList.toggle("mkon", !!on); mk.classList.toggle("col", !state.mkOpen);
+  if (!on) { mkKey = ""; document.documentElement.style.setProperty("--mkh", "0px"); setMkRes(0, 0); return; }
+  const sp = it.type === "spot", key = [it.id, it.type, state.mkOpen, state.mkTab, state.snap, it.color, it.preset, it.mode, it.snapped].join("|");
+  if (key !== mkKey) {
+    mkKey = key;
+    const tabs = [["size", "Size"], ...(sp ? [["light", "Light"]] : []), ["colour", "Colour"], ["snap", "Snap"]]; if (!tabs.some((t) => t[0] === state.mkTab)) state.mkTab = "size"; const T = state.mkTab;
+    const body = T === "size" ? `<div class="two"><div><label class="row"><span>Width</span><input type="range" data-p="w" min="0.8" max="30" step="0.1"></label><label class="row"><span>Depth</span><input type="range" data-p="dk" min="0.3" max="4" step="0.05"></label><div class="note">Drag the marker to move it. White handles: width / depth. Gold: overall size${sp ? " and beam height" : ""}.</div></div>
+<div class="nud"><span></span><button data-n="0,-1" aria-label="Nudge up">▲</button><span></span><button data-n="-1,0" aria-label="Nudge left">◀</button><button data-n="0,1" aria-label="Nudge down">▼</button><button data-n="1,0" aria-label="Nudge right">▶</button></div></div>`
+      : T === "light" ? `<label class="row"><span>Beam height</span><input type="range" data-p="beamR" min="0.8" max="20" step="0.1"></label><label class="row"><span>Beam width</span><input type="range" data-p="beamW" min="0.4" max="4.5" step="0.05"></label><label class="row"><span>Intensity</span><input type="range" data-p="intensity" min="0.2" max="2.4" step="0.05"></label>
+<div class="grp">${Object.entries(C.SPOT_PRESETS).map(([k, v]) => `<button class="mb2 ${it.preset === k ? "on" : ""}" data-pre="${k}">${v.label}</button>`).join("")}</div>`
+      : T === "colour" ? `<div class="sws">${MKSW.map((c) => `<button class="sw" data-mc="${c}" style="background:${c};${it.color === c ? "outline:3px solid #7CFF72" : ""}" aria-label="Colour ${c}"></button>`).join("")}<label class="sw custom"><input type="color" data-mcc value="${/^#[0-9a-f]{6}$/i.test(it.color) ? it.color : "#ffffff"}"></label></div>`
+      : `<div class="grp"><button class="mb2 ${state.snap ? "on" : ""}" data-m="snap">Auto-snap new markers: ${state.snap ? "On" : "Off"}</button><button class="mb2" data-m="snapthis">Snap this one to nearest player</button></div><div class="note">Snapping is only a starting point. You can always move and resize the marker by hand.</div>`;
+    mk.innerHTML = `<div class="mh"><b>${sp ? "Spotlight" : (it.style === "single" ? "Player ring" : "Player marker")}</b><button class="mb2" data-m="col">${state.mkOpen ? "Hide ▾" : "Edit ▴"}</button><button class="mb2 red" data-m="del" aria-label="Delete marker">Delete</button><button class="mb2 on" data-m="done">Done</button></div>
+<div class="body"><div class="tabs">${tabs.map(([k, l]) => `<button class="mb2 ${T === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</div>${body}</div>`;
+  }
+  const V = state.view, e = C.ringEllipse(it, V), set = (p, v) => { const i = mk.querySelector(`[data-p="${p}"]`); if (i && document.activeElement !== i) i.value = v; };
+  if (e) set("w", (e.rx / V.W * 100).toFixed(2)); set("dk", it.dk ?? 1); if (sp) { set("beamR", it.beamR ?? 5.6); set("beamW", it.beamW ?? 2.2); set("intensity", it.intensity ?? 1); }
+  const land = innerHeight <= 520; document.documentElement.style.setProperty("--mkh", land ? "0px" : mk.offsetHeight + "px"); setMkRes(land ? 0 : mk.offsetHeight, land ? 272 : 0);
+}
+function setMkRes(b, r) { const o = state.mkRes || { b: 0, r: 0 }; if (Math.abs(o.b - b) > 1 || o.r !== r) { state.mkRes = { b, r }; setTimeout(() => schedule(true), 0); } }
+let mkGest = false;
+mk.addEventListener("pointerdown", (e) => { if (e.target.matches("input[type=range]") && !mkGest) { commit(); mkGest = true; } });
+mk.addEventListener("change", (e) => { if (e.target.matches("input[type=range]")) mkGest = false; });
+mk.addEventListener("input", (e) => {
+  const it = selected(), t = e.target; if (!it) return; if (t.matches("[data-mcc]")) { if (!mkGest) { commit(); mkGest = true; } it.color = t.value; schedule(); return; }
+  const p = t.dataset.p; if (!p) return; if (!mkGest) { commit(); mkGest = true; } const v = +t.value, V = state.view; it.snapped = false;
+  if (p === "w") { const e1 = C.ringEllipse({ ...it, r: 1 }, V); if (e1) it.r = clamp(v / 100 * V.W / e1.rx, 0.3, 120); } else { it[p] = v; if (p === "intensity") it.preset = undefined; }
+  schedule(); });
+mk.addEventListener("click", (e) => {
+  const it = selected(), b = e.target.closest("button"); if (!b || !it) return;
+  if (b.dataset.m === "col") { state.mkOpen = !state.mkOpen; schedule(); }
+  else if (b.dataset.tab) { state.mkTab = b.dataset.tab; schedule(); }
+  else if (b.dataset.m === "del") del(); else if (b.dataset.m === "done") { state.sel = null; schedule(); }
+  else if (b.dataset.m === "snap") { state.snap = !state.snap; toast(state.snap ? "New markers snap to detected players (you can still move and resize them)" : "Auto-snap off: markers go exactly where you tap"); schedule(); }
+  else if (b.dataset.m === "snapthis") { if (!snapItem(it)) toast("No detected player nearby. Run Detect + mask, or place by hand."); schedule(true); }
+  else if (b.dataset.mc) { commit(); it.color = b.dataset.mc; schedule(true); }
+  else if (b.dataset.pre) { commit(); it.preset = b.dataset.pre; it.intensity = C.SPOT_PRESETS[b.dataset.pre].intensity; state.spotPreset = b.dataset.pre; schedule(true); }
+  else if (b.dataset.n) { const [dx, dy] = b.dataset.n.split(",").map(Number); nudge(dx * 2, dy * 2); } });
 // contextual action bar: tool completion is always one tap away, never hidden in the scrolling toolbar
 const act = $("#act");
 act.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a;
   if (a === "finish") finishPoly(); else if (a === "popt") { state.polyDraft?.pts.pop(); if (state.polyDraft && !state.polyDraft.pts.length) state.polyDraft = null; schedule(); }
   else if (a === "cancel") { state.polyDraft = null; state.linkId = null; state.gesture = null; state.tool = "select"; schedule(); } else if (a === "done") { state.linkId = null; state.tool = "select"; schedule(); }
-  else if (a === "munde") { if (state.comp.undoMask()) schedule(true); } else if (a === "mdone") { stopCorrectionTimer(); state.tool = "select"; schedule(); } else if (a === "del") del(); else if (a === "fit") resetView(); });
+  else if (a === "munde") { if (state.comp.undoMask()) schedule(true); } else if (a === "mdone") { stopCorrectionTimer(); state.tool = "select"; schedule(); } else if (a === "del") del(); else if (a === "fit") resetView(); else if (a === "snaptog") { state.snap = !state.snap; toast(state.snap ? "Snap on: new markers snap to detected players" : "Snap off: markers go exactly where you tap"); schedule(); } });
 function stopCorrectionTimer() { const c = state.correction; if (c.running) { c.total.push({ ms: performance.now() - c.t0, strokes: c.strokes }); c.running = false; P.rec("MASK CORRECTION", c.total.at(-1).ms, { strokes: c.strokes }); } }
-const HINT = { arrow: "Drag to draw an arrow.", ring: "Tap under a player's feet (snaps to a detected player).", link: "Tap player markers in order, then Done.", spot: "Tap under a player to place a spotlight.", brush: "Paint over a player to keep them in front (Protect) or remove wrongly kept pixels (Erase).", plane: "Drag the four green corners onto the pitch.", hand: "Drag to move the view. Pinch to zoom.", zone: "" };
+const HINT = { arrow: "Drag to draw an arrow.", ring: "Tap under a player's feet. Tap a placed marker to edit it.", link: "Tap player markers in order, then Done.", spot: "Tap under a player to place a spotlight. Tap one to edit it.", brush: "Paint over a player to keep them in front (Protect) or remove wrongly kept pixels (Erase).", plane: "Drag the four green corners onto the pitch.", hand: "Drag to move the view. Pinch to zoom.", zone: "" };
 function syncUI() {
+  syncMk();
   rail.querySelectorAll(".rb").forEach((b) => { const id = b.dataset.id; b.classList.toggle("act", id === state.tool || (id === "ground" && state.space === "plane")); });
   const T = (id) => $(`#top [data-id="${id}"]`); $("#align").style.display = state.space === "plane" ? "" : "none"; $("#align").classList.toggle("act", state.tool === "plane");
   T("undo").disabled = !state.undo.length; T("redo").disabled = !state.redo.length; T("del").disabled = !selected(); T("fam").textContent = state.family === "broadcast" ? "Style: Broadcast" : "Style: Pro Flat"; T("maskon").textContent = "Mask: " + (state.maskOn ? "on" : "off"); T("tint").classList.toggle("act", state.maskTint); T("qa").classList.toggle("act", state.qa); T("mundo").disabled = !state.comp.snaps.length; T("detect").disabled = !state.work;
   $("#dot").style.background = state.color; $("#mTools").classList.toggle("act", state.railOpen); $("#mBar").classList.toggle("act", state.barOpen);
   const dr = state.polyDraft, hint = state.tool === "zone" ? (state.zoneShape === "poly" ? (dr ? `${dr.pts.length} point${dr.pts.length === 1 ? "" : "s"}. Tap more corners, then Finish.` : "Tap the corners of the zone.") : "Drag to size the zone.") : HINT[state.tool] || (state.sel ? "Drag handles to edit. Tap empty space to deselect." : "Tap a graphic to edit it.");
-  let h = `<div id="hint">${hint}${state.vz > 1 ? ` · ${state.vz.toFixed(1)}×` : ""}</div><div style="display:flex;gap:8px;pointer-events:none">`;
+  let h = markerEdit() ? "" : `<div id="hint">${hint}${state.vz > 1 ? ` · ${state.vz.toFixed(1)}×` : ""}</div><div style="display:flex;gap:8px;pointer-events:none">`;
   if (dr) h += `<button class="tb" data-a="popt">Undo point</button><button class="tb p" data-a="finish" ${dr.pts.length < 3 ? "disabled" : ""}>Finish zone</button><button class="tb" data-a="cancel">Cancel</button>`;
   else if (state.tool === "link") h += `<button class="tb p" data-a="done">${state.linkId ? "Done" : "Cancel"}</button>`;
   else if (state.tool === "brush") h += `<button class="tb" data-a="munde" ${state.comp.snaps.length ? "" : "disabled"}>Undo stroke</button><button class="tb p" data-a="mdone">Mask OK</button>`;
-  else if (["arrow", "zone", "ring", "spot"].includes(state.tool)) h += `<button class="tb" data-a="cancel">Cancel tool</button>`;
-  else if (selected() && state.tool === "select") h += `<button class="tb" data-a="del">Delete</button>`;
+  else if (["arrow", "zone"].includes(state.tool)) h += `<button class="tb" data-a="cancel">Cancel tool</button>`;
+  else if (["ring", "spot"].includes(state.tool)) h += `<button class="tb ${state.snap ? "" : "act"}" data-a="snaptog">Snap: ${state.snap ? "On" : "Off"}</button><button class="tb" data-a="cancel">Done placing</button>`;
+  else if (selected() && state.tool === "select" && !markerEdit()) h += `<button class="tb" data-a="del">Delete</button>`;
   if (state.vz > 1) h += `<button class="tb" data-a="fit">Fit</button>`;
   h += "</div>"; if (act.dataset.h !== h) { act.innerHTML = h; act.dataset.h = h; }
 }
@@ -350,7 +437,7 @@ async function renderBench() {
 <tr><td class="warn">Segmentation: ok / legs missing / thin / bleed / empty</td><td>${D.segmentation.ok} / ${D.segmentation.legs} / ${D.segmentation.thin} / ${D.segmentation.bleed} / ${D.segmentation.empty}</td></tr>
 <tr><td class="warn">Rendering: pixels altered inside protected mask</td><td class="${D.render.pass ? "good" : "bad"}">${D.render.alteredPx} of ${D.render.protectedPx} ${D.render.pass ? "PASS" : "FAIL"}</td></tr>
 ${D.graphics.map((g) => `<tr><td>${g.type} ${g.id}</td><td class="${g.class === "ok" ? "good" : "bad"}">${g.class}</td></tr>`).join("")}</table><button class="b" id="bdiag">Re-run analysis</button>` : "Run Detect + mask first.";
-  el.innerHTML = `<h2 style="margin:0 0 4px">Telestration benchmark r2</h2><div style="color:#8FA099">Internal benchmark only. Everything runs on this device; images are never uploaded. Footage ${state.work ? state.work.width + "×" + state.work.height : "–"}, zoom ${state.vz.toFixed(1)}×.</div>
+  el.innerHTML = `<h2 style="margin:0 0 4px">Telestration benchmark r3</h2><div style="color:#8FA099">Internal benchmark only. Everything runs on this device; images are never uploaded. Footage ${state.work ? state.work.width + "×" + state.work.height : "–"}, zoom ${state.vz.toFixed(1)}×.</div>
 <h3>Model</h3><select id="msel">${Object.entries(P.MODELS).map(([k, m]) => `<option value="${k}" ${k === state.modelKey ? "selected" : ""}>${m.label}</option>`).join("")}</select><br>
 <select id="dmode"><option value="tiled" ${state.detMode === "tiled" ? "selected" : ""}>Detect: tiled (small players)</option><option value="fast" ${state.detMode === "fast" ? "selected" : ""}>Detect: single pass (fast)</option></select>
 <button class="b p" id="bload">Load model</button><button class="b" id="bclr">Clear model cache</button><button class="b" id="boff">Enable offline</button> <span class="pill ${navigator.serviceWorker?.controller ? "" : "off"}">${navigator.serviceWorker?.controller ? "offline shell active" : "offline shell not active"}</span>
@@ -382,7 +469,7 @@ function geomCheck() {
     out.push({ name: "preview(0.5×) vs export(1×) graphics silhouette", pass: uni ? inter / uni > 0.9 : true, detail: `IoU ${(uni ? inter / uni : 1).toFixed(3)}` }); }
   return out;
 }
-function results(cr) { return { when: new Date().toISOString(), build: "r2", device: P.deviceInfo(), viewport: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, cache: cr, workSize: state.work && [state.work.width, state.work.height], model: state.modelKey, detMode: state.detMode, touchLatencyMs: stats(lat.slice()), compose: { interactive: stats(perf.interactive), full: stats(perf.full) }, correction: state.correction.total, diagnosis: state.diag && { total: state.diag.total, used: state.diag.used, detection: state.diag.detection, segmentation: state.diag.segmentation, render: state.diag.render, graphics: state.diag.graphics }, stress: stressRes.rows, log: P.LOG.slice(-200) }; }
+function results(cr) { return { when: new Date().toISOString(), build: "r3", device: P.deviceInfo(), viewport: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, cache: cr, workSize: state.work && [state.work.width, state.work.height], model: state.modelKey, detMode: state.detMode, touchLatencyMs: stats(lat.slice()), compose: { interactive: stats(perf.interactive), full: stats(perf.full) }, correction: state.correction.total, diagnosis: state.diag && { total: state.diag.total, used: state.diag.used, detection: state.diag.detection, segmentation: state.diag.segmentation, render: state.diag.render, graphics: state.diag.graphics }, stress: stressRes.rows, log: P.LOG.slice(-200) }; }
 async function stress(n) {
   if (!state.work) { toast("Import an image first"); return; } const heap0 = P.heapMB(), t = [], hs = []; stressRes.rows = []; toast("Stress running…");
   if (!state.doc.items.length) { const V = state.view; for (const [x, y] of [[0.35, 0.6], [0.55, 0.7], [0.7, 0.55]]) { const it = placeMarker("ring", [x * V.W, y * V.H]); if (it) add(it); } const s = placeMarker("spot", [0.5 * V.W, 0.66 * V.H]); if (s) add(s); }
@@ -391,5 +478,5 @@ async function stress(n) {
   P.rec("STRESS done", null, { cycles: n, first: Math.round(t[0]), last: Math.round(t.at(-1)) }); toast("Stress complete"); renderBench();
 }
 window.addEventListener("tb-log", () => { clearTimeout(renderBench._t); renderBench._t = setTimeout(renderBench, 500); });
-Object.assign(window.__tb, { importSource, setWork, runDetectMask, loadModel, exportPNG, exportCleanCheck, add, commit, schedule, stress, lat, perf, hitLayout, makeV, geomCheck, placeMarker, spaceFor, diagnose, autoCropRect, zoomAt, fit, resetView, local, toWork });
+Object.assign(window.__tb, { snapItem, nudge, markerEdit, syncMk, importSource, setWork, runDetectMask, loadModel, exportPNG, exportCleanCheck, add, commit, schedule, stress, lat, perf, hitLayout, makeV, geomCheck, placeMarker, spaceFor, diagnose, autoCropRect, zoomAt, fit, resetView, local, toWork });
 layout();
