@@ -48,7 +48,7 @@ Defects found and fixed by these tests during the work: the leave-page guard nev
 9. The 4K video fixture was 2 fps; real-time decode behaviour of 4K H.264 on the Samsung is **[U]**.
 
 ## Internal preview
-Pushed with this branch; open `<preview URL>/internal/match-clipper` (Vercel login required). The route is the existing internal Match Clipper; nothing is public and nothing is merged.
+Commit `13150066`, deployed as `https://paircvision-ecv2yvtgo-shnakelol-pitchisde.vercel.app/internal/match-clipper` (Vercel login required; I could not open it from this environment, so the Samsung run is its first real-device check). The route is the existing internal Match Clipper; nothing is public and nothing is merged.
 
 ## Phase 3 hooks
 See `PHASE3-MASKING-INTEGRATION-POINTS.md` (contract, ten integration points, source to port, gates).
