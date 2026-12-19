@@ -143,6 +143,8 @@ export function buildReport(parts: {
   environment: EnvironmentInfo | null;
   playback: PlaybackInfo | null;
   lastError: ClipExportError | null;
+  /** Pre-formatted telestration capture log (optional). */
+  telestration?: string;
   now?: Date;
 }): string {
   const { file, probe, readChecks, environment, playback, lastError } = parts;
@@ -194,5 +196,6 @@ export function buildReport(parts: {
       ? `  ${lastError.code} at ${lastError.stage ?? "?"}: ${lastError.message}${lastError.detail ? `\n  raw: ${lastError.detail}` : ""}`
       : "  none",
   );
+  if (parts.telestration) lines.push("", "telestration frame capture:", parts.telestration);
   return lines.join("\n");
 }

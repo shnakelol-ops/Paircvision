@@ -4,6 +4,16 @@ Open `https://paircvision-ecv2yvtgo-shnakelol-pitchisde.vercel.app/internal/matc
 
 **Device:** ______  **Android / Chrome:** ______  **Video:** ______ (res ____ , length ____)
 
+## P0 — repeated capture reliability (do this first)
+Same video, any 1080p+ match video from the phone.
+- [ ] 10 times in a row: pause at a different moment → **Telestrate this frame** → draw one ring → ✕ → **Discard**. Every time the picture is real. **No black canvas, no "looks blank" message.** (Tick when 10/10.)
+- [ ] Tap Telestrate **immediately after** a scrub/seek (don't wait): it opens on the right frame.
+- [ ] Tap Telestrate **immediately after pressing Play** (while it is moving): it pauses and opens on a real frame.
+- [ ] Repeat on the same frame 5 times: always the same picture.
+- [ ] After closing, the video is at the same time and paused; marks and clips unchanged.
+- [ ] If a capture ever fails you see **Couldn't capture this frame** with **Try again** (never a black editor). Tap **Copy diagnostics**, paste into a message, and note whether **Try again** worked.
+- [ ] Match Clipper → Diagnostics → **Copy diagnostics** contains a "telestration frame capture" section. Send it even if everything passed (it shows readyState, timings and whether the frame callback exists on your phone).
+
 ## A. Entering and the frame
 - [ ] Open a match video; **Telestrate this frame** appears under the speed buttons. It is greyed until the video has loaded.
 - [ ] Scrub to a clear moment, tap it. The video pauses and the editor opens full screen in a second or two.

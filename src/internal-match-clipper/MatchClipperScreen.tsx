@@ -51,6 +51,7 @@ import {
 } from "./diagnostics";
 import { clipFilename, safeFilename } from "./clip-files";
 import AddToMontageSheet from "../internal-match-montage/AddToMontageSheet";
+import { telestrationDiagnostics } from "../internal-telestration/capture-diagnostics";
 
 // Montage mode (Match Montage V2) loads only when the coach first switches to it.
 const MontageMode = lazy(() => import("../internal-match-montage/MontageMode"));
@@ -676,7 +677,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
   };
 
   const diagnosticsReport = () =>
-    buildReport({ file, probe, readChecks, environment, playback: file ? readPlayback(videoRef.current) : null, lastError });
+    buildReport({ file, probe, readChecks, environment, playback: file ? readPlayback(videoRef.current) : null, lastError, telestration: telestrationDiagnostics(videoRef.current) });
 
   const copyDiagnostics = async () => {
     const text = diagnosticsReport();

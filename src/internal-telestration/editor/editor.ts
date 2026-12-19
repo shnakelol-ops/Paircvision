@@ -492,6 +492,6 @@ return {
   getDoc: () => JSON.parse(JSON.stringify(state.doc)),
   isDirty, markSaved, requestExport: openExport,
   exportBlob: () => new Promise<Blob>((res, rej) => exportPNG().toBlob((b: Blob | null) => (b ? res(b) : rej(new Error("PNG export failed"))), "image/png")),
-  destroy() { if (destroyed) return; destroyed = true; ac.abort(); cancelAnimationFrame(raf); clearTimeout(fullT); clearTimeout(toastT); if (lastUrl) URL.revokeObjectURL(lastUrl); if ((window as any).__tb === api) delete (window as any).__tb; root.remove(); },
+  destroy() { if (destroyed) return; destroyed = true; ac.abort(); cancelAnimationFrame(raf); clearTimeout(fullT); clearTimeout(toastT); if (lastUrl) URL.revokeObjectURL(lastUrl); if ((window as any).__tb === api) delete (window as any).__tb; root.remove(); try { state.comp.release(); } catch { /* */ } if (tintC) { tintC.width = 0; tintC.height = 0; } ov.width = 0; ov.height = 0; },
 };
 }

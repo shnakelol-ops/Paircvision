@@ -11,12 +11,19 @@ export class Composer {
   undoMask() { const s = this.snaps.pop(); if (!s) return false; this.maskC.getContext("2d")!.putImageData(s, 0, 0); this.maskVer++; return true; }
   /** brush in WORK pixel coords; mode "protect" (adds foreground) | "erase" */
   stroke(a: any, b: any, r: any, mode: any) { const x = this.maskC.getContext("2d")!; x.save(); x.globalCompositeOperation = mode === "erase" ? "destination-out" : "source-over"; x.strokeStyle = x.fillStyle = "#fff"; x.lineWidth = 2 * r; x.lineCap = "round"; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.restore(); this.maskVer++; }
+  /** Free every canvas and pixel buffer now (phones keep them alive until GC otherwise, which starves later captures). */
+  release() {
+    for (const c of this.cache.values()) { for (const k of ["layer", "light", "out"]) { if (c[k]) { c[k].width = 0; c[k].height = 0; } } c.bd = c.bl = c.md = null; }
+    this.cache.clear(); this.snaps = [];
+    if (this.maskC) { this.maskC.width = 0; this.maskC.height = 0; }
+    if (this.work) { this.work.width = 0; this.work.height = 0; }
+  }
   prep(scale: any) {
     const W = Math.round(this.work.width * scale), H = Math.round(this.work.height * scale); let c = this.cache.get(scale);
     if (!c || c.W !== W) { const base = mk(W, H); base.getContext("2d")!.drawImage(this.work, 0, 0, W, H); const bd = base.getContext("2d")!.getImageData(0, 0, W, H);
-      const lc = mk(W, H), l = lc.getContext("2d")!; l.filter = `grayscale(1) blur(${0.013 * W}px)`; l.drawImage(base, 0, 0); const bl = l.getImageData(0, 0, W, H).data;
+      const lc = mk(W, H), l = lc.getContext("2d")!; l.filter = `grayscale(1) blur(${0.013 * W}px)`; l.drawImage(base, 0, 0); const bl = l.getImageData(0, 0, W, H).data; base.width = 0; lc.width = 0;
       c = { W, H, bd, bl, layer: mk(W, H), light: mk(W, H), mver: -1, md: null, out: mk(W, H) }; this.cache.set(scale, c); }
-    if (c.mver !== this.maskVer) { const M = mk(c.W, c.H), mx = M.getContext("2d")!; mx.filter = `blur(${0.0007 * c.W}px)`; mx.drawImage(this.maskC, 0, 0, c.W, c.H); c.md = mx.getImageData(0, 0, c.W, c.H).data; c.mver = this.maskVer; }
+    if (c.mver !== this.maskVer) { const M = mk(c.W, c.H), mx = M.getContext("2d")!; mx.filter = `blur(${0.0007 * c.W}px)`; mx.drawImage(this.maskC, 0, 0, c.W, c.H); c.md = mx.getImageData(0, 0, c.W, c.H).data; M.width = 0; c.mver = this.maskVer; }
     return c;
   }
   /** Rendering-failure check: inside the protected (mask>=250) area the output must be identical to the source frame. Returns offending pixel stats. */
