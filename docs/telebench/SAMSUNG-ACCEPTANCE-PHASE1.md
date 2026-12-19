@@ -1,6 +1,6 @@
 # Samsung acceptance checklist — Telestration Phase 1 (internal)
 
-Open `https://paircvision-ecv2yvtgo-shnakelol-pitchisde.vercel.app/internal/match-clipper` in Chrome on the Samsung. Use a **real match video** from the phone (kept on the phone; nothing uploads). Tick each line; note the video's resolution and length.
+Open `https://paircvision-ikk3xmklj-shnakelol-pitchisde.vercel.app/internal/match-clipper` in Chrome on the Samsung. Use a **real match video** from the phone (kept on the phone; nothing uploads). Tick each line; note the video's resolution and length.
 
 **Device:** ______  **Android / Chrome:** ______  **Video:** ______ (res ____ , length ____)
 

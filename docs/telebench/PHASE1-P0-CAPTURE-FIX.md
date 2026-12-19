@@ -68,3 +68,7 @@ Unit tests (`frame-capture-reliable.test.ts`, `TelestrationOverlay.test.tsx`): r
 - **[U]** Time cost of the ladder on the Samsung (desktop: first attempt succeeds, tens of ms). Worst case before giving up is bounded at ~8 s.
 - A frame that is *genuinely* black will be refused rather than opened.
 - Frames above 3840 px are still scaled down once (unchanged).
+
+## 6. Internal preview
+
+Commit `125ee58a`: `https://paircvision-ikk3xmklj-shnakelol-pitchisde.vercel.app/internal/match-clipper` (Vercel login required; not opened from this environment). The Samsung acceptance checklist now opens with a **P0 — repeated capture reliability** section.
