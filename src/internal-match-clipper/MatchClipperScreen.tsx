@@ -54,6 +54,8 @@ import AddToMontageSheet from "../internal-match-montage/AddToMontageSheet";
 
 // Montage mode (Match Montage V2) loads only when the coach first switches to it.
 const MontageMode = lazy(() => import("../internal-match-montage/MontageMode"));
+// Telestration (Phase 1): loads only when the coach taps "Telestrate this frame". It reads one frame from the player and never changes playback, marks, clips or exports.
+const TelestrationOverlay = lazy(() => import("../internal-telestration/TelestrationOverlay"));
 
 type ClipperMode = "clip" | "montage";
 interface ClipperView {
@@ -175,6 +177,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [teleOpen, setTeleOpen] = useState(false);
   const previewEnd = useRef<number | null>(null);
 
   const [markStart, setMarkStart] = useState<number | null>(null);
@@ -820,6 +823,7 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
               <button type="button" className="mc-ctl mc-ctl-seek" onClick={() => seekBy(10)} aria-label="Forward 10 seconds">+10s</button>
             </div>
             <SpeedControl rate={speed} onChange={setSpeed} />
+            <button type="button" className="mc-secondary" data-testid="mc-telestrate" disabled={busy || duration === null} onClick={() => { videoRef.current?.pause(); setTeleOpen(true); }}>Telestrate this frame</button>
             <div className="mc-controls">
               <button type="button" className="mc-ctl mc-ctl-mark" onClick={onMarkStart}>Mark Start</button>
               <button type="button" className="mc-ctl mc-ctl-mark" onClick={onMarkEnd}>Mark End</button>
@@ -845,6 +849,12 @@ export default function MatchClipperScreen({ engine = DEFAULT_ENGINE }: { engine
             </div>
             {markError && <p className="mc-error" role="alert">{markError}</p>}
           </div>
+        )}
+
+        {teleOpen && file && videoRef.current && (
+          <Suspense fallback={null}>
+            <TelestrationOverlay video={videoRef.current} sourceId={sourceKey(file.name, file.size)} sourceName={file.name} onClose={() => setTeleOpen(false)} />
+          </Suspense>
         )}
 
         {file && (

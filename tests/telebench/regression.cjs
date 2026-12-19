@@ -1,6 +1,8 @@
 // R4 telestration benchmark — zoom / pan / placement / resize / coordinate regression.
-// Synthetic fixture only (no owner footage). Run:  node tests/telebench/regression.cjs [portrait|landscape]
-// Serves public/ on an ephemeral port, drives public/telebench/ with Playwright (repo devDependency).
+// Synthetic fixture only (no owner footage).
+//   node tests/telebench/regression.cjs [portrait|landscape]                       frozen R4 benchmark (public/telebench, served on an ephemeral port)
+//   node tests/telebench/regression.cjs [portrait|landscape] --app=http://host:port  the integrated editor inside Match Clipper (a running `vite preview` / dev server)
+// Both targets run the SAME checks (zoom/pan/placement/resize/export/layout). Playwright is a repo devDependency.
 const { chromium } = require("playwright"); const http = require("http"); const fs = require("fs"); const path = require("path"); const crypto = require("crypto"); const os = require("os");
 const ROOT = path.join(__dirname, "..", "..", "public");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".wasm": "application/wasm", ".css": "text/css", ".png": "image/png", ".tflite": "application/octet-stream", ".md": "text/plain" };
@@ -9,8 +11,8 @@ const VPS = { portrait: [412, 915], landscape: [915, 412] };
 const md5 = (s) => crypto.createHash("md5").update(s).digest("hex");
 let fails = 0, total = 0; const ok = (vn, n, c, x = "") => { total++; if (!c) { fails++; console.log(`  FAIL [${vn}] ${n} ${x}`); } };
 (async () => {
-  await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const base = `http://127.0.0.1:${srv.address().port}/telebench/index.html`;
-  const b = await chromium.launch(); const only = process.argv[2];
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const base = `http://127.0.0.1:${srv.address().port}/telebench/index.html`; const VIDEO = path.join(__dirname, "fixtures", "pitch-1280.webm");
+  const b = await chromium.launch(); const argv = process.argv.slice(2), appArg = argv.find((a) => a.startsWith("--app=")), APP = appArg ? appArg.slice(6).replace(/\/$/, "") : null, only = argv.find((a) => !a.startsWith("--"));
   // synthetic fixture: sky, striped pitch, lines, coloured "players"
   const fx = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "tbfx-")), "fixture.png");
   { const pg = await b.newPage(); const url = await pg.evaluate(() => { const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const x = c.getContext("2d"); const g = x.createLinearGradient(0, 0, 0, 230); g.addColorStop(0, "#8fb4d8"); g.addColorStop(1, "#c9d8e6"); x.fillStyle = g; x.fillRect(0, 0, 1280, 230);
@@ -18,8 +20,11 @@ let fails = 0, total = 0; const ok = (vn, n, c, x = "") => { total++; if (!c) { 
     [[300, 520, "#d33"], [520, 470, "#35c"], [760, 560, "#d33"], [900, 430, "#35c"], [1040, 600, "#d33"]].forEach(([px, py, col]) => { x.fillStyle = col; x.fillRect(px - 14, py - 70, 28, 60); x.fillStyle = "#e8c9a8"; x.beginPath(); x.arc(px, py - 82, 11, 0, 7); x.fill(); x.fillStyle = "#222"; x.fillRect(px - 12, py - 10, 24, 30); }); return c.toDataURL("image/png"); });
     fs.writeFileSync(fx, Buffer.from(url.split(",")[1], "base64")); await pg.close(); }
   for (const [vn, [w, h]] of Object.entries(VPS)) { if (only && vn !== only) continue;
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
-    await p.goto(base); await p.waitForTimeout(500); await p.setInputFiles("#open", fx); await p.waitForTimeout(900); await p.click("#cropOk"); await p.waitForTimeout(400);
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push((e.stack || e.message).split("\n").slice(0, 4).join(" <- ")));
+    if (APP) {   // integrated editor: open the synthetic video in Match Clipper, pause at 1.0 s, enter Telestration mode
+      await p.goto(`${APP}/internal/match-clipper?teletest=1`); await p.waitForTimeout(600); await p.setInputFiles('input[aria-label="Match video file"]', VIDEO); await p.waitForFunction(() => { const v = document.querySelector("video"); return v && v.readyState >= 2 && isFinite(v.duration); }, null, { timeout: 15000 });
+      await p.evaluate(() => new Promise((r) => { const v = document.querySelector("video"); v.onseeked = r; v.currentTime = 1.0; })); await p.click('[data-testid="mc-telestrate"]'); await p.waitForFunction(() => window.__tb && window.__tb.state.work, null, { timeout: 15000 }); await p.waitForTimeout(400);
+    } else { await p.goto(base); await p.waitForTimeout(500); await p.setInputFiles("#open", fx); await p.waitForTimeout(900); await p.click("#cropOk"); await p.waitForTimeout(400); }
     // -- helpers (all in page, using the benchmark's own geometry) --
     const view = () => p.evaluate(() => { const r = document.querySelector("#cv").getBoundingClientRect(), f = __tb.fit(); return { l: r.left, t: r.top, ...f, vz: __tb.state.vz }; });
     const scr = async (nx, ny) => { const v = await view(); return [v.l + v.ox + nx * v.W, v.t + v.oy + ny * v.H]; };       // footage-normalised -> page px at current zoom/pan
@@ -90,5 +95,5 @@ let fails = 0, total = 0; const ok = (vn, n, c, x = "") => { total++; if (!c) { 
     // ===== Layout geometry (R4 mobile baseline): footage never moves on select / sheet open =====
     await setView(1, 0.5, 0.5); { const r0 = JSON.stringify(await view()); await p.evaluate((id) => { __tb.state.sel = id; __tb.schedule(true); }, markers[0]); await p.waitForTimeout(200); ok(vn, "L footage rect unchanged on select", JSON.stringify(await view()) === r0); if (await p.isVisible('#ctx [data-c="adv"]')) { await p.click('#ctx [data-c="adv"]'); await p.waitForTimeout(200); ok(vn, "L footage rect unchanged with advanced sheet", JSON.stringify(await view()) === r0); } }
     ok(vn, "no page errors", errs.length === 0, errs.join("|")); await ctx.close(); }
-  console.log(`${total - fails}/${total} checks passed, ${fails} failures`); await b.close(); srv.close(); process.exit(fails ? 1 : 0);
+  console.log(`${APP ? "integrated editor" : "frozen benchmark"}: ${total - fails}/${total} checks passed, ${fails} failures`); await b.close(); srv.close(); process.exit(fails ? 1 : 0);
 })();
