@@ -8,11 +8,11 @@ const state = {
   space: "plane", color: "#22d3ee", width: 1, opacity: null, family: "broadcast", doc: C.newDoc(), sel: null, undo: [], redo: [],
   work: null, comp: new Composer(), maskOn: true, maskTint: false, qa: false, gate: null, boxes: [], horizon: null, view: null, drag: null, gesture: null, polyDraft: null, linkId: null,
   maxEdge: 1600, modelKey: "kaggle-int8", detMode: "tiled", tile: 360, correction: { running: false, t0: 0, strokes: 0, total: [] },
-  snap: true, spotPreset: "standard", mkOpen: true, railOpen: true, barOpen: true, vz: 1, pan: [0, 0], diag: null,
+  snap: true, spotPreset: "standard", advOpen: false, menuOpen: false, immersive: false, ctxTop: false, chrome: { L: 0, R: 0, T: 44, B: 56 }, vz: 1, pan: [0, 0], diag: null,
 };
 window.__tb = { state, C, P };
 const cv = $("#cv"), ctx = cv.getContext("2d");
-const ov = document.createElement("canvas"); ov.id = "ov"; ov.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:1"; $("#stage").insertBefore(ov, $("#mini")); const octx = ov.getContext("2d");
+const ov = document.createElement("canvas"); ov.id = "ov"; ov.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:1"; $("#stage").insertBefore(ov, $("#strip")); const octx = ov.getContext("2d");
 let dpr = 1, cssW = 0, cssH = 0;
 const lat = []; const perf = { interactive: [], full: [] };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -21,10 +21,16 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function layout() {
   const b = $("#stage").getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2.5); cssW = b.width; cssH = b.height;
   for (const c of [cv, ov]) { c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr); c.style.width = cssW + "px"; c.style.height = cssH + "px"; }
-  $("#rail").classList.toggle("on", state.railOpen); $("#top").classList.toggle("on", state.barOpen); schedule(true);
+  measureChrome(); schedule(true);
 }
-function baseFit() { const L = state.railOpen ? 62 : 4, T = state.barOpen ? 50 : 4, R = 4 + (state.mkRes?.r || 0), B = 4 + (state.mkRes?.b || 0), aw = cssW - L - R, ah = cssH - T - B;   // the marker editor reserves its own space: it can never cover the footage being edited
-  if (!state.work) return { W: aw, H: ah, ox: L, oy: T }; const iw = state.work.width, ih = state.work.height, k = Math.min(aw / iw, ah / ih); return { W: iw * k, H: ih * k, ox: L + (aw - iw * k) / 2, oy: T + (ah - ih * k) / 2 }; }
+const isLand = () => matchMedia("(orientation:landscape) and (max-height:520px)").matches;
+/** Toolbars are fixed chrome measured once per layout. Selecting or editing never changes them, so the footage never moves or resizes. */
+function measureChrome() {
+  const imm = state.immersive; document.body.classList.toggle("imm", imm); const S = imm ? { width: 0, height: 0 } : $("#strip").getBoundingClientRect(), R = imm ? { width: 0, height: 0 } : $("#rail").getBoundingClientRect(), land = isLand();
+  state.chrome = land ? { L: R.width, R: S.width, T: 0, B: 0 } : { L: 0, R: 0, T: S.height, B: R.height };
+  const root = document.documentElement.style; root.setProperty("--rb", state.chrome.B + "px"); root.setProperty("--st", state.chrome.T + "px"); root.setProperty("--rl", state.chrome.L + "px"); root.setProperty("--sr", state.chrome.R + "px");
+}
+function baseFit() { const c = state.chrome, L = c.L + 2, T = c.T + 2, R = c.R + 2, B = c.B + 2, aw = cssW - L - R, ah = cssH - T - B; if (!state.work) return { W: aw, H: ah, ox: L, oy: T }; const iw = state.work.width, ih = state.work.height, k = Math.min(aw / iw, ah / ih); return { W: iw * k, H: ih * k, ox: L + (aw - iw * k) / 2, oy: T + (ah - ih * k) / 2 }; }
 function fit() { const b = baseFit(), z = state.vz, W = b.W * z, H = b.H * z; return { W, H, ox: b.ox + (b.W - W) / 2 + state.pan[0], oy: b.oy + (b.H - H) / 2 + state.pan[1] }; }
 function setRect(ox, oy, z) { const b = baseFit(); state.vz = clamp(z, 1, 12); const W = b.W * state.vz, H = b.H * state.vz; let px = ox - (b.ox + (b.W - W) / 2), py = oy - (b.oy + (b.H - H) / 2);
   const keep = 90; px = clamp(px, -(W / 2 + b.W / 2 - keep), W / 2 + b.W / 2 - keep); py = clamp(py, -(H / 2 + b.H / 2 - keep), H / 2 + b.H / 2 - keep); if (state.vz === 1) { px = 0; py = 0; } state.pan = [px, py]; }
@@ -133,12 +139,13 @@ const markerEdit = () => ["select", "ring", "spot"].includes(state.tool) && isMa
 // ---------- pointer handling (multi-touch aware) ----------
 const stagePt = (e) => { const r = $("#stage").getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 const local = (e) => { const r = cv.getBoundingClientRect(), V = state.view; return [e.clientX - r.left - V.ox, e.clientY - r.top - V.oy]; };
-const HIT = 26; const pts = new Map(); let pinch = null, noDraw = false;
+const HIT = 24;   // invisible touch target around each (small) handle
+ const pts = new Map(); let pinch = null, noDraw = false;
 function handleAt(p) { const V = state.view; let hs, it = null; if (state.tool === "plane") hs = C.planeHandles(state.doc, V); else { it = (state.tool === "select" || markerEdit()) ? selected() : null; hs = it ? C.handlesOf(it, hitLayout(), new Map(state.doc.items.map((i) => [i.id, i]))) : []; } let best = null, bd = HIT; for (const h of hs) { const d = Math.hypot(h.x - p[0], h.y - p[1]); if (d < bd) { bd = d; best = h; } } return best && { h: best, item: it }; }
 function cancelInteraction() { const d = state.drag; if (d) { if (d.type === "brush") state.comp.undoMask(); else if ((d.type === "handle" || d.type === "move") && d.moved) C.restore(state.doc, d.before); } state.drag = null; state.gesture = null; state.zbox = null; schedule(); }
 function startPinch() { const a = [...pts.values()]; pinch = { d0: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, m0: [(a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2], R0: fit(), z0: state.vz }; }
 cv.addEventListener("pointerdown", (e) => {
-  if (!state.work) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); lat.pending = e.timeStamp; $("#fly").classList.remove("on"); $("#pop").classList.remove("on");
+  if (!state.work) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); lat.pending = e.timeStamp; $("#fly").classList.remove("on"); $("#pop").classList.remove("on"); $("#top").classList.remove("on"); $("#swrow").classList.remove("on");
   if (pts.size >= 2) { cancelInteraction(); noDraw = true; startPinch(); return; }
   if (noDraw) return; const p = local(e), t = state.tool;
   if (t === "hand") { state.drag = { type: "pan", s: stagePt(e), pan0: [...state.pan] }; return; }
@@ -184,7 +191,7 @@ function markerHandleDrag(d, it, q) {
   else if (k === "bwid") it.beamW = clamp(o.beamW * rt(q[0] - c[0], d.h.x - c[0]), 0.4, 4.5);
 }
 function clampPan(b) { const W = b.W * state.vz, H = b.H * state.vz, keep = 90; state.pan = [clamp(state.pan[0], -(W / 2 + b.W / 2 - keep), W / 2 + b.W / 2 - keep), clamp(state.pan[1], -(H / 2 + b.H / 2 - keep), H / 2 + b.H / 2 - keep)]; if (state.vz === 1) state.pan = [0, 0]; }
-function endPointer(e) { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 0) noDraw = false; }
+function endPointer(e) { placeDirty = true; pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 0) noDraw = false; }
 cv.addEventListener("pointerup", (e) => {
   const wasNoDraw = noDraw; endPointer(e); if (!state.work || wasNoDraw) { schedule(true); return; }
   const p = local(e), d = state.drag, V = state.view; state.drag = null; state.zbox = null;
@@ -209,7 +216,7 @@ function tap(p) {
   const V = state.view, t = state.tool;
   if (t === "plane") return;
   if ((t === "ring" || t === "spot") && state.horizon != null && toWork(p)[1] < state.horizon - 6) { toast("Markers go on the pitch, below the horizon"); return; }
-  if (t === "ring" || t === "spot") { const it = placeMarker(t, p); if (!it) { toast("Cannot place here"); return; } commit(); add(it); if (t === "spot" && !state.gate) { toast("Tip: run Detect + mask first so the beam keeps players clear"); $('#top [data-id="detect"]').classList.add("pulse"); } schedule(true); return; }
+  if (t === "ring" || t === "spot") { const it = placeMarker(t, p); if (!it) { toast("Cannot place here"); return; } commit(); add(it); if (t === "spot" && !state.gate) { toast("Tip: run Detect + mask first so the beam keeps players clear"); $('#strip [data-id="detect"]').classList.add("pulse"); } schedule(true); return; }
   if (t === "zone" && state.zoneShape === "poly") { const sp = state.polyDraft ? state.polyDraft.space : spaceFor([p]); const fr = C.frameOf({ space: sp }, V), g = fr.pxToG(p[0], p[1]); if (!g) return; if (!state.polyDraft) state.polyDraft = { space: sp, pts: [] }; const d = state.polyDraft;
     if (d.pts.length >= 3) { const f = fr.toPx(fr.toG(d.pts[0])); if (f && Math.hypot(f[0] - p[0], f[1] - p[1]) < 18) { finishPoly(); return; } }
     if (sp === "plane" && !planeOK(g)) { toast("Outside the pitch grid"); return; } d.pts.push(fr.fromG(g)); schedule(); return; }
@@ -270,7 +277,7 @@ $("#open").addEventListener("change", (e) => { const f = e.target.files[0]; if (
 async function runDetectMask(label = "") {
   if (!state.work) { toast("Import an image first"); return null; }
   if (!P.isLoaded()) await loadModel();
-  $('#top [data-id="detect"]')?.classList.remove("pulse");
+  $('#strip [data-id="detect"]')?.classList.remove("pulse");
   const t0 = performance.now(), W = state.work, boxes = state.detMode === "tiled" ? P.detectTiled(W, { tile: state.tile }) : P.detect(W), g = P.runGate(W, boxes, { minH: 0.022 });
   state.boxes = boxes; state.gate = g; state.comp.setMaskArray(g.mask); const total = performance.now() - t0; P.rec(`DETECT+MASK total [${state.detMode}]` + label, total, { players: g.items.length, boxes: boxes.length });
   state.diag = diagnose(); state.correction = { running: false, t0: 0, strokes: 0, total: state.correction.total }; schedule(true); return { boxes, g, total };
@@ -304,28 +311,44 @@ const I = {
   brush: '<path d="M4 20c3 0 4-2 4-4l9-9 3 3-9 9c-2 0-4 1-7 1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
   ground: '<path d="M2 20L8 6h8l6 14z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 13h14M3.5 17h17M12 6v14" stroke="currentColor" stroke-width="1.2"/>',
   undo: '<path d="M8 7H3m0 0l4-4M3 7l4 4M5 7h9a5 5 0 010 10H9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>', redo: '<path d="M16 7h5m0 0l-4-4m4 4l-4 4M19 7h-9a5 5 0 000 10h5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>',
+  more: '<circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/>',
   trash: '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 const svg = (k) => `<svg viewBox="0 0 24 24" width="26" height="26">${I[k]}</svg>`;
-const FLY = { arrow: [["tapered", "Tapered"], ["solid", "Solid"], ["dashed", "Dashed"]], zone: [["rect", "Rectangle"], ["ellipse", "Ellipse"], ["poly", "Polygon"]], ring: [["double", "Double ring"], ["single", "Single ring"]], spot: [["premium", "Premium broadcast"], ["volumetric", "Volumetric beam"], ["ground", "Ground spotlight"]], brush: [["protect", "Protect (keep player)"], ["erase", "Erase (remove from mask)"]] };
+const FLY = { arrow: [["tapered", "Tapered"], ["solid", "Solid"], ["dashed", "Dashed"]], zone: [["rect", "Rectangle"], ["ellipse", "Ellipse"], ["poly", "Polygon"]], ring: [["double", "Double ring"], ["single", "Single ring"]], spot: [["premium", "Premium broadcast"], ["volumetric", "Volumetric beam"], ["ground", "Ground spotlight"]], brush: [["protect", "Protect (keep player)"], ["erase", "Erase (remove from mask)"]], more: [["link", "Connect players"], ["brush", "Mask brush"], ["hand", "Pan / zoom view"], ["ground", "Ground mode"], ["plane", "Align grid"]] };
 const rail = $("#rail"), btn = (id, icon, label, cls = "") => `<button class="rb ${cls}" data-id="${id}" aria-label="${label}" title="${label}">${svg(icon)}</button>`;
-rail.innerHTML = [btn("select", "select", "Select"), btn("hand", "hand", "Move / zoom view"), btn("arrow", "arrow", "Arrow", "fly"), btn("zone", "zone", "Zone", "fly"), btn("ring", "ring", "Player marker", "fly"), btn("link", "link", "Connect players"), btn("spot", "spot", "Spotlight", "fly"), btn("brush", "brush", "Mask brush", "fly"), btn("ground", "ground", "Ground mode"), '<button class="rb swatch" data-id="style" aria-label="Style"><span id="dot"></span></button>'].join("");
-$("#top").innerHTML = `<button class="tb" data-id="import">Open</button><button class="tb" data-id="crop">Crop</button><button class="tb" data-id="undo">${svg("undo")}</button><button class="tb" data-id="redo">${svg("redo")}</button><button class="tb" data-id="del">${svg("trash")}</button>
-<button class="tb" data-id="plane" id="align">Align grid</button><button class="tb p" data-id="detect">Detect + mask</button><button class="tb" data-id="fam">Broadcast</button><button class="tb" data-id="maskon">Mask: on</button><button class="tb" data-id="tint">Show mask</button><button class="tb" data-id="qa">QA boxes</button><button class="tb" data-id="mundo">Undo brush</button><button class="tb" data-id="bench">Benchmark</button><button class="tb p" data-id="export">Export PNG</button>`;
+rail.innerHTML = [btn("select", "select", "Select"), btn("arrow", "arrow", "Arrow", "fly"), btn("zone", "zone", "Zone", "fly"), btn("ring", "ring", "Player marker", "fly"), btn("spot", "spot", "Spotlight", "fly"), '<button class="rb swatch" data-id="style" aria-label="Colour and style"><span id="dot"></span></button>', btn("more", "more", "More tools", "fly")].join("");
+$("#strip").innerHTML = `<button class="tb" data-id="menu" aria-label="Menu">☰</button><button class="tb" data-id="undo" aria-label="Undo">${svg("undo")}</button><button class="tb" data-id="redo" aria-label="Redo">${svg("redo")}</button><span class="sp"></span><button class="tb p" data-id="detect">Mask</button><button class="tb p" data-id="export">Export</button>`;
+$("#top").innerHTML = `<button class="tb" data-id="import">Open</button><button class="tb" data-id="crop">Crop</button><button class="tb" data-id="fam">Broadcast</button><button class="tb" data-id="maskon">Mask: on</button><button class="tb" data-id="plane" id="align">Align grid</button><button class="tb" data-id="tint">Show mask</button><button class="tb" data-id="qa">QA boxes</button><button class="tb" data-id="mundo">Undo brush</button><button class="tb" data-id="fitw">Fill width</button><button class="tb" data-id="fs">Fullscreen</button><button class="tb" data-id="hide">Hide toolbars</button><button class="tb" data-id="bench">Benchmark</button>`;
 const fly = $("#fly"), cur = (k) => ({ arrow: state.arrowStyle, zone: state.zoneShape, ring: state.ringStyle, spot: state.spotMode, brush: state.brushMode }[k]);
-function openFly(kind, anchor) { if (fly.dataset.kind === kind && fly.classList.contains("on")) { fly.classList.remove("on"); return; } fly.dataset.kind = kind; fly.innerHTML = FLY[kind].map(([v, l]) => `<button class="fb ${cur(kind) === v ? "act" : ""}" data-v="${v}">${l}</button>`).join(""); fly.style.top = Math.max(4, anchor.getBoundingClientRect().top - $("#stage").getBoundingClientRect().top - 4) + "px"; fly.classList.add("on"); }
-fly.addEventListener("click", (e) => { const b = e.target.closest(".fb"); if (!b) return; const k = fly.dataset.kind, v = b.dataset.v; if (k === "arrow") state.arrowStyle = v; else if (k === "zone") state.zoneShape = v; else if (k === "ring") state.ringStyle = v; else if (k === "spot") state.spotMode = v; else state.brushMode = v; state.tool = k; fly.classList.remove("on"); state.polyDraft = null; schedule(); });
+function openFly(kind, anchor) {
+  if (fly.dataset.kind === kind && fly.classList.contains("on")) { fly.classList.remove("on"); return; } fly.dataset.kind = kind;
+  const lab = (v, l) => (kind === "more" && v === "ground" ? `Ground mode: ${state.space === "plane" ? "On" : "Off"}` : l);
+  fly.innerHTML = FLY[kind].map(([v, l]) => `<button class="fb ${cur(kind) === v || (kind === "more" && v === state.tool) ? "act" : ""}" data-v="${v}">${lab(v, l)}</button>`).join("");
+  const st = $("#stage").getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+  if (isLand()) { fly.style.left = ar.right - st.left + 6 + "px"; fly.style.top = clamp(ar.top - st.top - 4, 4, Math.max(4, cssH - 270)) + "px"; fly.style.bottom = "auto"; }
+  else { fly.style.top = "auto"; fly.style.bottom = cssH - (ar.top - st.top) + 6 + "px"; fly.style.left = clamp(ar.left - st.left - 70, 6, cssW - 216) + "px"; }
+  fly.classList.add("on");
+}
+fly.addEventListener("click", (e) => { const b = e.target.closest(".fb"); if (!b) return; const k = fly.dataset.kind, v = b.dataset.v; if (k === "arrow") state.arrowStyle = v; else if (k === "zone") state.zoneShape = v; else if (k === "ring") state.ringStyle = v; else if (k === "spot") state.spotMode = v; else if (k === "brush") state.brushMode = v;
+  if (k === "more") { fly.classList.remove("on"); state.polyDraft = null; state.linkId = null; if (v === "ground") { state.space = state.space === "plane" ? "screen" : "plane"; toast(state.space === "plane" ? "Ground mode on: graphics on the pitch follow the grid. Use Align grid." : "Ground mode off: graphics are drawn exactly where you place them"); } else { if (v === "plane" && state.space !== "plane") state.space = "plane"; state.tool = v; } schedule(); return; }
+  state.tool = k; fly.classList.remove("on"); state.polyDraft = null; schedule(); });
 function goFullscreen() {
   const el = document.documentElement, on = !document.fullscreenElement;
   (on ? el.requestFullscreen({ navigationUI: "hide" }) : document.exitFullscreen()).then(async () => { if (on) { try { await screen.orientation.lock("landscape"); P.rec("fullscreen+landscape lock OK", null); } catch (er) { P.rec("fullscreen OK, orientation lock failed: " + er.name, null); toast("Fullscreen on. Rotate the phone to landscape (lock not available)."); } } else screen.orientation?.unlock?.(); }).catch((er) => { P.rec("fullscreen failed: " + er.name, null); toast("Fullscreen not available here: " + er.message); });
 }
 document.addEventListener("fullscreenchange", () => setTimeout(layout, 120)); window.addEventListener("orientationchange", () => setTimeout(layout, 200)); window.visualViewport?.addEventListener("resize", () => layout());
-$("#mTools").onclick = () => { state.railOpen = !state.railOpen; fly.classList.remove("on"); layout(); }; $("#mBar").onclick = () => { state.barOpen = !state.barOpen; layout(); }; $("#mFit").onclick = () => { const b = baseFit(), aw = cssW - (state.railOpen ? 62 : 4) - 4, k = aw / b.W; if (state.vz === 1 && k > 1.15) { const R = fit(), cx = b.ox + b.W / 2, cy = b.oy + 0.35 * b.H; setRect(cx - (cx - R.ox) * k, cy - (cy - R.oy) * k, k); schedule(true); toast("Fill width: drag with the Hand tool or two fingers"); } else resetView(); }; $("#mFs").onclick = goFullscreen;
+$("#unhide").onclick = () => { state.immersive = false; measureChrome(); schedule(true); };
 const onBar = (e) => {
-  const b = e.target.closest(".rb, .tb[data-id]"); if (!b) return; const id = b.dataset.id; $("#pop").classList.remove("on");
+  const b = e.target.closest(".rb, .tb[data-id]"); if (!b) return; const id = b.dataset.id; $("#pop").classList.remove("on"); $("#swrow").classList.remove("on"); if (id !== "menu") $("#top").classList.remove("on");
+  if (id === "more") { openFly("more", b); return; }
   if (b.classList.contains("fly")) { if (state.tool !== id) { state.tool = id; fly.classList.remove("on"); } openFly(id, b); state.polyDraft = null; state.linkId = null; schedule(); return; }
   fly.classList.remove("on");
   switch (id) {
+    case "menu": $("#top").classList.toggle("on"); fly.classList.remove("on"); return;
+    case "fitw": { const bf = baseFit(), aw = cssW - state.chrome.L - state.chrome.R - 4, k = aw / bf.W; if (state.vz === 1 && k > 1.15) { const R = fit(), cx = bf.ox + bf.W / 2, cy = bf.oy + 0.35 * bf.H; setRect(cx - (cx - R.ox) * k, cy - (cy - R.oy) * k, k); schedule(true); toast("Fill width: two fingers to pan or zoom"); } else resetView(); return; }
+    case "fs": return goFullscreen();
+    case "hide": state.immersive = true; measureChrome(); toast("Toolbars hidden. Tap ⌄ (top right) to bring them back."); return schedule(true);
     case "import": $("#open").click(); return; case "undo": return doUndo(); case "redo": return doRedo(); case "del": return del();
     case "crop": if (state.work) openCrop(state.work, state.work.width, state.work.height, (c) => { const keep = state.doc; setWork(c); }, null); return;
     case "ground": state.space = state.space === "plane" ? "screen" : "plane"; toast(state.space === "plane" ? "Ground mode: graphics on the pitch follow the grid. Use Align grid." : "Screen mode: graphics are drawn exactly where you place them"); return schedule();
@@ -341,7 +364,7 @@ const onBar = (e) => {
   }
   state.tool = state.tool === id && id === "plane" ? "select" : id; state.polyDraft = null; state.linkId = null; schedule();
 };
-rail.addEventListener("click", onBar); $("#top").addEventListener("click", onBar);
+rail.addEventListener("click", onBar); $("#top").addEventListener("click", onBar); $("#strip").addEventListener("click", onBar);
 const SW = ["#22d3ee", "#7CFF72", "#fbbf24", "#fb7185", "#a78bfa", "#ffffff", "#f97316", "#111827"];
 $("#pop").innerHTML = `<div class="sws">${SW.map((c) => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}<label class="sw custom"><input type="color" id="custom" value="#22d3ee"></label></div>
 <label class="row">Thickness <input id="thick" type="range" min="0.5" max="2.5" step="0.1" value="1"></label><label class="row">Opacity <input id="opa" type="range" min="0.1" max="1" step="0.05" value="0.5"></label>
@@ -360,9 +383,9 @@ $("#label").addEventListener("change", (e) => { const s = selected(); if (s) { c
 const mk = $("#mk"), MKSW = ["#ffffff", "#22d3ee", "#7CFF72", "#fbbf24", "#fb7185", "#a78bfa", "#f97316", "#111827"];
 let mkKey = "";
 function syncMk() {
-  const it = selected(), on = markerEdit(); mk.classList.toggle("on", !!on); document.body.classList.toggle("mkon", !!on); mk.classList.toggle("col", !state.mkOpen);
-  if (!on) { mkKey = ""; document.documentElement.style.setProperty("--mkh", "0px"); setMkRes(0, 0); return; }
-  const sp = it.type === "spot", key = [it.id, it.type, state.mkOpen, state.mkTab, state.snap, it.color, it.preset, it.mode, it.snapped].join("|");
+  const it = selected(), on = markerEdit() && state.advOpen; mk.classList.toggle("on", !!on);   // advanced sheet floats over the footage: it never changes the footage layout
+  if (!on) { mkKey = ""; return; }
+  const sp = it.type === "spot", key = [it.id, it.type, state.advOpen, state.mkTab, state.snap, it.color, it.preset, it.mode, it.snapped].join("|");
   if (key !== mkKey) {
     mkKey = key;
     const tabs = [["size", "Size"], ...(sp ? [["light", "Light"]] : []), ["colour", "Colour"], ["snap", "Snap"]]; if (!tabs.some((t) => t[0] === state.mkTab)) state.mkTab = "size"; const T = state.mkTab;
@@ -372,25 +395,22 @@ function syncMk() {
 <div class="grp">${Object.entries(C.SPOT_PRESETS).map(([k, v]) => `<button class="mb2 ${it.preset === k ? "on" : ""}" data-pre="${k}">${v.label}</button>`).join("")}</div>`
       : T === "colour" ? `<div class="sws">${MKSW.map((c) => `<button class="sw" data-mc="${c}" style="background:${c};${it.color === c ? "outline:3px solid #7CFF72" : ""}" aria-label="Colour ${c}"></button>`).join("")}<label class="sw custom"><input type="color" data-mcc value="${/^#[0-9a-f]{6}$/i.test(it.color) ? it.color : "#ffffff"}"></label></div>`
       : `<div class="grp"><button class="mb2 ${state.snap ? "on" : ""}" data-m="snap">Auto-snap new markers: ${state.snap ? "On" : "Off"}</button><button class="mb2" data-m="snapthis">Snap this one to nearest player</button></div><div class="note">Snapping is only a starting point. You can always move and resize the marker by hand.</div>`;
-    mk.innerHTML = `<div class="mh"><b>${sp ? "Spotlight" : (it.style === "single" ? "Player ring" : "Player marker")}</b><button class="mb2" data-m="col">${state.mkOpen ? "Hide ▾" : "Edit ▴"}</button><button class="mb2 red" data-m="del" aria-label="Delete marker">Delete</button><button class="mb2 on" data-m="done">Done</button></div>
+    mk.innerHTML = `<div class="mh"><b>${sp ? "Spotlight settings" : "Marker settings"}</b><button class="mb2" data-m="adv" aria-label="Close settings">✕</button></div>
 <div class="body"><div class="tabs">${tabs.map(([k, l]) => `<button class="mb2 ${T === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</div>${body}</div>`;
   }
   const V = state.view, e = C.ringEllipse(it, V), set = (p, v) => { const i = mk.querySelector(`[data-p="${p}"]`); if (i && document.activeElement !== i) i.value = v; };
   if (e) set("w", (e.rx / V.W * 100).toFixed(2)); set("dk", it.dk ?? 1); if (sp) { set("beamR", it.beamR ?? 5.6); set("beamW", it.beamW ?? 2.2); set("intensity", it.intensity ?? 1); }
-  const land = innerHeight <= 520; document.documentElement.style.setProperty("--mkh", land ? "0px" : mk.offsetHeight + "px"); setMkRes(land ? 0 : mk.offsetHeight, land ? 272 : 0);
 }
-function setMkRes(b, r) { const o = state.mkRes || { b: 0, r: 0 }; if (Math.abs(o.b - b) > 1 || o.r !== r) { state.mkRes = { b, r }; setTimeout(() => schedule(true), 0); } }
 let mkGest = false;
 mk.addEventListener("pointerdown", (e) => { if (e.target.matches("input[type=range]") && !mkGest) { commit(); mkGest = true; } });
 mk.addEventListener("change", (e) => { if (e.target.matches("input[type=range]")) mkGest = false; });
 mk.addEventListener("input", (e) => {
   const it = selected(), t = e.target; if (!it) return; if (t.matches("[data-mcc]")) { if (!mkGest) { commit(); mkGest = true; } it.color = t.value; schedule(); return; }
-  const p = t.dataset.p; if (!p) return; if (!mkGest) { commit(); mkGest = true; } const v = +t.value, V = state.view; it.snapped = false;
-  if (p === "w") { const e1 = C.ringEllipse({ ...it, r: 1 }, V); if (e1) it.r = clamp(v / 100 * V.W / e1.rx, 0.3, 120); } else { it[p] = v; if (p === "intensity") it.preset = undefined; }
-  schedule(); });
+  const p = t.dataset.p; if (!p) return; if (!mkGest) { commit(); mkGest = true; } setParam(it, p, +t.value); schedule(); });
+function setParam(it, p, v) { const V = state.view; if (isMarker(it)) it.snapped = false; if (p === "w") { const e1 = C.ringEllipse({ ...it, r: 1 }, V); if (e1) it.r = clamp(v / 100 * V.W / e1.rx, 0.3, 120); } else { it[p] = v; if (p === "intensity") it.preset = undefined; } }
 mk.addEventListener("click", (e) => {
   const it = selected(), b = e.target.closest("button"); if (!b || !it) return;
-  if (b.dataset.m === "col") { state.mkOpen = !state.mkOpen; schedule(); }
+  if (b.dataset.m === "adv") { state.advOpen = false; schedule(); }
   else if (b.dataset.tab) { state.mkTab = b.dataset.tab; schedule(); }
   else if (b.dataset.m === "del") del(); else if (b.dataset.m === "done") { state.sel = null; schedule(); }
   else if (b.dataset.m === "snap") { state.snap = !state.snap; toast(state.snap ? "New markers snap to detected players (you can still move and resize them)" : "Auto-snap off: markers go exactly where you tap"); schedule(); }
@@ -398,30 +418,72 @@ mk.addEventListener("click", (e) => {
   else if (b.dataset.mc) { commit(); it.color = b.dataset.mc; schedule(true); }
   else if (b.dataset.pre) { commit(); it.preset = b.dataset.pre; it.intensity = C.SPOT_PRESETS[b.dataset.pre].intensity; state.spotPreset = b.dataset.pre; schedule(true); }
   else if (b.dataset.n) { const [dx, dy] = b.dataset.n.split(",").map(Number); nudge(dx * 2, dy * 2); } });
+
+// ---------- compact contextual toolbar (one slim row, floats over the footage, never resizes it) ----------
+const ctxEl = $("#ctx"), swrow = $("#swrow"), SWC = ["#ffffff", "#22d3ee", "#7CFF72", "#fbbf24", "#fb7185", "#a78bfa", "#f97316", "#111827"];
+swrow.innerHTML = SWC.map((c) => `<button class="sw" data-sc="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("") + `<label class="sw custom"><input type="color" data-scc value="#ffffff"></label>`;
+let ctxKey = "", ctxPosKey = "", placeDirty = false; const SHORT = { subtle: "Sub", standard: "Std", strong: "Str" };
+function syncCtx() {
+  const it = selected(), edit = !!it && (state.tool === "select" || markerEdit()) && !state.polyDraft;
+  ctxEl.classList.toggle("on", edit); if (!edit) { swrow.classList.remove("on"); ctxKey = ""; ctxPosKey = ""; act.style.display = ""; return; } act.style.display = "none";
+  const mkr = isMarker(it), sp = it.type === "spot", key = [it.id, it.type, it.color, it.preset, state.advOpen].join("|");
+  if (key !== ctxKey) { ctxKey = key;
+    const slider = mkr ? `<input type="range" data-p="w" min="0.8" max="30" step="0.1" aria-label="Size">` : it.type === "link" ? `<span style="flex:1"></span>` : `<input type="range" data-p="width" min="0.5" max="2.5" step="0.05" aria-label="Thickness">`;
+    ctxEl.innerHTML = `${slider}<button class="cb dot" data-c="col" aria-label="Colour"><i style="background:${it.color}"></i></button>${sp ? `<button class="cb" data-c="cyc" aria-label="Light strength">☀ ${SHORT[it.preset] || "Custom"}</button>` : ""}${mkr ? `<button class="cb ${state.advOpen ? "p" : ""}" data-c="adv" aria-label="More settings">${svg("more")}</button>` : ""}<button class="cb red" data-c="del" aria-label="Delete">${svg("trash")}</button><button class="cb p" data-c="done">Done</button>`;
+  }
+  const sl = ctxEl.querySelector("input[type=range]"); if (sl && document.activeElement !== sl) { if (sl.dataset.p === "w") { const e = C.ringEllipse(it, state.view); if (e) sl.value = (e.rx / state.view.W * 100).toFixed(2); } else sl.value = it.width ?? 1; }
+  placeFloats(it);
+}
+/** Float the bar and sheets on the side AWAY from the selected graphic so they never hide what is being edited. */
+function placeFloats(it) {
+  const V = state.view, c = state.chrome, hv = hitLayout(), h = hv.hits.get(it.id), pt = h && (h.centre || h.anchor), my = pt ? V.oy + pt[1] : null, mx = pt ? V.ox + pt[0] : null;
+  if (ctxPosKey !== it.id || (placeDirty && !state.drag)) { placeDirty = false; ctxPosKey = it.id; const top = 8 + c.T + 26, bot = cssH - c.B - 8 - 26; state.ctxTop = my == null ? false : Math.abs(my - top) > Math.abs(my - bot); }
+  ctxEl.classList.toggle("top", state.ctxTop); const land = isLand();
+  if (mk.classList.contains("on")) {
+    if (land) { const left = mx != null && mx > cssW / 2; mk.classList.toggle("L", left); mk.classList.toggle("R", !left); mk.style.top = mk.style.bottom = ""; ctxEl.style.left = left ? c.L + 10 + 298 + "px" : ""; ctxEl.style.right = left ? "" : c.R + 10 + 298 + "px"; }
+    else { ctxEl.style.left = ctxEl.style.right = ""; mk.classList.remove("L", "R"); const hh = Math.min(mk.scrollHeight + 2, Math.round(cssH * 0.4)) + 12, same = (top) => (top === state.ctxTop ? 68 : 8), rect = (top) => { const off = same(top); return top ? [c.T + off, c.T + off + hh] : [cssH - c.B - off - hh, cssH - c.B - off]; }, hit = (r) => my != null && my > r[0] - 56 && my < r[1] + 56;
+      mk.style.maxHeight = ""; let top = state.ctxTop; if (hit(rect(top)) && !hit(rect(!top))) top = !top;
+      else if (hit(rect(top)) && hit(rect(!top)) && my != null) { const tsp = my - 56 - (c.T + same(true)), bsp = cssH - c.B - same(false) - (my + 56); top = tsp > bsp; mk.style.maxHeight = Math.max(120, Math.floor(top ? tsp : bsp)) + "px"; }   // short screens: the sheet shrinks (and scrolls) instead of covering the marker
+      const r = (() => { const hh2 = Math.min(mk.scrollHeight + 2, mk.style.maxHeight ? parseFloat(mk.style.maxHeight) : Math.round(cssH * 0.4)), off = same(top); return top ? [c.T + off, c.T + off + hh2] : [cssH - c.B - off - hh2, cssH - c.B - off]; })(); if (top) { mk.style.top = r[0] + "px"; mk.style.bottom = "auto"; } else { mk.style.bottom = cssH - r[1] + "px"; mk.style.top = "auto"; } }
+  } else { ctxEl.style.left = ctxEl.style.right = ""; }
+  if (swrow.classList.contains("on")) placeSw();
+}
+function placeSw() { const r = ctxEl.getBoundingClientRect(), st = $("#stage").getBoundingClientRect(); if (state.ctxTop) { swrow.style.top = r.bottom - st.top + 6 + "px"; swrow.style.bottom = "auto"; } else { swrow.style.bottom = st.bottom - r.top + 6 + "px"; swrow.style.top = "auto"; } }
+ctxEl.addEventListener("pointerdown", (e) => { if (e.target.matches("input[type=range]") && !mkGest) { commit(); mkGest = true; } });
+ctxEl.addEventListener("change", (e) => { if (e.target.matches("input[type=range]")) mkGest = false; });
+ctxEl.addEventListener("input", (e) => { const it = selected(), p = e.target.dataset.p; if (!it || !p) return; if (!mkGest) { commit(); mkGest = true; } setParam(it, p, +e.target.value); schedule(); });
+ctxEl.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-c]"), it = selected(); if (!b || !it) return; const c = b.dataset.c;
+  if (c === "col") { swrow.classList.toggle("on"); placeSw(); } else if (c === "adv") { state.advOpen = !state.advOpen; swrow.classList.remove("on"); schedule(); }
+  else if (c === "del") { swrow.classList.remove("on"); del(); } else if (c === "done") { state.sel = null; state.advOpen = false; swrow.classList.remove("on"); schedule(); }
+  else if (c === "cyc") { const ks = Object.keys(C.SPOT_PRESETS), k = ks[(ks.indexOf(it.preset) + 1) % ks.length]; commit(); it.preset = k; it.intensity = C.SPOT_PRESETS[k].intensity; state.spotPreset = k; schedule(true); } });
+swrow.addEventListener("click", (e) => { const b = e.target.closest("[data-sc]"), it = selected(); if (!b || !it) return; commit(); it.color = b.dataset.sc; swrow.classList.remove("on"); schedule(true); });
+swrow.addEventListener("input", (e) => { const it = selected(); if (!it || !e.target.matches("[data-scc]")) return; if (!mkGest) { commit(); mkGest = true; } it.color = e.target.value; schedule(); });
+swrow.addEventListener("change", () => { mkGest = false; });
 // contextual action bar: tool completion is always one tap away, never hidden in the scrolling toolbar
 const act = $("#act");
 act.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a;
   if (a === "finish") finishPoly(); else if (a === "popt") { state.polyDraft?.pts.pop(); if (state.polyDraft && !state.polyDraft.pts.length) state.polyDraft = null; schedule(); }
   else if (a === "cancel") { state.polyDraft = null; state.linkId = null; state.gesture = null; state.tool = "select"; schedule(); } else if (a === "done") { state.linkId = null; state.tool = "select"; schedule(); }
-  else if (a === "munde") { if (state.comp.undoMask()) schedule(true); } else if (a === "mdone") { stopCorrectionTimer(); state.tool = "select"; schedule(); } else if (a === "del") del(); else if (a === "fit") resetView(); else if (a === "snaptog") { state.snap = !state.snap; toast(state.snap ? "Snap on: new markers snap to detected players" : "Snap off: markers go exactly where you tap"); schedule(); } });
+  else if (a === "munde") { if (state.comp.undoMask()) schedule(true); } else if (a === "mdone") { stopCorrectionTimer(); state.tool = "select"; schedule(); } else if (a === "del") del(); else if (a.startsWith("bm:")) { state.brushMode = a.slice(3); schedule(); } else if (a === "fit") resetView(); else if (a === "snaptog") { state.snap = !state.snap; toast(state.snap ? "Snap on: new markers snap to detected players" : "Snap off: markers go exactly where you tap"); schedule(); } });
 function stopCorrectionTimer() { const c = state.correction; if (c.running) { c.total.push({ ms: performance.now() - c.t0, strokes: c.strokes }); c.running = false; P.rec("MASK CORRECTION", c.total.at(-1).ms, { strokes: c.strokes }); } }
 const HINT = { arrow: "Drag to draw an arrow.", ring: "Tap under a player's feet. Tap a placed marker to edit it.", link: "Tap player markers in order, then Done.", spot: "Tap under a player to place a spotlight. Tap one to edit it.", brush: "Paint over a player to keep them in front (Protect) or remove wrongly kept pixels (Erase).", plane: "Drag the four green corners onto the pitch.", hand: "Drag to move the view. Pinch to zoom.", zone: "" };
 function syncUI() {
   syncMk();
-  rail.querySelectorAll(".rb").forEach((b) => { const id = b.dataset.id; b.classList.toggle("act", id === state.tool || (id === "ground" && state.space === "plane")); });
-  const T = (id) => $(`#top [data-id="${id}"]`); $("#align").style.display = state.space === "plane" ? "" : "none"; $("#align").classList.toggle("act", state.tool === "plane");
-  T("undo").disabled = !state.undo.length; T("redo").disabled = !state.redo.length; T("del").disabled = !selected(); T("fam").textContent = state.family === "broadcast" ? "Style: Broadcast" : "Style: Pro Flat"; T("maskon").textContent = "Mask: " + (state.maskOn ? "on" : "off"); T("tint").classList.toggle("act", state.maskTint); T("qa").classList.toggle("act", state.qa); T("mundo").disabled = !state.comp.snaps.length; T("detect").disabled = !state.work;
-  $("#dot").style.background = state.color; $("#mTools").classList.toggle("act", state.railOpen); $("#mBar").classList.toggle("act", state.barOpen);
+  rail.querySelectorAll(".rb").forEach((b) => { const id = b.dataset.id; b.classList.toggle("act", id === state.tool || (id === "more" && ["link", "brush", "hand", "plane"].includes(state.tool))); });
+  const T = (id) => $(`#strip [data-id="${id}"], #top [data-id="${id}"]`); $("#align").style.display = state.space === "plane" ? "" : "none"; $("#align").classList.toggle("act", state.tool === "plane");
+  T("undo").disabled = !state.undo.length; T("redo").disabled = !state.redo.length; T("fam").textContent = state.family === "broadcast" ? "Style: Broadcast" : "Style: Pro Flat"; T("maskon").textContent = "Mask: " + (state.maskOn ? "on" : "off"); T("tint").classList.toggle("act", state.maskTint); T("qa").classList.toggle("act", state.qa); T("mundo").disabled = !state.comp.snaps.length; T("detect").disabled = !state.work;
+  $("#dot").style.background = state.color; 
   const dr = state.polyDraft, hint = state.tool === "zone" ? (state.zoneShape === "poly" ? (dr ? `${dr.pts.length} point${dr.pts.length === 1 ? "" : "s"}. Tap more corners, then Finish.` : "Tap the corners of the zone.") : "Drag to size the zone.") : HINT[state.tool] || (state.sel ? "Drag handles to edit. Tap empty space to deselect." : "Tap a graphic to edit it.");
   let h = markerEdit() ? "" : `<div id="hint">${hint}${state.vz > 1 ? ` · ${state.vz.toFixed(1)}×` : ""}</div><div style="display:flex;gap:8px;pointer-events:none">`;
   if (dr) h += `<button class="tb" data-a="popt">Undo point</button><button class="tb p" data-a="finish" ${dr.pts.length < 3 ? "disabled" : ""}>Finish zone</button><button class="tb" data-a="cancel">Cancel</button>`;
   else if (state.tool === "link") h += `<button class="tb p" data-a="done">${state.linkId ? "Done" : "Cancel"}</button>`;
-  else if (state.tool === "brush") h += `<button class="tb" data-a="munde" ${state.comp.snaps.length ? "" : "disabled"}>Undo stroke</button><button class="tb p" data-a="mdone">Mask OK</button>`;
+  else if (state.tool === "brush") h += `<button class="tb ${state.brushMode === "protect" ? "act" : ""}" data-a="bm:protect">Protect</button><button class="tb ${state.brushMode === "erase" ? "act" : ""}" data-a="bm:erase">Erase</button><button class="tb" data-a="munde" ${state.comp.snaps.length ? "" : "disabled"}>Undo stroke</button><button class="tb p" data-a="mdone">Mask OK</button>`;
   else if (["arrow", "zone"].includes(state.tool)) h += `<button class="tb" data-a="cancel">Cancel tool</button>`;
   else if (["ring", "spot"].includes(state.tool)) h += `<button class="tb ${state.snap ? "" : "act"}" data-a="snaptog">Snap: ${state.snap ? "On" : "Off"}</button><button class="tb" data-a="cancel">Done placing</button>`;
-  else if (selected() && state.tool === "select" && !markerEdit()) h += `<button class="tb" data-a="del">Delete</button>`;
   if (state.vz > 1) h += `<button class="tb" data-a="fit">Fit</button>`;
   h += "</div>"; if (act.dataset.h !== h) { act.innerHTML = h; act.dataset.h = h; }
+  syncCtx();
 }
 window.addEventListener("resize", layout);
 window.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.shiftKey ? doRedo() : doUndo(); e.preventDefault(); } if ((e.key === "Delete" || e.key === "Backspace") && document.activeElement.tagName !== "INPUT") del(); });

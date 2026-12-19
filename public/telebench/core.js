@@ -530,12 +530,12 @@ export function handlesOf(it, V, byId) {
   } else if (it.type === "ring" || it.type === "spot") {
     const e = ringEllipse(it, V);
     if (e) {   // touch-friendly marker handles; kept >= 38px from the centre so they never stack on a small marker
-      const ax = Math.max(e.rx, 38), ay = Math.max(e.ry, 38), dg = Math.max(0.71 * e.rx, 30), dgy = Math.max(0.71 * e.ry, 30);
-      H.push({ k: "w", side: 1, x: e.c[0] + ax, y: e.c[1], sz: 13 }, { k: "w", side: -1, x: e.c[0] - ax, y: e.c[1], sz: 13 });
-      H.push({ k: "d", side: 1, x: e.c[0], y: e.c[1] + ay, sz: 13 }, { k: "d", side: -1, x: e.c[0], y: e.c[1] - ay, sz: 13 });
-      H.push({ k: "s", x: e.c[0] + dg, y: e.c[1] + dgy, gold: true, sz: 13 });
-      H.push({ k: "mv", x: e.c[0], y: e.c[1], sz: 9, cross: true });
-      if (it.type === "spot") { const M = spotMetrics(it, V); if (M && M.P.beam) { H.push({ k: "bh", x: e.c[0], y: e.c[1] - M.hpx, gold: true, sz: 13 }, { k: "bwid", x: e.c[0] + M.bw * 1.0, y: e.c[1] - M.hpx * 0.35, sz: 13 }); } }
+      const ax = Math.max(e.rx, 30), ay = Math.max(e.ry, 30), dg = Math.max(0.71 * e.rx, 22), dgy = Math.max(0.71 * e.ry, 22);   // handles are small to look at; the touch targets around them are larger (HIT in app.js)
+      H.push({ k: "w", side: 1, x: e.c[0] + ax, y: e.c[1], sz: 4.6 }, { k: "w", side: -1, x: e.c[0] - ax, y: e.c[1], sz: 4.6 });
+      H.push({ k: "d", side: 1, x: e.c[0], y: e.c[1] + ay, sz: 4.6 }, { k: "d", side: -1, x: e.c[0], y: e.c[1] - ay, sz: 4.6 });
+      H.push({ k: "s", x: e.c[0] + dg, y: e.c[1] + dgy, gold: true, sz: 4.6 });
+      H.push({ k: "mv", x: e.c[0], y: e.c[1], sz: 3.8, cross: true });
+      if (it.type === "spot") { const M = spotMetrics(it, V); if (M && M.P.beam) { H.push({ k: "bh", x: e.c[0], y: e.c[1] - M.hpx, gold: true, sz: 4.6 }, { k: "bwid", x: e.c[0] + M.bw * 1.0, y: e.c[1] - M.hpx * 0.35, sz: 4.6 }); } }
     }
   }
   return H;
@@ -545,10 +545,10 @@ export function planeHandles(doc, V) { return doc.plane.map((p, i) => ({ k: "pla
 export function drawHandles(ctx, hs, V, planeStyle) {
   ctx.save();
   for (const h of hs) {
-    const k = V.U || 1, rr = (h.sz ?? 9) * k; ctx.beginPath(); ctx.arc(h.x, h.y, rr, 0, 7);
+    const k = V.U || 1, rr = (h.sz ?? (planeStyle ? 6 : 4.6)) * k; ctx.beginPath(); ctx.arc(h.x, h.y, rr, 0, 7);
     ctx.fillStyle = planeStyle ? "#7CFF72" : h.gold ? "#fbbf24" : "#fff"; ctx.fill();
-    ctx.lineWidth = 2.5 * k; ctx.strokeStyle = "#06150F"; ctx.stroke();
-    if (h.cross) { ctx.beginPath(); ctx.moveTo(h.x - rr * 0.5, h.y); ctx.lineTo(h.x + rr * 0.5, h.y); ctx.moveTo(h.x, h.y - rr * 0.5); ctx.lineTo(h.x, h.y + rr * 0.5); ctx.lineWidth = 2 * k; ctx.stroke(); }
+    ctx.lineWidth = 1.6 * k; ctx.strokeStyle = "#06150F"; ctx.stroke();
+    if (h.cross) { ctx.beginPath(); ctx.moveTo(h.x - rr * 0.5, h.y); ctx.lineTo(h.x + rr * 0.5, h.y); ctx.moveTo(h.x, h.y - rr * 0.5); ctx.lineTo(h.x, h.y + rr * 0.5); ctx.lineWidth = 1.2 * k; ctx.stroke(); }
   }
   ctx.restore();
 }

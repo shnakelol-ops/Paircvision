@@ -25,3 +25,11 @@ The MediaPipe-hosted float16 model is optional and fetched from Google at runtim
 - Spectators at the touchline fence are no longer given a mask (they showed as a small dark rectangle inside the beam).
 - The editor reserves its own screen space, so it never covers the footage being edited.
 - Arrows, zones, links and rings render byte-identically to r2 (regression-tested).
+
+## Build r4 (mobile ergonomics only)
+- Layout: slim top strip (menu, undo, redo, Mask, Export) + compact bottom tool bar in portrait; the same two bars become side columns in landscape. Seven tools: Select, Arrow, Zone, Marker, Spotlight, Colour, More (connect players, mask brush, pan/zoom, ground mode, align grid). Everything else lives in the menu (☰). No scrolling toolbar, nothing clipped.
+- Selecting or editing never moves or resizes the footage: toolbars are fixed chrome; the contextual bar and sheets float over the footage on the side away from the selected graphic.
+- Compact contextual bar: size slider, colour, light strength (spotlights), More, Delete, Done. "More" opens the advanced sheet (width/depth, nudge pad, beam height/width/intensity, colour, snap).
+- Editing handles are ~65% smaller visually (13px to 4.6px radius) with 24px invisible touch targets.
+- "Hide toolbars" gives edge-to-edge footage; ⌄ brings them back.
+- Rendering (arrows, zones, links, rings, spotlight) is unchanged and byte-identical to r3.
