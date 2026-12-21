@@ -56,6 +56,13 @@ export interface ProTaggerSession {
   targets?: MatchTargets;
   /** Ladies Football: the match's discipline model (resolved when a saved match is reopened). */
   disciplineModel?: DisciplineModel;
+  /**
+   * The touchline-axis coordinate-repair marker of a reopened saved match
+   * (see pro-tagger-coordinate-repair.ts). Carried unchanged so every save
+   * writes it back; without it the next autosave dropped the marker and the
+   * one-time repair could be applied again. Absent on never-repaired matches.
+   */
+  coordinateRepair?: { version: number; appliedAt: number };
 }
 
 export function newSessionId(): string {

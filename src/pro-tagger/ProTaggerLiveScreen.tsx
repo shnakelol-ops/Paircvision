@@ -906,6 +906,8 @@ export function ProTaggerLiveScreen({ session: sessionProp, onEnd, restoreState 
       },
       targets: session.targets,
       ...(disciplineModelRef.current ? { disciplineModel: disciplineModelRef.current } : {}),
+      // R6: a repaired match keeps its marker through resume + every save path.
+      ...(session.coordinateRepair ? { coordinateRepair: session.coordinateRepair } : {}),
     };
 
     return { record, fullRecord };
