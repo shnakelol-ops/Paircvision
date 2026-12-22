@@ -41,6 +41,9 @@ export function savedMatchToSession(m: ProTaggerSavedMatch): ProTaggerSession {
     // omitting it here silently dropped MatchTargets the moment a match was
     // reopened (resume, or the saved-matches list).
     targets:             m.targets,
+    // Coordinate-repair marker: carried back out by buildSaveRecords on every save, so a
+    // repaired match stays repaired once it is reopened (R6). Absent => never repaired.
+    ...(m.coordinateRepair ? { coordinateRepair: m.coordinateRepair } : {}),
     // Ladies Football: the stored model, or the one its recorded cards imply — kept for the whole
     // session and written with the next save, so it can no longer change after an edit.
     ...(m.sport === "ladies_football" ? { disciplineModel: resolveDisciplineModel(m.sport, m.disciplineModel, m.events) } : {}),
