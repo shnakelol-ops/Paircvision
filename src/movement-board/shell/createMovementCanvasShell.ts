@@ -1584,6 +1584,7 @@ export async function createMovementCanvasShell(
       tokenLayer: tokenLayerContainer,
       ballLayer: ballLayerContainer,
     }),
+    getTokenWorldPosition: (tokenId) => tokenLayer.getTokenWorldPosition(tokenId),
     setDrawingTool: (tool) => drawingController.setTool(tool),
     getDrawingTool: () => drawingController.getTool(),
     setDrawingColor: (color) => drawingController.setColor(color),
