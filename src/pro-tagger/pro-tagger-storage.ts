@@ -197,12 +197,19 @@ export function readProTaggerStoreStatus(): "empty" | "ok" | "unreadable" {
  * Upsert by id. No saved match is ever removed by a save, records that fail
  * isValidProMatch are written back untouched in their positions, and an
  * unreadable store is never overwritten.
+ *
+ * keepUpdatedAt stores the record with the updatedAt it already carries (or
+ * none). Only for a copy imported beside a saved match: stamping it "now"
+ * would make an older file look like the most recently used match.
  */
-export function saveProTaggerMatchFullResult(record: ProTaggerSavedMatch): ProTaggerSaveResult {
+export function saveProTaggerMatchFullResult(
+  record: ProTaggerSavedMatch,
+  options: { keepUpdatedAt?: boolean } = {},
+): ProTaggerSaveResult {
   const existing = readStoredArray(PRO_TAGGER_MATCHES_STORAGE_KEY);
   if (existing.status === "unreadable") return { ok: false, reason: "unreadable" };
   const records = storedRecords(existing);
-  const stamped: ProTaggerSavedMatch = { ...record, updatedAt: Date.now() };
+  const stamped: ProTaggerSavedMatch = options.keepUpdatedAt ? record : { ...record, updatedAt: Date.now() };
   // Replace in place when the id exists; otherwise prepend. Array position
   // is left untouched on an update — findInProgressMatch sorts by updatedAt
   // itself rather than relying on array order.
@@ -217,36 +224,91 @@ export function saveProTaggerMatchFull(record: ProTaggerSavedMatch): boolean {
   return saveProTaggerMatchFullResult(record).ok;
 }
 
+// ── Import conflicts ─────────────────────────────────────────────────────────
+//
+// An import never replaces a saved match. Nothing in a record says reliably
+// which of two versions is newer — updatedAt is re-stamped by saves that change
+// nothing, and a corrected match can hold fewer events than the one it corrects
+// — so two different versions of a match are both kept until the coach deletes
+// one.
+
+/** Marks the id of a match imported beside one already holding its id. */
+const IMPORTED_COPY_MARKER = "-imported-";
+
+export function isImportedCopy(match: Pick<ProTaggerSavedMatch, "id">): boolean {
+  return match.id.includes(IMPORTED_COPY_MARKER);
+}
+
+/** JSON with object keys sorted, so two records compare by content, not key order. */
+function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    typeof v === "object" && v !== null && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : v,
+  );
+}
+
+/** Everything a match records, apart from which slot it sits in and when it was last written. */
+function matchContent(match: ProTaggerSavedMatch): string {
+  const { id: _id, updatedAt: _updatedAt, ...content } = match;
+  return canonicalJson(content);
+}
+
+export type ProTaggerImportPlan =
+  /** The id is free: store the file as it is. */
+  | { kind: "new"; match: ProTaggerSavedMatch }
+  /** This exact content is already saved: write nothing. */
+  | { kind: "already-saved"; existing: ProTaggerSavedMatch }
+  /** An unrelated match holds the id: store the file under a new id. */
+  | { kind: "different-match"; match: ProTaggerSavedMatch }
+  /** The same match with different content: the coach decides; `match` is the copy to add. */
+  | { kind: "conflict"; match: ProTaggerSavedMatch; existing: ProTaggerSavedMatch };
+
+/** Pure — decides what importing `candidate` would do. Never touches storage. */
+export function planProTaggerImport(
+  candidate: ProTaggerSavedMatch,
+  existingMatches: readonly ProTaggerSavedMatch[],
+): ProTaggerImportPlan {
+  const holder = existingMatches.find((m) => m.id === candidate.id);
+  const content = matchContent(candidate);
+  // The match under this id first, then copies made from earlier imports of it.
+  const same = [
+    ...(holder ? [holder] : []),
+    ...existingMatches.filter((m) => m.id.startsWith(`${candidate.id}${IMPORTED_COPY_MARKER}`)),
+  ].find((m) => matchContent(m) === content);
+  if (same) return { kind: "already-saved", existing: same };
+  if (!holder) return { kind: "new", match: candidate };
+
+  const taken = new Set(existingMatches.map((m) => m.id));
+  let stamp = Date.now();
+  while (taken.has(`${candidate.id}${IMPORTED_COPY_MARKER}${stamp}`)) stamp += 1;
+  const match = { ...candidate, id: `${candidate.id}${IMPORTED_COPY_MARKER}${stamp}` };
+
+  const unrelated =
+    holder.homeTeamName !== candidate.homeTeamName ||
+    holder.awayTeamName !== candidate.awayTeamName ||
+    holder.createdAt !== candidate.createdAt;
+  return unrelated ? { kind: "different-match", match } : { kind: "conflict", match, existing: holder };
+}
+
 export type ImportIdCollisionResult = {
   match: ProTaggerSavedMatch;
-  /** True when the candidate's id was rewritten to avoid clobbering an unrelated saved match. */
+  /** True when the candidate's id was rewritten to avoid clobbering a saved match. */
   idRewritten: boolean;
 };
 
 /**
- * Guards an imported match against a coincidental id collision with a
- * different, unrelated saved match (e.g. importing a file exported from a
- * different deployment/origin whose id happens to match something already
- * saved here). Only reuses the imported id when there's no collision, or the
- * collision is the same match (re-importing an identical file stays a stable
- * no-op upsert) — never silently overwrites a genuinely different record.
+ * The record that can be written for `candidate` without replacing anything
+ * different: its own id when that is free or already holds the same content,
+ * otherwise a new one.
  */
 export function resolveImportIdCollision(
   candidate: ProTaggerSavedMatch,
   existingMatches: readonly ProTaggerSavedMatch[],
 ): ImportIdCollisionResult {
-  const collision = existingMatches.find((m) => m.id === candidate.id);
-  const isDifferentMatch =
-    collision != null &&
-    (collision.homeTeamName !== candidate.homeTeamName ||
-      collision.awayTeamName !== candidate.awayTeamName ||
-      collision.createdAt !== candidate.createdAt);
-
-  if (!isDifferentMatch) return { match: candidate, idRewritten: false };
-  return {
-    match: { ...candidate, id: `${candidate.id}-imported-${Date.now()}` },
-    idRewritten: true,
-  };
+  const plan = planProTaggerImport(candidate, existingMatches);
+  const match = plan.kind === "already-saved" ? { ...candidate, id: plan.existing.id } : plan.match;
+  return { match, idRewritten: match.id !== candidate.id };
 }
 
 /**

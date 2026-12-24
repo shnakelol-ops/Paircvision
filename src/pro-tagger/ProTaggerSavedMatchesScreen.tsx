@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import type { CSSProperties } from "react";
 import VisionStadiumBackground from "../components/VisionStadiumBackground";
 import {
+  isImportedCopy,
   deleteProTaggerMatchResult,
   isStorageNearlyFull,
   readProTaggerMatches,
@@ -143,6 +144,12 @@ export function ProTaggerSavedMatchesScreen({ onOpen, onReview, onBack }: Props)
                 <span style={S.metaItem}>{MATCH_TYPE_LABEL[m.matchType] ?? m.matchType}</span>
                 <span style={S.metaDot}>·</span>
                 <span style={S.metaItem}>{fmtDate(m.createdAt)}</span>
+                {isImportedCopy(m) && (
+                  <>
+                    <span style={S.metaDot}>·</span>
+                    <span style={S.metaItem}>Imported copy</span>
+                  </>
+                )}
               </div>
               <div style={S.scoreline}>{m.scorelineSnapshot}</div>
             </div>
