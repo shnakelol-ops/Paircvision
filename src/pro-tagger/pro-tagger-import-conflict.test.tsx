@@ -6,10 +6,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+import { buildBackupFile, serializeBackupFile } from "../backup/backup-build";
+import { parseBackupFile } from "../backup/backup-validate";
+import { restoreBackupReplace } from "../backup/backup-restore";
 import { ProTaggerOptionsScreen } from "./ProTaggerOptionsScreen";
 import { ProTaggerSavedMatchesScreen } from "./ProTaggerSavedMatchesScreen";
 import {
   PRO_TAGGER_MATCHES_STORAGE_KEY,
+  matchProvenanceKey,
   planProTaggerImport,
   readProTaggerMatches,
   selectMostRecentInProgressMatch,
@@ -107,6 +111,24 @@ describe("planProTaggerImport", () => {
     expect(plan.kind).toBe("different-match");
   });
 
+  it("asks about a changed version even when only a copy of the match is left", () => {
+    const copy = { ...olderExport(), id: "match-1-imported-77" };
+    const plan = planProTaggerImport(match(), [copy]);
+    expect(plan.kind).toBe("conflict");
+    expect(plan.kind === "conflict" && plan.match.id).toBe("match-1");
+  });
+
+  it("asks when only the team names differ, because it is still the same match", () => {
+    expect(planProTaggerImport(match({ awayTeamName: "Knockmeal" }), [saved]).kind).toBe("conflict");
+  });
+
+  it("gives every version of a match one provenance key, and an unrelated match another", () => {
+    const key = matchProvenanceKey(saved);
+    expect(matchProvenanceKey({ id: "match-1-imported-77", createdAt: 1000 })).toBe(key);
+    expect(matchProvenanceKey({ id: "match-1-imported-77-imported-88", createdAt: 1000 })).toBe(key);
+    expect(matchProvenanceKey({ id: "match-1-imported-77", createdAt: 2 })).not.toBe(key);
+  });
+
   it("never produces an id that is already taken", () => {
     vi.spyOn(Date, "now").mockReturnValue(500);
     const taken = { ...match({ venue: "Third" }), id: "match-1-imported-500" };
@@ -149,6 +171,27 @@ describe("Import Match JSON", () => {
     expect(copy.events).toHaveLength(2);
     expect(copy.updatedAt).toBe(2000);
     expect(onImported).toHaveBeenCalledWith(copy);
+  });
+
+  it.each([
+    ["an older export", olderExport()],
+    ["an unrelated match sharing the id", match({ homeTeamName: "Drumcolla Óg", createdAt: 2 })],
+  ])("adds %s once however often the file is imported", async (_label, file) => {
+    seed(match());
+    const first = chooseFile(file);
+    if (file.createdAt === 1000) {
+      await sheetTitle();
+      fireEvent.click(screen.getByText("Import as a copy"));
+    }
+    await waitFor(() => expect(first).toHaveBeenCalled());
+    const afterFirst = rawStore();
+    cleanup();
+
+    const second = chooseFile(file);
+    await waitFor(() => expect(second).toHaveBeenCalled());
+    expect(screen.queryByText("This match is already saved")).toBeNull();
+    expect(rawStore()).toBe(afterFirst);
+    expect(new Set(readProTaggerMatches().map((m) => m.id)).size).toBe(2);
   });
 
   it("does not let an older in-progress copy take over Resume from a match in play", async () => {
@@ -206,10 +249,30 @@ describe("Import Match JSON", () => {
   });
 });
 
+describe("Backup and restore", () => {
+  it("brings back the original and the copy exactly, and still knows the file", () => {
+    const copy = { ...olderExport(), id: "match-1-imported-77" };
+    const before = seed(copy, match());
+    const parsed = parseBackupFile(serializeBackupFile(buildBackupFile(window.localStorage)));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    window.localStorage.clear();
+    expect(restoreBackupReplace(parsed.file, window.localStorage).ok).toBe(true);
+    expect(rawStore()).toBe(before);
+    expect(planProTaggerImport(olderExport(), readProTaggerMatches()).kind).toBe("already-saved");
+  });
+});
+
 describe("Saved Matches list", () => {
   it("labels the imported copy so it can be told apart", () => {
     seed(match(), { ...olderExport(), id: "match-1-imported-77" });
     render(<ProTaggerSavedMatchesScreen onBack={() => {}} onOpen={() => {}} onReview={() => {}} />);
     expect(screen.getAllByText("Imported copy")).toHaveLength(1);
+  });
+
+  it("does not call an unrelated match that shared an id a copy", () => {
+    seed(match(), match({ id: "match-1-imported-77", homeTeamName: "Drumcolla Óg", createdAt: 2 }));
+    render(<ProTaggerSavedMatchesScreen onBack={() => {}} onOpen={() => {}} onReview={() => {}} />);
+    expect(screen.queryByText("Imported copy")).toBeNull();
   });
 });

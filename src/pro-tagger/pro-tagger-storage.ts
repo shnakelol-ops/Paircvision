@@ -235,8 +235,30 @@ export function saveProTaggerMatchFull(record: ProTaggerSavedMatch): boolean {
 /** Marks the id of a match imported beside one already holding its id. */
 const IMPORTED_COPY_MARKER = "-imported-";
 
-export function isImportedCopy(match: Pick<ProTaggerSavedMatch, "id">): boolean {
-  return match.id.includes(IMPORTED_COPY_MARKER);
+/** The id a match had before any import gave it a new one. */
+export function sourceMatchId(match: Pick<ProTaggerSavedMatch, "id">): string {
+  return match.id.replace(new RegExp(`(${IMPORTED_COPY_MARKER}\\d+)+$`), "");
+}
+
+/**
+ * Records with the same key are versions of one match, so anything totalling
+ * across matches must count only one of them. Built from the id and createdAt,
+ * which every save keeps — a separate field would be dropped when the live
+ * screen rebuilds a record. An unrelated match that was given a new id has a
+ * different createdAt, so a different key.
+ */
+export function matchProvenanceKey(match: Pick<ProTaggerSavedMatch, "id" | "createdAt">): string {
+  return `${sourceMatchId(match)}@${match.createdAt}`;
+}
+
+/** An imported record saved beside another version of the same match. */
+export function isImportedCopy(
+  match: ProTaggerSavedMatch,
+  savedMatches: readonly ProTaggerSavedMatch[],
+): boolean {
+  if (sourceMatchId(match) === match.id) return false;
+  const key = matchProvenanceKey(match);
+  return savedMatches.some((m) => m.id !== match.id && matchProvenanceKey(m) === key);
 }
 
 /** JSON with object keys sorted, so two records compare by content, not key order. */
@@ -261,7 +283,7 @@ export type ProTaggerImportPlan =
   | { kind: "already-saved"; existing: ProTaggerSavedMatch }
   /** An unrelated match holds the id: store the file under a new id. */
   | { kind: "different-match"; match: ProTaggerSavedMatch }
-  /** The same match with different content: the coach decides; `match` is the copy to add. */
+  /** A version of a saved match with different content: the coach decides; `match` is the copy to add. */
   | { kind: "conflict"; match: ProTaggerSavedMatch; existing: ProTaggerSavedMatch };
 
 /** Pure — decides what importing `candidate` would do. Never touches storage. */
@@ -269,26 +291,21 @@ export function planProTaggerImport(
   candidate: ProTaggerSavedMatch,
   existingMatches: readonly ProTaggerSavedMatch[],
 ): ProTaggerImportPlan {
-  const holder = existingMatches.find((m) => m.id === candidate.id);
+  const key = matchProvenanceKey(candidate);
+  const versions = existingMatches.filter((m) => matchProvenanceKey(m) === key);
   const content = matchContent(candidate);
-  // The match under this id first, then copies made from earlier imports of it.
-  const same = [
-    ...(holder ? [holder] : []),
-    ...existingMatches.filter((m) => m.id.startsWith(`${candidate.id}${IMPORTED_COPY_MARKER}`)),
-  ].find((m) => matchContent(m) === content);
+  const same = versions.find((m) => matchContent(m) === content);
   if (same) return { kind: "already-saved", existing: same };
-  if (!holder) return { kind: "new", match: candidate };
 
   const taken = new Set(existingMatches.map((m) => m.id));
-  let stamp = Date.now();
-  while (taken.has(`${candidate.id}${IMPORTED_COPY_MARKER}${stamp}`)) stamp += 1;
-  const match = { ...candidate, id: `${candidate.id}${IMPORTED_COPY_MARKER}${stamp}` };
+  if (!taken.has(candidate.id) && versions.length === 0) return { kind: "new", match: candidate };
 
-  const unrelated =
-    holder.homeTeamName !== candidate.homeTeamName ||
-    holder.awayTeamName !== candidate.awayTeamName ||
-    holder.createdAt !== candidate.createdAt;
-  return unrelated ? { kind: "different-match", match } : { kind: "conflict", match, existing: holder };
+  let match = candidate;
+  for (let stamp = Date.now(); taken.has(match.id); stamp += 1) {
+    match = { ...candidate, id: `${candidate.id}${IMPORTED_COPY_MARKER}${stamp}` };
+  }
+  const saved = versions.find((m) => m.id === candidate.id) ?? versions[0];
+  return saved ? { kind: "conflict", match, existing: saved } : { kind: "different-match", match };
 }
 
 export type ImportIdCollisionResult = {

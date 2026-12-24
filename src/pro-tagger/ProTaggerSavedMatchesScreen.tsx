@@ -144,7 +144,7 @@ export function ProTaggerSavedMatchesScreen({ onOpen, onReview, onBack }: Props)
                 <span style={S.metaItem}>{MATCH_TYPE_LABEL[m.matchType] ?? m.matchType}</span>
                 <span style={S.metaDot}>·</span>
                 <span style={S.metaItem}>{fmtDate(m.createdAt)}</span>
-                {isImportedCopy(m) && (
+                {isImportedCopy(m, matches) && (
                   <>
                     <span style={S.metaDot}>·</span>
                     <span style={S.metaItem}>Imported copy</span>
