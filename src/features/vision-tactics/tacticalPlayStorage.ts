@@ -48,7 +48,7 @@ export type TacticalScenario = {
 /** Everything a scenario stores except its identity (id, name, savedAt). */
 export type TacticalScenarioContent = Omit<TacticalScenario, "id" | "name" | "savedAt">;
 
-export type ScenarioWriteFailure = "limit" | "storage" | "missing";
+export type ScenarioWriteFailure = "limit" | "storage" | "missing" | "unreadable";
 
 export type ScenarioWriteResult =
   | { status: "saved"; scenario: TacticalScenario }
@@ -58,19 +58,50 @@ function createScenarioId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-export function listScenarios(): TacticalScenario[] {
+/**
+ * The stored list exactly as written. "unreadable" means the key holds
+ * something that is not a JSON array, and "unavailable" that it could not be
+ * read at all. Neither is an empty list, and neither is ever written over.
+ */
+type ScenarioStore = { status: "ok"; records: unknown[] } | { status: "unreadable" | "unavailable" };
+
+function readStore(): ScenarioStore {
+  let raw: string | null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as TacticalScenario[]) : [];
+    raw = localStorage.getItem(STORAGE_KEY);
   } catch {
-    return [];
+    return { status: "unavailable" };
+  }
+  if (!raw) return { status: "ok", records: [] };
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? { status: "ok", records: parsed } : { status: "unreadable" };
+  } catch {
+    return { status: "unreadable" };
   }
 }
 
+/** A stored entry that can be shown and opened. Others are kept in storage, untouched. */
+function isScenario(value: unknown): value is TacticalScenario {
+  return isObject(value) && typeof value.id === "string" && typeof value.name === "string" && Array.isArray(value.tokens);
+}
+
+function writeFailure(status: "unreadable" | "unavailable"): ScenarioWriteResult {
+  return { status: "failed", reason: status === "unreadable" ? "unreadable" : "storage" };
+}
+
+export function listScenarios(): TacticalScenario[] {
+  const store = readStore();
+  return store.status === "ok" ? store.records.filter(isScenario) : [];
+}
+
+/** True when saved plays exist but cannot be read — not the same as having none. */
+export function isScenarioStoreUnreadable(): boolean {
+  return readStore().status === "unreadable";
+}
+
 /** True when a write landed. False when storage is full, disabled or unavailable. */
-function persistList(list: TacticalScenario[]): boolean {
+function persistList(list: unknown[]): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     return true;
@@ -97,15 +128,16 @@ function normalizeContent(content: TacticalScenarioContent): TacticalScenarioCon
  * of pretending to succeed.
  */
 export function trySaveScenario(name: string, content: TacticalScenarioContent): ScenarioWriteResult {
-  const existing = listScenarios();
-  if (existing.length >= MAX_SCENARIOS) return { status: "failed", reason: "limit" };
+  const store = readStore();
+  if (store.status !== "ok") return writeFailure(store.status);
+  if (store.records.filter(isScenario).length >= MAX_SCENARIOS) return { status: "failed", reason: "limit" };
   const scenario: TacticalScenario = {
     ...normalizeContent(content),
     id: createScenarioId(),
     name: name.trim() || "Untitled",
     savedAt: Date.now(),
   };
-  if (!persistList([scenario, ...existing])) return { status: "failed", reason: "storage" };
+  if (!persistList([scenario, ...store.records])) return { status: "failed", reason: "storage" };
   return { status: "saved", scenario };
 }
 
@@ -114,34 +146,37 @@ export function trySaveScenario(name: string, content: TacticalScenarioContent):
  * position. The name is kept unless a non-empty one is given.
  */
 export function tryUpdateScenario(id: string, content: TacticalScenarioContent, name?: string): ScenarioWriteResult {
-  const existing = listScenarios();
-  const index = existing.findIndex((s) => s.id === id);
+  const store = readStore();
+  if (store.status !== "ok") return writeFailure(store.status);
+  const index = store.records.findIndex((s) => isScenario(s) && s.id === id);
   if (index < 0) return { status: "failed", reason: "missing" };
-  const previous = existing[index]!;
+  const previous = store.records[index] as TacticalScenario;
   const scenario: TacticalScenario = {
     ...normalizeContent(content),
     id: previous.id,
     name: name?.trim() || previous.name,
     savedAt: Date.now(),
   };
-  const next = existing.slice();
+  const next = store.records.slice();
   next[index] = scenario;
   if (!persistList(next)) return { status: "failed", reason: "storage" };
   return { status: "saved", scenario };
 }
 
 export function tryDuplicateScenario(id: string): ScenarioWriteResult {
-  const existing = listScenarios();
-  const source = existing.find((s) => s.id === id);
+  const store = readStore();
+  if (store.status !== "ok") return writeFailure(store.status);
+  const plays = store.records.filter(isScenario);
+  const source = plays.find((s) => s.id === id);
   if (!source) return { status: "failed", reason: "missing" };
-  if (existing.length >= MAX_SCENARIOS) return { status: "failed", reason: "limit" };
+  if (plays.length >= MAX_SCENARIOS) return { status: "failed", reason: "limit" };
   const copy: TacticalScenario = {
     ...source,
     id: createScenarioId(),
     name: `${source.name} (copy)`,
     savedAt: Date.now(),
   };
-  if (!persistList([copy, ...existing])) return { status: "failed", reason: "storage" };
+  if (!persistList([copy, ...store.records])) return { status: "failed", reason: "storage" };
   return { status: "saved", scenario: copy };
 }
 
@@ -192,13 +227,17 @@ export function saveScenario(
 
 /** Returns false if the write failed. Deleting an unknown id is a successful no-op. */
 export function deleteScenario(id: string): boolean {
-  return persistList(listScenarios().filter((s) => s.id !== id));
+  const store = readStore();
+  if (store.status !== "ok") return false;
+  return persistList(store.records.filter((s) => !(isScenario(s) && s.id === id)));
 }
 
 /** Returns false if the write failed. */
 export function renameScenario(id: string, name: string): boolean {
+  const store = readStore();
+  if (store.status !== "ok") return false;
   return persistList(
-    listScenarios().map((s) => (s.id === id ? { ...s, name: name.trim() || s.name } : s)),
+    store.records.map((s) => (isScenario(s) && s.id === id ? { ...s, name: name.trim() || s.name } : s)),
   );
 }
 

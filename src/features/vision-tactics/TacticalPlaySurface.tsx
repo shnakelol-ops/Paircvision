@@ -70,6 +70,7 @@ import {
   MAX_SCENARIOS,
   clearScenarioDraft,
   deleteScenario,
+  isScenarioStoreUnreadable,
   listScenarios,
   loadScenarioDraft,
   renameScenario,
@@ -1075,11 +1076,17 @@ const ZONE_COLOR_COACHING_LABEL: Record<string, string> = {
 // board signature, so the restored (still unsaved) work keeps being written.
 const RESTORED_UNSAVED_BASELINE = "restored-unsaved-draft";
 
+const UNREADABLE_PLAYS_MESSAGE =
+  "Saved plays can't be read. Nothing has been overwritten — use Settings → Backup to export them.";
+
 // Coach-facing copy for a play that could not be written. Nothing is ever
 // removed to make room, so every message says the board is still intact.
 function scenarioWriteFailureMessage(reason: ScenarioWriteFailure): string {
   if (reason === "limit") {
     return `You already have ${MAX_SCENARIOS} saved plays. Delete one you no longer need, then save again.\nNothing was deleted, and your board is unchanged.`;
+  }
+  if (reason === "unreadable") {
+    return `${UNREADABLE_PLAYS_MESSAGE}\nYour board is unchanged.`;
   }
   if (reason === "missing") {
     return "That saved play no longer exists. Use Save New to keep this board as a new play.";
@@ -2307,7 +2314,7 @@ export default function TacticalPlaySurface() {
       onConfirm: () => {
         closeConfirmSheet();
         if (!deleteScenario(scenario.id)) {
-          showStorageAlert("The play could not be deleted. Device storage may be unavailable.");
+          showStorageAlert(isScenarioStoreUnreadable() ? UNREADABLE_PLAYS_MESSAGE : "The play could not be deleted. Device storage may be unavailable.");
           return;
         }
         if (loadedScenarioRef.current?.id === scenario.id) setLoadedScenario(null);
@@ -2325,7 +2332,7 @@ export default function TacticalPlaySurface() {
 
   const onRenameScenario = (id: string, name: string) => {
     if (!renameScenario(id, name)) {
-      showStorageAlert("The play could not be renamed. Device storage may be unavailable.");
+      showStorageAlert(isScenarioStoreUnreadable() ? UNREADABLE_PLAYS_MESSAGE : "The play could not be renamed. Device storage may be unavailable.");
       return;
     }
     const renamed = listScenarios().find((s) => s.id === id);
@@ -4160,7 +4167,7 @@ export default function TacticalPlaySurface() {
               </>
             ) : (
               <span style={{ fontSize: "10px", color: "rgba(180, 210, 255, 0.38)", fontFamily: "Inter, system-ui, sans-serif", padding: "4px 2px" }}>
-                No saved plays yet. Build a play and tap Save.
+                {isScenarioStoreUnreadable() ? UNREADABLE_PLAYS_MESSAGE : "No saved plays yet. Build a play and tap Save."}
               </span>
             )}
 
