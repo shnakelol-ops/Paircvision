@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent, CSSProperties } from "react";
 import VisionStadiumBackground from "../components/VisionStadiumBackground";
+import { ConfirmSheet } from "../components/ConfirmSheet";
 import {
   readProTaggerMatches,
-  resolveImportIdCollision,
+  planProTaggerImport,
   saveFailureText,
   saveProTaggerMatchFullResult,
   isValidProMatch,
@@ -11,6 +12,29 @@ import {
 import type { ProTaggerSavedMatch } from "./pro-tagger-storage";
 
 type OptionsView = "menu" | "import" | "about";
+
+const STAGE_LABEL: Record<ProTaggerSavedMatch["restoreContext"]["matchState"], string> = {
+  PRE_MATCH:   "Before throw-in",
+  FIRST_HALF:  "First half",
+  HALF_TIME:   "Half Time",
+  SECOND_HALF: "Second half",
+  FULL_TIME:   "Full Time",
+};
+
+type ImportConflict = { file: ProTaggerSavedMatch; saved: ProTaggerSavedMatch };
+
+function describeVersion(m: ProTaggerSavedMatch): string {
+  const events = `${m.events.length} ${m.events.length === 1 ? "event" : "events"}`;
+  return `${m.scorelineSnapshot}\n${STAGE_LABEL[m.restoreContext.matchState] ?? "Unknown stage"} · ${events}`;
+}
+
+function conflictMessage({ saved, file }: ImportConflict): string {
+  return [
+    `Saved on this device:\n${describeVersion(saved)}`,
+    `In the file:\n${describeVersion(file)}`,
+    "The two are different, and the app can't tell which is newer. Importing adds a copy. The saved match is not changed.",
+  ].join("\n\n");
+}
 
 interface Props {
   onBack: () => void;
@@ -22,7 +46,30 @@ interface Props {
 export function ProTaggerOptionsScreen({ onBack, onImported }: Props) {
   const [view, setView] = useState<OptionsView>("menu");
   const [importResult, setImportResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [conflict, setConflict] = useState<ImportConflict | null>(null);
   const importFileRef = useRef<HTMLInputElement>(null);
+
+  // Planned against storage as it is now, so a confirmation acts on what is
+  // saved at that moment rather than on what was saved when the file was read.
+  function runImport(file: ProTaggerSavedMatch, copyConfirmed: boolean) {
+    const plan = planProTaggerImport(file, readProTaggerMatches());
+    if (plan.kind === "conflict" && !copyConfirmed) {
+      setConflict({ file, saved: plan.existing });
+      return;
+    }
+    // Land straight on the match's Review screen instead of a status message —
+    // the caller owns navigation via onImported.
+    if (plan.kind === "already-saved") {
+      onImported(plan.existing);
+      return;
+    }
+    const saved = saveProTaggerMatchFullResult(plan.match, { keepUpdatedAt: plan.kind === "conflict" });
+    if (!saved.ok) {
+      setImportResult({ ok: false, text: `Import not saved. ${saveFailureText(saved.reason)}` });
+      return;
+    }
+    onImported(plan.match);
+  }
 
   function handleImportFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -35,16 +82,7 @@ export function ProTaggerOptionsScreen({ onBack, onImported }: Props) {
         const parsed: unknown = JSON.parse(raw);
         if (!isValidProMatch(parsed)) throw new Error("Not a valid Event Stats match file");
 
-        // Guard against a coincidental id collision with an unrelated saved
-        // match (e.g. re-importing a file that was originally tagged on a
-        // different deployment/origin) silently clobbering it.
-        const { match: toSave } = resolveImportIdCollision(parsed, readProTaggerMatches());
-
-        const saved = saveProTaggerMatchFullResult(toSave);
-        if (!saved.ok) throw new Error(`Import not saved. ${saveFailureText(saved.reason)}`);
-        // Land straight on the imported match's Review screen instead of a
-        // status message — the caller owns navigation via onImported.
-        onImported(toSave);
+        runImport(parsed, false);
       } catch (err) {
         setImportResult({
           ok:   false,
@@ -90,6 +128,16 @@ export function ProTaggerOptionsScreen({ onBack, onImported }: Props) {
             />
           </div>
         </div>
+        {conflict && (
+          <ConfirmSheet
+            title="This match is already saved"
+            message={conflictMessage(conflict)}
+            confirmLabel="Import as a copy"
+            cancelLabel="Don't import"
+            onConfirm={() => { setConflict(null); runImport(conflict.file, true); }}
+            onCancel={() => setConflict(null)}
+          />
+        )}
       </div>
     );
   }
