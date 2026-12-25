@@ -63,6 +63,8 @@ export interface ProTaggerSession {
    * one-time repair could be applied again. Absent on never-repaired matches.
    */
   coordinateRepair?: { version: number; appliedAt: number };
+  /** See ProTaggerSavedMatch.captureGeometry. Set on new matches, carried on resume. */
+  captureGeometry?: number;
 }
 
 export function newSessionId(): string {

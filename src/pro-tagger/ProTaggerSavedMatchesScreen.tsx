@@ -11,21 +11,41 @@ import {
 } from "./pro-tagger-storage";
 import type { ProTaggerSavedMatch } from "./pro-tagger-storage";
 import {
+  coordinateCaptureDates,
+  findPreRepairCopy,
   isCoordinateRepairApplied,
+  repairEligibility,
   repairProTaggerMatchById,
+  restoreProTaggerMatchById,
 } from "./pro-tagger-coordinate-repair";
+import { ConfirmSheet } from "../components/ConfirmSheet";
 
-const REPAIR_CONFIRM_MESSAGE =
-  "Repair mirrored Event Stats locations?\n\n" +
-  "This flips ONLY the touchline (left/right sideline) axis of every event " +
-  "in this match back to where it was originally tagged. The length-of-" +
-  "pitch position, scores, players, teams, timestamps and halves are not " +
-  "changed.\n\n" +
-  "A backup of the match is kept before repairing. This action is one-time " +
-  "— it cannot be applied twice, and running it again on an already-" +
-  "repaired match has no effect.\n\n" +
-  "Only apply this to a match you know was tagged with the old, mirrored " +
-  "Event Stats pitch view.";
+function repairMessage(m: ProTaggerSavedMatch): string {
+  return (
+    `${m.homeTeamName} v ${m.awayTeamName} was captured while the pitch could mirror taps from one ` +
+    "sideline to the other. The date does not prove it did: check the Event Map in Review first. " +
+    `Repair flips the sideline position of every event in this match (${m.events.length}). A safety copy is saved first.`
+  );
+}
+
+function restoreMessage(m: ProTaggerSavedMatch): string {
+  return (
+    `Put the event positions of ${m.homeTeamName} v ${m.awayTeamName} back to where they were before ` +
+    "the repair. Events logged since the repair are not moved."
+  );
+}
+
+// Extra line on a card whose repair state the coach needs to know about.
+function repairNote(m: ProTaggerSavedMatch): string | null {
+  if (isCoordinateRepairApplied(m)) {
+    if (coordinateCaptureDates(m) === "in-range") return null;
+    const check = "Repaired, but not captured wholly within the pitch fault dates. Check the Event Map.";
+    return findPreRepairCopy(m) ? check : `${check} No safety copy on this device, so it cannot be undone.`;
+  }
+  return repairEligibility(m) === "mixed"
+    ? "Location repair not offered: events were logged both before and after the pitch fix."
+    : null;
+}
 
 const SPORT_LABEL: Record<string, string> = {
   gaelic:          "Gaelic Football",
@@ -94,17 +114,43 @@ export function ProTaggerSavedMatchesScreen({ onOpen, onReview, onBack }: Props)
     setConfirmDeleteId(null);
   }, []);
 
+  const [pending, setPending] = useState<{ kind: "repair" | "restore"; match: ProTaggerSavedMatch } | null>(null);
+
+  const refresh = useCallback(() => {
+    setMatches(readProTaggerMatches());
+    setNotice(storageNotice());
+  }, []);
+
   const handleRepair = useCallback((id: string) => {
-    if (!window.confirm(REPAIR_CONFIRM_MESSAGE)) return;
     const result = repairProTaggerMatchById(id);
-    if (result.ok) {
-      setMatches(readProTaggerMatches());
-    } else if (result.reason === "already-repaired") {
+    refresh();
+    if (result.ok) return;
+    // Known baseline type error on the next line (no narrowing without strict mode).
+    if (result.reason === "already-repaired") {
       window.alert("This match has already been repaired — it cannot be repaired twice.");
     } else if ("saveFailure" in result) {
-      window.alert(`Repair not saved — the match is unchanged. ${saveFailureText(result.saveFailure ?? "unavailable")}`);
+      window.alert(`Repair not saved. The match is unchanged. ${saveFailureText(result.saveFailure ?? "unavailable")}`);
+    } else {
+      window.alert("Repair not done. A safety copy could not be saved or the match is not eligible, so it is unchanged.");
     }
-  }, []);
+  }, [refresh]);
+
+  const handleRestore = useCallback((id: string) => {
+    const result = restoreProTaggerMatchById(id);
+    refresh();
+    if (result.ok) return;
+    if ("saveFailure" in result) {
+      window.alert(`Undo not saved. The match is unchanged. ${saveFailureText(result.saveFailure ?? "unavailable")}`);
+    } else {
+      window.alert("Undo not done. The original positions could not be confirmed or protected, so the match is unchanged.");
+    }
+  }, [refresh]);
+
+  const applyPending = useCallback(() => {
+    if (!pending) return;
+    setPending(null);
+    (pending.kind === "repair" ? handleRepair : handleRestore)(pending.match.id);
+  }, [pending, handleRepair, handleRestore]);
 
   return (
     <div style={S.shell}>
@@ -152,6 +198,7 @@ export function ProTaggerSavedMatchesScreen({ onOpen, onReview, onBack }: Props)
                 )}
               </div>
               <div style={S.scoreline}>{m.scorelineSnapshot}</div>
+              {repairNote(m) && <div style={S.repairNote}>{repairNote(m)}</div>}
             </div>
 
             {/* Review + Delete actions */}
@@ -180,14 +227,24 @@ export function ProTaggerSavedMatchesScreen({ onOpen, onReview, onBack }: Props)
                   >
                     Review
                   </button>
-                  {isCoordinateRepairApplied(m) ? (
+                  {isCoordinateRepairApplied(m) && (
                     <span style={S.repairedBadge} aria-label="Locations already repaired">
                       ✓ Repaired
                     </span>
-                  ) : (
+                  )}
+                  {findPreRepairCopy(m) && (
                     <button
                       style={S.repairBtn}
-                      onClick={() => handleRepair(m.id)}
+                      onClick={() => setPending({ kind: "restore", match: m })}
+                      aria-label="Undo Event Stats location repair"
+                    >
+                      Undo repair
+                    </button>
+                  )}
+                  {repairEligibility(m) === "eligible" && (
+                    <button
+                      style={S.repairBtn}
+                      onClick={() => setPending({ kind: "repair", match: m })}
                       aria-label="Repair mirrored Event Stats locations"
                       title="Repair mirrored Event Stats locations"
                     >
@@ -208,6 +265,15 @@ export function ProTaggerSavedMatchesScreen({ onOpen, onReview, onBack }: Props)
         ))}
       </div>
       </div>
+      {pending && (
+        <ConfirmSheet
+          title={pending.kind === "repair" ? "Repair locations?" : "Undo repair?"}
+          message={pending.kind === "repair" ? repairMessage(pending.match) : restoreMessage(pending.match)}
+          confirmLabel={pending.kind === "repair" ? "Repair" : "Undo repair"}
+          onConfirm={applyPending}
+          onCancel={() => setPending(null)}
+        />
+      )}
     </div>
   );
 }
@@ -423,6 +489,12 @@ const S: Record<string, CSSProperties> = {
     cursor: "pointer",
     outline: "none",
     whiteSpace: "nowrap" as const,
+  },
+  repairNote: {
+    fontSize: 11,
+    lineHeight: "1.45",
+    color: "#e3b341",
+    overflowWrap: "break-word" as const,
   },
   repairedBadge: {
     minHeight: TOUCH_MIN,

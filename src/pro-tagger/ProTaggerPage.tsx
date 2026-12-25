@@ -44,6 +44,8 @@ export function savedMatchToSession(m: ProTaggerSavedMatch): ProTaggerSession {
     // Coordinate-repair marker: carried back out by buildSaveRecords on every save, so a
     // repaired match stays repaired once it is reopened (R6). Absent => never repaired.
     ...(m.coordinateRepair ? { coordinateRepair: m.coordinateRepair } : {}),
+    // Carried, never added: a match resumed from before the stamp stays unstamped.
+    ...(m.captureGeometry != null ? { captureGeometry: m.captureGeometry } : {}),
     // Ladies Football: the stored model, or the one its recorded cards imply — kept for the whole
     // session and written with the next save, so it can no longer change after an edit.
     ...(m.sport === "ladies_football" ? { disciplineModel: resolveDisciplineModel(m.sport, m.disciplineModel, m.events) } : {}),

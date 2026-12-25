@@ -24,6 +24,9 @@ import {
 
 // vitest runs this file under Node, not jsdom — supply a minimal in-memory
 // localStorage, mirroring rapid-capture-storage.test.ts's setup.
+// Inside the dates the mirrored pitch was live; only such matches can be repaired.
+const IN_RANGE = Date.UTC(2026, 5, 15);
+
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
   return {
@@ -61,7 +64,7 @@ function buildEvent(overrides: Partial<LoggedMatchEvent> & { nx: number; ny: num
     period: overrides.period ?? "1H",
     segment: overrides.segment ?? 1,
     matchClockSeconds: overrides.matchClockSeconds ?? 0,
-    createdAt: overrides.createdAt ?? Date.now(),
+    createdAt: overrides.createdAt ?? IN_RANGE,
     ...overrides,
   } as LoggedMatchEvent;
 }
@@ -76,7 +79,7 @@ const RESTORE_CONTEXT: ProTaggerRestoreContext = {
 function buildMatch(overrides: Partial<ProTaggerSavedMatch> = {}): ProTaggerSavedMatch {
   return {
     id: "match-1",
-    createdAt: Date.now(),
+    createdAt: IN_RANGE,
     homeTeamName: "Adare",
     awayTeamName: "Mungret",
     venue: "Adare GAA Grounds",
@@ -267,7 +270,7 @@ describe("repairProTaggerMatchById — storage-level flow", () => {
   it("never touches Match Stats-native data stored under the shared key", () => {
     const matchStatsNativeRecord = {
       id: "stats-lite-match-1",
-      createdAt: Date.now(),
+      createdAt: IN_RANGE,
       label: "Ballyboden v Na Fianna",
       homeTeamName: "Ballyboden",
       awayTeamName: "Na Fianna",

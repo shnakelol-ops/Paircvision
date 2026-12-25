@@ -157,6 +157,10 @@ export type ProTaggerSavedMatch = {
     version: number;
     appliedAt: number;
   };
+
+  // Set on matches captured with the corrected pitch (CAPTURE_GEOMETRY_VERSION).
+  // Absent on older matches; its presence rules the coordinate repair out.
+  captureGeometry?: number;
 };
 
 // Shared by the normal storage read path and file import (ProTaggerOptionsScreen)

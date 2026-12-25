@@ -16,7 +16,7 @@ import { PRO_TAGGER_MATCHES_STORAGE_KEY, type ProTaggerSavedMatch } from "./pro-
 export function makeSavedMatch(i: number, home = "Ballyboden", away = "Na Fianna"): ProTaggerSavedMatch {
   return {
     id: `saved-${i}`,
-    createdAt: 1_790_000_000_000 + i * 86_400_000,
+    createdAt: Date.UTC(2026, 5, 1) + i * 86_400_000,
     homeTeamName: home,
     awayTeamName: away,
     venue: "Home ground",

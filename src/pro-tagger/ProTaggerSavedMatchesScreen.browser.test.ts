@@ -32,7 +32,7 @@ afterAll(async () => {
 
 const seed = Array.from({ length: COUNT }, (_, i) => ({
   id: `saved-${i}`,
-  createdAt: 1_790_000_000_000 + i * 86_400_000,
+  createdAt: Date.UTC(2026, 5, 1) + i * 86_400_000,
   homeTeamName: i % 2 ? "St Vincents Dublin Senior Football Club" : "Ballyboden",
   awayTeamName: "Na Fianna GAA Club Dublin",
   venue: "x", sport: "ladies_football", matchType: "championship", halfDurationMinutes: 30,

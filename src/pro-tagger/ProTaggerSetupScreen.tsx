@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CAPTURE_GEOMETRY_VERSION } from "./pro-tagger-coordinate-repair";
 import type { CSSProperties } from "react";
 import VisionStadiumBackground from "../components/VisionStadiumBackground";
 import type {
@@ -141,6 +142,7 @@ export function ProTaggerSetupScreen({ onContinue, scoreKeeper }: Props) {
       attackDirection:     "right",
       halfDurationMinutes: halfMins,
       createdAt:           Date.now(),
+      captureGeometry:     CAPTURE_GEOMETRY_VERSION,
       homeSquad:           buildDefaultSquad("HOME"),
       awaySquad:           buildDefaultSquad("AWAY"),
       targets,

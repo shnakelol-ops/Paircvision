@@ -838,6 +838,9 @@ export function ProTaggerLiveScreen({ session: sessionProp, onEnd, restoreState 
       },
       targets: session.targets,
       ...(disciplineModelRef.current ? { disciplineModel: disciplineModelRef.current } : {}),
+      // A file exported from this review must keep both coordinate markers.
+      ...(session.coordinateRepair ? { coordinateRepair: session.coordinateRepair } : {}),
+      ...(session.captureGeometry != null ? { captureGeometry: session.captureGeometry } : {}),
     });
     setReviewOpen(true);
   }, [session, homeSquadState, awaySquadState]);
@@ -908,6 +911,7 @@ export function ProTaggerLiveScreen({ session: sessionProp, onEnd, restoreState 
       ...(disciplineModelRef.current ? { disciplineModel: disciplineModelRef.current } : {}),
       // R6: a repaired match keeps its marker through resume + every save path.
       ...(session.coordinateRepair ? { coordinateRepair: session.coordinateRepair } : {}),
+      ...(session.captureGeometry != null ? { captureGeometry: session.captureGeometry } : {}),
     };
 
     return { record, fullRecord };

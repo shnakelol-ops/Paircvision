@@ -52,11 +52,11 @@ function seed(sport: ProTaggerSport, state: "HALF_TIME" | "SECOND_HALF" | "FULL_
   const away = buildDefaultSquad("AWAY");
   const ev = (i: number, kind: string, ny: number) => ({
     id: `e${i}`, kind, type: kind, nx: 0.7, ny, x: 0.7, y: ny, half: 1 as const, period: "1H" as const,
-    timestamp: 100 + i, matchClockSeconds: 100 + i, createdAt: 1_790_000_000_000 + i, segment: 1 as const,
+    timestamp: 100 + i, matchClockSeconds: 100 + i, createdAt: Date.UTC(2026, 5, 15) + i, segment: 1 as const,
     teamSide: "FOR" as const, tags: [],
   });
   return {
-    id: ID, createdAt: 1_790_000_000_000, homeTeamName: "Ballyboden", awayTeamName: "Na Fianna", venue: "Home ground",
+    id: ID, createdAt: Date.UTC(2026, 5, 15), homeTeamName: "Ballyboden", awayTeamName: "Na Fianna", venue: "Home ground",
     sport, matchType: "league", halfDurationMinutes: 30, scorelineSnapshot: "Ballyboden 0-01 (1) v Na Fianna 0-00 (0)",
     eventCount: 3, events: [ev(1, "POINT", 0.2), ev(2, "KICKOUT_WON", 0.35), ev(3, "TURNOVER_WON", 0.9)] as never,
     homeSquad: home, awaySquad: away, homeSquadLiveState: home.players, awaySquadLiveState: away.players,
@@ -314,5 +314,42 @@ describe("R6 — historical-data signals (diagnostic only; nothing is repaired a
     seedRepaired();
     expect(readProTaggerCoordinateRepairBackups().filter((b) => b.matchId === ID)).toHaveLength(1);
     expect(window.localStorage.getItem(PRO_TAGGER_MATCHES_STORAGE_KEY)).toContain("coordinateRepair");
+  });
+});
+
+describe("capture stamp (captureGeometry) through every persistence path", () => {
+  const stamped = () => {
+    expect(saveProTaggerMatchFullResult({ ...seed("gaelic", "SECOND_HALF"), captureGeometry: 2 }).ok).toBe(true);
+    return stored();
+  };
+
+  it("resume, a new event, background flush and Save Match keep it", () => {
+    openLive(stamped());
+    click(button("RESUME MATCH"));
+    tick(10_000);
+    tagTurnoverWon(); tick(800);
+    act(() => { window.dispatchEvent(new Event("pagehide")); });
+    expect(stored().captureGeometry).toBe(2);
+    click(button(/Options/)); click(button("Save Match"));
+    expect(stored().captureGeometry).toBe(2);
+  });
+
+  it("is never added to a resumed match that did not have it", () => {
+    expect(saveProTaggerMatchFullResult(seed("gaelic", "SECOND_HALF")).ok).toBe(true);
+    openLive(stored());
+    click(button("RESUME MATCH"));
+    tick(10_000);
+    tagTurnoverWon(); tick(800);
+    expect(stored().events).toHaveLength(4);
+    expect("captureGeometry" in stored()).toBe(false);
+  });
+
+  it("survives full backup and restore", () => {
+    stamped();
+    const parsed = parseBackupFile(serializeBackupFile(buildBackupFile(window.localStorage)));
+    expect(parsed.ok).toBe(true);
+    window.localStorage.clear();
+    if (parsed.ok) restoreBackupReplace(parsed.file, window.localStorage);
+    expect(stored().captureGeometry).toBe(2);
   });
 });
