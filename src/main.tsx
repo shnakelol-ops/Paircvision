@@ -52,6 +52,8 @@ const INTERNAL_GOAL_VIEW_PATH = "/internal/goal-view";
 const GoalViewPrototypePage = GOAL_VIEW_INTERNAL_TOOLS_ENABLED
   ? lazy(() => import("./experimental/goal-view/GoalViewPrototypePage"))
   : null;
+const INTERNAL_REPLAY_3D_PATH = "/internal/replay-3d";
+const Replay3DStandalonePage = lazy(() => import("./experimental/replay-3d/Replay3DStandalonePage"));
 
 // Matchday Cover renderer preview — developer builds only. import.meta.env.DEV
 // is a literal false in production builds, so the route and its lazy chunk
@@ -183,6 +185,13 @@ function pickRootComponent() {
     return () => (
       <Suspense fallback={null}>
         <GoalViewPrototypePage />
+      </Suspense>
+    );
+  }
+  if (normalizedPath === INTERNAL_REPLAY_3D_PATH) {
+    return () => (
+      <Suspense fallback={null}>
+        <Replay3DStandalonePage />
       </Suspense>
     );
   }

@@ -15,7 +15,8 @@
     "mediabunny": "1.40.0",
     "pixi.js": "^8.17.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
@@ -23,6 +24,7 @@
     "@types/node": "^25.6.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^5.0.4",
     "jsdom": "^25.0.1",
     "playwright": "1.63.0",

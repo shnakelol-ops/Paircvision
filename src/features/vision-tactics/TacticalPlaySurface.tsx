@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties } from "react";
+import type { Replay3DSnapshot } from "../../experimental/replay-3d/types";
+
+const LazyReplay3DViewer = lazy(() => import("../../experimental/replay-3d/Replay3DViewer"));
 
 import { KIT_COLOR_NUMERIC } from "../../engine/pixi/createTacticalPadLiteSurface";
 import OrientationGate, { usePortraitOrientation } from "../../components/OrientationGate";
@@ -1141,6 +1144,26 @@ export default function TacticalPlaySurface() {
   const goalView = useSequenceGoalView(goalViewShell);
   const releaseGoalViewRef = useRef(goalView.releaseBeforeShellDestroy);
   const [menuMode, setMenuMode] = useState<MovementMenuMode>("move");
+  const [replay3DSnapshot, setReplay3DSnapshot] = useState<Replay3DSnapshot | null>(null);
+  const handleOpenReplay3D = () => {
+    const shell = shellRef.current;
+    if (!shell) return;
+    if (shell.getPlaybackState().isPlaying) {
+      shell.pausePlayback();
+    }
+    setReplay3DSnapshot({
+      routineName: "Tactical Slate Routine",
+      sport: "gaelic",
+      tokens: shell.getTokensAtStart(),
+      routes: shell.getRoutes(),
+      ballState: shell.getBallStateAtStart(),
+      passEvents: shell.getPassEvents(),
+      shotEvents: shell.getShotEvents(),
+      zones: shell.getZones(),
+      trainingItems: shell.getTrainingItems(),
+      drawings: shell.getDrawings(),
+    });
+  };
   const [imageShareOpen, setImageShareOpen] = useState(false);
   const [playbackSpeedMultiplier, setPlaybackSpeedMultiplier] = useState<number>(TP_DEFAULT_SPEED_MULTIPLIER);
   const [selectedToken, setSelectedToken] = useState<MovementBoardToken | null>(null);
@@ -2522,6 +2545,39 @@ export default function TacticalPlaySurface() {
         <button type="button" style={BACK_BUTTON_STYLE} onClick={goBack}>
           Tactical Slate
         </button>
+
+        <button
+          type="button"
+          onClick={handleOpenReplay3D}
+          style={{
+            position: "fixed",
+            top: "max(12px, env(safe-area-inset-top, 12px))",
+            right: "max(12px, env(safe-area-inset-right, 12px))",
+            zIndex: 60,
+            padding: "7px 12px",
+            borderRadius: 999,
+            border: "1px solid rgba(250, 204, 21, 0.55)",
+            background: "rgba(15, 23, 42, 0.88)",
+            color: "#fef08a",
+            fontSize: 12,
+            fontWeight: 800,
+            letterSpacing: "0.03em",
+            cursor: "pointer",
+            backdropFilter: "blur(8px)",
+            boxShadow: "0 4px 14px rgba(0, 0, 0, 0.35)",
+          }}
+        >
+          3D Replay
+        </button>
+
+        {replay3DSnapshot ? (
+          <Suspense fallback={null}>
+            <LazyReplay3DViewer
+              snapshot={replay3DSnapshot}
+              onClose={() => setReplay3DSnapshot(null)}
+            />
+          </Suspense>
+        ) : null}
 
         {/* Consolidated Share entry point: the top-right image-share trigger
             that used to live here is gone — Share Image is now one of the
