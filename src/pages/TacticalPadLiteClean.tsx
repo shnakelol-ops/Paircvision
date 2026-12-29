@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
+import type { SlateBoardReplaySource } from "../experimental/replay-3d/types";
+
+const LazyReplay3DViewer = lazy(() => import("../experimental/replay-3d/Replay3DViewer"));
 import { ConfirmSheet, type ConfirmSheetProps } from "../components/ConfirmSheet";
 import { createPortal } from "react-dom";
 
@@ -2882,6 +2885,21 @@ export default function TacticalPadLiteClean({
   });
   const [appViewportHeight, setAppViewportHeight] = useState(() => getMobileViewportHeight());
   const [phasesOpen, setPhasesOpen] = useState(false);
+  const [replay3DSource, setReplay3DSource] = useState<SlateBoardReplaySource | null>(null);
+  const handleOpenReplay3D = () => {
+    const surface = surfaceRef.current;
+    if (!surface) return;
+    if (isPlaying) {
+      surface.pausePlayback();
+    }
+    const boardState = surface.exportBoardState();
+    setReplay3DSource({
+      sourceKind: "tactical-slate",
+      routineName: "Tactical Slate Routine",
+      sport: sport === "hurling" ? "hurling" : "gaelic",
+      boardState,
+    });
+  };
   // Full View (presentation mode): transient page UI state only — never
   // persisted, never part of board state. Same host div + Pixi engine.
   const [isFullView, setIsFullView] = useState(false);
@@ -5564,6 +5582,44 @@ export default function TacticalPadLiteClean({
               }
             />
           ) : null}
+          {!isStatsMode && !isWhiteboardMode && !isFullViewActive ? (
+            <button
+              type="button"
+              onClick={handleOpenReplay3D}
+              style={{
+                position: "fixed",
+                top: "max(10px, env(safe-area-inset-top, 10px))",
+                left: "50%",
+                transform: "translateX(-50%)",
+                zIndex: 65,
+                padding: "6px 12px",
+                borderRadius: 999,
+                border: "1px solid rgba(250, 204, 21, 0.55)",
+                background: "rgba(15, 23, 42, 0.88)",
+                color: "#fef08a",
+                fontSize: 11.5,
+                fontWeight: 800,
+                letterSpacing: "0.03em",
+                cursor: "pointer",
+                backdropFilter: "blur(8px)",
+                boxShadow: "0 4px 14px rgba(0, 0, 0, 0.35)",
+              }}
+            >
+              3D Replay
+            </button>
+          ) : null}
+          {replay3DSource
+            ? createPortal(
+                <Suspense fallback={null}>
+                  <LazyReplay3DViewer
+                    snapshot={replay3DSource}
+                    onClose={() => setReplay3DSource(null)}
+                    closeLabel="Back to Slate"
+                  />
+                </Suspense>,
+                document.body,
+              )
+            : null}
         </div>
         {/* Editor chrome. Hidden wholesale in Full View; everything above this
             line (content box, host, watermark, shield, labels) stays mounted. */}

@@ -155,10 +155,43 @@ export type CompiledReplayTimeline = {
 
 export type CameraPreset =
   | "coach"
+  | "sideline"
+  | "high"
   | "goalkeeper"
+  | "goalkeeperEyes"
   | "player"
-  | "tacticalHigh"
-  | "followBall";
+  | "playerEyes"
+  | "ball"
+  | "freeOrbit";
+
+export type PlayerScalePreset = "small" | "normal" | "large";
+
+export const PLAYER_SCALE_MULTIPLIER: Record<PlayerScalePreset, number> = {
+  small: 1.0,
+  normal: 1.38,
+  large: 1.75,
+};
+
+export type NumberLabelScalePreset = "small" | "normal" | "large";
+
+export const NUMBER_LABEL_SCALE_MULTIPLIER: Record<NumberLabelScalePreset, number> = {
+  small: 0.78,
+  normal: 1.05,
+  large: 1.38,
+};
+
+export type ViewModePreset = "coaching" | "clean";
+
+export type SlateBoardReplaySource = {
+  sourceKind: "tactical-slate";
+  routineName: string;
+  sport: PitchSport;
+  boardState: import("../../engine/pixi/createTacticalPadLiteSurface").TacticalBoardState;
+};
+
+export type Replay3DSource =
+  | SlateBoardReplaySource
+  | ({ sourceKind?: "tactical-sequence" } & Replay3DSnapshot);
 
 export type OverlayVisibility = {
   runArrows: boolean;

@@ -294,6 +294,9 @@ export type PlayerFigure3D = {
   labelSprite: THREE.Sprite;
   updatePose: (pose: PlayerFramePose, elapsedSec: number) => void;
   setLabelVisible: (visible: boolean) => void;
+  setPlayerScale: (scale: number) => void;
+  setLabelScale: (scale: number) => void;
+  setHiddenForFirstPerson: (hidden: boolean) => void;
   dispose: () => void;
 };
 
@@ -350,6 +353,10 @@ export function createPlayerFigure3D(
   disposables.push(jerseyTex, jerseyMat, sleeveMat, shortsMat, socksMat, skinMat, hairMat, bootMat);
   if (isGk) disposables.push(handMat);
 
+  // Visual group anchored at (0,0,0) so scaling never shifts tactical (x, z) coordinates
+  const visualGroup = new THREE.Group();
+  root.add(visualGroup);
+
   // Ground contact shadow + possession highlight ring
   const shadowMat = new THREE.MeshBasicMaterial({
     color: 0x000000,
@@ -360,7 +367,7 @@ export function createPlayerFigure3D(
   const shadowMesh = new THREE.Mesh(geoms.shadow, shadowMat);
   shadowMesh.rotation.x = -Math.PI / 2;
   shadowMesh.position.y = 0.025;
-  root.add(shadowMesh);
+  visualGroup.add(shadowMesh);
 
   const ringMat = new THREE.MeshBasicMaterial({
     color: 0xfacc15,
@@ -373,13 +380,13 @@ export function createPlayerFigure3D(
   possessionRing.rotation.x = -Math.PI / 2;
   possessionRing.position.y = 0.04;
   possessionRing.visible = false;
-  root.add(possessionRing);
+  visualGroup.add(possessionRing);
   disposables.push(shadowMat, ringMat);
 
   // Articulated body rig rooted at hip height (y = 0.90m)
   const bodyRig = new THREE.Group();
   bodyRig.position.y = 0.9;
-  root.add(bodyRig);
+  visualGroup.add(bodyRig);
 
   // Pelvis / Shorts waist
   const pelvisMesh = new THREE.Mesh(geoms.pelvis, shortsMat);
@@ -625,6 +632,18 @@ export function createPlayerFigure3D(
     rightArm.elbow.rotation.x = rElbX;
   };
 
+  let currentPlayerScale = 1.0;
+  let currentLabelScale = 1.0;
+  let labelRequestedVisible = true;
+  let hiddenFirstPerson = false;
+
+  const syncLabelTransform = () => {
+    badge.sprite.scale.set(1.35 * currentLabelScale, 1.35 * currentLabelScale, 1);
+    badge.sprite.position.y = 2.02 * currentPlayerScale + 0.52 * currentLabelScale;
+    badge.sprite.visible = labelRequestedVisible && !hiddenFirstPerson;
+  };
+  syncLabelTransform();
+
   return {
     tokenId: token.id,
     number: token.number,
@@ -632,7 +651,22 @@ export function createPlayerFigure3D(
     labelSprite: badge.sprite,
     updatePose,
     setLabelVisible: (visible: boolean) => {
-      badge.sprite.visible = visible;
+      labelRequestedVisible = visible;
+      badge.sprite.visible = labelRequestedVisible && !hiddenFirstPerson;
+    },
+    setPlayerScale: (scale: number) => {
+      currentPlayerScale = scale;
+      visualGroup.scale.setScalar(scale);
+      syncLabelTransform();
+    },
+    setLabelScale: (scale: number) => {
+      currentLabelScale = scale;
+      syncLabelTransform();
+    },
+    setHiddenForFirstPerson: (hidden: boolean) => {
+      hiddenFirstPerson = hidden;
+      bodyRig.visible = !hidden;
+      badge.sprite.visible = labelRequestedVisible && !hidden;
     },
     dispose: () => {
       for (const d of disposables) d.dispose();

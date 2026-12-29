@@ -9,11 +9,15 @@ import {
 } from "./playerFigure";
 import { sampleCompiledTimeline } from "./timelineCompiler";
 import {
+  NUMBER_LABEL_SCALE_MULTIPLIER,
   PITCH_HALF_LENGTH_M,
+  PLAYER_SCALE_MULTIPLIER,
   type CameraPreset,
   type CompiledReplayTimeline,
+  type NumberLabelScalePreset,
   type OverlayVisibility,
   type PerfMetrics,
+  type PlayerScalePreset,
 } from "./types";
 
 type Replay3DViewportProps = {
@@ -24,6 +28,8 @@ type Replay3DViewportProps = {
   loop: boolean;
   cameraPreset: CameraPreset;
   selectedPlayerId: string | null;
+  playerScale: PlayerScalePreset;
+  numberLabelScale: NumberLabelScalePreset;
   cameraResetSignal: number;
   overlays: OverlayVisibility;
   onTimeUpdate: (timeSec: number, callout: string | null) => void;
@@ -43,6 +49,7 @@ function getPresetOrbit(
   preset: CameraPreset,
   timeline: CompiledReplayTimeline,
   timeSec: number,
+  isPortrait: boolean,
 ): { target: THREE.Vector3; yaw: number; pitch: number; distance: number } {
   const frame = sampleCompiledTimeline(timeline, timeSec);
   const ballPos = frame.ball.visible
@@ -50,43 +57,72 @@ function getPresetOrbit(
     : new THREE.Vector3(0, 1.0, 0);
 
   switch (preset) {
-    case "goalkeeper":
-      // Behind home GK (#1) looking down the pitch toward +X
+    case "coach":
+      // Elevated behind the defending goal — looks straight down the pitch with tight framing
       return {
-        target: new THREE.Vector3(-26, 2.2, 0),
+        target: new THREE.Vector3(-8, 0.5, 0),
         yaw: -Math.PI / 2,
-        pitch: 0.22,
-        distance: 58,
+        pitch: isPortrait ? 0.34 : 0.31,
+        distance: isPortrait ? 92 : 84,
       };
-    case "tacticalHigh":
+    case "sideline":
+      // Elevated sideline tactical vantage, steeper to eliminate empty sky above pitch
       return {
-        target: new THREE.Vector3(ballPos.x * 0.45, 0, 0),
+        target: new THREE.Vector3(ballPos.x * 0.35, 0.4, -3),
         yaw: 0,
-        pitch: 1.08,
-        distance: 108,
+        pitch: isPortrait ? 0.78 : 0.66,
+        distance: isPortrait ? 86 : 74,
       };
-    case "followBall":
+    case "high":
+      // Complete pitch overview maximizing pitch footprint
       return {
-        target: ballPos.clone(),
-        yaw: 0,
-        pitch: 0.46,
-        distance: 44,
+        target: new THREE.Vector3(0, 0, 0),
+        yaw: isPortrait ? -Math.PI / 2 : 0,
+        pitch: 1.32,
+        distance: isPortrait ? 132 : 106,
+      };
+    case "goalkeeper":
+      return {
+        target: new THREE.Vector3(-24, 1.8, 0),
+        yaw: -Math.PI / 2,
+        pitch: 0.2,
+        distance: 56,
+      };
+    case "goalkeeperEyes":
+      return {
+        target: new THREE.Vector3(0, 1.6, 0),
+        yaw: -Math.PI / 2,
+        pitch: 0.04,
+        distance: 12,
       };
     case "player":
       return {
         target: ballPos.clone(),
         yaw: -Math.PI / 2,
-        pitch: 0.26,
-        distance: 16,
+        pitch: 0.28,
+        distance: 15,
       };
-    case "coach":
-    default:
-      // Elevated broadcast / sideline coaching vantage
+    case "playerEyes":
       return {
-        target: new THREE.Vector3(ballPos.x * 0.4, 0.8, 0),
+        target: ballPos.clone(),
+        yaw: -Math.PI / 2,
+        pitch: 0.04,
+        distance: 8,
+      };
+    case "ball":
+      return {
+        target: ballPos.clone(),
         yaw: 0,
-        pitch: 0.56,
-        distance: 84,
+        pitch: isPortrait ? 0.64 : 0.52,
+        distance: isPortrait ? 46 : 38,
+      };
+    case "freeOrbit":
+    default:
+      return {
+        target: new THREE.Vector3(0, 0.5, 0),
+        yaw: -0.45,
+        pitch: 0.58,
+        distance: isPortrait ? 92 : 78,
       };
   }
 }
@@ -99,6 +135,8 @@ export default function Replay3DViewport({
   loop,
   cameraPreset,
   selectedPlayerId,
+  playerScale,
+  numberLabelScale,
   cameraResetSignal,
   overlays,
   onTimeUpdate,
@@ -107,7 +145,6 @@ export default function Replay3DViewport({
 }: Replay3DViewportProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  // Live refs so the single rAF loop never tears down WebGL on prop updates
   const playingRef = useRef(isPlaying);
   playingRef.current = isPlaying;
   const speedRef = useRef(speedMultiplier);
@@ -118,6 +155,10 @@ export default function Replay3DViewport({
   presetRef.current = cameraPreset;
   const playerIdRef = useRef(selectedPlayerId);
   playerIdRef.current = selectedPlayerId;
+  const playerScaleRef = useRef(playerScale);
+  playerScaleRef.current = playerScale;
+  const labelScaleRef = useRef(numberLabelScale);
+  labelScaleRef.current = numberLabelScale;
   const overlaysRef = useRef(overlays);
   overlaysRef.current = overlays;
   const onTimeUpdateRef = useRef(onTimeUpdate);
@@ -128,28 +169,29 @@ export default function Replay3DViewport({
   onPerfSampleRef.current = onPerfSample;
 
   const orbitRef = useRef<OrbitState>({
-    target: new THREE.Vector3(0, 0.8, 0),
-    yaw: 0,
-    pitch: 0.56,
+    target: new THREE.Vector3(-8, 0.5, 0),
+    yaw: -Math.PI / 2,
+    pitch: 0.34,
     distance: 84,
     userOrbited: false,
   });
 
-  // Reset camera orbit whenever preset or explicit reset changes
   useEffect(() => {
-    const next = getPresetOrbit(cameraPreset, timeline, timeSecRef.current);
+    const host = containerRef.current;
+    const isPortrait = host ? host.clientHeight > host.clientWidth : window.innerHeight > window.innerWidth;
+    const next = getPresetOrbit(cameraPreset, timeline, timeSecRef.current, isPortrait);
     orbitRef.current.target.copy(next.target);
     orbitRef.current.yaw = next.yaw;
     orbitRef.current.pitch = next.pitch;
     orbitRef.current.distance = next.distance;
-    orbitRef.current.userOrbited = false;
+    orbitRef.current.userOrbited = cameraPreset === "freeOrbit";
   }, [cameraPreset, cameraResetSignal, timeline, timeSecRef]);
 
   useEffect(() => {
     const host = containerRef.current;
     if (!host) return;
 
-    const isMobile = window.innerWidth <= 768 || /Android|iPhone|iPad/i.test(navigator.userAgent);
+    const isMobile = window.innerWidth <= 900 || /Android|iPhone|iPad/i.test(navigator.userAgent);
     const pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2);
 
     const renderer = new THREE.WebGLRenderer({
@@ -158,7 +200,9 @@ export default function Replay3DViewport({
       alpha: false,
     });
     renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(host.clientWidth || 800, host.clientHeight || 500);
+    const initW = host.clientWidth || 800;
+    const initH = Math.max(1, host.clientHeight || 500);
+    renderer.setSize(initW, initH);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -171,17 +215,17 @@ export default function Replay3DViewport({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b1628);
-    scene.fog = new THREE.FogExp2(0x0b1628, 0.0024);
+    scene.fog = new THREE.FogExp2(0x0b1628, 0.002);
 
     const camera = new THREE.PerspectiveCamera(
-      46,
-      (host.clientWidth || 800) / Math.max(1, host.clientHeight || 500),
-      0.5,
-      420,
+      initH > initW ? 52 : 42,
+      initW / initH,
+      0.25,
+      440,
     );
 
     // Broadcast stadium lighting
-    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x14532d, 0.95);
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x14532d, 0.98);
     scene.add(hemi);
 
     const sun = new THREE.DirectionalLight(0xfffbeb, 1.35);
@@ -198,7 +242,7 @@ export default function Replay3DViewport({
     sun.shadow.bias = -0.0005;
     scene.add(sun);
 
-    const rim = new THREE.DirectionalLight(0x93c5fd, 0.35);
+    const rim = new THREE.DirectionalLight(0x93c5fd, 0.36);
     rim.position.set(-55, 32, -45);
     scene.add(rim);
 
@@ -253,17 +297,16 @@ export default function Replay3DViewport({
       const orb = orbitRef.current;
       if (pointers.size === 1 && !isRightDrag) {
         orb.yaw -= dx * 0.0068;
-        orb.pitch = Math.max(0.1, Math.min(1.48, orb.pitch + dy * 0.0058));
+        orb.pitch = Math.max(0.06, Math.min(1.5, orb.pitch + dy * 0.0058));
         orb.userOrbited = true;
       } else if (pointers.size === 2) {
         const pts = Array.from(pointers.values());
         const dist = Math.hypot(pts[1]!.x - pts[0]!.x, pts[1]!.y - pts[0]!.y);
         if (lastPinchDist > 0) {
           const scale = lastPinchDist / Math.max(10, dist);
-          orb.distance = Math.max(9, Math.min(165, orb.distance * scale));
+          orb.distance = Math.max(6, Math.min(175, orb.distance * scale));
         }
         lastPinchDist = dist;
-        // 2-finger pan
         const panScale = orb.distance * 0.0012;
         const sinY = Math.sin(orb.yaw);
         const cosY = Math.cos(orb.yaw);
@@ -290,7 +333,8 @@ export default function Replay3DViewport({
       e.preventDefault();
       const orb = orbitRef.current;
       const factor = e.deltaY > 0 ? 1.09 : 0.92;
-      orb.distance = Math.max(9, Math.min(165, orb.distance * factor));
+      orb.distance = Math.max(6, Math.min(175, orb.distance * factor));
+      orb.userOrbited = true;
     };
 
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
@@ -306,6 +350,7 @@ export default function Replay3DViewport({
     const resizeObserver = new ResizeObserver(() => {
       const w = host.clientWidth || 800;
       const h = Math.max(1, host.clientHeight || 500);
+      camera.fov = h > w ? 52 : 42;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -327,7 +372,6 @@ export default function Replay3DViewport({
       const dtSec = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
 
-      // Advance replay clock
       if (playingRef.current && timeline.durationSec > 0) {
         timeSecRef.current += dtSec * speedRef.current;
         if (timeSecRef.current >= timeline.durationSec) {
@@ -342,6 +386,26 @@ export default function Replay3DViewport({
 
       const t = timeSecRef.current;
       const frame = sampleCompiledTimeline(timeline, t);
+      const preset = presetRef.current;
+      const orb = orbitRef.current;
+      const pScaleNum = PLAYER_SCALE_MULTIPLIER[playerScaleRef.current];
+      const lScaleNum = NUMBER_LABEL_SCALE_MULTIPLIER[labelScaleRef.current];
+
+      // Determine active GK & selected player for camera perspectives
+      const gkTok =
+        timeline.tokens.find((tk) => tk.number === 1 && tk.team !== "away") ??
+        timeline.tokens.find((tk) => tk.number === 1) ??
+        timeline.tokens[0];
+      const activePlayerId =
+        playerIdRef.current ?? frame.ball.carrierId ?? timeline.tokens[0]?.id ?? null;
+
+      // Determine if a player's own body should be hidden for genuine first-person eye-level view
+      const firstPersonHiddenId =
+        !orb.userOrbited && preset === "goalkeeperEyes"
+          ? (gkTok?.id ?? null)
+          : !orb.userOrbited && preset === "playerEyes"
+            ? activePlayerId
+            : null;
 
       // Update overlay visibility
       const ov = overlaysRef.current;
@@ -349,16 +413,19 @@ export default function Replay3DViewport({
       overlays3D.passArcsGroup.visible = ov.passArcs;
       overlays3D.zonesGroup.visible = ov.zones;
 
-      // Update articulated 3D players
+      // Update articulated 3D players (scale applied around (0,0,0) — coordinates untouched)
       for (const [id, fig] of playerFigures) {
+        fig.setPlayerScale(pScaleNum);
+        fig.setLabelScale(lScaleNum);
         fig.setLabelVisible(ov.numberLabels);
+        fig.setHiddenForFirstPerson(id === firstPersonHiddenId);
         const pose = frame.players[id];
         if (pose) {
           fig.updatePose(pose, t);
         }
       }
 
-      // Update 3D Gaelic football
+      // Update 3D Gaelic football (exact tactical coordinates)
       ball3D.update(
         frame.ball.visible,
         frame.ball.x,
@@ -368,46 +435,64 @@ export default function Replay3DViewport({
       );
 
       // Update camera for active perspective + free orbit
-      const preset = presetRef.current;
-      const orb = orbitRef.current;
       const desiredCam = new THREE.Vector3();
       const desiredLook = new THREE.Vector3();
 
       if (preset === "goalkeeper" && !orb.userOrbited) {
-        // Locate home GK (#1) or default defending goal mouth
-        const gkTok = timeline.tokens.find((tk) => tk.number === 1 && tk.team !== "away");
         const gkPose = gkTok ? frame.players[gkTok.id] : undefined;
         const gkX = gkPose ? gkPose.x : -PITCH_HALF_LENGTH_M + 8;
         const gkZ = gkPose ? gkPose.z : 0;
-        desiredCam.set(gkX - 11.5, 4.8, gkZ * 0.65);
+        desiredCam.set(gkX - 10.5, 4.4 * Math.max(1, pScaleNum * 0.85), gkZ * 0.65);
         desiredLook.set(
-          Math.max(gkX + 18, frame.ball.visible ? frame.ball.x : 0),
-          1.8,
+          Math.max(gkX + 20, frame.ball.visible ? frame.ball.x : 0),
+          1.7,
           frame.ball.visible ? frame.ball.z * 0.55 : 0,
         );
+      } else if (preset === "goalkeeperEyes" && !orb.userOrbited) {
+        // Genuine eye-level perspective from the goalkeeper's eyes
+        const gkPose = gkTok ? frame.players[gkTok.id] : undefined;
+        const gkX = gkPose ? gkPose.x : -PITCH_HALF_LENGTH_M + 8;
+        const gkZ = gkPose ? gkPose.z : 0;
+        const eyeY = 1.72 * pScaleNum;
+        desiredCam.set(gkX + 0.3, eyeY, gkZ);
+        if (frame.ball.visible && Math.hypot(frame.ball.x - gkX, frame.ball.z - gkZ) > 3) {
+          desiredLook.set(frame.ball.x, Math.max(1.2, frame.ball.y * 0.7), frame.ball.z);
+        } else {
+          desiredLook.set(gkX + 35, eyeY - 0.1, gkZ);
+        }
       } else if (preset === "player" && !orb.userOrbited) {
-        const pid =
-          playerIdRef.current ??
-          frame.ball.carrierId ??
-          timeline.tokens[0]?.id ??
-          null;
-        const pPose = pid ? frame.players[pid] : undefined;
+        // Third-person over-the-shoulder camera following any selected player
+        const pPose = activePlayerId ? frame.players[activePlayerId] : undefined;
         if (pPose) {
-          const backX = -Math.sin(pPose.yaw) * 8.5;
-          const backZ = -Math.cos(pPose.yaw) * 8.5;
-          desiredCam.set(pPose.x + backX, 3.6, pPose.z + backZ);
+          const backDist = 8.2 + (pScaleNum - 1) * 3.5;
+          const backX = -Math.sin(pPose.yaw) * backDist;
+          const backZ = -Math.cos(pPose.yaw) * backDist;
+          desiredCam.set(pPose.x + backX, 3.4 * pScaleNum, pPose.z + backZ);
           desiredLook.set(
             pPose.x + Math.sin(pPose.yaw) * 14,
-            1.5,
+            1.4 * pScaleNum,
             pPose.z + Math.cos(pPose.yaw) * 14,
           );
         } else {
-          desiredCam.set(0, 35, 65);
+          desiredCam.set(0, 32, 60);
           desiredLook.set(0, 1, 0);
         }
+      } else if (preset === "playerEyes" && !orb.userOrbited) {
+        // Genuine eye-level view from any selected player's eyes
+        const pPose = activePlayerId ? frame.players[activePlayerId] : undefined;
+        if (pPose) {
+          const eyeY = 1.72 * pScaleNum;
+          const fwdX = Math.sin(pPose.yaw);
+          const fwdZ = Math.cos(pPose.yaw);
+          desiredCam.set(pPose.x + fwdX * 0.25, eyeY, pPose.z + fwdZ * 0.25);
+          desiredLook.set(pPose.x + fwdX * 26, eyeY - 0.15, pPose.z + fwdZ * 26);
+        } else {
+          desiredCam.set(0, 1.72, 0);
+          desiredLook.set(20, 1.6, 0);
+        }
       } else {
-        if (preset === "followBall" && !orb.userOrbited && frame.ball.visible) {
-          orb.target.lerp(new THREE.Vector3(frame.ball.x, 1.0, frame.ball.z), 0.08);
+        if (preset === "ball" && !orb.userOrbited && frame.ball.visible) {
+          orb.target.lerp(new THREE.Vector3(frame.ball.x, 1.0, frame.ball.z), 0.1);
         }
         const cosP = Math.cos(orb.pitch);
         const sinP = Math.sin(orb.pitch);
@@ -424,7 +509,9 @@ export default function Replay3DViewport({
         smoothLookAt.copy(desiredLook);
         camInitialized = true;
       } else {
-        const alpha = orb.userOrbited ? 0.35 : 0.12;
+        const isFirstPerson =
+          !orb.userOrbited && (preset === "goalkeeperEyes" || preset === "playerEyes");
+        const alpha = orb.userOrbited ? 0.36 : isFirstPerson ? 0.28 : 0.14;
         smoothCamPos.lerp(desiredCam, alpha);
         smoothLookAt.lerp(desiredLook, alpha);
       }
@@ -433,14 +520,12 @@ export default function Replay3DViewport({
 
       renderer.render(scene, camera);
 
-      // Throttled UI state sync (~20Hz) so React doesn't re-render 60 times/sec
       uiEmitAccum += dtSec;
       if (uiEmitAccum >= 0.05) {
         uiEmitAccum = 0;
         onTimeUpdateRef.current(t, frame.activeCallout);
       }
 
-      // Live performance telemetry (every 0.5s)
       perfFrames += 1;
       perfTimeAccum += dtSec;
       if (perfTimeAccum >= 0.5) {
