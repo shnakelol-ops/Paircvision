@@ -29,8 +29,16 @@ const tacticalPlayerPrecache =
   process.env.VITE_EXPERIMENTAL_GOAL_VIEW === "true" ||
   goalViewBranchPreview;
 
+// EXPERIMENTAL founder-only 3D replay (src/experimental/replay3d). Never in a production build,
+// whatever the variables say. On in a preview of its own branch, or locally with VITE_REPLAY_3D=true.
+const REPLAY_3D_BRANCH = "claude/laughing-euler-neymvo";
+const replay3dBranchPreview = vercelEnv === "preview" && vercelBranch === REPLAY_3D_BRANCH;
+const replay3dEnabled =
+  vercelEnv !== "production" && (replay3dBranchPreview || process.env.VITE_REPLAY_3D === "true");
+
 export default defineConfig({
   define: {
+    __REPLAY_3D__: JSON.stringify(replay3dEnabled),
     __GOAL_VIEW_PREVIEW_ELIGIBLE__: JSON.stringify(goalViewPreviewEligible),
     __GOAL_VIEW_BRANCH_PREVIEW__: JSON.stringify(goalViewBranchPreview),
   },
@@ -39,7 +47,8 @@ export default defineConfig({
     VitePWA({
       filename: "sw.js",
       injectRegister: null,
-      selfDestroying: goalViewBranchPreview,
+      // Preview phones must never keep a stale build of an experiment.
+      selfDestroying: goalViewBranchPreview || replay3dBranchPreview,
       manifest: false,
       workbox: {
         cleanupOutdatedCaches: true,

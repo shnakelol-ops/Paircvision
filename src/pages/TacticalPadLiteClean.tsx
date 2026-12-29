@@ -125,6 +125,8 @@ import {
   type GoalViewHost,
 } from "../experimental/goal-view/sequenceGoalView";
 import { createSlateGoalViewHost } from "../experimental/goal-view/slateGoalView";
+import Replay3DLauncher from "../experimental/replay3d/Replay3DLauncher";
+import { REPLAY_3D_ENABLED } from "../experimental/replay3d/replay3dFlag";
 import { TACTICAL_PLAYER_ENABLED } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerFlag";
 import { createTacticalPlayerController, type TacticalPlayerController } from "../experimental/goal-view/tacticalPlayer/tacticalPlayerController";
 import { TacticalPlayerMenuSection, TacticalPlayerQuickToggle } from "../experimental/goal-view/tacticalPlayer/TacticalPlayerMenu";
@@ -5552,6 +5554,9 @@ export default function TacticalPadLiteClean({
             />
           ) : null}
           {goalViewActive ? <GoalViewReadOnlyShield mode={goalView.mode} camera={goalView.camera} /> : null}
+          {REPLAY_3D_ENABLED && !isWhiteboardMode && !isStatsMode && !goalViewActive && !isFullViewActive && sport === "gaelic" ? (
+            <Replay3DLauncher getSurface={() => surfaceRef.current} />
+          ) : null}
           {goalViewSupported && !isFullViewActive ? (
             <GoalViewQuickToggle
               mode={goalView.mode}
