@@ -26,6 +26,10 @@ export const known: Known[] = [
     } },
   { ref: "D3", category: "known-defect", approvedBy: null, title: "0% shown where there is nothing to divide by (origin rates)",
     ids: /\.intelligence\.(winsToScore|lossesToScore|turnoverWinsToScore|turnoverLossesToScore)$/, matches: c => c.expected === "—" && c.actual === "0%" },
+  { ref: "D3", category: "known-defect", approvedBy: null, title: "0% shown where there is nothing to divide by (turnover, conversion and target figures)",
+    ids: /^surface\.current\.zero\./, matches: c => (c.expected === "—" && c.actual === "0%") || (c.expected === null && c.actual === 0) },
+  { ref: "N1", category: "known-defect", approvedBy: null, title: "Turnover Chain page has no Overcarried row, so its method rows can total less than the turnovers won",
+    ids: /^surface\.current\.turnoverChain\.methodsTotal$/, matches: c => Number(c.actual) < Number(c.expected) },
   { ref: "D4", category: "known-defect", approvedBy: null, title: "Away restart share is 100 minus home, so it can be 1 point out",
     ids: /\.intelligence\.restartShare$/,
     matches: c => {

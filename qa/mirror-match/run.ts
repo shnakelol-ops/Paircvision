@@ -3,10 +3,14 @@ import { evaluate, type Check, type Plant } from "./properties";
 import { surfaceChecks, type Lane } from "./surfaces";
 import { fixtureOf, type MatchCaseInput } from "./generator";
 
-export const lanes: Lane[] = ["current", "legacy-v2", "legacy-v2-noowner"];
+/** "current" (default) = today's Event Stats capture only. "all" adds the older-format lanes. */
+export const scope = process.env.MM_SCOPE ?? "current";
+if (scope !== "current" && scope !== "all") throw Error("Invalid MM_SCOPE");
+export const lanes: Lane[] = scope === "all" ? ["current", "legacy-v2", "legacy-v2-noowner"] : ["current"];
+const inScope = (id: string) => scope === "all" || !/legacy|hypothetical/.test(id);
 export async function runMatch(input: MatchCaseInput, plant?: Plant): Promise<{ checks: Check[]; errors: string[] }> {
   const checks: Check[] = [], errors: string[] = [];
-  try { checks.push(...evaluate(input, plant)); } catch (error) { errors.push(`rules: ${(error as Error).message}`); }
+  try { checks.push(...evaluate(input, plant).filter(c => inScope(c.id))); } catch (error) { errors.push(`rules: ${(error as Error).message}`); }
   for (const lane of lanes) {
     try {
       const result = await surfaceChecks(fixtureOf(input), lane);

@@ -7,6 +7,7 @@ import { buildLedger } from "../../lab/event-stats/scripts/reference.mjs";
 import { buildHtFtDashboardView } from "../../src/pro-tagger/dashboard/htFtDashboardView";
 import { buildTurnoverMapView } from "../../src/pro-tagger/dashboard/turnoverMapView";
 import { toEventStatsReportEvents } from "../../src/pro-tagger/pro-tagger-review-adapter";
+import { computeTargetResults } from "../../src/stats/matchTargets";
 import { buildQuickReviewMatchOverview } from "../../src/stats/reporting/quickReviewMatchOverview";
 import { buildQuickReviewSegmentBreakdown } from "../../src/stats/reporting/quickReviewSegmentBreakdown";
 import { capture, eraFixture, source, type Representation } from "./capture";
@@ -208,6 +209,77 @@ export async function surfaceChecks(f: Fixture, lane: Lane, only?: (id: string) 
     if (T.FOR.turnoversLost)
       eq("oppositionFacts.turnoversGifted", R.mirror, `${pdf} buildOppositionFactsContent`, "FOR", String(T.FOR.turnoversLost), () => after(page(full, "Opposition Facts"), "Turnovers Gifted"));
 
+    if (lane === "current") {
+      const facts = truthFixture.steps.map(x => x.ev);
+      // ── T1  Match Summary: every remaining row, home column then away column ──
+      for (const [i, s] of sides.entries()) {
+        const t = T[s], m = t.restartMethods, lost = t.turnoverMethodsLost, won = t.turnoverMethodsWon, placed = t.directBreakdown.placed;
+        const net = t.turnoversWon - t.turnoversLost;
+        const rows: [string, Rule, number | string][] = [
+          ["Short", R.same, t.shotShort], ["Post", R.same, t.shotPost], ["Block / Save", R.same, t.shotBlockSave],
+          ["45", R.same, facts.filter(e => e.family === "FORTY_FIVE" && e.row === s).length],
+          ["Conversion", R.same, pctText(t.conversion.num, t.conversion.den)],
+          ["Restart Share — Clean Won", R.buckets, m.wonClean], ["Restart Share — Break Won", R.buckets, m.wonBreak], ["Restart Share — Foul Won", R.buckets, m.wonFoul],
+          ["Restart Share — Clean Lost", R.buckets, m.lostClean], ["Restart Share — Break Lost", R.buckets, m.lostBreak], ["Restart Share — Foul Conceded", R.buckets, m.lostFoul],
+          // Today's restart buttons are Clean / Break / Foul, so nothing can be recorded as dead.
+          ["Dead Ball Won", R.same, 0], ["Kicked Dead", R.same, 0],
+          ["Tackle / Press", R.buckets, won.Tackle], ["Swarm / Int.", R.buckets, won.Interception], ["Unforced", R.buckets, 0],
+          ["Slack KP / HP", R.buckets, lost["HP Error"] + lost["KP Error"]],
+          ["Placed Attempts", R.score, placed.attempts], ["Placed Scores", R.score, placed.scores], ["Placed Points", R.score, placed.value], ["Placed Misses", R.score, placed.attempts - placed.scores],
+        ];
+        for (const [label, rule, want] of rows)
+          eq(`matchSummary.${label}`, rule, pdf, s, String(want), () => summaryCell(page(full, "Match Summary"), label, i));
+        // Compared by value: the page writes a level balance as "+0".
+        eq("matchSummary.Net T/O", R.same, pdf, s, net, () => Number(after(page(full, "Match Summary"), "Net T/O", i)));
+      }
+
+      // ── T2  Opposition Facts scoring profile ──
+      const line = (x: any) => `${x.goals}-${String(x.total - 3 * x.goals).padStart(2, "0")} (${x.total})`;
+      if (T.OPP.score.total > 0) {
+        for (const [label, want] of [["1st Half", line(L.H1.OPP.score)], ["2nd Half", line(L.H2.OPP.score)], ["Goals", String(T.OPP.score.goals)],
+          ["Points (incl. frees & 2-pointers)", String(T.OPP.score.total - 3 * T.OPP.score.goals)]] as const)
+          eq(`oppositionFacts.${label}`, R.score, `${pdf} buildOppositionFactsContent`, "OPP", want, () => after(page(full, "Opposition Facts"), label));
+      }
+
+      // ── T3  Turnover Chain: how turnovers were won ──
+      const methodRows = ["Tackle / Press", "Swarm / Intercept", "Opposition unforced error", "Opposition slack pass"];
+      for (const [i, s] of sides.entries()) {
+        if (!T[s].turnoversWon) continue;
+        const at = sides.slice(0, i).filter(x => T[x].turnoversWon).length, mw = T[s].turnoverMethodsWon;
+        const drawn = () => methodRows.map(l => Number(after(page(full, "Turnover Chain Analysis"), l, at)));
+        const want = [mw.Tackle, mw.Interception, 0, mw["HP Error"] + mw["KP Error"]];
+        methodRows.forEach((l, k) => eq(`turnoverChain.method.${l}`, R.same, `${pdf} turnoverChainModel`, s, String(want[k]), () => after(page(full, "Turnover Chain Analysis"), l, at)));
+        const sum = () => drawn().reduce((x, y) => x + y, 0);
+        // Strict: the rows must account for the total. Separately, nothing else may be missing besides Overcarried.
+        eq("turnoverChain.methodsTotal", R.buckets, `${pdf} turnoverChainModel`, s, T[s].turnoversWon, sum);
+        eq("turnoverChain.methodsPlusOvercarried", R.buckets, `${pdf} turnoverChainModel`, s, T[s].turnoversWon, () => sum() + mw.Overcarried);
+      }
+
+      // ── T4  Restart Chain: each team's own restart types ──
+      const typeRows = [["Clean Won", "retainedClean"], ["Break Won", "retainedBreak"], ["Foul Won", "retainedFoul"],
+        ["Clean Lost", "lostClean"], ["Break Lost", "lostBreak"], ["Foul Conceded", "lostFoul"]] as const;
+      for (const [i, s] of sides.entries()) {
+        if (!T[s].ownRestarts.taken) continue;
+        const at = sides.slice(0, i).filter(x => T[x].ownRestarts.taken).length;
+        const row = (label: string) => () => after(page(full, "Restart Chain Analysis"), label, at);
+        for (const [label, key] of typeRows) eq(`restartChain.type.${label}`, R.buckets, `${pdf} kickoutChainModel`, s, String(T[s].ownRestartMethods[key]), row(label));
+        eq("restartChain.type.Kicked Dead", R.same, `${pdf} kickoutChainModel`, s, "0", row("Kicked Dead"));
+      }
+
+      // ── T5  Nothing to divide by: the cell must say "—", never a percentage ──
+      const won = C.FOR.turnoverWonToScore.den, lost = C.FOR.turnoverLostToScoreAgainst.den;
+      const cells: [string, boolean, () => string][] = [
+        ["kickoutWins", !phase.won.den, () => after(page(full, "Intelligence Summary"), "Kickout wins → origin score")],
+        ["kickoutLosses", !phase.lost.den, () => after(page(full, "Intelligence Summary"), "Kickout losses → origin score against")],
+        ["turnoverWinsScore", !won, () => after(page(full, "Intelligence Summary"), "Turnover wins → origin score")],
+        ["turnoverWinsShot", !won, () => after(page(full, "Intelligence Summary"), "Turnover wins → shot, no score")],
+        ["turnoverLosses", !lost, () => after(page(full, "Intelligence Summary"), "Turnover losses → origin score against")],
+        ["conversionRateHome", !won, () => nthAfter(page(full, "Intelligence Summary"), "Turnover conversion rate", 1)],
+        ["conversionRateAway", !lost, () => nthAfter(page(full, "Intelligence Summary"), "Turnover conversion rate", 2)],
+      ];
+      for (const [id, empty, read] of cells) if (empty) eq(`zero.${id}`, R.unknown, `${pdf} makeTacticalIntelligencePage`, "FOR", "—", read);
+    }
+
     // ── Player Contributions table ──
     const PC = () => page(full, "Player Contributions");
     for (const s of sides) for (const row of L.players.filter((p: any) => p.team === s)) {
@@ -284,6 +356,35 @@ export async function surfaceChecks(f: Fixture, lane: Lane, only?: (id: string) 
         return [pts.filter(x => x.point!.py > 0.5).length, pts.filter(x => x.point!.py < 0.5).length];
       }));
   }
+  if (lane === "current") {
+    // T5 (model): Match Targets shooting efficiency where events exist but no shot was taken.
+    const target = { targets: [{ metric: "shootingEfficiency", enabled: true, targetValue: 50, direction: "atLeast" }] };
+    if (!T.FOR.attempts && events.some(e => e.teamSide === "FOR"))
+      eq("zero.targetsShootingEfficiency", R.unknown, "src/stats/matchTargets.ts computeActuals", "FOR", null,
+        () => computeTargetResults(target as never, events as never, "FULL", "gaelic")[0].actual);
+
+    // ── T6  Mirror on the report itself: swap the teams and the two columns must swap ──
+    const wanted = (id: string) => !only || only(`${prefix}.${id}`);
+    const mirrored = mirrorFixture(f);
+    const columns = (texts: readonly string[], labels: readonly string[]) => labels.map(l => [summaryCell(texts, l, 0), summaryCell(texts, l, 1)]);
+    const summaryLabels = ["Goals", "Points", "2-Pointers", "Total Score", "Shots", "Wides", "Conversion", "Short", "Post", "45", "Block / Save",
+      "Frees Won", "Frees Conceded", "Placed Attempts", "Placed Scores", "Placed Points", "Placed Misses", "Restart Share Won", "Restart Share Conceded", "Restart Share",
+      "Restart Share — Clean Won", "Restart Share — Break Won", "Restart Share — Foul Won", "Dead Ball Won", "Restart Share — Clean Lost", "Restart Share — Break Lost",
+      "Restart Share — Foul Conceded", "Kicked Dead", "T/O Won", "T/O Lost", "Net T/O", "Tackle / Press", "Swarm / Int.", "Unforced", "Slack KP / HP", "OC / Stripped"];
+    const cardLabels = ["Shots", "Scores", "Wides", "Conversion", "Restart Share Won", "Restart Share Conceded", "Restart Share", "Clean / Break Won", "Foul Won / Conceded",
+      "Kicked Dead", "Won", "Lost", "Balance", "Tackle / Press", "Swarm / Intercept", "Unforced", "Slack KP / HP", "Overcarried / Stripped", "Frees For", "Frees Against"];
+    if (full && wanted("mirrorDrawn.matchSummary")) {
+      const other = await produce("mirrorFullReview", () => fullReview(mirrored, capture(mirrored, lane)));
+      if (other) summaryLabels.forEach(label => eq("mirrorDrawn.matchSummary", R.mirror, pdf, label,
+        columns(page(full, "Match Summary"), [label])[0].slice().reverse(), () => columns(page(other, "Match Summary"), [label])[0]));
+    }
+    if (card && wanted("mirrorDrawn.shareCard")) {
+      const other = await produce("mirrorShareCard", () => shareCard(mirrored, capture(mirrored, lane)));
+      const pairOf = (d: Doc, l: string) => { const t = d[0].map(x => x.t); return [after(t, l), nthAfter(t, l, 2)]; };
+      if (other) cardLabels.forEach(label => eq("mirrorDrawn.shareCard", R.mirror, "src/stats/statsShareCard.ts", label,
+        pairOf(card, label).reverse(), () => pairOf(other, label)));
+    }
+  }
   if (restarts === 0) eq("dashboard.noRestarts", R.unknown, "src/pro-tagger/dashboard/htFtDashboardView.ts", "BOTH", ["—", "—"], () => [dash.home.restarts.value, dash.away.restarts.value]);
   if (!ownKnown && restarts > 0) eq("dashboard.takerUnknown", R.unknown, "src/pro-tagger/dashboard/htFtDashboardView.ts", "BOTH", ["—", "—"], () => [dash.home.restarts.value, dash.away.restarts.value]);
   const adapted = toEventStatsReportEvents(events);
@@ -304,6 +405,16 @@ export async function surfaceChecks(f: Fixture, lane: Lane, only?: (id: string) 
       () => (["turnoversWonHalf", "turnoversLostHalf"] as const).flatMap(k => (["ownHalf", "oppositionHalf"] as const).map(h => seg.segments.reduce((a, r) => a + r.home[k][h], 0))));
   }
   return { checks, errors };
+}
+
+/** A Match Summary row for one column. "45" is also a possible value, so that label is read inside its own section. */
+function summaryCell(texts: readonly string[], label: string, column: number): string {
+  if (label !== "45") return after(texts, label, column);
+  let from = -1;
+  for (let n = 0; n <= column; n++) from = texts.indexOf("SHOT DETAIL", from + 1);
+  const post = texts.indexOf("Post", from);
+  if (from < 0 || post < 0 || texts[post + 2] !== "45") throw Error("Drawn 45 row missing");
+  return texts[post + 3];
 }
 
 function nthAfter(texts: readonly string[], label: string, offset: number): string {

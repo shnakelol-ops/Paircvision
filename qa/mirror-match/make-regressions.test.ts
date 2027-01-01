@@ -5,6 +5,7 @@ import { installCanvas } from "./canvas";
 import { fixtureOf, type MatchCaseInput } from "./generator";
 import { capture } from "./capture";
 import { observe, type Scenario } from "./scenarios";
+import { zeroDenominator } from "./fixed";
 
 const a = (kind: string, extra: object = {}) => ({ kind, pick: 0, flag: true, x: 400, y: 500, gap: 10, restartMethod: "Clean", retain: true, restartTapped: true, player: 3, ...extra });
 const match = (first: object[], extra: object = {}) => ({ attackDirection: "right", firstOwner: "FOR", secondOwner: "OPP", restartsRecorded: true, first, second: [], ...extra }) as unknown as MatchCaseInput;
@@ -14,7 +15,21 @@ const lostAndPunished = match([a("turnover"), a("point")]);
 // A side retains its own kickout when the winner changes from the previous one.
 const eight = match([true, false, false, false, false, true, false, false].map(retain => a("point", { retain })));
 
+const zero = (name: string, title: string, surface: string, source: string, id: string, input: MatchCaseInput): [string, Scenario] =>
+  [name, { title, classification: "confirmed defect (current)", representation: "current", surface, source, check: { id, scope: "FOR" }, input,
+    note: "The denominator is zero, so no percentage exists." }];
+const IS = "Full Review, Intelligence Summary: ", TI = "src/stats/reviewPdfExport.ts makeTacticalIntelligencePage";
+
 const list: [string, Scenario][] = [
+  zero("D3-kickout-origin-rate-no-restarts", "0% restart wins to score with no restarts won", IS + "Kickout wins → origin score", TI, "surface.current.zero.kickoutWins", zeroDenominator.scoresOnly),
+  zero("D3-turnover-rate-no-turnovers", "0% turnover wins to score with no turnovers won", IS + "Turnover wins → origin score", TI, "surface.current.zero.turnoverWinsScore", zeroDenominator.scoresOnly),
+  zero("D3-conversion-rate-no-turnovers", "0% turnover conversion rate with no turnovers", IS + "Team Comparison, Turnover conversion rate", TI, "surface.current.zero.conversionRateHome", zeroDenominator.cardOnly),
+  zero("D3-target-shooting-efficiency-no-shots", "Match Target reports 0 shooting efficiency with no shots", "Match Targets: shooting efficiency", "src/stats/matchTargets.ts computeActuals",
+    "surface.current.zero.targetsShootingEfficiency", zeroDenominator.turnoversOnly),
+  ["N1-turnover-chain-omits-overcarried", { title: "An Overcarried turnover has no row on the Turnover Chain page", classification: "confirmed defect (current)", representation: "current",
+    surface: "Full Review, Turnover Chain Analysis: How turnovers were won", source: "src/stats/reviewPdfExport.ts turnoverChainModel",
+    check: { id: "surface.current.turnoverChain.methodsTotal", scope: "FOR" }, input: match([a("turnover"), a("turnover", { pick: 4 })]),
+    note: "The home team wins one turnover (the opposition overcarried). The method rows add up to 0, not 1." }],
   ["D1-turnover-damage-older-match", { title: "Older match: turnover damage reads 0", classification: "confirmed defect (historical)", representation: "legacy-v2",
     surface: "Full Review, Turnover Analysis: Lost → Score against (origin)", source: "src/stats/reviewPdfExport.ts makeTurnoverVisualPage / turnoverChainModel",
     check: { id: "surface.legacy-v2.turnoverPage.damageScore", scope: "FOR" }, input: lostAndPunished, note: "Turnover stored TURNOVER_WON + OPP." }],

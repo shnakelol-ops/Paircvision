@@ -1,4 +1,4 @@
-# PáircVision Mirror Match — Stage 2 (advisory QA only)
+# PáircVision Mirror Match — current-format audit (advisory QA only)
 
 Statistical verification of the public **Event Stats** module, Gaelic football only. Synthetic data only.
 Baseline `720884af904d046864093f2969abe34d96f4aa8a` (main); builds on Stage 1 commit `1fffe653`.
@@ -17,6 +17,7 @@ MM_SEED=20270101 npm test   # MM_RUNS=1000 MM_OUT=out/stage2 by default
 | Variable | Effect |
 |---|---|
 | `MM_SEED`, `MM_RUNS`, `MM_OUT` | seed, matches generated, output folder |
+| `MM_SCOPE` | `current` (default): today's capture only. `all`: also the two older-format lanes and the hypothetical input |
 | `MM_ACCEPT_PROPOSED=1` | **Preview only.** Treats the unapproved list in `known.ts` as approved |
 | `MM_SHRINK` | how many unexpected failures to shrink (default 8, 0 = none) |
 | `MM_REPLAY=<file>` | replay one saved counterexample; fails if it no longer reproduces |
@@ -39,6 +40,8 @@ R5 is **not fully verified**: a missing restart owner is handled, but the saved 
 
 ## Inputs
 
+Only `current` runs by default. The older lanes are kept, unchanged in purpose, behind `MM_SCOPE=all`.
+
 | Lane | Meaning |
 |---|---|
 | `current` | shapes today's capture screen writes |
@@ -55,6 +58,20 @@ R5 is **not fully verified**: a missing restart owner is handled, but the saved 
 - **Model level**: live counters, Quick Review, HT/FT dashboard, turnover map and segment builders. Their on-screen rendering is **not** checked.
 - One exception to independence: `restartPhase` in `surfaces.ts` is a transcription of the app's own restart-origin rule.
   The reference's looser rule is checked separately (C3).
+
+## Checks added after Stage 2 (current format only)
+
+| # | Check |
+|---|---|
+| T1 | Match Summary: the remaining shot, restart, turnover and placed-ball rows |
+| T2 | Opposition Facts: half scores, goals, points |
+| T3 | Turnover Chain: each method row, and the rows against the total |
+| T4 | Restart Chain: each team's own restart types |
+| T5 | Empty denominators (`fixed.ts`, run every time): the cell must say "—" |
+| T6 | Mirrored match: the Match Summary and Share Card columns must swap |
+
+Bug-planting tool: `tools/mutate.py <disposable clone>` (it edits source files in that clone; never point it at a working copy).
+Evidence: `evidence/`. Known list awaiting review: `KNOWN-LIST.md`.
 
 ## Not checked
 

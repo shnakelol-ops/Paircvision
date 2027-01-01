@@ -6,7 +6,8 @@ import { resolve } from "node:path";
 import { fixtureOf, matchArb, type MatchCaseInput } from "./generator";
 import { capture } from "./capture";
 import { installCanvas } from "./canvas";
-import { runMatch } from "./run";
+import { runMatch, scope } from "./run";
+import { fixedCases } from "./fixed";
 import { classify, known } from "./known";
 import type { Check, Plant, Rule } from "./properties";
 
@@ -70,7 +71,8 @@ it("verifies the five rules across every registered surface", async () => {
   const errors = new Map<string, number>();
   const coverage: Record<string, number> = {};
   const count = (k: string, n = 1) => { coverage[k] = (coverage[k] ?? 0) + n; };
-  for (const input of samples) {
+  // Fixed cases run first, every time: they guarantee the empty denominators that random matches rarely give.
+  for (const input of [...fixedCases, ...samples]) {
     const fixture = fixtureOf(input);
     for (const e of capture(fixture)) { count(`kind.${e.kind}`); if (e.playerId) count("events.playerTagged"); count("events"); }
     for (const h of [1, 2]) if (!fixture.steps.some(s => s.ev.half === h)) count("matches.emptyHalf");
@@ -100,7 +102,7 @@ it("verifies the five rules across every registered surface", async () => {
 
   if (process.env.MM_PROBE) coverage.probe = Number((globalThis as Record<string, unknown>).__mm ?? 0);
   const hitRefs = new Set([...byRef.keys()].map(k => k.split("|")[0]));
-  const stale = runs >= 200 ? [...new Set(known.map(k => k.ref))].filter(r => !hitRefs.has(r)) : [];
+  const stale = runs >= 200 ? [...new Set(known.map(k => k.ref))].filter(r => !hitRefs.has(r) && !(scope === "current" && ["D1", "D2", "H1"].includes(r))) : [];
   const unapproved = acceptProposed ? [] : [...hitRefs].filter(r => known.some(k => k.ref === r && !k.approvedBy)).sort();
   const missingKinds = runs >= 200 ? ["GOAL", "POINT", "TWO_POINTER", "FORTY_FIVE_TWO_POINT", "WIDE", "SHOT", "KICKOUT_WON", "KICKOUT_CONCEDED", "TURNOVER_WON", "TURNOVER_LOST",
     "FREE_WON", "FREE_CONCEDED", "FORTY_FIVE_WON", "SIDELINE_WON", "YELLOW_CARD", "SIN_BIN", "RED_CARD"].filter(k => !coverage[`kind.${k}`]) : [];
@@ -114,7 +116,7 @@ it("verifies the five rules across every registered surface", async () => {
     .map(([k, v]) => { const [ref, id] = k.split("|"); return { ref, id, hits: v.hits, expected: v.example.expected, actual: v.example.actual }; })
     .sort((x, y) => x.ref.localeCompare(y.ref) || x.id.localeCompare(y.id));
   const report = {
-    verdict, commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(), seed, runs,
+    verdict, scope, fixedCases: fixedCases.length, commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(), seed, runs,
     uniqueInputs: new Set(samples.map(s => JSON.stringify(s))).size, counts,
     unexpected: [...unexpected].map(([id, v]) => ({ id, hits: v.hits, scope: v.example.scope, expected: v.example.expected, actual: v.example.actual })),
     harnessErrors: [...errors].map(([message, hits]) => ({ message, hits })), missingKinds, staleKnown: stale, awaitingApproval: unapproved,
@@ -122,7 +124,7 @@ it("verifies the five rules across every registered surface", async () => {
     shrunkCounterexamples: findings, coverage,
   };
   save("report.json", report);
-  const lines = [`VERDICT: ${verdict}`, `seed ${seed}, ${runs} matches (${report.uniqueInputs} distinct)`,
+  const lines = [`VERDICT: ${verdict}`, `seed ${seed}, scope ${scope}, ${fixedCases.length} fixed cases + ${runs} random matches (${report.uniqueInputs} distinct)`,
     ...rules.map(r => `${r}: ${counts[r].passed} passed, ${counts[r].failed} failed`),
     `unexpected failing ids: ${unexpected.size}; harness errors: ${errors.size}`,
     ...report.unexpected.slice(0, 20).map(u => `  UNEXPECTED ${u.id} expected ${JSON.stringify(u.expected)} actual ${JSON.stringify(u.actual)}`),
