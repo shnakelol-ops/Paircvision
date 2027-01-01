@@ -1,0 +1,19 @@
+VERDICT: FAILED: known failures awaiting founder approval
+seed 20270101, scope current, 3 fixed cases + 1000 random matches (1000 distinct)
+SAME_METRIC: 263113 passed, 1927 failed
+MIRROR: 72051 passed, 1111 failed
+BUCKETS: 92467 passed, 1257 failed
+SCORING: 75116 passed, 0 failed
+UNKNOWN: 5763 passed, 3326 failed
+unexpected failing ids: 0; harness errors: 0
+D1 Older matches: turnover damage shows 0: 0 hits
+D2 Older matches: zone page loses opposition gains: 0 hits
+D3 0% shown where there is nothing to divide by (restart share): 1256 hits
+N1 Turnover Chain page has no Overcarried row, so its method rows can total less than the turnovers won: 1257 hits
+D4 Away restart share is 100 minus home, so it can be 1 point out: 24 hits
+C1 Chain page shows — for away damage although the facts are recorded: 978 hits
+C2 'Overcarried / Stripped' means errors made on one page and errors forced on another: 658 hits
+C3 Restart-origin score: app counts the unbroken possession, reference counts any score within 90 s: 534 hits
+C4 Rounded share pairs depend on which team is first: 24 hits
+S1 Untracked turnovers are indistinguishable from none: 2890 hits
+H1 Live counter ignores a turnover shape Event Stats did not write with this meaning: 0 hits

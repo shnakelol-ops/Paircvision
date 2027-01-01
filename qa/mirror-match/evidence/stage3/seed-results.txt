@@ -1,0 +1,148 @@
+Frozen code 10696dd6457ebada8dc48f1b7866461f5b750a72. Preview mode (proposed list treated as approved), current scope.
+
+exit 0
+VERDICT: PASSED (preview: proposed list treated as approved)
+seed 20270101, scope current, 3 fixed cases + 1000 random matches (1000 distinct)
+SAME_METRIC: 263113 passed, 1927 failed
+MIRROR: 72051 passed, 1111 failed
+BUCKETS: 92467 passed, 1257 failed
+SCORING: 75116 passed, 0 failed
+UNKNOWN: 5763 passed, 3326 failed
+unexpected failing ids: 0; harness errors: 0
+D1 Older matches: turnover damage shows 0: 0 hits
+D2 Older matches: zone page loses opposition gains: 0 hits
+D3 0% shown where there is nothing to divide by (restart share): 1256 hits
+N1 Turnover Chain page has no Overcarried row, so its method rows can total less than the turnovers won: 1257 hits
+D4 Away restart share is 100 minus home, so it can be 1 point out: 24 hits
+C1 Chain page shows — for away damage although the facts are recorded: 978 hits
+C2 'Overcarried / Stripped' means errors made on one page and errors forced on another: 658 hits
+C3 Restart-origin score: app counts the unbroken possession, reference counts any score within 90 s: 534 hits
+C4 Rounded share pairs depend on which team is first: 24 hits
+S1 Untracked turnovers are indistinguishable from none: 2890 hits
+H1 Live counter ignores a turnover shape Event Stats did not write with this meaning: 0 hits
+
+exit 0
+VERDICT: PASSED (preview: proposed list treated as approved)
+seed 20270102, scope current, 3 fixed cases + 1000 random matches (1000 distinct)
+SAME_METRIC: 262137 passed, 2029 failed
+MIRROR: 71952 passed, 1136 failed
+BUCKETS: 92020 passed, 1196 failed
+SCORING: 75076 passed, 0 failed
+UNKNOWN: 5678 passed, 3418 failed
+unexpected failing ids: 0; harness errors: 0
+D1 Older matches: turnover damage shows 0: 0 hits
+D2 Older matches: zone page loses opposition gains: 0 hits
+D3 0% shown where there is nothing to divide by (restart share): 1598 hits
+N1 Turnover Chain page has no Overcarried row, so its method rows can total less than the turnovers won: 1196 hits
+D4 Away restart share is 100 minus home, so it can be 1 point out: 30 hits
+C1 Chain page shows — for away damage although the facts are recorded: 964 hits
+C2 'Overcarried / Stripped' means errors made on one page and errors forced on another: 635 hits
+C3 Restart-origin score: app counts the unbroken possession, reference counts any score within 90 s: 486 hits
+C4 Rounded share pairs depend on which team is first: 30 hits
+S1 Untracked turnovers are indistinguishable from none: 2840 hits
+H1 Live counter ignores a turnover shape Event Stats did not write with this meaning: 0 hits
+
+exit 0
+VERDICT: PASSED (preview: proposed list treated as approved)
+seed 5868354, scope current, 3 fixed cases + 1000 random matches (999 distinct)
+SAME_METRIC: 262740 passed, 1996 failed
+MIRROR: 71865 passed, 1157 failed
+BUCKETS: 92045 passed, 1249 failed
+SCORING: 75048 passed, 0 failed
+UNKNOWN: 5683 passed, 3405 failed
+unexpected failing ids: 0; harness errors: 0
+D1 Older matches: turnover damage shows 0: 0 hits
+D2 Older matches: zone page loses opposition gains: 0 hits
+D3 0% shown where there is nothing to divide by (restart share): 1481 hits
+N1 Turnover Chain page has no Overcarried row, so its method rows can total less than the turnovers won: 1249 hits
+D4 Away restart share is 100 minus home, so it can be 1 point out: 40 hits
+C1 Chain page shows — for away damage although the facts are recorded: 968 hits
+C2 'Overcarried / Stripped' means errors made on one page and errors forced on another: 648 hits
+C3 Restart-origin score: app counts the unbroken possession, reference counts any score within 90 s: 507 hits
+C4 Rounded share pairs depend on which team is first: 40 hits
+S1 Untracked turnovers are indistinguishable from none: 2874 hits
+H1 Live counter ignores a turnover shape Event Stats did not write with this meaning: 0 hits
+
+exit 0
+VERDICT: PASSED (preview: proposed list treated as approved)
+seed 2425300, scope current, 3 fixed cases + 1000 random matches (1000 distinct)
+SAME_METRIC: 262662 passed, 1982 failed
+MIRROR: 71976 passed, 1126 failed
+BUCKETS: 92198 passed, 1290 failed
+SCORING: 75106 passed, 0 failed
+UNKNOWN: 5720 passed, 3376 failed
+unexpected failing ids: 0; harness errors: 0
+D1 Older matches: turnover damage shows 0: 0 hits
+D2 Older matches: zone page loses opposition gains: 0 hits
+D3 0% shown where there is nothing to divide by (restart share): 1372 hits
+N1 Turnover Chain page has no Overcarried row, so its method rows can total less than the turnovers won: 1290 hits
+D4 Away restart share is 100 minus home, so it can be 1 point out: 30 hits
+C1 Chain page shows — for away damage although the facts are recorded: 968 hits
+C2 'Overcarried / Stripped' means errors made on one page and errors forced on another: 659 hits
+C3 Restart-origin score: app counts the unbroken possession, reference counts any score within 90 s: 539 hits
+C4 Rounded share pairs depend on which team is first: 30 hits
+S1 Untracked turnovers are indistinguishable from none: 2886 hits
+H1 Live counter ignores a turnover shape Event Stats did not write with this meaning: 0 hits
+
+exit 0
+VERDICT: PASSED (preview: proposed list treated as approved)
+seed 5316762, scope current, 3 fixed cases + 1000 random matches (1000 distinct)
+SAME_METRIC: 262057 passed, 2067 failed
+MIRROR: 71753 passed, 1144 failed
+BUCKETS: 91857 passed, 1273 failed
+SCORING: 75032 passed, 0 failed
+UNKNOWN: 5657 passed, 3419 failed
+unexpected failing ids: 0; harness errors: 0
+D1 Older matches: turnover damage shows 0: 0 hits
+D2 Older matches: zone page loses opposition gains: 0 hits
+D3 0% shown where there is nothing to divide by (restart share): 1561 hits
+N1 Turnover Chain page has no Overcarried row, so its method rows can total less than the turnovers won: 1273 hits
+D4 Away restart share is 100 minus home, so it can be 1 point out: 32 hits
+C1 Chain page shows — for away damage although the facts are recorded: 965 hits
+C2 'Overcarried / Stripped' means errors made on one page and errors forced on another: 666 hits
+C3 Restart-origin score: app counts the unbroken possession, reference counts any score within 90 s: 506 hits
+C4 Rounded share pairs depend on which team is first: 32 hits
+S1 Untracked turnovers are indistinguishable from none: 2868 hits
+H1 Live counter ignores a turnover shape Event Stats did not write with this meaning: 0 hits
+
+exit 0
+VERDICT: PASSED (preview: proposed list treated as approved)
+seed 6994780, scope current, 3 fixed cases + 1000 random matches (1000 distinct)
+SAME_METRIC: 262068 passed, 2073 failed
+MIRROR: 71951 passed, 1141 failed
+BUCKETS: 92051 passed, 1223 failed
+SCORING: 75095 passed, 0 failed
+UNKNOWN: 5666 passed, 3438 failed
+unexpected failing ids: 0; harness errors: 0
+D1 Older matches: turnover damage shows 0: 0 hits
+D2 Older matches: zone page loses opposition gains: 0 hits
+D3 0% shown where there is nothing to divide by (restart share): 1569 hits
+N1 Turnover Chain page has no Overcarried row, so its method rows can total less than the turnovers won: 1223 hits
+D4 Away restart share is 100 minus home, so it can be 1 point out: 31 hits
+C1 Chain page shows — for away damage although the facts are recorded: 963 hits
+C2 'Overcarried / Stripped' means errors made on one page and errors forced on another: 653 hits
+C3 Restart-origin score: app counts the unbroken possession, reference counts any score within 90 s: 519 hits
+C4 Rounded share pairs depend on which team is first: 31 hits
+S1 Untracked turnovers are indistinguishable from none: 2886 hits
+H1 Live counter ignores a turnover shape Event Stats did not write with this meaning: 0 hits
+
+exit 0
+VERDICT: PASSED (preview: proposed list treated as approved)
+seed 8728372, scope current, 3 fixed cases + 1000 random matches (1000 distinct)
+SAME_METRIC: 262478 passed, 2036 failed
+MIRROR: 71966 passed, 1107 failed
+BUCKETS: 92070 passed, 1273 failed
+SCORING: 75060 passed, 0 failed
+UNKNOWN: 5711 passed, 3381 failed
+unexpected failing ids: 0; harness errors: 0
+D1 Older matches: turnover damage shows 0: 0 hits
+D2 Older matches: zone page loses opposition gains: 0 hits
+D3 0% shown where there is nothing to divide by (restart share): 1503 hits
+N1 Turnover Chain page has no Overcarried row, so its method rows can total less than the turnovers won: 1273 hits
+D4 Away restart share is 100 minus home, so it can be 1 point out: 22 hits
+C1 Chain page shows — for away damage although the facts are recorded: 962 hits
+C2 'Overcarried / Stripped' means errors made on one page and errors forced on another: 676 hits
+C3 Restart-origin score: app counts the unbroken possession, reference counts any score within 90 s: 518 hits
+C4 Rounded share pairs depend on which team is first: 22 hits
+S1 Untracked turnovers are indistinguishable from none: 2821 hits
+H1 Live counter ignores a turnover shape Event Stats did not write with this meaning: 0 hits

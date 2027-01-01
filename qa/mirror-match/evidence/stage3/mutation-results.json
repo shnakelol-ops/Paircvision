@@ -1,0 +1,1135 @@
+[
+ {
+  "id": "M01",
+  "set": "original",
+  "desc": "Every turnover loss counted as punished",
+  "file": "src/stats/reporting/turnoverMetrics.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.intelligence.turnoverLossesToScore"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 126873,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M02",
+  "set": "original",
+  "desc": "Every restart win counted as scored",
+  "file": "src/stats/restarts/restartMetrics.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.intelligence.winsToScore",
+   "surface.current.restartChain.wonToScore",
+   "surface.current.restartOrigin.referenceDefinition"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 126873,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M03a",
+  "set": "original",
+  "desc": "Chain page home lost->scored counts all opposition attacks",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3582,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.turnoverChain.damage.home"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 2018,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M03b",
+  "set": "original",
+  "desc": "Chain page home lost->scored counts all opposition attacks",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 7775,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "current.pdf.damageConceded",
+   "surface.current.turnoverPage.damageScore"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 5045,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M04",
+  "set": "original",
+  "desc": "Away restart share off by one",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.intelligence.restartShare"
+  ],
+  "stale": [
+   "D4"
+  ],
+  "errors": 0,
+  "probe": 1848,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M05",
+  "set": "original",
+  "desc": "Zone page drops opposition gains",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.zone.oppositionGains"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 121196,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M06",
+  "set": "original",
+  "desc": "Turnover window 60s -> 30s",
+  "file": "src/stats/chains/possession-outcomes-engine.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.quick.turnoverConsequence",
+   "surface.current.quick.turnoverDamage"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 1,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M07",
+  "set": "original",
+  "desc": "Most-turnovers-lost zone uses won events",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.territory.lostZoneIndependent"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 13019,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M08",
+  "set": "original",
+  "desc": "Second-half maps not rotated",
+  "file": "src/stats/zones/zone-orientation.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.turnoverMap.halves",
+   "surface.current.segments.halves"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 832507,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M09",
+  "set": "original",
+  "desc": "Share card tackle counter (toTackle) dropped",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": null,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 21673,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "M10",
+  "set": "original",
+  "desc": "Wides excluded from shots",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.summary.attempts",
+   "surface.current.matchSummary.Conversion",
+   "surface.current.shareCard.conversion",
+   "surface.current.dashboard.shootingRatio"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 1,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M11",
+  "set": "original",
+  "desc": "Dashboard shooting ratio wrong",
+  "file": "src/pro-tagger/dashboard/htFtDashboardView.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.dashboard.shootingRatio"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 60858,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M12",
+  "set": "original",
+  "desc": "Player turnover credit swapped",
+  "file": "src/stats/players/player-possession-credit.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.players.row"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 55840,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M13",
+  "set": "original",
+  "desc": "Opposition-error method row dropped",
+  "file": "src/stats/reporting/turnoverHowWon.ts",
+  "line": null,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 1,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "M14",
+  "set": "original",
+  "desc": "Share card drops frees conceded",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.shareCard.freesAgainst",
+   "surface.current.mirrorDrawn.shareCard"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 12184,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M15",
+  "set": "control",
+  "desc": "Quick review turnovers won +1",
+  "file": "src/stats/reporting/quickReviewMatchOverview.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "current.quick.turnovers"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 11064,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "M16",
+  "set": "control",
+  "desc": "How-won tackle row loses its tag",
+  "file": "src/stats/reporting/turnoverHowWon.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "current.pdf.howWon.methods",
+   "surface.current.turnoverPage.howWon"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 1,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "U01",
+  "set": "unseen",
+  "desc": "Live scoreboard counts every non-goal score as 1",
+  "file": "src/pro-tagger/pro-tagger-score.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "current.live.score",
+   "current.segments.score"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 159780,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "U02",
+  "set": "unseen",
+  "desc": "Split percentages floor instead of round",
+  "file": "src/stats/reporting/splitPercentages.ts",
+  "line": null,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 47184,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "U03",
+  "set": "unseen",
+  "desc": "Turnover map second-half totals repeat first half",
+  "file": "src/pro-tagger/dashboard/turnoverMapView.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.turnoverMap.halfTotals"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 256368,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "U04",
+  "set": "unseen",
+  "desc": "Frees won counts frees conceded",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "mirror.teamSummary",
+   "surface.current.summary.frees",
+   "surface.current.mirrorDrawn.matchSummary"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 206415,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "U05",
+  "set": "unseen",
+  "desc": "Chain page 1H turnovers shows 2H count",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.turnoverChain.halfWon"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 3916,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "U06",
+  "set": "unseen",
+  "desc": "Restart chain 1H share shows 2H",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.restartChain.halfShare"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 1848,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "U07",
+  "set": "unseen",
+  "desc": "Opposition Facts turnovers gifted +1",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.oppositionFacts.turnoversGifted"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 2018,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "U08",
+  "set": "unseen",
+  "desc": "Game Segments KO W-L omits conceded rows",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.gameSegments.total",
+   "surface.current.gameSegments.sum"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 24216,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "U09",
+  "set": "unseen",
+  "desc": "Player table KO W-L reversed",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.gameSegments.sum"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 24216,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "U10",
+  "set": "unseen",
+  "desc": "Share card restart share uses away figure for home",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": null,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "current.shareCard.restartShareLabel",
+   "surface.current.shareCard.restartShareLabel",
+   "surface.current.mirrorDrawn.shareCard"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 9918,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V01",
+  "set": "random",
+  "desc": "teamStatsViews.ts:392 b.fortyFive++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 392,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 0,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "V02",
+  "set": "random",
+  "desc": "reviewPdfExport.ts:1177 value: String(st.placedScores)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1177,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.matchSummary.Placed Scores"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V03",
+  "set": "random",
+  "desc": "teamStatsViews.ts:411 b.kickFoulConceded++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 411,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 12328,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "V04",
+  "set": "random",
+  "desc": "reviewPdfExport.ts:4995 value: String(oppScore.points)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 4995,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.oppositionFacts.Points (incl. frees & 2-pointers)"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 2018,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V05",
+  "set": "random",
+  "desc": "teamStatsViews.ts:415 b.toForced++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 415,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 0,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "V06",
+  "set": "random",
+  "desc": "teamStatsViews.ts:428 b.toStripped++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 428,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 0,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "V07",
+  "set": "random",
+  "desc": "reviewPdfExport.ts:1117 value: String(st.goals)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1117,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "current.pdfSummary.score",
+   "surface.current.summary.score"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V08",
+  "set": "random",
+  "desc": "reviewPdfExport.ts:1175 value: String(st.freesCon)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1175,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.summary.frees"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V09",
+  "set": "random",
+  "desc": "reviewPdfExport.ts:3334 value: String(dead)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3334,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.restartChain.type.Kicked Dead"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 3666,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V10",
+  "set": "random",
+  "desc": "teamStatsViews.ts:405 b.kickBreak++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 405,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 37868,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "V11",
+  "set": "random",
+  "desc": "reviewPdfExport.ts:1149 value: String(st.koBreakWon)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1149,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.matchSummary.Restart Share \u2014 Break Won"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V12",
+  "set": "random",
+  "desc": "reviewPdfExport.ts:1179 value: String(st.placedMisses)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1179,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.matchSummary.Placed Misses"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V13",
+  "set": "random",
+  "desc": "reviewPdfExport.ts:4994 value: String(oppScore.goals)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 4994,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.oppositionFacts.Goals"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 2018,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V14",
+  "set": "random",
+  "desc": "reviewPdfExport.ts:3539 value: String(s.swarmInt)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3539,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.turnoverChain.method.Swarm / Intercept",
+   "surface.current.turnoverChain.methodsTotal",
+   "surface.current.turnoverChain.methodsPlusOvercarried"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 3916,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V15",
+  "set": "random",
+  "desc": "teamStatsViews.ts:401 b.freesFor++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 401,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.shareCard.freesFor",
+   "surface.current.mirrorDrawn.shareCard"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 12232,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "V16",
+  "set": "random",
+  "desc": "reviewPdfExport.ts:3541 value: String(s.slack)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3541,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.turnoverChain.method.Opposition slack pass",
+   "surface.current.turnoverChain.methodsTotal",
+   "surface.current.turnoverChain.methodsPlusOvercarried"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 3916,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W01",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:1122 value: String(st.twoPointers)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1122,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 0,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "W02",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:1165 value: String(st.toSwarmInt)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1165,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.matchSummary.Swarm / Int."
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W03",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:3370 value: String(forShotFromKo)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3370,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 2018,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "W04",
+  "set": "fresh",
+  "desc": "teamStatsViews.ts:417 b.toTackle++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 417,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 21673,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "W05",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:1176 value: String(st.placedAttempts)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1176,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.matchSummary.Placed Attempts"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W06",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:1141 value: String(st.restartShareWon)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1141,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "current.pdfSummary.restartShare",
+   "surface.current.summary.restarts"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W07",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:3622 value: String(bothTotal)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3622,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 2018,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "W08",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:3376 value: String(forNoShot)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3376,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 2018,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "W09",
+  "set": "fresh",
+  "desc": "teamStatsViews.ts:423 b.toForced++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 423,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 0,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "W10",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:1133 value: String(st.shotPost)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1133,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.matchSummary.Post"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W11",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:1134 value: String(st.shot45)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1134,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.matchSummary.45"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W12",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:3331 value: String(cleanLost)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3331,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.restartChain.type.Clean Lost"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 3666,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W13",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:1162 value: String(st.toLost)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1162,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "current.pdfSummary.turnovers",
+   "surface.current.summary.turnovers"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W14",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:3328 value: String(breakWon)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3328,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.restartChain.type.Break Won"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 3666,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W15",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:1152 value: String(st.koCleanLost)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1152,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.matchSummary.Restart Share \u2014 Clean Lost"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W16",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:3365 value: String(koLostFor)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3365,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 2018,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "W17",
+  "set": "fresh",
+  "desc": "teamStatsViews.ts:396 b.goals++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 396,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "current.shareCard.scoreCount"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 28688,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W18",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:1154 value: String(st.koFoulCon)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1154,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.matchSummary.Restart Share \u2014 Foul Conceded"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W19",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:3526 value: String(s.total)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3526,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.turnoverChain.gained"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 3916,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W20",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:1132 value: String(st.shotShort)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 1132,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.matchSummary.Short"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 22198,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W21",
+  "set": "fresh",
+  "desc": "teamStatsViews.ts:425 b.toSlackKP++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 425,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 4050,
+  "changed": false,
+  "caught": false
+ },
+ {
+  "id": "W22",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:3535 value: String(s.h2.length)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3535,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.turnoverChain.halfWon"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 3916,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W23",
+  "set": "fresh",
+  "desc": "reviewPdfExport.ts:3540 value: String(s.unforced)",
+  "file": "src/stats/reviewPdfExport.ts",
+  "line": 3540,
+  "rc": 1,
+  "verdict": "FAILED: unexpected statistical failures",
+  "unexpected": [
+   "surface.current.turnoverChain.method.Opposition unforced error",
+   "surface.current.turnoverChain.methodsTotal",
+   "surface.current.turnoverChain.methodsPlusOvercarried"
+  ],
+  "stale": [],
+  "errors": 0,
+  "probe": 3916,
+  "changed": true,
+  "caught": true
+ },
+ {
+  "id": "W24",
+  "set": "fresh",
+  "desc": "teamStatsViews.ts:390 b.short++;",
+  "file": "src/stats/reporting/teamStatsViews.ts",
+  "line": 390,
+  "rc": 0,
+  "verdict": "PASSED (preview: proposed list treated as approved)",
+  "unexpected": [],
+  "stale": [],
+  "errors": 0,
+  "probe": 8128,
+  "changed": false,
+  "caught": false
+ }
+]

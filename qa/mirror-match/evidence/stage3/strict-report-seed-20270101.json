@@ -1,0 +1,280 @@
+{
+  "verdict": "FAILED: known failures awaiting founder approval",
+  "scope": "current",
+  "fixedCases": 3,
+  "commit": "10696dd6457ebada8dc48f1b7866461f5b750a72",
+  "seed": 20270101,
+  "runs": 1000,
+  "uniqueInputs": 1000,
+  "counts": {
+    "SAME_METRIC": {
+      "passed": 263113,
+      "failed": 1927
+    },
+    "MIRROR": {
+      "passed": 72051,
+      "failed": 1111
+    },
+    "BUCKETS": {
+      "passed": 92467,
+      "failed": 1257
+    },
+    "SCORING": {
+      "passed": 75116,
+      "failed": 0
+    },
+    "UNKNOWN": {
+      "passed": 5763,
+      "failed": 3326
+    }
+  },
+  "unexpected": [],
+  "harnessErrors": [],
+  "missingKinds": [],
+  "staleKnown": [],
+  "awaitingApproval": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "D3",
+    "D4",
+    "N1",
+    "S1"
+  ],
+  "knownDefects": [
+    {
+      "ref": "D3",
+      "id": "current.shareCard.restartShareLabel",
+      "hits": 674,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.intelligence.lossesToScore",
+      "hits": 7,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.intelligence.restartShare",
+      "hits": 85,
+      "expected": [
+        "—",
+        "—"
+      ],
+      "actual": [
+        "0%",
+        "—"
+      ]
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.intelligence.turnoverLossesToScore",
+      "hits": 24,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.intelligence.turnoverWinsToScore",
+      "hits": 14,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.intelligence.winsToScore",
+      "hits": 16,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.shareCard.restartShareLabel",
+      "hits": 85,
+      "expected": [
+        "—",
+        "—"
+      ],
+      "actual": [
+        "0%",
+        "0%"
+      ]
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.zero.conversionRateAway",
+      "hits": 35,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.zero.conversionRateHome",
+      "hits": 25,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.zero.kickoutLosses",
+      "hits": 92,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.zero.kickoutWins",
+      "hits": 101,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.zero.targetsShootingEfficiency",
+      "hits": 13,
+      "expected": null,
+      "actual": 0
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.zero.turnoverLosses",
+      "hits": 35,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.zero.turnoverWinsScore",
+      "hits": 25,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D3",
+      "id": "surface.current.zero.turnoverWinsShot",
+      "hits": 25,
+      "expected": "—",
+      "actual": "0%"
+    },
+    {
+      "ref": "D4",
+      "id": "surface.current.intelligence.restartShare",
+      "hits": 24,
+      "expected": [
+        "63%",
+        "38%"
+      ],
+      "actual": [
+        "63%",
+        "37%"
+      ]
+    },
+    {
+      "ref": "N1",
+      "id": "surface.current.turnoverChain.methodsTotal",
+      "hits": 1257,
+      "expected": 7,
+      "actual": 5
+    }
+  ],
+  "contractConflicts": [
+    {
+      "ref": "C1",
+      "id": "surface.current.turnoverChain.damage.away",
+      "hits": 978,
+      "expected": [
+        "0 (0%)",
+        "0 (0%)"
+      ],
+      "actual": [
+        "—",
+        "—"
+      ]
+    },
+    {
+      "ref": "C2",
+      "id": "surface.current.crossPage.overcarriedLabel",
+      "hits": 658,
+      "expected": "0",
+      "actual": "2"
+    },
+    {
+      "ref": "C3",
+      "id": "surface.current.restartOrigin.referenceDefinition",
+      "hits": 534,
+      "expected": [
+        "6 (50%)",
+        "6 (55%)"
+      ],
+      "actual": [
+        "5 (42%)",
+        "5 (45%)"
+      ]
+    },
+    {
+      "ref": "C4",
+      "id": "mirror.roundedShare",
+      "hits": 24,
+      "expected": [
+        63,
+        37
+      ],
+      "actual": [
+        62,
+        38
+      ]
+    }
+  ],
+  "schemaLimitations": [
+    {
+      "ref": "S1",
+      "id": "unknown.quickTurnover",
+      "hits": 968,
+      "expected": "not recorded",
+      "actual": 0
+    },
+    {
+      "ref": "S1",
+      "id": "unknown.turnoverOutcome",
+      "hits": 954,
+      "expected": "not recorded",
+      "actual": "0"
+    },
+    {
+      "ref": "S1",
+      "id": "unknown.turnovers",
+      "hits": 968,
+      "expected": "not recorded",
+      "actual": "0"
+    }
+  ],
+  "robustness": [],
+  "shrunkCounterexamples": [],
+  "coverage": {
+    "kind.POINT": 8229,
+    "events.playerTagged": 40082,
+    "events": 60532,
+    "kind.GOAL": 3574,
+    "matches.emptyHalf": 74,
+    "matches.noRestartsRecorded": 85,
+    "kind.TURNOVER_LOST": 5294,
+    "kind.TURNOVER_WON": 5370,
+    "kind.YELLOW_CARD": 173,
+    "kind.KICKOUT_WON": 9480,
+    "kind.FREE_CONCEDED": 1522,
+    "kind.TWO_POINTER": 3562,
+    "kind.KICKOUT_CONCEDED": 9234,
+    "kind.FREE_WON": 1530,
+    "kind.FORTY_FIVE_WON": 2040,
+    "kind.WIDE": 5169,
+    "kind.SIDELINE_WON": 481,
+    "kind.SIN_BIN": 161,
+    "kind.FORTY_FIVE_TWO_POINT": 1518,
+    "kind.SHOT": 3027,
+    "kind.RED_CARD": 168
+  }
+}
