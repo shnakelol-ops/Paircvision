@@ -15,12 +15,12 @@ import { computeScoreSide } from "../../src/pro-tagger/pro-tagger-score";
 import { buildSummarySections, makeTurnoverTerritoryPage, makeTurnoverVisualPage, makeRestartVisualPage, makeChainSummaryPage } from "../../src/stats/reviewPdfExport";
 import { toEventStatsReportEvents } from "../../src/pro-tagger/pro-tagger-review-adapter";
 import { splitPercentages } from "../../src/stats/reporting/splitPercentages";
-import { capture, source, type Representation } from "./capture";
+import { capture, eraFixture, isLegacyEra, source, type Representation } from "./capture";
 import { fixtureOf, mirrorFixture, sides, type Fixture, type MatchCaseInput } from "./generator";
 import { readTexts, valueAfter } from "./canvas";
 
 export type Rule = "SAME_METRIC"|"MIRROR"|"BUCKETS"|"SCORING"|"UNKNOWN";
-export type Classification = "current-capture"|"legacy-compatible"|"schema-limitation"|"contract-conflict";
+export type Classification = "current-capture"|"legacy-compatible"|"schema-limitation"|"contract-conflict"|"robustness";
 export type Check = {
  id:string; rule:Rule; source:string; scope:string; classification:Classification;
  expected:unknown; actual:unknown; pass:boolean;
@@ -32,7 +32,8 @@ const sum=(values:readonly number[])=>values.reduce((a,b)=>a+b,0);
 const scoreboard=(s:{goals:number;points:number;total:number})=>[s.goals,s.points,s.total];
 const ratio=(f:{num:number;den:number})=>[f.num,f.den];
 const scoreCountLabel=(n:number)=>`${n} score${n===1?"":"s"}`;
-const percentText=(n:number,d:number)=>d ? `${Math.round(n*100/d)}%` : "—";
+// Same arithmetic as the reference oracle and the app: an exact half can round down (23/40 -> 57%).
+const percentText=(n:number,d:number)=>d ? `${Math.round((n/d)*100)}%` : "—";
 const summaryPath="src/stats/reporting/teamStatsViews.ts";
 const dashboardPath="src/pro-tagger/dashboard/htFtDashboardView.ts";
 const pdfPath="src/stats/reviewPdfExport.ts";
@@ -53,15 +54,25 @@ type ReferenceSide={
  ownRestartMethods:{retainedClean:number;retainedBreak:number;retainedFoul:number};
 };
 type ReferenceScope=Record<"FOR"|"OPP",ReferenceSide>;
-type RefLedger=Record<"FULL"|"H1"|"H2",ReferenceScope>;
+type RefLedger=Record<"FULL"|"H1"|"H2",ReferenceScope>&{FULL:{chains:Record<"FOR"|"OPP",{turnoverLostToScoreAgainst:{num:number;den:number;pct:number|null}}>}};
 const methodLabels = ["Tackle / Press","Swarm / Intercept","Unforced error","Slack pass","Overcarried / Stripped","Opposition error","Forced error","Method not recorded"];
 const mapMethods = ["Tackle","Interception","HP Error","KP Error","Overcarried"];
+
+/** What a period's records can support. Without restartOwner, own-restart retention has no data. */
+function referenceFor(f:Fixture,representation:Representation):RefLedger {
+ const ref=buildLedger(eraFixture(f,representation)) as RefLedger;
+ if(representation==="legacy-v2-noowner") for(const scope of ["FULL","H1","H2"] as const) for(const side of sides){
+   ref[scope][side].ownRestarts={retained:0,taken:0,lost:0};
+   ref[scope][side].ownRestartMethods={retainedClean:0,retainedBreak:0,retainedFoul:0};
+ }
+ return ref;
+}
 
 function evaluateRepresentation(f:Fixture,ref:RefLedger,representation:Representation,add:Add) {
  const events=capture(f,representation);
  const src=source(f,events);
  const adapted=toEventStatsReportEvents(events);
- const prefix=representation==="current"?"current":"legacy";
+ const prefix=representation;
  const c:Classification=representation==="current"?"current-capture":"legacy-compatible";
  const record:Add=(id,r,file,scope,exp,act)=>add(`${prefix}.${id}`,r,file,scope,exp,act,c);
  const full=buildMatchReport({events:adapted,homeTeam:f.homeTeam,awayTeam:f.awayTeam});
@@ -84,7 +95,7 @@ function evaluateRepresentation(f:Fixture,ref:RefLedger,representation:Represent
     const values=Object.fromEntries(computeTargetResults(targets,adapted,scope,"gaelic").map(x=>[x.metric,x.actual]));
     const t=truth.FOR;
     const den=t.restartShare.den;
-    record("targets.restartShare","SAME_METRIC","src/stats/matchTargets.ts",scope,den?Math.round(t.restartsWon*100/den):null,values.kickoutWinRate);
+    record("targets.restartShare","SAME_METRIC","src/stats/matchTargets.ts",scope,den?Math.round((t.restartsWon/den)*100):null,values.kickoutWinRate);
     // Targets intentionally gate on raw FOR-recorded rows; test populated scopes only,
     // where it claims to provide the same metric. No-data semantics are separate.
     if(scoped.some(e=>e.teamSide==="FOR")){
@@ -190,7 +201,7 @@ function evaluateRepresentation(f:Fixture,ref:RefLedger,representation:Represent
  const actualMethods=methodLabels.map(label=>Number(valueAfter(tv,label)));
  record("pdf.howWon.methods","BUCKETS",pdfPath,"FULL/FOR",expectedMethods,actualMethods);
  record("pdf.howWon.partition","BUCKETS",pdfPath,"FULL/FOR",t.turnoversWon,sum(actualMethods));
- const frac=full.turnovers.turnoverLossPunishment;
+ const frac=ref.FULL.chains.FOR.turnoverLostToScoreAgainst;
  record("pdf.damageConceded","SAME_METRIC",pdfPath,"FULL/FOR",frac.den?`${frac.num} (${frac.pct}%)`:String(frac.num),valueAfter(tv,"Lost → Score against (origin)"));
  const ko=readTexts(makeRestartVisualPage(full.events,"gaelic",full,f.homeTeam,f.awayTeam,1,1,null,direction));
  const own=t.ownRestartMethods;
@@ -223,9 +234,17 @@ export function evaluate(input:MatchCaseInput,plant?:Plant):Check[]{
  };
  const f=fixtureOf(input);
  // Guardian's existing independent oracle consumes synthetic tap facts, never production output.
- const ref=buildLedger(f) as RefLedger;
+ const ref=referenceFor(f,"current");
  const a=evaluateRepresentation(f,ref,"current",add);
- const alt=evaluateRepresentation(f,ref,"legacy-compatible",add);
+ for(const lane of ["legacy-v2","legacy-v2-noowner"] as const) evaluateRepresentation(f,referenceFor(f,lane),lane,add);
+ // Stage 1's hypothetical shape: kept as a robustness observation, never a defect.
+ const hypothetical=capture(f,"hypothetical");
+ for(const side of sides) add("hypothetical.live.turnovers","SAME_METRIC",livePath,"FULL/"+side,
+   ref.FULL[side].turnoversWon,computeProTaggerCounts(hypothetical,side).turnoverWon,"robustness");
+ // Encoding invariance: the same facts stored the old way give the same team summary.
+ const era=eraFixture(f,"legacy-v2");
+ const summaries=(events:ReturnType<typeof capture>)=>{const r=buildMatchReport({events:toEventStatsReportEvents(events),homeTeam:f.homeTeam,awayTeam:f.awayTeam});return sides.map(s=>buildTeamSummaryBlock(r,s));};
+ add("legacy-v2.encodingInvariance.teamSummary","SAME_METRIC",summaryPath,"FULL",summaries(capture(era)),summaries(capture(f,"legacy-v2")),"legacy-compatible");
  const mf=mirrorFixture(f);
  const me=capture(mf);
  const msrc=source(mf,me);
@@ -243,7 +262,6 @@ export function evaluate(input:MatchCaseInput,plant?:Plant):Check[]{
  }
  const b=buildTeamSummaryBlock(a.full,"FOR"), o=buildTeamSummaryBlock(a.full,"OPP");
  add("mirror.teamSummary","MIRROR",summaryPath,"FULL",[b,o],[buildTeamSummaryBlock(mr,"OPP"),buildTeamSummaryBlock(mr,"FOR")]);
- add("mirror.alternateEncoding","MIRROR",mainPath,"FULL",[b,o],[buildTeamSummaryBlock(alt.full,"FOR"),buildTeamSummaryBlock(alt.full,"OPP")],"legacy-compatible");
  const count=[ref.FULL.FOR.restartsWon,ref.FULL.OPP.restartsWon];
  const original=splitPercentages(count),reversed=splitPercentages([...count].reverse());
  // Strict requested symmetry exposed separately: the approved existing rounding contract is order-dependent.

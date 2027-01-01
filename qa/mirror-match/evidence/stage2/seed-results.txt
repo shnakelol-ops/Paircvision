@@ -1,0 +1,7 @@
+20270101 rc=0 VERDICT: PASSED (preview: proposed list treated as approved) unexpected failing ids: 0; harness errors: 0
+20270102 rc=0 VERDICT: PASSED (preview: proposed list treated as approved) unexpected failing ids: 0; harness errors: 0
+5868354 rc=0 VERDICT: PASSED (preview: proposed list treated as approved) unexpected failing ids: 0; harness errors: 0
+2425300 rc=0 VERDICT: PASSED (preview: proposed list treated as approved) unexpected failing ids: 0; harness errors: 0
+5316762 rc=0 VERDICT: PASSED (preview: proposed list treated as approved) unexpected failing ids: 0; harness errors: 0
+6994780 rc=0 VERDICT: PASSED (preview: proposed list treated as approved) unexpected failing ids: 0; harness errors: 0
+8728372 rc=0 VERDICT: PASSED (preview: proposed list treated as approved) unexpected failing ids: 0; harness errors: 0

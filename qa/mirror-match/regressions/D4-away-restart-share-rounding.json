@@ -1,0 +1,970 @@
+{
+  "title": "Away restart share differs by a point from the same figure elsewhere",
+  "classification": "confirmed defect (current, minor)",
+  "representation": "current",
+  "surface": "Full Review, Intelligence Summary: Restart Share (away)",
+  "source": "src/stats/reviewPdfExport.ts makeTacticalIntelligencePage",
+  "check": {
+    "id": "surface.current.intelligence.restartShare",
+    "scope": "BOTH"
+  },
+  "input": {
+    "attackDirection": "right",
+    "firstOwner": "FOR",
+    "secondOwner": "OPP",
+    "restartsRecorded": true,
+    "first": [
+      {
+        "kind": "point",
+        "pick": 0,
+        "flag": true,
+        "x": 400,
+        "y": 500,
+        "gap": 10,
+        "restartMethod": "Clean",
+        "retain": true,
+        "restartTapped": true,
+        "player": 3
+      },
+      {
+        "kind": "point",
+        "pick": 0,
+        "flag": true,
+        "x": 400,
+        "y": 500,
+        "gap": 10,
+        "restartMethod": "Clean",
+        "retain": false,
+        "restartTapped": true,
+        "player": 3
+      },
+      {
+        "kind": "point",
+        "pick": 0,
+        "flag": true,
+        "x": 400,
+        "y": 500,
+        "gap": 10,
+        "restartMethod": "Clean",
+        "retain": false,
+        "restartTapped": true,
+        "player": 3
+      },
+      {
+        "kind": "point",
+        "pick": 0,
+        "flag": true,
+        "x": 400,
+        "y": 500,
+        "gap": 10,
+        "restartMethod": "Clean",
+        "retain": false,
+        "restartTapped": true,
+        "player": 3
+      },
+      {
+        "kind": "point",
+        "pick": 0,
+        "flag": true,
+        "x": 400,
+        "y": 500,
+        "gap": 10,
+        "restartMethod": "Clean",
+        "retain": false,
+        "restartTapped": true,
+        "player": 3
+      },
+      {
+        "kind": "point",
+        "pick": 0,
+        "flag": true,
+        "x": 400,
+        "y": 500,
+        "gap": 10,
+        "restartMethod": "Clean",
+        "retain": true,
+        "restartTapped": true,
+        "player": 3
+      },
+      {
+        "kind": "point",
+        "pick": 0,
+        "flag": true,
+        "x": 400,
+        "y": 500,
+        "gap": 10,
+        "restartMethod": "Clean",
+        "retain": false,
+        "restartTapped": true,
+        "player": 3
+      },
+      {
+        "kind": "point",
+        "pick": 0,
+        "flag": true,
+        "x": 400,
+        "y": 500,
+        "gap": 10,
+        "restartMethod": "Clean",
+        "retain": false,
+        "restartTapped": true,
+        "player": 3
+      }
+    ],
+    "second": []
+  },
+  "note": "5 and 3 of 8: away is drawn as 100 − 63.",
+  "expected": [
+    "63%",
+    "38%"
+  ],
+  "actual": [
+    "63%",
+    "37%"
+  ],
+  "fixture": {
+    "matchId": "mirror-synthetic",
+    "title": "Synthetic A v Synthetic B",
+    "sport": "football",
+    "homeTeam": "Synthetic A",
+    "awayTeam": "Synthetic B",
+    "attackDirection": "right",
+    "halfDurationMinutes": 30,
+    "squads": {
+      "FOR": [
+        {
+          "number": 1,
+          "name": "Synthetic A1"
+        },
+        {
+          "number": 2,
+          "name": "Synthetic A2"
+        },
+        {
+          "number": 3,
+          "name": "Synthetic A3"
+        },
+        {
+          "number": 4,
+          "name": "Synthetic A4"
+        },
+        {
+          "number": 5,
+          "name": "Synthetic A5"
+        },
+        {
+          "number": 6,
+          "name": "Synthetic A6"
+        },
+        {
+          "number": 7,
+          "name": "Synthetic A7"
+        },
+        {
+          "number": 8,
+          "name": "Synthetic A8"
+        },
+        {
+          "number": 9,
+          "name": "Synthetic A9"
+        },
+        {
+          "number": 10,
+          "name": "Synthetic A10"
+        },
+        {
+          "number": 11,
+          "name": "Synthetic A11"
+        },
+        {
+          "number": 12,
+          "name": "Synthetic A12"
+        },
+        {
+          "number": 13,
+          "name": "Synthetic A13"
+        },
+        {
+          "number": 14,
+          "name": "Synthetic A14"
+        },
+        {
+          "number": 15,
+          "name": "Synthetic A15"
+        }
+      ],
+      "OPP": [
+        {
+          "number": 1,
+          "name": "Synthetic B1"
+        },
+        {
+          "number": 2,
+          "name": "Synthetic B2"
+        },
+        {
+          "number": 3,
+          "name": "Synthetic B3"
+        },
+        {
+          "number": 4,
+          "name": "Synthetic B4"
+        },
+        {
+          "number": 5,
+          "name": "Synthetic B5"
+        },
+        {
+          "number": 6,
+          "name": "Synthetic B6"
+        },
+        {
+          "number": 7,
+          "name": "Synthetic B7"
+        },
+        {
+          "number": 8,
+          "name": "Synthetic B8"
+        },
+        {
+          "number": 9,
+          "name": "Synthetic B9"
+        },
+        {
+          "number": 10,
+          "name": "Synthetic B10"
+        },
+        {
+          "number": 11,
+          "name": "Synthetic B11"
+        },
+        {
+          "number": 12,
+          "name": "Synthetic B12"
+        },
+        {
+          "number": 13,
+          "name": "Synthetic B13"
+        },
+        {
+          "number": 14,
+          "name": "Synthetic B14"
+        },
+        {
+          "number": 15,
+          "name": "Synthetic B15"
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "FOR",
+          "owner": "FOR",
+          "half": 1,
+          "clock": 15,
+          "nx": 0.22,
+          "ny": 0.5,
+          "player": {
+            "team": "FOR",
+            "number": 3
+          },
+          "id": "synthetic-1"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "POINT",
+          "tile": "Play",
+          "row": "FOR",
+          "half": 1,
+          "clock": 17,
+          "nx": 0.95,
+          "ny": 0.5,
+          "player": {
+            "team": "FOR",
+            "number": 3
+          },
+          "id": "synthetic-2"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "FOR",
+          "owner": "OPP",
+          "half": 1,
+          "clock": 27,
+          "nx": 0.78,
+          "ny": 0.5,
+          "player": {
+            "team": "FOR",
+            "number": 3
+          },
+          "id": "synthetic-3"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "POINT",
+          "tile": "Play",
+          "row": "FOR",
+          "half": 1,
+          "clock": 29,
+          "nx": 0.95,
+          "ny": 0.5,
+          "player": {
+            "team": "FOR",
+            "number": 3
+          },
+          "id": "synthetic-4"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "FOR",
+          "owner": "OPP",
+          "half": 1,
+          "clock": 39,
+          "nx": 0.78,
+          "ny": 0.5,
+          "player": {
+            "team": "FOR",
+            "number": 3
+          },
+          "id": "synthetic-5"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "POINT",
+          "tile": "Play",
+          "row": "FOR",
+          "half": 1,
+          "clock": 41,
+          "nx": 0.95,
+          "ny": 0.5,
+          "player": {
+            "team": "FOR",
+            "number": 3
+          },
+          "id": "synthetic-6"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "FOR",
+          "owner": "OPP",
+          "half": 1,
+          "clock": 51,
+          "nx": 0.78,
+          "ny": 0.5,
+          "player": {
+            "team": "FOR",
+            "number": 3
+          },
+          "id": "synthetic-7"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "POINT",
+          "tile": "Play",
+          "row": "FOR",
+          "half": 1,
+          "clock": 53,
+          "nx": 0.95,
+          "ny": 0.5,
+          "player": {
+            "team": "FOR",
+            "number": 3
+          },
+          "id": "synthetic-8"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "FOR",
+          "owner": "OPP",
+          "half": 1,
+          "clock": 63,
+          "nx": 0.78,
+          "ny": 0.5,
+          "player": {
+            "team": "FOR",
+            "number": 3
+          },
+          "id": "synthetic-9"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "POINT",
+          "tile": "Play",
+          "row": "FOR",
+          "half": 1,
+          "clock": 65,
+          "nx": 0.95,
+          "ny": 0.5,
+          "player": {
+            "team": "FOR",
+            "number": 3
+          },
+          "id": "synthetic-10"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "OPP",
+          "owner": "OPP",
+          "half": 1,
+          "clock": 75,
+          "nx": 0.78,
+          "ny": 0.5,
+          "player": {
+            "team": "OPP",
+            "number": 3
+          },
+          "id": "synthetic-11"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "POINT",
+          "tile": "Play",
+          "row": "OPP",
+          "half": 1,
+          "clock": 77,
+          "nx": 0.05,
+          "ny": 0.5,
+          "player": {
+            "team": "OPP",
+            "number": 3
+          },
+          "id": "synthetic-12"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "OPP",
+          "owner": "FOR",
+          "half": 1,
+          "clock": 87,
+          "nx": 0.22,
+          "ny": 0.5,
+          "player": {
+            "team": "OPP",
+            "number": 3
+          },
+          "id": "synthetic-13"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "POINT",
+          "tile": "Play",
+          "row": "OPP",
+          "half": 1,
+          "clock": 89,
+          "nx": 0.05,
+          "ny": 0.5,
+          "player": {
+            "team": "OPP",
+            "number": 3
+          },
+          "id": "synthetic-14"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "OPP",
+          "owner": "FOR",
+          "half": 1,
+          "clock": 99,
+          "nx": 0.22,
+          "ny": 0.5,
+          "player": {
+            "team": "OPP",
+            "number": 3
+          },
+          "id": "synthetic-15"
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "POINT",
+          "tile": "Play",
+          "row": "OPP",
+          "half": 1,
+          "clock": 101,
+          "nx": 0.05,
+          "ny": 0.5,
+          "player": {
+            "team": "OPP",
+            "number": 3
+          },
+          "id": "synthetic-16"
+        }
+      }
+    ],
+    "reviewOps": []
+  },
+  "events": [
+    {
+      "id": "synthetic-1",
+      "kind": "KICKOUT_WON",
+      "type": "KICKOUT_WON",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.22,
+      "ny": 0.5,
+      "x": 0.22,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 15,
+      "matchClockSeconds": 15,
+      "createdAt": 1700001815000,
+      "segment": 1,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 15,
+      "halfSegment": 1,
+      "team": "HOME",
+      "playerId": "FOR-3",
+      "playerName": "Synthetic A3",
+      "playerNumber": 3,
+      "squadId": "squad-FOR",
+      "restartOwner": "FOR"
+    },
+    {
+      "id": "synthetic-2",
+      "kind": "POINT",
+      "type": "POINT",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.95,
+      "ny": 0.5,
+      "x": 0.95,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 17,
+      "matchClockSeconds": 17,
+      "createdAt": 1700001817000,
+      "segment": 1,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 17,
+      "halfSegment": 1,
+      "team": "HOME",
+      "playerId": "FOR-3",
+      "playerName": "Synthetic A3",
+      "playerNumber": 3,
+      "squadId": "squad-FOR"
+    },
+    {
+      "id": "synthetic-3",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.5,
+      "x": 0.78,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 27,
+      "matchClockSeconds": 27,
+      "createdAt": 1700001827000,
+      "segment": 1,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 27,
+      "halfSegment": 1,
+      "team": "AWAY",
+      "playerId": "FOR-3",
+      "playerName": "Synthetic A3",
+      "playerNumber": 3,
+      "squadId": "squad-FOR",
+      "restartOwner": "OPP"
+    },
+    {
+      "id": "synthetic-4",
+      "kind": "POINT",
+      "type": "POINT",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.95,
+      "ny": 0.5,
+      "x": 0.95,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 29,
+      "matchClockSeconds": 29,
+      "createdAt": 1700001829000,
+      "segment": 1,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 29,
+      "halfSegment": 1,
+      "team": "HOME",
+      "playerId": "FOR-3",
+      "playerName": "Synthetic A3",
+      "playerNumber": 3,
+      "squadId": "squad-FOR"
+    },
+    {
+      "id": "synthetic-5",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.5,
+      "x": 0.78,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 39,
+      "matchClockSeconds": 39,
+      "createdAt": 1700001839000,
+      "segment": 1,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 39,
+      "halfSegment": 1,
+      "team": "AWAY",
+      "playerId": "FOR-3",
+      "playerName": "Synthetic A3",
+      "playerNumber": 3,
+      "squadId": "squad-FOR",
+      "restartOwner": "OPP"
+    },
+    {
+      "id": "synthetic-6",
+      "kind": "POINT",
+      "type": "POINT",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.95,
+      "ny": 0.5,
+      "x": 0.95,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 41,
+      "matchClockSeconds": 41,
+      "createdAt": 1700001841000,
+      "segment": 1,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 41,
+      "halfSegment": 1,
+      "team": "HOME",
+      "playerId": "FOR-3",
+      "playerName": "Synthetic A3",
+      "playerNumber": 3,
+      "squadId": "squad-FOR"
+    },
+    {
+      "id": "synthetic-7",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.5,
+      "x": 0.78,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 51,
+      "matchClockSeconds": 51,
+      "createdAt": 1700001851000,
+      "segment": 1,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 51,
+      "halfSegment": 1,
+      "team": "AWAY",
+      "playerId": "FOR-3",
+      "playerName": "Synthetic A3",
+      "playerNumber": 3,
+      "squadId": "squad-FOR",
+      "restartOwner": "OPP"
+    },
+    {
+      "id": "synthetic-8",
+      "kind": "POINT",
+      "type": "POINT",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.95,
+      "ny": 0.5,
+      "x": 0.95,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 53,
+      "matchClockSeconds": 53,
+      "createdAt": 1700001853000,
+      "segment": 1,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 53,
+      "halfSegment": 1,
+      "team": "HOME",
+      "playerId": "FOR-3",
+      "playerName": "Synthetic A3",
+      "playerNumber": 3,
+      "squadId": "squad-FOR"
+    },
+    {
+      "id": "synthetic-9",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.5,
+      "x": 0.78,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 63,
+      "matchClockSeconds": 63,
+      "createdAt": 1700001863000,
+      "segment": 1,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 63,
+      "halfSegment": 1,
+      "team": "AWAY",
+      "playerId": "FOR-3",
+      "playerName": "Synthetic A3",
+      "playerNumber": 3,
+      "squadId": "squad-FOR",
+      "restartOwner": "OPP"
+    },
+    {
+      "id": "synthetic-10",
+      "kind": "POINT",
+      "type": "POINT",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.95,
+      "ny": 0.5,
+      "x": 0.95,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 65,
+      "matchClockSeconds": 65,
+      "createdAt": 1700001865000,
+      "segment": 1,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 65,
+      "halfSegment": 1,
+      "team": "HOME",
+      "playerId": "FOR-3",
+      "playerName": "Synthetic A3",
+      "playerNumber": 3,
+      "squadId": "squad-FOR"
+    },
+    {
+      "id": "synthetic-11",
+      "kind": "KICKOUT_WON",
+      "type": "KICKOUT_WON",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.5,
+      "x": 0.78,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 75,
+      "matchClockSeconds": 75,
+      "createdAt": 1700001875000,
+      "segment": 1,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 75,
+      "halfSegment": 1,
+      "team": "AWAY",
+      "playerId": "OPP-3",
+      "playerName": "Synthetic B3",
+      "playerNumber": 3,
+      "squadId": "squad-OPP",
+      "restartOwner": "OPP"
+    },
+    {
+      "id": "synthetic-12",
+      "kind": "POINT",
+      "type": "POINT",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.05,
+      "ny": 0.5,
+      "x": 0.05,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 77,
+      "matchClockSeconds": 77,
+      "createdAt": 1700001877000,
+      "segment": 1,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 77,
+      "halfSegment": 1,
+      "team": "AWAY",
+      "playerId": "OPP-3",
+      "playerName": "Synthetic B3",
+      "playerNumber": 3,
+      "squadId": "squad-OPP"
+    },
+    {
+      "id": "synthetic-13",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.22,
+      "ny": 0.5,
+      "x": 0.22,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 87,
+      "matchClockSeconds": 87,
+      "createdAt": 1700001887000,
+      "segment": 1,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 87,
+      "halfSegment": 1,
+      "team": "HOME",
+      "playerId": "OPP-3",
+      "playerName": "Synthetic B3",
+      "playerNumber": 3,
+      "squadId": "squad-OPP",
+      "restartOwner": "FOR"
+    },
+    {
+      "id": "synthetic-14",
+      "kind": "POINT",
+      "type": "POINT",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.05,
+      "ny": 0.5,
+      "x": 0.05,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 89,
+      "matchClockSeconds": 89,
+      "createdAt": 1700001889000,
+      "segment": 1,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 89,
+      "halfSegment": 1,
+      "team": "AWAY",
+      "playerId": "OPP-3",
+      "playerName": "Synthetic B3",
+      "playerNumber": 3,
+      "squadId": "squad-OPP"
+    },
+    {
+      "id": "synthetic-15",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.22,
+      "ny": 0.5,
+      "x": 0.22,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 99,
+      "matchClockSeconds": 99,
+      "createdAt": 1700001899000,
+      "segment": 1,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 99,
+      "halfSegment": 1,
+      "team": "HOME",
+      "playerId": "OPP-3",
+      "playerName": "Synthetic B3",
+      "playerNumber": 3,
+      "squadId": "squad-OPP",
+      "restartOwner": "FOR"
+    },
+    {
+      "id": "synthetic-16",
+      "kind": "POINT",
+      "type": "POINT",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.05,
+      "ny": 0.5,
+      "x": 0.05,
+      "y": 0.5,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 101,
+      "matchClockSeconds": 101,
+      "createdAt": 1700001901000,
+      "segment": 1,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 101,
+      "halfSegment": 1,
+      "team": "AWAY",
+      "playerId": "OPP-3",
+      "playerName": "Synthetic B3",
+      "playerNumber": 3,
+      "squadId": "squad-OPP"
+    }
+  ],
+  "reproduce": "cd qa/mirror-match && npx vitest run regressions.test.ts -t D4-away-restart-share-rounding"
+}

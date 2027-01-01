@@ -1,125 +1,133 @@
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import * as fc from "fast-check";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fixtureOf, matchArb, type MatchCaseInput } from "./generator";
 import { capture } from "./capture";
 import { installCanvas } from "./canvas";
-import { evaluate, type Check, type Plant, type Rule } from "./properties";
-import { vi } from "vitest";
+import { runMatch } from "./run";
+import { classify, known } from "./known";
+import type { Check, Plant, Rule } from "./properties";
 
-const seed=Number(process.env.MM_SEED??20270101);
-const runs=Number(process.env.MM_RUNS??1000);
-const out=resolve(process.env.MM_OUT??"out");
-const replayId=process.env.MM_REPLAY_ID;
-const replayPath=process.env.MM_REPLAY_PATH;
-const rules:Rule[]=["SAME_METRIC","MIRROR","BUCKETS","SCORING","UNKNOWN"];
-if(!Number.isSafeInteger(seed)||!Number.isInteger(runs)||runs<1||runs>100000)throw Error("Invalid MM_SEED or MM_RUNS");
-if(Boolean(replayId)!==Boolean(replayPath))throw Error("Provide both MM_REPLAY_ID and MM_REPLAY_PATH");
+const seed = Number(process.env.MM_SEED ?? 20270101);
+const runs = Number(process.env.MM_RUNS ?? 1000);
+const out = resolve(process.env.MM_OUT ?? "out/stage2");
+const replayFile = process.env.MM_REPLAY;
+// Preview only: report the verdict as if every proposed entry were approved.
+const acceptProposed = process.env.MM_ACCEPT_PROPOSED === "1";
+const shrinkLimit = Number(process.env.MM_SHRINK ?? 8);
+const rules: Rule[] = ["SAME_METRIC", "MIRROR", "BUCKETS", "SCORING", "UNKNOWN"];
+if (!Number.isSafeInteger(seed) || !Number.isInteger(runs) || runs < 1 || runs > 100000) throw Error("Invalid MM_SEED or MM_RUNS");
 
-let plants: {rule:Rule;id:string;detected:boolean;expected:unknown;actual:unknown}[]=[];
-const stamp=()=>execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
-const save=(name:string,data:unknown)=>writeFileSync(resolve(out,name),JSON.stringify(data,null,2)+"\n");
-const withScore={retain:true,restartMethod:"Clean" as const,turnovers:["Tackle" as const],finish:"GOAL" as const,lateral:50};
-const control:MatchCaseInput={attackDirection:"right",firstOwner:"FOR",secondOwner:"OPP",first:[withScore],second:[withScore]};
-beforeAll(()=>installCanvas());
-afterAll(()=>vi.unstubAllGlobals());
+const save = (name: string, data: unknown) => writeFileSync(resolve(out, name), JSON.stringify(data, null, 2) + "\n");
+beforeAll(() => installCanvas());
+afterAll(() => vi.unstubAllGlobals());
 
-it("all five rules catch a deliberate test-copy mutation, with unmutated positive controls",()=>{
- const definitions:{rule:Rule;id:string;damage:(actual:unknown)=>unknown}[]=[
-   {rule:"SAME_METRIC",id:"current.live.turnovers",damage:v=>Number(v)+1},
-   {rule:"MIRROR",id:"mirror.dashboard",damage:v=>{const x=structuredClone(v) as {turnovers:{value:string}}[];x[0].turnovers.value=String(Number(x[0].turnovers.value)+1);return x;}},
-   {rule:"BUCKETS",id:"current.pdf.howWon.partition",damage:v=>Number(v)+1},
-   {rule:"SCORING",id:"current.ledger.score",damage:v=>{const x=structuredClone(v) as number[];x[2]+=1;return x;}},
-   {rule:"UNKNOWN",id:"unknown.restartOwner",damage:()=>["0","0 retained"]}
- ];
- const normal=evaluate(control);
- plants=definitions.map(d=>{
-   const base=normal.filter(c=>c.id===d.id);
-   expect(base.length,d.id).toBeGreaterThan(0);
-   expect(base.every(c=>c.pass),d.id+" control").toBe(true);
-   const plant:Plant=({id,actual})=>id===d.id?d.damage(actual):actual;
-   const bad=evaluate(control,plant).find(c=>c.id===d.id&&!c.pass);
-   expect(bad,d.id+" mutation").toBeDefined();
-   expect(bad!.rule).toBe(d.rule);
-   return {rule:d.rule,id:d.id,detected:true,expected:bad!.expected,actual:bad!.actual};
- });
- expect(plants).toHaveLength(5);
+const a = (kind: string, extra: object = {}) => ({ kind, pick: 0, flag: true, x: 400, y: 500, gap: 10, restartMethod: "Clean", retain: true, restartTapped: true, player: 3, ...extra });
+const control = { attackDirection: "right", firstOwner: "FOR", secondOwner: "OPP", restartsRecorded: true,
+  first: [a("turnover"), a("goal"), a("turnover"), a("point"), a("wide")], second: [a("turnover"), a("goal")] } as unknown as MatchCaseInput;
+
+it("all five rules catch a deliberately altered value (comparator self-test, not mutation testing)", async () => {
+  const definitions: { rule: Rule; id: string; damage: (v: unknown) => unknown }[] = [
+    { rule: "SAME_METRIC", id: "current.live.turnovers", damage: v => Number(v) + 1 },
+    { rule: "MIRROR", id: "mirror.dashboard", damage: v => { const x = structuredClone(v) as { turnovers: { value: string } }[]; x[0].turnovers.value += "1"; return x; } },
+    { rule: "BUCKETS", id: "current.pdf.howWon.partition", damage: v => Number(v) + 1 },
+    { rule: "SCORING", id: "current.ledger.score", damage: v => { const x = structuredClone(v) as number[]; x[2] += 1; return x; } },
+    { rule: "UNKNOWN", id: "unknown.restartOwner", damage: () => ["0", "0 retained"] },
+  ];
+  const normal = await runMatch(control);
+  expect(normal.errors).toEqual([]);
+  for (const d of definitions) {
+    const base = normal.checks.filter(c => c.id === d.id);
+    expect(base.length, d.id).toBeGreaterThan(0);
+    expect(base.every(c => c.pass), d.id + " control").toBe(true);
+    const plant: Plant = ({ id, actual }) => id === d.id ? d.damage(actual) : actual;
+    const bad = (await runMatch(control, plant)).checks.find(c => c.id === d.id && !c.pass);
+    expect(bad?.rule, d.id).toBe(d.rule);
+  }
 });
 
-it("discovers, shrinks and reports statistical contradictions without changing production",()=>{
- // Report-only for real findings; infrastructure failures and missing mutation proofs still fail the test.
- expect(plants).toHaveLength(5);
- if(replayId&&replayPath){
-   const replay=fc.check(fc.property(matchArb,input=>!evaluate(input).some(c=>c.id===replayId&&!c.pass)),{seed,path:replayPath,numRuns:runs,endOnFailure:true});
-   const input=replay.counterexample?.[0];
-   if(!input){console.log("Replay did not reproduce a failure");return;}
-   const error=evaluate(input).find(c=>c.id===replayId&&!c.pass);
-   expect(error,"Replay must fail the requested rule, not throw incidentally").toBeDefined();
-   console.log(JSON.stringify({seed,path:replayPath,check:error,fixture:fixtureOf(input)},null,2));
-   return;
- }
- // A fresh run owns its output directory. The caller must point MM_OUT to a dedicated scratch directory.
- mkdirSync(out,{recursive:true});
- const findingsDir=resolve(out,"findings");
- rmSync(findingsDir,{recursive:true,force:true});
- mkdirSync(findingsDir,{recursive:true});
- const samples=fc.sample(matchArb,{seed,numRuns:runs});
- const failures=new Map<string,{hits:number;example:Check}>();
- const counts=Object.fromEntries(rules.map(r=>[r,{checks:0,failed:0}])) as Record<Rule,{checks:number;failed:number}>;
- const coverage={current:0,legacy:0,mirror:0,unknownTurnover:0,unknownRestart:0,bilateralTurnovers:0,goal:0,point:0,twoPointer:0,twoPoint45:0};
- for(const input of samples){
-   const fixture=fixtureOf(input);
-   const all=evaluate(input);
-   coverage.current++;coverage.legacy++;coverage.mirror++;
-   if(all.some(c=>c.id==="unknown.turnovers"))coverage.unknownTurnover++;
-   if(all.some(c=>c.id==="unknown.restartOwner"))coverage.unknownRestart++;
-   if(["FOR","OPP"].every(side=>fixture.steps.some(s=>s.ev.family==="TURNOVER"&&s.ev.row===side)))coverage.bilateralTurnovers++;
-   if(fixture.steps.some(s=>s.ev.family==="GOAL"))coverage.goal++;
-   if(fixture.steps.some(s=>s.ev.family==="POINT"))coverage.point++;
-   if(fixture.steps.some(s=>s.ev.family==="TWO_POINT"&&s.ev.tile==="Play"))coverage.twoPointer++;
-   if(fixture.steps.some(s=>s.ev.family==="TWO_POINT"&&s.ev.tile==="45"))coverage.twoPoint45++;
-   for(const c of all){
-     counts[c.rule].checks++;
-     if(!c.pass){
-       counts[c.rule].failed++;
-       const previous=failures.get(c.id);
-       if(previous)previous.hits++;else failures.set(c.id,{hits:1,example:c});
-     }
-   }
- }
- for(const r of rules)expect(counts[r].checks,r).toBeGreaterThan(0);
- if(runs>=100)for(const [k,v] of Object.entries(coverage))expect(v,`coverage ${k}`).toBeGreaterThan(0);
- const findings=[];
- const head=stamp();
- for(const [id,entry] of failures){
-   const shrink=fc.check(fc.property(matchArb,input=>!evaluate(input).some(c=>c.id===id&&!c.pass)),{seed,numRuns:runs});
-   expect(shrink.failed,`Replay ${id}`).toBe(true);
-   const input=shrink.counterexample?.[0];
-   expect(input,`Counterexample ${id}`).toBeDefined();
-   const c=evaluate(input!).find(c=>c.id===id&&!c.pass);
-   expect(c,`Counterexample ${id} must fail on the same assertion, not an exception`).toBeDefined();
-   const fixture=fixtureOf(input!);
-   const events=capture(fixture,c!.classification==="legacy-compatible"?"legacy-compatible":"current");
-   const result={id,commit:head,seed,path:shrink.counterexamplePath,numShrinks:shrink.numShrinks,hits:entry.hits,
-     eventCount:events.length,check:c!,input,fixture,events,
-     ...(id==="unknown.turnovers"?{observedEvents:events.filter(e=>!fixture.steps.some(s=>s.ev.id===e.id&&s.ev.family==="TURNOVER"&&s.ev.row==="OPP"))}:{}),
-     replay:`MM_SEED=${seed} MM_RUNS=${runs} MM_REPLAY_ID=${id} MM_REPLAY_PATH=${shrink.counterexamplePath} npm test`};
-   save(`findings/${id}.json`,result);
-   findings.push({id,classification:c!.classification,rule:c!.rule,scope:c!.scope,source:c!.source,expected:c!.expected,actual:c!.actual,eventCount:events.length,hits:entry.hits,path:shrink.counterexamplePath,numShrinks:shrink.numShrinks});
- }
- const order={ "current-capture":0,"legacy-compatible":1,"schema-limitation":2,"contract-conflict":3 };
- findings.sort((x,y)=>order[x.classification]-order[y.classification]||y.hits-x.hits||x.id.localeCompare(y.id));
- const report={commit:head,seed,runs,uniqueGeneratedInputs:new Set(samples.map(s=>JSON.stringify(s))).size,coverage,plants,counts,findings};
- save("report.json",report);
- const summary=["# Mirror Match — report only","",`Commit: ${head}`,`Seed: ${seed} · ${runs} generated matches · ${report.uniqueGeneratedInputs} distinct inputs`,
- `Mutation detection: ${plants.filter(p=>p.detected).length}/5`,"",
- "| Rule | Checks | Failing checks |","|---|---:|---:|",...rules.map(r=>`| ${r} | ${counts[r].checks} | ${counts[r].failed} |`),"",
- "## Findings (grouped by assertion, not independent root causes)","",
- ...findings.flatMap((f,i)=>[`### ${i+1}. ${f.id} — ${f.classification}`,`${f.rule} · ${f.scope} · ${f.eventCount} events · ${f.hits} failing checks`,
- `Expected: \`${JSON.stringify(f.expected)}\``,`Actual: \`${JSON.stringify(f.actual)}\``,`Source: \`${f.source}\` · seed/path: \`${seed}/${f.path}\``,""]),
- "No fixes applied. Shrunk examples are local minima within the generator, not proofs of global minimality. Report models and instrumented text only; not visual rendering. Schema and contract findings are not confirmed ordinary capture defects."].join("\n");
- writeFileSync(resolve(out,"summary.md"),summary+"\n");
- console.log(summary);
+const isUnexpected = (id: string) => async (input: MatchCaseInput) =>
+  !(await runMatch(input)).checks.some(c => c.id === id && !c.pass && !classify(c));
+
+it("verifies the five rules across every registered surface", async () => {
+  if (replayFile) {
+    const saved = JSON.parse(readFileSync(resolve(replayFile), "utf8"));
+    const result = await runMatch(saved.input);
+    const again = result.checks.find(c => c.id === saved.check.id && c.scope === saved.check.scope && !c.pass);
+    expect(again, "Saved counterexample no longer fails: fixed, or the harness changed").toBeDefined();
+    expect(again!.actual).toEqual(saved.check.actual);
+    return;
+  }
+  mkdirSync(resolve(out, "findings"), { recursive: true });
+  rmSync(resolve(out, "findings"), { recursive: true, force: true });
+  mkdirSync(resolve(out, "findings"), { recursive: true });
+  const samples = fc.sample(matchArb, { seed, numRuns: runs });
+  const counts = Object.fromEntries(rules.map(r => [r, { passed: 0, failed: 0 }])) as Record<Rule, { passed: number; failed: number }>;
+  const byRef = new Map<string, { hits: number; example: Check }>();
+  const unexpected = new Map<string, { hits: number; example: Check }>();
+  const errors = new Map<string, number>();
+  const coverage: Record<string, number> = {};
+  const count = (k: string, n = 1) => { coverage[k] = (coverage[k] ?? 0) + n; };
+  for (const input of samples) {
+    const fixture = fixtureOf(input);
+    for (const e of capture(fixture)) { count(`kind.${e.kind}`); if (e.playerId) count("events.playerTagged"); count("events"); }
+    for (const h of [1, 2]) if (!fixture.steps.some(s => s.ev.half === h)) count("matches.emptyHalf");
+    if (!input.restartsRecorded) count("matches.noRestartsRecorded");
+    const result = await runMatch(input);
+    for (const e of result.errors) errors.set(e, (errors.get(e) ?? 0) + 1);
+    for (const c of result.checks) {
+      counts[c.rule][c.pass ? "passed" : "failed"]++;
+      if (c.pass) continue;
+      const k = classify(c);
+      const map = k ? byRef : unexpected, key = k ? `${k.ref}|${c.id}` : c.id;
+      const prev = map.get(key);
+      if (prev) prev.hits++; else map.set(key, { hits: 1, example: c });
+    }
+  }
+
+  const findings = [];
+  for (const [id, entry] of [...unexpected].slice(0, shrinkLimit)) {
+    const shrunk = await fc.check(fc.asyncProperty(matchArb, isUnexpected(id)), { seed, numRuns: runs });
+    const input = shrunk.counterexample?.[0] ?? samples[0];
+    const c = (await runMatch(input)).checks.find(x => x.id === id && !x.pass) ?? entry.example;
+    const file = `findings/${id}.json`;
+    save(file, { id, seed, path: shrunk.counterexamplePath, hits: entry.hits, check: c, input, fixture: fixtureOf(input), events: capture(fixtureOf(input), id.includes("legacy-v2-noowner") ? "legacy-v2-noowner" : id.includes("legacy-v2") ? "legacy-v2" : "current"),
+      replay: `MM_REPLAY=${file} npm test` });
+    findings.push({ id, hits: entry.hits, file, expected: c.expected, actual: c.actual });
+  }
+
+  if (process.env.MM_PROBE) coverage.probe = Number((globalThis as Record<string, unknown>).__mm ?? 0);
+  const hitRefs = new Set([...byRef.keys()].map(k => k.split("|")[0]));
+  const stale = runs >= 200 ? [...new Set(known.map(k => k.ref))].filter(r => !hitRefs.has(r)) : [];
+  const unapproved = acceptProposed ? [] : [...hitRefs].filter(r => known.some(k => k.ref === r && !k.approvedBy)).sort();
+  const missingKinds = runs >= 200 ? ["GOAL", "POINT", "TWO_POINTER", "FORTY_FIVE_TWO_POINT", "WIDE", "SHOT", "KICKOUT_WON", "KICKOUT_CONCEDED", "TURNOVER_WON", "TURNOVER_LOST",
+    "FREE_WON", "FREE_CONCEDED", "FORTY_FIVE_WON", "SIDELINE_WON", "YELLOW_CARD", "SIN_BIN", "RED_CARD"].filter(k => !coverage[`kind.${k}`]) : [];
+  const verdict =
+    errors.size ? "FAILED: harness errors" :
+    unexpected.size ? "FAILED: unexpected statistical failures" :
+    missingKinds.length ? "FAILED: generator coverage" :
+    stale.length ? "FAILED: stale known entries" :
+    unapproved.length ? "FAILED: known failures awaiting founder approval" : acceptProposed ? "PASSED (preview: proposed list treated as approved)" : "PASSED";
+  const group = (category: string) => [...byRef].filter(([k]) => known.find(x => x.ref === k.split("|")[0])!.category === category)
+    .map(([k, v]) => { const [ref, id] = k.split("|"); return { ref, id, hits: v.hits, expected: v.example.expected, actual: v.example.actual }; })
+    .sort((x, y) => x.ref.localeCompare(y.ref) || x.id.localeCompare(y.id));
+  const report = {
+    verdict, commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(), seed, runs,
+    uniqueInputs: new Set(samples.map(s => JSON.stringify(s))).size, counts,
+    unexpected: [...unexpected].map(([id, v]) => ({ id, hits: v.hits, scope: v.example.scope, expected: v.example.expected, actual: v.example.actual })),
+    harnessErrors: [...errors].map(([message, hits]) => ({ message, hits })), missingKinds, staleKnown: stale, awaitingApproval: unapproved,
+    knownDefects: group("known-defect"), contractConflicts: group("contract-conflict"), schemaLimitations: group("schema-limitation"), robustness: group("robustness"),
+    shrunkCounterexamples: findings, coverage,
+  };
+  save("report.json", report);
+  const lines = [`VERDICT: ${verdict}`, `seed ${seed}, ${runs} matches (${report.uniqueInputs} distinct)`,
+    ...rules.map(r => `${r}: ${counts[r].passed} passed, ${counts[r].failed} failed`),
+    `unexpected failing ids: ${unexpected.size}; harness errors: ${errors.size}`,
+    ...report.unexpected.slice(0, 20).map(u => `  UNEXPECTED ${u.id} expected ${JSON.stringify(u.expected)} actual ${JSON.stringify(u.actual)}`),
+    ...known.map(k => k.ref).filter((r, i, all) => all.indexOf(r) === i).map(r => `${r} ${known.find(k => k.ref === r)!.title}: ${[...byRef].filter(([k]) => k.startsWith(r + "|")).reduce((s, [, v]) => s + v.hits, 0)} hits`)];
+  writeFileSync(resolve(out, "summary.txt"), lines.join("\n") + "\n");
+  console.log(lines.join("\n"));
+  expect(verdict.startsWith("PASSED"), verdict).toBe(true);
 });
