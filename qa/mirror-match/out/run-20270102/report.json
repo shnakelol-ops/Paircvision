@@ -1,0 +1,312 @@
+{
+  "commit": "720884af904d046864093f2969abe34d96f4aa8a",
+  "seed": 20270102,
+  "runs": 1000,
+  "uniqueGeneratedInputs": 997,
+  "coverage": {
+    "current": 1000,
+    "legacy": 1000,
+    "mirror": 1000,
+    "unknownTurnover": 962,
+    "unknownRestart": 992,
+    "bilateralTurnovers": 945,
+    "goal": 791,
+    "point": 771,
+    "twoPointer": 781,
+    "twoPoint45": 756
+  },
+  "plants": [
+    {
+      "rule": "SAME_METRIC",
+      "id": "current.live.turnovers",
+      "detected": true,
+      "expected": 1,
+      "actual": 2
+    },
+    {
+      "rule": "MIRROR",
+      "id": "mirror.dashboard",
+      "detected": true,
+      "expected": [
+        {
+          "score": {
+            "goals": 0,
+            "points": 0,
+            "total": 0
+          },
+          "shooting": {
+            "value": "—",
+            "detail": "No shots",
+            "ratio": null
+          },
+          "restarts": {
+            "value": "100%",
+            "detail": "1 of 1 retained",
+            "ratio": 1
+          },
+          "turnovers": {
+            "value": "0",
+            "detail": "turnovers won",
+            "ratio": null
+          }
+        },
+        {
+          "score": {
+            "goals": 1,
+            "points": 0,
+            "total": 3
+          },
+          "shooting": {
+            "value": "100%",
+            "detail": "1 of 1 shot scored",
+            "ratio": 1
+          },
+          "restarts": {
+            "value": "—",
+            "detail": "No own kickouts",
+            "ratio": null
+          },
+          "turnovers": {
+            "value": "1",
+            "detail": "turnover won",
+            "ratio": null
+          }
+        }
+      ],
+      "actual": [
+        {
+          "score": {
+            "goals": 0,
+            "points": 0,
+            "total": 0
+          },
+          "shooting": {
+            "value": "—",
+            "detail": "No shots",
+            "ratio": null
+          },
+          "restarts": {
+            "value": "100%",
+            "detail": "1 of 1 retained",
+            "ratio": 1
+          },
+          "turnovers": {
+            "value": "1",
+            "detail": "turnovers won",
+            "ratio": null
+          }
+        },
+        {
+          "score": {
+            "goals": 1,
+            "points": 0,
+            "total": 3
+          },
+          "shooting": {
+            "value": "100%",
+            "detail": "1 of 1 shot scored",
+            "ratio": 1
+          },
+          "restarts": {
+            "value": "—",
+            "detail": "No own kickouts",
+            "ratio": null
+          },
+          "turnovers": {
+            "value": "1",
+            "detail": "turnover won",
+            "ratio": null
+          }
+        }
+      ]
+    },
+    {
+      "rule": "BUCKETS",
+      "id": "current.pdf.howWon.partition",
+      "detected": true,
+      "expected": 1,
+      "actual": 2
+    },
+    {
+      "rule": "SCORING",
+      "id": "current.ledger.score",
+      "detected": true,
+      "expected": [
+        1,
+        0,
+        3
+      ],
+      "actual": [
+        1,
+        0,
+        4
+      ]
+    },
+    {
+      "rule": "UNKNOWN",
+      "id": "unknown.restartOwner",
+      "detected": true,
+      "expected": [
+        "—",
+        "Taker not recorded"
+      ],
+      "actual": [
+        "0",
+        "0 retained"
+      ]
+    }
+  ],
+  "counts": {
+    "SAME_METRIC": {
+      "checks": 317709,
+      "failed": 7112
+    },
+    "MIRROR": {
+      "checks": 9000,
+      "failed": 44
+    },
+    "BUCKETS": {
+      "checks": 96992,
+      "failed": 0
+    },
+    "SCORING": {
+      "checks": 119709,
+      "failed": 0
+    },
+    "UNKNOWN": {
+      "checks": 3861,
+      "failed": 2869
+    }
+  },
+  "findings": [
+    {
+      "id": "current.shareCard.restartShareLabel",
+      "classification": "current-capture",
+      "rule": "SAME_METRIC",
+      "scope": "FULL/FOR",
+      "source": "src/stats/reporting/teamStatsViews.ts",
+      "expected": "—",
+      "actual": "0%",
+      "eventCount": 0,
+      "hits": 502,
+      "path": "4:0:0:0",
+      "numShrinks": 3
+    },
+    {
+      "id": "legacy.live.turnovers",
+      "classification": "legacy-compatible",
+      "rule": "SAME_METRIC",
+      "scope": "FULL/FOR",
+      "source": "src/pro-tagger/ProTaggerLiveScreen.tsx",
+      "expected": 1,
+      "actual": 0,
+      "eventCount": 3,
+      "hits": 2573,
+      "path": "0:0:0:0:1:0:1:1:2:2:2:2:2:2",
+      "numShrinks": 13
+    },
+    {
+      "id": "legacy.territory.turnovers",
+      "classification": "legacy-compatible",
+      "rule": "SAME_METRIC",
+      "scope": "FULL",
+      "source": "src/stats/reviewPdfExport.ts",
+      "expected": [
+        1,
+        0
+      ],
+      "actual": [
+        0,
+        0
+      ],
+      "eventCount": 3,
+      "hits": 2573,
+      "path": "0:0:0:0:1:0:1:1:2:2:2:2:2:2",
+      "numShrinks": 13
+    },
+    {
+      "id": "legacy.pdf.damageConceded",
+      "classification": "legacy-compatible",
+      "rule": "SAME_METRIC",
+      "scope": "FULL/FOR",
+      "source": "src/stats/reviewPdfExport.ts",
+      "expected": "1 (100%)",
+      "actual": "0",
+      "eventCount": 4,
+      "hits": 962,
+      "path": "0:0:0:0:1:0:1:1:3:3:3:3:3:3",
+      "numShrinks": 13
+    },
+    {
+      "id": "legacy.shareCard.restartShareLabel",
+      "classification": "legacy-compatible",
+      "rule": "SAME_METRIC",
+      "scope": "FULL/FOR",
+      "source": "src/stats/reporting/teamStatsViews.ts",
+      "expected": "—",
+      "actual": "0%",
+      "eventCount": 0,
+      "hits": 502,
+      "path": "4:0:0:0",
+      "numShrinks": 3
+    },
+    {
+      "id": "unknown.quickTurnover",
+      "classification": "schema-limitation",
+      "rule": "UNKNOWN",
+      "scope": "FULL/OPP",
+      "source": "src/pro-tagger/QuickReviewPage1.tsx",
+      "expected": "not recorded",
+      "actual": 0,
+      "eventCount": 4,
+      "hits": 962,
+      "path": "0:0:0:0:1:0:1:1:3:3:3:3:3:3",
+      "numShrinks": 13
+    },
+    {
+      "id": "unknown.turnovers",
+      "classification": "schema-limitation",
+      "rule": "UNKNOWN",
+      "scope": "FULL/OPP",
+      "source": "src/pro-tagger/dashboard/htFtDashboardView.ts",
+      "expected": "not recorded",
+      "actual": "0",
+      "eventCount": 4,
+      "hits": 962,
+      "path": "0:0:0:0:1:0:1:1:3:3:3:3:3:3",
+      "numShrinks": 13
+    },
+    {
+      "id": "unknown.turnoverOutcome",
+      "classification": "schema-limitation",
+      "rule": "UNKNOWN",
+      "scope": "FULL/OPP",
+      "source": "src/outcome-insights/outcomeInsightsModel.ts",
+      "expected": "not recorded",
+      "actual": "0",
+      "eventCount": 4,
+      "hits": 945,
+      "path": "0:0:0:0:1:0:1:1:3:3:3:3:3:3",
+      "numShrinks": 13
+    },
+    {
+      "id": "mirror.roundedShare",
+      "classification": "contract-conflict",
+      "rule": "MIRROR",
+      "scope": "FULL",
+      "source": "src/stats/reporting/splitPercentages.ts",
+      "expected": [
+        38,
+        62
+      ],
+      "actual": [
+        37,
+        63
+      ],
+      "eventCount": 19,
+      "hits": 44,
+      "path": "2:0:2:2:2:2:6:5:5:5:8:8:9:9:12:12:12:15:15:16:16:16:19:19:19:19:19:21:23:22:22:22:24:24:24",
+      "numShrinks": 34
+    }
+  ]
+}

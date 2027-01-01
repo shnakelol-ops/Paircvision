@@ -1,0 +1,11 @@
+{
+  "name": "paircvision-mirror-match-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node ../../node_modules/vitest/vitest.mjs run --config vitest.config.ts"
+  },
+  "devDependencies": {
+    "fast-check": "4.3.0"
+  }
+}

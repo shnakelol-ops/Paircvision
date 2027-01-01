@@ -1,0 +1,165 @@
+{
+  "id": "current.shareCard.restartShareLabel",
+  "commit": "720884af904d046864093f2969abe34d96f4aa8a",
+  "seed": 20270102,
+  "path": "4:0:0:0",
+  "numShrinks": 3,
+  "hits": 502,
+  "eventCount": 0,
+  "check": {
+    "id": "current.shareCard.restartShareLabel",
+    "rule": "SAME_METRIC",
+    "source": "src/stats/reporting/teamStatsViews.ts",
+    "scope": "FULL/FOR",
+    "classification": "current-capture",
+    "expected": "—",
+    "actual": "0%",
+    "pass": false
+  },
+  "input": {
+    "attackDirection": "right",
+    "firstOwner": "FOR",
+    "secondOwner": "FOR",
+    "first": [],
+    "second": []
+  },
+  "fixture": {
+    "matchId": "mirror-synthetic",
+    "title": "Synthetic A v Synthetic B",
+    "sport": "football",
+    "homeTeam": "Synthetic A",
+    "awayTeam": "Synthetic B",
+    "attackDirection": "right",
+    "halfDurationMinutes": 30,
+    "squads": {
+      "FOR": [
+        {
+          "number": 1,
+          "name": "Synthetic FOR 1"
+        },
+        {
+          "number": 2,
+          "name": "Synthetic FOR 2"
+        },
+        {
+          "number": 3,
+          "name": "Synthetic FOR 3"
+        },
+        {
+          "number": 4,
+          "name": "Synthetic FOR 4"
+        },
+        {
+          "number": 5,
+          "name": "Synthetic FOR 5"
+        },
+        {
+          "number": 6,
+          "name": "Synthetic FOR 6"
+        },
+        {
+          "number": 7,
+          "name": "Synthetic FOR 7"
+        },
+        {
+          "number": 8,
+          "name": "Synthetic FOR 8"
+        },
+        {
+          "number": 9,
+          "name": "Synthetic FOR 9"
+        },
+        {
+          "number": 10,
+          "name": "Synthetic FOR 10"
+        },
+        {
+          "number": 11,
+          "name": "Synthetic FOR 11"
+        },
+        {
+          "number": 12,
+          "name": "Synthetic FOR 12"
+        },
+        {
+          "number": 13,
+          "name": "Synthetic FOR 13"
+        },
+        {
+          "number": 14,
+          "name": "Synthetic FOR 14"
+        },
+        {
+          "number": 15,
+          "name": "Synthetic FOR 15"
+        }
+      ],
+      "OPP": [
+        {
+          "number": 1,
+          "name": "Synthetic OPP 1"
+        },
+        {
+          "number": 2,
+          "name": "Synthetic OPP 2"
+        },
+        {
+          "number": 3,
+          "name": "Synthetic OPP 3"
+        },
+        {
+          "number": 4,
+          "name": "Synthetic OPP 4"
+        },
+        {
+          "number": 5,
+          "name": "Synthetic OPP 5"
+        },
+        {
+          "number": 6,
+          "name": "Synthetic OPP 6"
+        },
+        {
+          "number": 7,
+          "name": "Synthetic OPP 7"
+        },
+        {
+          "number": 8,
+          "name": "Synthetic OPP 8"
+        },
+        {
+          "number": 9,
+          "name": "Synthetic OPP 9"
+        },
+        {
+          "number": 10,
+          "name": "Synthetic OPP 10"
+        },
+        {
+          "number": 11,
+          "name": "Synthetic OPP 11"
+        },
+        {
+          "number": 12,
+          "name": "Synthetic OPP 12"
+        },
+        {
+          "number": 13,
+          "name": "Synthetic OPP 13"
+        },
+        {
+          "number": 14,
+          "name": "Synthetic OPP 14"
+        },
+        {
+          "number": 15,
+          "name": "Synthetic OPP 15"
+        }
+      ]
+    },
+    "steps": [],
+    "reviewOps": []
+  },
+  "events": [],
+  "replay": "MM_SEED=20270102 MM_RUNS=1000 MM_REPLAY_ID=current.shareCard.restartShareLabel MM_REPLAY_PATH=4:0:0:0 npm test"
+}

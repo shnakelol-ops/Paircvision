@@ -1,0 +1,937 @@
+{
+  "id": "mirror.roundedShare",
+  "commit": "720884af904d046864093f2969abe34d96f4aa8a",
+  "seed": 20270102,
+  "path": "2:0:2:2:2:2:6:5:5:5:8:8:9:9:12:12:12:15:15:16:16:16:19:19:19:19:19:21:23:22:22:22:24:24:24",
+  "numShrinks": 34,
+  "hits": 44,
+  "eventCount": 19,
+  "check": {
+    "id": "mirror.roundedShare",
+    "rule": "MIRROR",
+    "source": "src/stats/reporting/splitPercentages.ts",
+    "scope": "FULL",
+    "classification": "contract-conflict",
+    "expected": [
+      38,
+      62
+    ],
+    "actual": [
+      37,
+      63
+    ],
+    "pass": false
+  },
+  "input": {
+    "attackDirection": "right",
+    "firstOwner": "OPP",
+    "secondOwner": "FOR",
+    "first": [
+      {
+        "retain": false,
+        "restartMethod": "Clean",
+        "turnovers": [],
+        "finish": "GOAL",
+        "lateral": 20
+      }
+    ],
+    "second": [
+      {
+        "retain": true,
+        "restartMethod": "Clean",
+        "turnovers": [],
+        "finish": "GOAL",
+        "lateral": 20
+      },
+      {
+        "retain": false,
+        "restartMethod": "Clean",
+        "turnovers": [
+          "Tackle"
+        ],
+        "finish": "GOAL",
+        "lateral": 20
+      },
+      {
+        "retain": false,
+        "restartMethod": "Clean",
+        "turnovers": [],
+        "finish": "GOAL",
+        "lateral": 20
+      },
+      {
+        "retain": false,
+        "restartMethod": "Clean",
+        "turnovers": [
+          "Tackle"
+        ],
+        "finish": "GOAL",
+        "lateral": 20
+      },
+      {
+        "retain": true,
+        "restartMethod": "Clean",
+        "turnovers": [],
+        "finish": "GOAL",
+        "lateral": 20
+      },
+      {
+        "retain": false,
+        "restartMethod": "Clean",
+        "turnovers": [
+          "Tackle"
+        ],
+        "finish": "GOAL",
+        "lateral": 20
+      },
+      {
+        "retain": true,
+        "restartMethod": "Clean",
+        "turnovers": [],
+        "finish": "GOAL",
+        "lateral": 20
+      }
+    ]
+  },
+  "fixture": {
+    "matchId": "mirror-synthetic",
+    "title": "Synthetic A v Synthetic B",
+    "sport": "football",
+    "homeTeam": "Synthetic A",
+    "awayTeam": "Synthetic B",
+    "attackDirection": "right",
+    "halfDurationMinutes": 30,
+    "squads": {
+      "FOR": [
+        {
+          "number": 1,
+          "name": "Synthetic FOR 1"
+        },
+        {
+          "number": 2,
+          "name": "Synthetic FOR 2"
+        },
+        {
+          "number": 3,
+          "name": "Synthetic FOR 3"
+        },
+        {
+          "number": 4,
+          "name": "Synthetic FOR 4"
+        },
+        {
+          "number": 5,
+          "name": "Synthetic FOR 5"
+        },
+        {
+          "number": 6,
+          "name": "Synthetic FOR 6"
+        },
+        {
+          "number": 7,
+          "name": "Synthetic FOR 7"
+        },
+        {
+          "number": 8,
+          "name": "Synthetic FOR 8"
+        },
+        {
+          "number": 9,
+          "name": "Synthetic FOR 9"
+        },
+        {
+          "number": 10,
+          "name": "Synthetic FOR 10"
+        },
+        {
+          "number": 11,
+          "name": "Synthetic FOR 11"
+        },
+        {
+          "number": 12,
+          "name": "Synthetic FOR 12"
+        },
+        {
+          "number": 13,
+          "name": "Synthetic FOR 13"
+        },
+        {
+          "number": 14,
+          "name": "Synthetic FOR 14"
+        },
+        {
+          "number": 15,
+          "name": "Synthetic FOR 15"
+        }
+      ],
+      "OPP": [
+        {
+          "number": 1,
+          "name": "Synthetic OPP 1"
+        },
+        {
+          "number": 2,
+          "name": "Synthetic OPP 2"
+        },
+        {
+          "number": 3,
+          "name": "Synthetic OPP 3"
+        },
+        {
+          "number": 4,
+          "name": "Synthetic OPP 4"
+        },
+        {
+          "number": 5,
+          "name": "Synthetic OPP 5"
+        },
+        {
+          "number": 6,
+          "name": "Synthetic OPP 6"
+        },
+        {
+          "number": 7,
+          "name": "Synthetic OPP 7"
+        },
+        {
+          "number": 8,
+          "name": "Synthetic OPP 8"
+        },
+        {
+          "number": 9,
+          "name": "Synthetic OPP 9"
+        },
+        {
+          "number": 10,
+          "name": "Synthetic OPP 10"
+        },
+        {
+          "number": 11,
+          "name": "Synthetic OPP 11"
+        },
+        {
+          "number": 12,
+          "name": "Synthetic OPP 12"
+        },
+        {
+          "number": 13,
+          "name": "Synthetic OPP 13"
+        },
+        {
+          "number": 14,
+          "name": "Synthetic OPP 14"
+        },
+        {
+          "number": 15,
+          "name": "Synthetic OPP 15"
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "FOR",
+          "owner": "OPP",
+          "half": 1,
+          "clock": 70,
+          "nx": 0.78,
+          "ny": 0.2,
+          "id": "synthetic-1",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "GOAL",
+          "tile": "Play",
+          "row": "FOR",
+          "half": 1,
+          "clock": 120,
+          "nx": 0.91,
+          "ny": 0.2,
+          "id": "synthetic-2",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "FOR",
+          "owner": "FOR",
+          "half": 2,
+          "clock": 70,
+          "nx": 0.78,
+          "ny": 0.2,
+          "id": "synthetic-3",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "GOAL",
+          "tile": "Play",
+          "row": "FOR",
+          "half": 2,
+          "clock": 120,
+          "nx": 0.09,
+          "ny": 0.2,
+          "id": "synthetic-4",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "FOR",
+          "owner": "OPP",
+          "half": 2,
+          "clock": 250,
+          "nx": 0.22,
+          "ny": 0.2,
+          "id": "synthetic-5",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "TURNOVER",
+          "tile": "Tackle",
+          "row": "OPP",
+          "half": 2,
+          "clock": 260,
+          "nx": 0.5,
+          "ny": 0.2,
+          "id": "synthetic-6",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "GOAL",
+          "tile": "Play",
+          "row": "OPP",
+          "half": 2,
+          "clock": 300,
+          "nx": 0.91,
+          "ny": 0.2,
+          "id": "synthetic-7",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "OPP",
+          "owner": "FOR",
+          "half": 2,
+          "clock": 430,
+          "nx": 0.78,
+          "ny": 0.2,
+          "id": "synthetic-8",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "GOAL",
+          "tile": "Play",
+          "row": "OPP",
+          "half": 2,
+          "clock": 480,
+          "nx": 0.91,
+          "ny": 0.2,
+          "id": "synthetic-9",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "OPP",
+          "owner": "FOR",
+          "half": 2,
+          "clock": 610,
+          "nx": 0.78,
+          "ny": 0.2,
+          "id": "synthetic-10",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "TURNOVER",
+          "tile": "Tackle",
+          "row": "FOR",
+          "half": 2,
+          "clock": 620,
+          "nx": 0.5,
+          "ny": 0.2,
+          "id": "synthetic-11",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "GOAL",
+          "tile": "Play",
+          "row": "FOR",
+          "half": 2,
+          "clock": 660,
+          "nx": 0.09,
+          "ny": 0.2,
+          "id": "synthetic-12",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "OPP",
+          "owner": "OPP",
+          "half": 2,
+          "clock": 790,
+          "nx": 0.22,
+          "ny": 0.2,
+          "id": "synthetic-13",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "GOAL",
+          "tile": "Play",
+          "row": "OPP",
+          "half": 2,
+          "clock": 840,
+          "nx": 0.91,
+          "ny": 0.2,
+          "id": "synthetic-14",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "OPP",
+          "owner": "FOR",
+          "half": 2,
+          "clock": 970,
+          "nx": 0.78,
+          "ny": 0.2,
+          "id": "synthetic-15",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "TURNOVER",
+          "tile": "Tackle",
+          "row": "FOR",
+          "half": 2,
+          "clock": 980,
+          "nx": 0.5,
+          "ny": 0.2,
+          "id": "synthetic-16",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "GOAL",
+          "tile": "Play",
+          "row": "FOR",
+          "half": 2,
+          "clock": 1020,
+          "nx": 0.09,
+          "ny": 0.2,
+          "id": "synthetic-17",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "OPP",
+          "owner": "OPP",
+          "half": 2,
+          "clock": 1150,
+          "nx": 0.22,
+          "ny": 0.2,
+          "id": "synthetic-18",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "GOAL",
+          "tile": "Play",
+          "row": "OPP",
+          "half": 2,
+          "clock": 1200,
+          "nx": 0.91,
+          "ny": 0.2,
+          "id": "synthetic-19",
+          "player": null
+        }
+      }
+    ],
+    "reviewOps": []
+  },
+  "events": [
+    {
+      "id": "synthetic-1",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.2,
+      "x": 0.78,
+      "y": 0.2,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 70,
+      "matchClockSeconds": 70,
+      "createdAt": 1700001870000,
+      "segment": 1,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 70,
+      "halfSegment": 1,
+      "team": "AWAY",
+      "restartOwner": "OPP"
+    },
+    {
+      "id": "synthetic-2",
+      "kind": "GOAL",
+      "type": "GOAL",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.91,
+      "ny": 0.2,
+      "x": 0.91,
+      "y": 0.2,
+      "half": 1,
+      "period": "1H",
+      "timestamp": 120,
+      "matchClockSeconds": 120,
+      "createdAt": 1700001920000,
+      "segment": 1,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 120,
+      "halfSegment": 1,
+      "team": "HOME"
+    },
+    {
+      "id": "synthetic-3",
+      "kind": "KICKOUT_WON",
+      "type": "KICKOUT_WON",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.2,
+      "x": 0.78,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 70,
+      "matchClockSeconds": 70,
+      "createdAt": 1700003670000,
+      "segment": 4,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 70,
+      "halfSegment": 1,
+      "team": "HOME",
+      "restartOwner": "FOR"
+    },
+    {
+      "id": "synthetic-4",
+      "kind": "GOAL",
+      "type": "GOAL",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.09,
+      "ny": 0.2,
+      "x": 0.09,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 120,
+      "matchClockSeconds": 120,
+      "createdAt": 1700003720000,
+      "segment": 4,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 120,
+      "halfSegment": 1,
+      "team": "HOME"
+    },
+    {
+      "id": "synthetic-5",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.22,
+      "ny": 0.2,
+      "x": 0.22,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 250,
+      "matchClockSeconds": 250,
+      "createdAt": 1700003850000,
+      "segment": 4,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 250,
+      "halfSegment": 1,
+      "team": "AWAY",
+      "restartOwner": "OPP"
+    },
+    {
+      "id": "synthetic-6",
+      "kind": "TURNOVER_LOST",
+      "type": "TURNOVER_LOST",
+      "tags": [
+        "TACKLE"
+      ],
+      "nx": 0.5,
+      "ny": 0.2,
+      "x": 0.5,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 260,
+      "matchClockSeconds": 260,
+      "createdAt": 1700003860000,
+      "segment": 4,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 260,
+      "halfSegment": 1,
+      "team": "HOME"
+    },
+    {
+      "id": "synthetic-7",
+      "kind": "GOAL",
+      "type": "GOAL",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.91,
+      "ny": 0.2,
+      "x": 0.91,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 300,
+      "matchClockSeconds": 300,
+      "createdAt": 1700003900000,
+      "segment": 4,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 300,
+      "halfSegment": 1,
+      "team": "AWAY"
+    },
+    {
+      "id": "synthetic-8",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.2,
+      "x": 0.78,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 430,
+      "matchClockSeconds": 430,
+      "createdAt": 1700004030000,
+      "segment": 4,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 430,
+      "halfSegment": 1,
+      "team": "HOME",
+      "restartOwner": "FOR"
+    },
+    {
+      "id": "synthetic-9",
+      "kind": "GOAL",
+      "type": "GOAL",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.91,
+      "ny": 0.2,
+      "x": 0.91,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 480,
+      "matchClockSeconds": 480,
+      "createdAt": 1700004080000,
+      "segment": 4,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 480,
+      "halfSegment": 1,
+      "team": "AWAY"
+    },
+    {
+      "id": "synthetic-10",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.2,
+      "x": 0.78,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 610,
+      "matchClockSeconds": 610,
+      "createdAt": 1700004210000,
+      "segment": 5,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 610,
+      "halfSegment": 2,
+      "team": "HOME",
+      "restartOwner": "FOR"
+    },
+    {
+      "id": "synthetic-11",
+      "kind": "TURNOVER_WON",
+      "type": "TURNOVER_WON",
+      "tags": [
+        "TACKLE"
+      ],
+      "nx": 0.5,
+      "ny": 0.2,
+      "x": 0.5,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 620,
+      "matchClockSeconds": 620,
+      "createdAt": 1700004220000,
+      "segment": 5,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 620,
+      "halfSegment": 2,
+      "team": "HOME"
+    },
+    {
+      "id": "synthetic-12",
+      "kind": "GOAL",
+      "type": "GOAL",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.09,
+      "ny": 0.2,
+      "x": 0.09,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 660,
+      "matchClockSeconds": 660,
+      "createdAt": 1700004260000,
+      "segment": 5,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 660,
+      "halfSegment": 2,
+      "team": "HOME"
+    },
+    {
+      "id": "synthetic-13",
+      "kind": "KICKOUT_WON",
+      "type": "KICKOUT_WON",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.22,
+      "ny": 0.2,
+      "x": 0.22,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 790,
+      "matchClockSeconds": 790,
+      "createdAt": 1700004390000,
+      "segment": 5,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 790,
+      "halfSegment": 2,
+      "team": "AWAY",
+      "restartOwner": "OPP"
+    },
+    {
+      "id": "synthetic-14",
+      "kind": "GOAL",
+      "type": "GOAL",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.91,
+      "ny": 0.2,
+      "x": 0.91,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 840,
+      "matchClockSeconds": 840,
+      "createdAt": 1700004440000,
+      "segment": 5,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 840,
+      "halfSegment": 2,
+      "team": "AWAY"
+    },
+    {
+      "id": "synthetic-15",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.2,
+      "x": 0.78,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 970,
+      "matchClockSeconds": 970,
+      "createdAt": 1700004570000,
+      "segment": 5,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 970,
+      "halfSegment": 2,
+      "team": "HOME",
+      "restartOwner": "FOR"
+    },
+    {
+      "id": "synthetic-16",
+      "kind": "TURNOVER_WON",
+      "type": "TURNOVER_WON",
+      "tags": [
+        "TACKLE"
+      ],
+      "nx": 0.5,
+      "ny": 0.2,
+      "x": 0.5,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 980,
+      "matchClockSeconds": 980,
+      "createdAt": 1700004580000,
+      "segment": 5,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 980,
+      "halfSegment": 2,
+      "team": "HOME"
+    },
+    {
+      "id": "synthetic-17",
+      "kind": "GOAL",
+      "type": "GOAL",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.09,
+      "ny": 0.2,
+      "x": 0.09,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 1020,
+      "matchClockSeconds": 1020,
+      "createdAt": 1700004620000,
+      "segment": 5,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 1020,
+      "halfSegment": 2,
+      "team": "HOME"
+    },
+    {
+      "id": "synthetic-18",
+      "kind": "KICKOUT_WON",
+      "type": "KICKOUT_WON",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.22,
+      "ny": 0.2,
+      "x": 0.22,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 1150,
+      "matchClockSeconds": 1150,
+      "createdAt": 1700004750000,
+      "segment": 5,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 1150,
+      "halfSegment": 2,
+      "team": "AWAY",
+      "restartOwner": "OPP"
+    },
+    {
+      "id": "synthetic-19",
+      "kind": "GOAL",
+      "type": "GOAL",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.91,
+      "ny": 0.2,
+      "x": 0.91,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 1200,
+      "matchClockSeconds": 1200,
+      "createdAt": 1700004800000,
+      "segment": 6,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 1200,
+      "halfSegment": 3,
+      "team": "AWAY"
+    }
+  ],
+  "replay": "MM_SEED=20270102 MM_RUNS=1000 MM_REPLAY_ID=mirror.roundedShare MM_REPLAY_PATH=2:0:2:2:2:2:6:5:5:5:8:8:9:9:12:12:12:15:15:16:16:16:19:19:19:19:19:21:23:22:22:22:24:24:24 npm test"
+}

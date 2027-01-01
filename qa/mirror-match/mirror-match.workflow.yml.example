@@ -1,0 +1,45 @@
+# INACTIVE PROPOSAL — only activate under owner-approved Guardian maintenance window.
+name: Mirror Match (advisory)
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  mirror-match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            qa/mirror-match/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+        working-directory: qa/mirror-match
+      - name: Fixed seed and PR-derived seed
+        working-directory: qa/mirror-match
+        shell: bash
+        run: |
+          MM_SEED=20270101 MM_RUNS=1000 MM_OUT=out/fixed npm test
+          seed=$(printf '%d' "0x${GITHUB_SHA:0:7}")
+          MM_SEED="$seed" MM_RUNS=1000 MM_OUT=out/pr npm test
+      - name: Phone-readable summary
+        if: always()
+        shell: bash
+        run: |
+          for f in qa/mirror-match/out/{fixed,pr}/summary.md; do
+            if test -f "$f"; then cat "$f" >> "$GITHUB_STEP_SUMMARY"; printf '\n' >> "$GITHUB_STEP_SUMMARY"; fi
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mirror-match-report
+          path: qa/mirror-match/out/
+          if-no-files-found: warn

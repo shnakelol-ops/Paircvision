@@ -1,0 +1,287 @@
+{
+  "id": "legacy.live.turnovers",
+  "commit": "720884af904d046864093f2969abe34d96f4aa8a",
+  "seed": 20270102,
+  "path": "0:0:0:0:1:0:1:1:2:2:2:2:2:2",
+  "numShrinks": 13,
+  "hits": 2573,
+  "eventCount": 3,
+  "check": {
+    "id": "legacy.live.turnovers",
+    "rule": "SAME_METRIC",
+    "source": "src/pro-tagger/ProTaggerLiveScreen.tsx",
+    "scope": "FULL/FOR",
+    "classification": "legacy-compatible",
+    "expected": 1,
+    "actual": 0,
+    "pass": false
+  },
+  "input": {
+    "attackDirection": "right",
+    "firstOwner": "FOR",
+    "secondOwner": "FOR",
+    "first": [],
+    "second": [
+      {
+        "retain": false,
+        "restartMethod": "Clean",
+        "turnovers": [
+          "Tackle"
+        ],
+        "finish": "GOAL",
+        "lateral": 20
+      }
+    ]
+  },
+  "fixture": {
+    "matchId": "mirror-synthetic",
+    "title": "Synthetic A v Synthetic B",
+    "sport": "football",
+    "homeTeam": "Synthetic A",
+    "awayTeam": "Synthetic B",
+    "attackDirection": "right",
+    "halfDurationMinutes": 30,
+    "squads": {
+      "FOR": [
+        {
+          "number": 1,
+          "name": "Synthetic FOR 1"
+        },
+        {
+          "number": 2,
+          "name": "Synthetic FOR 2"
+        },
+        {
+          "number": 3,
+          "name": "Synthetic FOR 3"
+        },
+        {
+          "number": 4,
+          "name": "Synthetic FOR 4"
+        },
+        {
+          "number": 5,
+          "name": "Synthetic FOR 5"
+        },
+        {
+          "number": 6,
+          "name": "Synthetic FOR 6"
+        },
+        {
+          "number": 7,
+          "name": "Synthetic FOR 7"
+        },
+        {
+          "number": 8,
+          "name": "Synthetic FOR 8"
+        },
+        {
+          "number": 9,
+          "name": "Synthetic FOR 9"
+        },
+        {
+          "number": 10,
+          "name": "Synthetic FOR 10"
+        },
+        {
+          "number": 11,
+          "name": "Synthetic FOR 11"
+        },
+        {
+          "number": 12,
+          "name": "Synthetic FOR 12"
+        },
+        {
+          "number": 13,
+          "name": "Synthetic FOR 13"
+        },
+        {
+          "number": 14,
+          "name": "Synthetic FOR 14"
+        },
+        {
+          "number": 15,
+          "name": "Synthetic FOR 15"
+        }
+      ],
+      "OPP": [
+        {
+          "number": 1,
+          "name": "Synthetic OPP 1"
+        },
+        {
+          "number": 2,
+          "name": "Synthetic OPP 2"
+        },
+        {
+          "number": 3,
+          "name": "Synthetic OPP 3"
+        },
+        {
+          "number": 4,
+          "name": "Synthetic OPP 4"
+        },
+        {
+          "number": 5,
+          "name": "Synthetic OPP 5"
+        },
+        {
+          "number": 6,
+          "name": "Synthetic OPP 6"
+        },
+        {
+          "number": 7,
+          "name": "Synthetic OPP 7"
+        },
+        {
+          "number": 8,
+          "name": "Synthetic OPP 8"
+        },
+        {
+          "number": 9,
+          "name": "Synthetic OPP 9"
+        },
+        {
+          "number": 10,
+          "name": "Synthetic OPP 10"
+        },
+        {
+          "number": 11,
+          "name": "Synthetic OPP 11"
+        },
+        {
+          "number": 12,
+          "name": "Synthetic OPP 12"
+        },
+        {
+          "number": 13,
+          "name": "Synthetic OPP 13"
+        },
+        {
+          "number": 14,
+          "name": "Synthetic OPP 14"
+        },
+        {
+          "number": 15,
+          "name": "Synthetic OPP 15"
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "tag",
+        "ev": {
+          "family": "RESTART",
+          "tile": "Clean",
+          "row": "OPP",
+          "owner": "FOR",
+          "half": 2,
+          "clock": 70,
+          "nx": 0.78,
+          "ny": 0.2,
+          "id": "synthetic-1",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "TURNOVER",
+          "tile": "Tackle",
+          "row": "FOR",
+          "half": 2,
+          "clock": 80,
+          "nx": 0.5,
+          "ny": 0.2,
+          "id": "synthetic-2",
+          "player": null
+        }
+      },
+      {
+        "op": "tag",
+        "ev": {
+          "family": "GOAL",
+          "tile": "Play",
+          "row": "FOR",
+          "half": 2,
+          "clock": 120,
+          "nx": 0.09,
+          "ny": 0.2,
+          "id": "synthetic-3",
+          "player": null
+        }
+      }
+    ],
+    "reviewOps": []
+  },
+  "events": [
+    {
+      "id": "synthetic-1",
+      "kind": "KICKOUT_CONCEDED",
+      "type": "KICKOUT_CONCEDED",
+      "tags": [
+        "CLEAN"
+      ],
+      "nx": 0.78,
+      "ny": 0.2,
+      "x": 0.78,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 70,
+      "matchClockSeconds": 70,
+      "createdAt": 1700003670000,
+      "segment": 4,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 70,
+      "halfSegment": 1,
+      "team": "HOME",
+      "restartOwner": "FOR"
+    },
+    {
+      "id": "synthetic-2",
+      "kind": "TURNOVER_LOST",
+      "type": "TURNOVER_LOST",
+      "tags": [
+        "TACKLE"
+      ],
+      "nx": 0.5,
+      "ny": 0.2,
+      "x": 0.5,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 80,
+      "matchClockSeconds": 80,
+      "createdAt": 1700003680000,
+      "segment": 4,
+      "teamSide": "OPP",
+      "matchTimeSeconds": 80,
+      "halfSegment": 1,
+      "team": "AWAY"
+    },
+    {
+      "id": "synthetic-3",
+      "kind": "GOAL",
+      "type": "GOAL",
+      "tags": [
+        "PLAY"
+      ],
+      "nx": 0.09,
+      "ny": 0.2,
+      "x": 0.09,
+      "y": 0.2,
+      "half": 2,
+      "period": "2H",
+      "timestamp": 120,
+      "matchClockSeconds": 120,
+      "createdAt": 1700003720000,
+      "segment": 4,
+      "teamSide": "FOR",
+      "matchTimeSeconds": 120,
+      "halfSegment": 1,
+      "team": "HOME"
+    }
+  ],
+  "replay": "MM_SEED=20270102 MM_RUNS=1000 MM_REPLAY_ID=legacy.live.turnovers MM_REPLAY_PATH=0:0:0:0:1:0:1:1:2:2:2:2:2:2 npm test"
+}
